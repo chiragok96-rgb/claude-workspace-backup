@@ -115,7 +115,7 @@ def ov(fr, t, s, raw=None):
     # 0.1-3.6 the deal: plot outline, brother -> deed -> buyer, coins back; sister drops in on "ଭଉଣୀ", the split runs from her
     a = ss(0.10, 0.45, t) * (1 - ss(3.3, 3.75, t))
     if a > 0:
-        XB, XY, YT = 290, 790, 1250
+        XB, XY, YT = 300, 780, 1080
         ptoken(fr, XB, YT, 190 * (.85 + .15 * ss(0.3, 0.6, t)), *BHAI, a=a * ss(0.3, 0.55, t))
         ptoken(fr, XY, YT, 190 * (.85 + .15 * ss(0.55, 0.85, t)), *BUYER, a=a * ss(0.55, 0.8, t))
         for t0, x0, x1, kind in ((0.75, XB, XY, "deed"), (0.85, XY, XB, "coin")):
@@ -128,7 +128,10 @@ def ov(fr, t, s, raw=None):
     # 3.65-6.68 trapped: the buyer and his money behind the starter bars (hidden where the dark bars pass in front)
     a = ss(3.85, 4.25, t) * (1 - ss(6.5, 6.75, t))
     if a > 0 and raw is not None:
-        lum = (raw @ np.array([.2126, .7152, .0722], np.float32)) / 255; mk = np.clip((lum - .16) / .12, 0, 1)
+        lum = (raw @ np.array([.2126, .7152, .0722], np.float32)) / 255; dark = np.clip((.28 - lum) / .12, 0, 1)
+        from scipy.ndimage import minimum_filter1d, maximum_filter1d
+        wide = maximum_filter1d(minimum_filter1d(dark, 45, axis=1), 45, axis=1)       # dark areas wider than a bar
+        mk = 1 - np.clip(dark - wide, 0, 1)                                            # hide only behind thin dark bars
         P = (-6.2, 46.9, 4.5); (pp,), _ = proj(M, [P]); sz = max(150, tsize(M, P) * 1.6); ptoken(fr, pp[0], pp[1], sz, *BUYER, a=a, mask=mk)
         for j in range(3):
             kk = ss(5.4 + j * .12, 5.6 + j * .12, t)
