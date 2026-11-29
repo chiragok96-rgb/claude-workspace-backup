@@ -154,7 +154,7 @@ function update(t){
   const pos={father:[lerp(0,.95,spread),-1.75],mother:[-.95,-1.75],son:[lerp(0,-.95,spread),.15],daughter:[.95+.55*mar,.15]};
   const appear={father:23.0,son:23.4,mother:23.95,daughter:24.55};
   for(const k in TK){const m=TK[k],a=sm(appear[k],appear[k]+.55,t);m.visible=a>.002;const p=pos[k];
-    m.position.set(p[0]+(k==='mother'?-(1-a)*3:k==='daughter'?(1-a)*3:0),.065+(1-a)*(k==='father'||k==='son'?1.6:0),p[1]);m.rotation.set(0,Math.PI/2+(1-a)*1.2,0);
+    m.position.set(p[0]+(k==='mother'?-(1-a)*3:k==='daughter'?(1-a)*3:0),.065,p[1]);if(k==='father'||k==='son')m.scale.setScalar(Math.max(.001,a));m.rotation.set(0,Math.PI/2+(1-a)*1.2,0);
     const em=k==='father'?0:ss(25.1,25.9,t)*(.5+.5*ss(29.6,30.4,t));m.material[1].emissive=new THREE.Color('#ffb84a');m.material[1].emissiveIntensity=.35*em;
     if(k==='father'){m.material[1].color.setScalar(1-.35*ss(25.0,25.8,t))}}
   const kp=ss(24.1,24.7,t),kd=ss(23.4,23.85,t);
