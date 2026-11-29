@@ -28,6 +28,10 @@ _Read before rendering, before any error handling, or when something fails._
 | Light "flicker on" reads as a pop | Instant ON | Ramp it over at least 3–5 frames |
 | Hermite camera keys overshoot | Hermite interpolation overshoots | Use monotone (Fritsch–Carlson) camera interpolation |
 | Odia text conjuncts wrong (e.g. ନ୍ଦ in ଶ୍ରୀମନ୍ଦିର stacked wrong) | Noto Serif Oriya 1.051 mis-renders conjuncts | Use **Noto Sans Oriya 2.x** (`fonts/NotoSansOriya-*.ttf`, RAQM layout). The fontsource Oriya subset also lacks `·` `,` and quotes — draw those in Cormorant. |
+| three.js page: first frame of a render worker times out (page.screenshot 30 s) | scene build + shader compile + big canvas textures on the first frame | Warm up before `window.READY`: call `render(t)` at a few times covering every lighting setup (the READY wait allows 180 s) |
+| Canvas appliqué / cut-paper frames take 20 s+ | `shadowBlur` on many large paths (worse under zoom) | Use an offset darker fill (translate 2,3) for the sewn-on shadow instead of `shadowBlur` |
+| Point-light shadows blocky | 512 cube map | Use a SpotLight aimed at the wall with a 2048 map |
+| Captions land on busy/bright picture | Composition not checked | `projects/prathamashtami2/tools/capcheck.py` on caption-free stills (`--q cap=0`): band y 1360–1485 must be mean < 105, p95 < 175, edges < 9 |
 | Red projected light on white reads terracotta | Additive light blending | Expected; it is the intended look in `plot1` |
 
 ## GitHub / git

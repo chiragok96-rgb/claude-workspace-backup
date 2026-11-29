@@ -1,6 +1,12 @@
 # CURRENT_STATE.md — project dashboard (update after every delivery or feedback round)
 _Last updated: 2026-11-27_
 
+## Prathamashtami (in production, 2026-11-29)
+Owner's VO (70.6 s). v1 storyboard (flat-vector figures) rejected. v2 "the scale" in `/home/user/prathamashtami2` (backup `projects/prathamashtami2`):
+3D brass tarazu on an Odia geru/chita wall (gifts tip it on "anyaya") → Pipili appliqué bhara procession → night-wall shadows (Aai, boy → man with
+the bhara pole) → sunset silhouette walk (sari, slate, kite reeled in, home) → the scale at night (three engraved weights level it, pans become lamps).
+Owner said build it; full video render + score (`mix.py`) in progress.
+
 ## Latest delivered films (repo ground truth)
 | Film | Deliverable | Status |
 |---|---|---|

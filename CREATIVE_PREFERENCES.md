@@ -71,6 +71,15 @@ Strong language = emphasis, not anger. Map frame-by-frame feedback to exact time
 - Manabasa: 56 diyas don't say bhoga; multiple cuts in "first morsel" shot
 - Plot·RoW: loupe must frame the full phrase (magnification ~1.3–1.5), caption colour adapts to luminance behind it
 
+## Prathamashtami lessons (2026-11-29)
+- v1 storyboard rejected as "pathetic": one flat-vector figure style for the whole film, code-drawn hands/sleeves, captions over busy picture.
+  Owner: figures are allowed, but never as the whole film; the test is "beautiful, classy, posh, clean, premium, not cluttered, viral-worthy".
+- Before building, render ONE hero frame per medium and judge it harshly next to Panchuka/Radha Pada; drop media that don't hold up.
+- Real objects at hero scale → three.js PBR (brass, cloth, basket) instead of canvas gradients. A Odia village wall (geru red + white rice-paste chita
+  frieze) instantly made the 3D still-life feel Odia and premium; a plain orange wall read as a stock render.
+- Avoid one hue for the whole film: give each section its own palette (pearl dawn, vivid appliqué, gold sunset, lamp-lit night).
+- Pipili appliqué (chandua) is a new Odia medium that suits Jagannath material; keep it uncluttered (few motifs, spaced figures).
+
 ## Transition vocabulary (the "Panchuka standard")
 Physical carriers only: thread, light bloom, shadow, push through a doorway, eye pupil, 2.5D tilt, dust/rice wipe, pull-back where
 one shape becomes another. A crossfade is acceptable only on the same object at the same position/scale (figure → its puppet),
