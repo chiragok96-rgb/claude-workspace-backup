@@ -115,8 +115,6 @@ def ov(fr, t, s, raw=None):
     # 0.1-3.6 the deal: plot outline, brother -> deed -> buyer, coins back; sister drops in on "ଭଉଣୀ", the split runs from her
     a = ss(0.10, 0.45, t) * (1 - ss(3.3, 3.75, t))
     if a > 0:
-        glow_lines(fr, M, [((-7, 40, .1), (7, 40, .1)), ((7, 40, .1), (7, 58, .1)), ((7, 58, .1), (-7, 58, .1)), ((-7, 58, .1), (-7, 40, .1))],
-                   GOLDC, a * .85, 4, 10, prog=sm(0.10, 1.0, t))
         XB, XY, YT = 290, 790, 1250
         ptoken(fr, XB, YT, 190 * (.85 + .15 * ss(0.3, 0.6, t)), *BHAI, a=a * ss(0.3, 0.55, t))
         ptoken(fr, XY, YT, 190 * (.85 + .15 * ss(0.55, 0.85, t)), *BUYER, a=a * ss(0.55, 0.8, t))
