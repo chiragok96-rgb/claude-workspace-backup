@@ -61,3 +61,7 @@ _Read before rendering, before any error handling, or when something fails._
 - A panel that appears the instant a transition starts (e.g. the notebook's left page when the cover begins to open) is a pop; reveal it only when the moving object has uncovered it.
 - Still renders at `--size` smaller than the page canvas CROP the page; render full size and downscale for review.
 - Eye/blink at 50× zoom needs ≥0.2 s smoothing or popscan flags it.
+
+- (2026-11-29) glass()/lb(): `c.globalAlpha = o.glow` inside a layer fade ignores the fade → an orange flash on the first fade frame. Use `*=`.
+- (2026-11-29) Many `clip()`ped paper shapes drawn directly into a clipped region flickered dark on some frames in VIDEO mode only (stills were fine). Draw such a group on its own small offscreen canvas, then drawImage it. Always verify suspicious spots by sampling pixels across consecutive video frames, not just stills.
+- Range re-render + splice: render `from/to` windows, then concat with ffmpeg trim; use `--workers 2` if page.screenshot times out under load.

@@ -60,3 +60,5 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 - Media (7): paper-cut, stained glass, watercolour, notebook paper-cut, night-city paper-cut, doorway paper-cut, golden-hour layered cut.
 - Render: `node $LIB/core/render/video.mjs <dir> --fps 30 --size 1080x1920 --workers 3 --q "p=4"` (~35 min); mux with `mux.sh v4_raw.mp4 mix4.wav out.mp4 30 0`.
 - Open: 50–70 s calmer than the first half (gate: yellow, blue-violet night 16%); owner has not yet reviewed v4.
+
+- v2 delivered 2026-11-29 (`deliverables/Prathamashtami_TheBhara_v2.mp4`): elder + younger girl as soft shadows on the doorway wall; peeking face is the same girl (round head, marigold); Aai + girl chest-up in the window; calmer Mahaprabhu (lotus halo, crown, garland). Look is selected with `&prop=1` (now the default look for renders). Pop scan: no isolated pops.

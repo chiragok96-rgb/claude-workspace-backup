@@ -28,7 +28,7 @@ function flipPages(c, t, showLeft = true) {
   const tf = [37.9, 38.3, 38.7, 39.1], dur = .34;
   const n = tf.filter(a => t >= a + dur).length, idx = Math.min(n, 4);
   // left: the last flipped page's back (mirrored marks); right: the next page
-  if (showLeft) { c.fillStyle = '#f0e6cf'; c.fillRect(PG.x - PG.w, PG.y, PG.w, PG.h); ruled(c, PG.x - PG.w, PG.y, PG.w, PG.h); } if (showLeft && n > 0) { scribble(c, PG.x - PG.w + 40, PG.y + 190, PG.w - 90, 6, clamp((n - 1) / 4), n * 5); doodle(c, PG.x - PG.w * .5, PG.y + 110, (n + 1) % 4); }
+  c.save(); c.globalAlpha *= showLeft; if (showLeft > 0) { c.fillStyle = '#f0e6cf'; c.fillRect(PG.x - PG.w, PG.y, PG.w, PG.h); ruled(c, PG.x - PG.w, PG.y, PG.w, PG.h); } if (showLeft > 0 && n > 0) { scribble(c, PG.x - PG.w + 40, PG.y + 190, PG.w - 90, 6, clamp((n - 1) / 4), n * 5); doodle(c, PG.x - PG.w * .5, PG.y + 110, (n + 1) % 4); } c.restore();
   pageArt(c, PG.x, PG.y, PG.w, PG.h, idx);
   const k = tf.findIndex(a => t >= a && t < a + dur);
   if (k >= 0) { const u = eio((t - tf[k]) / dur), ang = u * Math.PI, sx = Math.cos(ang);
@@ -49,7 +49,7 @@ export function sceneN(c, t) {
   // the notebook: shadow, cover edge, pages
   const open = eio(seg(t, 37.15, 37.75)), cx0 = 540;
   c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 18; c.fillStyle = '#7a1812'; c.fillRect(open > .5 ? PG.x - PG.w - 14 : PG.x, PG.y - 12, open > .5 ? 2 * PG.w + 28 : PG.w + 14, PG.h + 24); c.restore();
-  if (open > 0) flipPages(c, t, open > .5);
+  if (open > 0) flipPages(c, t, ss(seg(open, .5, .66)));
   // the cover: red with a gold frame, its spine stitched; it swings open around the spine
   const cs = Math.cos(open * Math.PI), showFront = cs >= 0;
   c.save(); c.translate(cx0, 0); c.scale(cs, 1); c.translate(-cx0, 0);

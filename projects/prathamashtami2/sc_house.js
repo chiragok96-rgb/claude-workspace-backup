@@ -1,6 +1,8 @@
 // The family's house in watercolour (21.0 – 36.6 s): night → the bhara pole becomes the ridge beam → dawn → the sari on the line.
 import { W, H, clamp, lerp, seg, ss, eo, eio, hh, load } from './common.js';
 import { P, ell, cam, KEYS, basket, gifts, paper, FIBP } from './sc_v3.js';
+import * as B from './body.js';
+import { PROP } from './sc_v3.js';
 const IMG = {}; const NAMES = ['sky_dawn', 'sky_night', 'back_dawn', 'back_night', 'wall_dawn', 'wall_night', 'roof_dawn', 'roof_night'];
 export async function loadHouse() { for (const n of NAMES) IMG[n] = await load(`plates4/${n}.png`); }
 const dr = (c, n, a = 1, dy = 0) => { if (a <= 0) return; const im = IMG[n], k = im.height / H; c.save(); c.globalAlpha *= a; c.drawImage(im, 0, dy, W, H);
@@ -9,12 +11,14 @@ const dr = (c, n, a = 1, dy = 0) => { if (a <= 0) return; const im = IMG[n], k =
   c.restore(); };
 export const POLE = { x: 540, y: 842, L: 540 };   // the bhara resting on its two pegs under the eave
 const RIDGE = { y: 506, L: 600 };
-function silhouettes(c, t) {   // Aai and the younger inside the lit window (small, no faces): her hand comes down to his head
-  const k = ss(seg(t, 23.7, 24.5)) * (1 - ss(seg(t, 27.0, 27.6)));
-  c.save(); c.fillStyle = '#2b1208';
-  c.beginPath(); c.moveTo(594, 1038); c.bezierCurveTo(592, 1000, 600, 972, 616, 958); c.bezierCurveTo(606, 944, 610, 926, 624, 924); c.bezierCurveTo(640, 922, 648, 938, 640, 954); c.bezierCurveTo(652, 972, 656, 1004, 654, 1038); c.closePath(); c.fill();   // Aai, pallu over her head
-  c.beginPath(); ell(c, 676, 1008, 15, 17); c.fill(); c.beginPath(); c.moveTo(660, 1038); c.quadraticCurveTo(662, 1018, 676, 1014); c.quadraticCurveTo(692, 1018, 694, 1038); c.closePath(); c.fill();   // the younger
-  c.lineCap = 'round'; c.lineWidth = 7; c.beginPath(); c.moveTo(646, 982); c.quadraticCurveTo(lerp(654, 664, k), lerp(996, 978, k) - 6 * Math.sin(t * 5) * k, lerp(656, 672, k), lerp(1000, 992, k)); c.stroke();
+function silhouettes(c, t) {   // Aai (sari, pallu over her head, bangled arm) and the younger girl (braid) inside the lit window: her hand comes down to the child's head
+  const k = ss(seg(t, 23.7, 24.6)) * (1 - ss(seg(t, 27.0, 27.6)));
+  c.save(); c.beginPath(); c.rect(584, 904, 112, 134); c.clip(); c.fillStyle = '#2b1208';
+  if (PROP) {   // a window shows people from the chest up: Aai bends toward the girl, her bangled arm comes down to her head
+    c.save(); c.translate(610, 1170); c.scale(.27, .27); B.person(c, 'aai', { lean: .1 + .06 * k, bow: .3, legs: [[.02, 0], [-.02, 0]], arms: [[.3 + .7 * k + .05 * Math.sin(t * 4) * k, .28], [.1, .2]] }); c.restore();
+    c.save(); c.translate(676, 1112); c.scale(-.23, .23); B.person(c, 'girl', { bow: -.2 + .1 * k, legs: [[.03, 0], [-.03, 0]], arms: [[.3, 1.0], [.2, 1.1]] }); c.restore(); c.restore(); return; }
+  c.save(); c.translate(624, 1040); c.scale(.14, .14); B.person(c, 'aai', { lean: .08 + .08 * k, bow: .3, legs: [[.02, 0], [-.02, 0]], arms: [[.3 + .7 * k + .05 * Math.sin(t * 4) * k, .28], [.1, .2]] }); c.restore();
+  c.save(); c.translate(672, 1040); c.scale(-.125, .125); B.person(c, 'girl', { bow: -.2 + .1 * k, legs: [[.03, 0], [-.03, 0]], arms: [[.3, 1.0], [.2, 1.1]] }); c.restore();
   c.restore();
 }
 function windowGlow(c, t, night) {

@@ -1,5 +1,9 @@
 // Prathamashtami v3, first half: A paper-cut (day) · B stained glass (Mahaprabhu) · C watercolour (night). The constant: the bhara pole.
 import { W, H, clamp, lerp, seg, ss, eo, eio, hh, mk } from './common.js';
+import * as B from './body.js';
+export const PROP = typeof location !== 'undefined' && new URLSearchParams(location.search).get('prop') === '1';   // proposal look (awaiting approval)
+const DBG = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('dbg') : '';
+const DBGX = k => (DBG || '').split(',').includes(k);
 let ctx; export function bindCtx(c) { ctx = c; }
 const Q = new URLSearchParams(location.search);
 export const P = f => { const p = new Path2D(); f(p); return p; };
@@ -105,17 +109,31 @@ export function chitaArch(c, inside) {   // a doorway of nested paper arches rec
 }
 export function cam(c, wx, wy, z, sx = 540, sy = 850) { c.translate(sx, sy); c.scale(z, z); c.translate(-wx, -wy); }
 export const KEYS = (t, ks) => { let i = 0; while (i < ks.length - 2 && t > ks[i + 1][0]) i++; const [t0, ...a] = ks[i], [t1, ...b] = ks[i + 1], u = eio(seg(t, t0, t1)); return a.map((v, k) => k === 2 ? Math.exp(lerp(Math.log(v), Math.log(b[k]), u)) : lerp(v, b[k], u)); };
-export function peekFace(c, t) {   // the younger, half hidden by the door frame: hair fringe, brow, one eye watching
-  const a = ss(seg(t, 14.6, 15.2)); if (a <= 0) return; const dx = lerp(90, 0, a), ex = 770 + dx, ey = 800;
-  paper(c, P(p => { p.moveTo(ex - 70, 1250); p.bezierCurveTo(ex - 76, 1000, ex - 92, 880, ex - 78, 790); p.bezierCurveTo(ex - 66, 720, ex - 20, 690, ex + 60, 690); p.lineTo(ex + 200, 690); p.lineTo(ex + 200, 1250); p.closePath(); }), '#6a3a24', 1.4);
-  paper(c, P(p => { p.moveTo(ex - 60, 600); p.bezierCurveTo(ex - 20, 560, ex + 120, 560, ex + 200, 600); p.lineTo(ex + 200, 730); for (let k = 0; k < 7; k++) { const x = ex + 180 - k * 38; p.quadraticCurveTo(x - 8, 752 - (k % 2) * 12, x - 30, 726 + (k % 3) * 6); } p.bezierCurveTo(ex - 100, 730, ex - 104, 660, ex - 60, 600); p.closePath(); }), '#1c1210', 1.6);
+function peekBody(c, t, a) {
+   // the younger girl, half hidden by the door frame (the same girl who stepped out of the doorway): hair with a parting and a marigold, brow, one eye watching
+  const dx = lerp(90, 0, a), ex = 770 + dx, ey = 800, hx = ex + 22;
+  const SK = '#6e3d26';
+  if (!DBGX('frock')) {  paper(c, P(p => { p.moveTo(hx - 52, 1250); p.lineTo(hx - 40, 930); p.quadraticCurveTo(hx - 2, 946, hx + 38, 930); p.lineTo(hx + 52, 1250); p.closePath(); }), '#d8921c', 1.2);}   // her marigold frock
+  if (!DBGX('frock')) {  paper(c, P(p => { p.moveTo(hx - 40, 930); p.quadraticCurveTo(hx - 2, 950, hx + 38, 930); p.lineTo(hx + 38, 946); p.quadraticCurveTo(hx - 2, 966, hx - 40, 946); p.closePath(); }), '#b0241a', .5, { sh: .2 });}
+  if (!DBGX('neck')) {  paper(c, P(p => p.roundRect(hx - 22, 872, 46, 70, 16)), SK, .8);}   // neck
+  if (!DBGX('head')) {  paper(c, P(p => ell(p, hx, ey - 4, 74, 88)), SK, 1.4);}   // a child's head: short, rounded
+  if (!DBGX('head')) {  c.save(); c.clip(P(p => ell(p, hx, ey - 4, 74, 88))); c.fillStyle = 'rgba(200,90,70,.25)'; c.beginPath(); c.ellipse(ex - 34, ey + 44, 26, 18, 0, 0, 7); c.fill(); c.restore();}
+  if (!DBGX('hair')) {  paper(c, P(p => { p.moveTo(hx - 78, ey - 20); p.bezierCurveTo(hx - 84, ey - 112, hx - 26, ey - 142, hx + 14, ey - 142); p.bezierCurveTo(hx + 62, ey - 142, hx + 86, ey - 100, hx + 80, ey - 20); p.lineTo(hx + 76, ey - 54);
+    for (let k = 0; k < 6; k++) { const x = hx + 76 - k * 26; p.quadraticCurveTo(x - 6, ey - 36 + (k % 2) * 10, x - 24, ey - 56 + (k % 3) * 6); } p.lineTo(hx - 70, ey - 40); p.quadraticCurveTo(hx - 84, ey + 20, hx - 70, ey + 70); p.quadraticCurveTo(hx - 82, ey + 8, hx - 78, ey - 20); p.closePath(); }), '#1c1210', 1.6);}
+  c.save(); c.strokeStyle = 'rgba(255,225,190,.28)'; c.lineWidth = 3; c.beginPath(); c.moveTo(hx + 12, ey - 140); c.quadraticCurveTo(hx + 8, ey - 96, hx - 10, ey - 66); c.stroke(); c.restore();   // the parting
+  paper(c, P(p => ell(p, hx - 40, ey - 98, 15, 15)), '#e8a020', .5, { sh: .2 });   // a marigold in her hair
   paper(c, P(p => { p.moveTo(ex - 46, ey - 44); p.quadraticCurveTo(ex, ey - 60, ex + 52, ey - 46); p.lineTo(ex + 50, ey - 38); p.quadraticCurveTo(ex, ey - 50, ex - 44, ey - 36); p.closePath(); }), '#2a1a14', .6, { sh: .2 });
-  const look = Math.sin(t * .8) * 3, blink = ss(Math.max(0, 1 - Math.abs(t - 15.95) / .2));
+  const look = Math.sin(t * .8) * 3, blink = 0;
   const eyeP = P(p => { p.moveTo(ex - 50, ey); p.quadraticCurveTo(ex, ey - 34 * (1 - blink), ex + 50, ey - 2); p.quadraticCurveTo(ex, ey + 26 * (1 - blink), ex - 50, ey); p.closePath(); });
   paper(c, eyeP, '#f3ead8', .5, { sh: .25 });
   c.save(); c.clip(eyeP); c.fillStyle = '#4a2a18'; c.beginPath(); c.arc(ex - 6 + look, ey - 3, 21, 0, 7); c.fill(); c.fillStyle = '#0c0606'; c.beginPath(); c.arc(ex - 6 + look, ey - 3, 11, 0, 7); c.fill();
   c.fillStyle = 'rgba(255,250,236,.9)'; c.beginPath(); c.arc(ex - 12 + look, ey - 10, 4.5, 0, 7); c.fill(); c.restore();
   c.save(); c.strokeStyle = '#1c1210'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(ex - 50, ey); c.quadraticCurveTo(ex, ey - 34 * (1 - blink), ex + 50, ey - 2); c.stroke(); c.restore();
+}
+let PFC; export function peekFace(c, t) {   // drawn on its own small sheet, then laid into the doorway (keeps the many clipped paper shapes away from the main canvas's clip)
+  if (DBG === 'nopeek') return; const a = ss(seg(t, 14.6, 15.2)); if (a <= 0) return;
+  PFC ||= mk(380, 640); PFC.width = 380; PFC.height = 640; const k = PFC.getContext('2d'); k.translate(-630, -640); peekBody(k, t, a);
+  c.save(); c.globalAlpha *= a; c.drawImage(PFC, 630, 640); c.restore();
 }
 export function aarati(c, t, bx, by) {   // a brass aarati plate with its flame circling the eldest's basket, leaving a gold arc
   const u = seg(t, 4.4, 6.0), a = ss(seg(t, 4.3, 4.6)) * (1 - ss(seg(t, 6.0, 6.5))); if (a <= 0) return;
@@ -150,12 +168,32 @@ export function enduri(c, t, x, y) {   // the turmeric leaf rises out of the bas
     for (let k = 0; k < 3; k++) { c.beginPath(); for (let j = 0; j <= 20; j++) { const yy = -30 - j * 12 - ((t * 40) % 12), xx = (k - 1) * 46 + Math.sin(j * .5 + t * 2 + k) * 16; j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); } c.restore(); }
   c.restore();
 }
+function kid(c, kind, x, y, s, flip, pose, a = 1) {   // a child as a warm-rimmed paper silhouette (the elder, the younger) standing in the doorway
+  if (a <= 0) return; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(flip ? -s : s, s);
+  c.fillStyle = '#e9b866'; c.save(); c.translate(-6, -3); B.person(c, kind, pose); c.restore();
+  c.shadowColor = 'rgba(30,8,2,.55)'; c.shadowBlur = 16; c.shadowOffsetY = 5; c.fillStyle = '#2b1409'; B.person(c, kind, pose); c.restore();
+}
+let KSC; function kidShadow(c, kind, x, y, s, flip, pose, a = 1) {   // cast on the doorway's back wall: soft, warm, translucent, clipped to the inner arch
+  if (a <= 0) return; KSC ||= mk(760, 1200); const k = KSC.getContext('2d'); k.setTransform(1, 0, 0, 1, 0, 0); k.clearRect(0, 0, 760, 1200); k.save(); k.translate(380, 1140); k.scale(flip ? -s : s, s); k.fillStyle = '#000'; B.person(k, kind, pose); k.restore();
+  c.save(); c.clip(P(p => archP(p, 150))); c.globalAlpha *= a * .46; c.filter = 'blur(4px)'; c.drawImage(KSC, x - 380, y - 1140); c.filter = 'none'; c.restore();
+}
+function kids(c, t) {
+  if (DBG === 'nokids') return;
+  const sw = Math.sin(t * 1.6), reach = ss(seg(t, .6, 2.4)) * (1 - ss(seg(t, 3.3, 4.4))), look = ss(seg(t, 5.6, 6.6)) * (1 - ss(seg(t, 7.6, 8.4)));
+  // the elder: stands under the full basket and looks up at each gift
+  const KD = PROP ? kidShadow : kid, ex0 = PROP ? 360 : 262, gx = PROP ? 720 : 832, ks = PROP ? 1.18 : 1;
+  KD(c, 'boy', ex0, 1238, .62 * ks, false, { lean: .03 + .02 * sw - .03 * look, bow: -.08 - .12 * look, legs: [[.03, 0], [-.03, 0]], arms: [[.06 + .05 * look, .1], [-.05, .1]] });
+  // the younger: reaches up toward the basket, drops her arms when it tips away, reaches again for the empty one, then steps out of the door
+  const back = ss(seg(t, 13.6, 14.4)) * (1 - ss(seg(t, 14.5, 14.9))), r = Math.max(reach, back * .7), ex = ss(seg(t, 14.2, 15.0));
+  KD(c, 'girl', gx + 260 * ex, 1238, .58 * ks, true, { bow: -.28 - .25 * r + .04 * (1 - r) * sw, legs: [[.03, 0], [-.03, 0]], arms: [[.4 + 2.3 * r, 1.0 - .95 * r], [.3, 1.1]] }, 1 - ss(seg(t, 14.5, 15.0)));
+}
+const A_KEYS = [[0, 540, 850, 1], [4.4, 540, 830, 1.06], [5.4, 360, 880, 1.3], [7.7, 360, 880, 1.3], [8.6, 540, 880, 1], [10.0, 540, 900, 1], [11.0, 330, 1000, 1.45], [13.4, 330, 1000, 1.5], [14.4, 830, 1000, 1.45], [15.2, 770, 800, 2.4], [15.75, 764, 797, 2.5], [16.55, 764, 797, 60]];
+export const zAt = t => KEYS(t, A_KEYS)[2];
 export function sceneA(c, t) {
   pat();
   // camera keys: [t, worldX, worldY, zoom] — world point shown at screen (540, 850)
   const ex = 770, ey = 800;
-  const [wx, wy, z] = KEYS(t, [[0, 540, 850, 1], [4.4, 540, 830, 1.06], [5.4, 360, 880, 1.3], [7.7, 360, 880, 1.3], [8.6, 540, 880, 1], [10.0, 540, 900, 1], [11.0, 330, 1000, 1.45], [13.4, 330, 1000, 1.5],
-    [14.4, 830, 1000, 1.45], [15.2, ex, ey, 2.4], [15.75, ex - 6, ey - 3, 2.5], [16.55, ex - 6, ey - 3, 60]]);
+  const [wx, wy, z] = KEYS(t, A_KEYS);
   const [sx, sy] = t > 15.3 ? [lerp(540, 442, eio(seg(t, 15.75, 16.55))), lerp(850, 570, eio(seg(t, 15.75, 16.55)))] : [540, 850];
   c.save(); cam(c, wx, wy, z, sx, sy);
   c.fillStyle = '#e7d5ae'; c.fillRect(-300, -300, W + 600, H + 600);
@@ -167,6 +205,7 @@ export function sceneA(c, t) {
   const low = eio(seg(t, 8.0, 9.4)), px = 540, py = lerp(470, 948, low), L = 740;
   const ang = -(.2 * tip + sp * tip) * (1 - low);
   const exx = k => px + Math.cos(ang) * k * L / 2 * .93, eyy = k => py + Math.sin(ang) * k * L / 2 * .93;
+  if (t < 15.4) kids(c, t);
   aarati(c, t, exx(-1), eyy(-1) + 230);
   basket(c, exx(-1), eyy(-1), 1.05, tip, gifts);
   newDress(c, t, exx(-1), eyy(-1) + 190 * 1.05);
@@ -177,18 +216,30 @@ export function sceneA(c, t) {
   // the younger's hand: reaching on the hook, falling away; reaching for the empty basket on "and the younger?"; withdrawing
   const reach = ss(seg(t, .6, 2.6)), drop = ss(seg(t, 3.4, 4.6)), back = ss(seg(t, 13.7, 14.6)) * (1 - ss(seg(t, 15.0, 15.6)));
   const hx = lerp(lerp(1220, 905, reach) + 70 * drop + 200 * drop, 960, back), hy2 = lerp(lerp(1010, 930, reach) + 50 * drop, 1120, back);
-  if (reach * (1 - drop) + back > 0.01) smallHand(c, hx, hy2, 1.35, Math.max(reach * (1 - drop), back), 1 - .6 * drop * (1 - back));
   c.restore();
 }
 // ---------- B · stained glass ----------
 export function glass(c, path, col, o = {}) {
   c.save(); c.fillStyle = col; c.fill(path, 'evenodd'); c.restore();
   texture(c, path, BLOTP, o.tex ?? .28, 'overlay'); texture(c, path, FIBP, .12, 'multiply');
-  if (o.glow) { c.save(); c.clip(path, 'evenodd'); c.globalCompositeOperation = 'lighter'; c.globalAlpha = o.glow; c.fillStyle = col; c.fill(path); c.restore(); }
+  if (o.glow) { c.save(); c.clip(path, 'evenodd'); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= o.glow; c.fillStyle = col; c.fill(path); c.restore(); }
   c.save(); c.lineJoin = 'round'; c.strokeStyle = '#17110c'; c.lineWidth = o.lead ?? 7; c.stroke(path); c.strokeStyle = 'rgba(160,130,90,.35)'; c.lineWidth = 1.4; c.translate(-1, -1); c.stroke(path); c.restore();
 }
 export const WIN = p => { p.moveTo(130, 1250); p.lineTo(130, 670); p.arc(540, 670, 410, Math.PI, 0); p.lineTo(950, 1250); p.closePath(); };
-export function halo(c) {   // radiating saffron-to-indigo panes behind the face
+function halo2(c) {   // lotus-petal halo: two rings of pointed petals over deep indigo, gold beads on the rim
+  const cx = 540, cy = 600;
+  glass(c, P(p => p.rect(0, 0, W, 1300)), '#161a42', { tex: .2, lead: 0 });
+  c.save(); c.fillStyle = 'rgba(255,214,140,.7)'; for (let k = 0; k < 90; k++) { const a = k * 2.399, r = 360 + 280 * Math.sqrt(hh(k + 3)); c.beginPath(); c.arc(cx + r * Math.cos(a), cy + r * Math.sin(a) * .9, 1.6 + 1.6 * hh(k), 0, 7); c.fill(); } c.restore();
+  const ring = (n, r0, r1, wd, cols, off, glow) => { for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + (k + off) * 2 * Math.PI / n, ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
+    const pth = P(p => { p.moveTo(cx + r0 * ca, cy + r0 * sa); p.bezierCurveTo(cx + (r0 + (r1 - r0) * .3) * ca + nx * wd, cy + (r0 + (r1 - r0) * .3) * sa + ny * wd, cx + (r0 + (r1 - r0) * .75) * ca + nx * wd * .8, cy + (r0 + (r1 - r0) * .75) * sa + ny * wd * .8, cx + r1 * ca, cy + r1 * sa);
+      p.bezierCurveTo(cx + (r0 + (r1 - r0) * .75) * ca - nx * wd * .8, cy + (r0 + (r1 - r0) * .75) * sa - ny * wd * .8, cx + (r0 + (r1 - r0) * .3) * ca - nx * wd, cy + (r0 + (r1 - r0) * .3) * sa - ny * wd, cx + r0 * ca, cy + r0 * sa); p.closePath(); });
+    glass(c, pth, cols[k % cols.length], { glow: glow, lead: 4 });
+  } };
+  ring(16, 300, 700, 92, ['#7a1824', '#9a2430'], .5, .16); ring(16, 240, 540, 74, ['#e0a02c', '#eeb840'], 0, .26);
+  c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(cx, cy, 120, cx, cy, 700); g.addColorStop(0, 'rgba(255,196,110,.32)'); g.addColorStop(1, 'rgba(255,196,110,0)'); c.fillStyle = g; c.fillRect(0, 0, W, 1300); c.restore();
+}
+export function halo(c) {
+  if (PROP) return halo2(c);   // radiating saffron-to-indigo panes behind the face
   const cx = 540, cy = 600, n = 18;
   for (let r = 0; r < 4; r++) for (let k = 0; k < n; k++) {
     const r0 = [0, 300, 420, 560][r], r1 = [300, 420, 560, 900][r], a0 = -Math.PI / 2 + (k + (r % 2) * .5) * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
@@ -197,7 +248,32 @@ export function halo(c) {   // radiating saffron-to-indigo panes behind the face
     glass(c, pth, cols[k % 2], { glow: .18 - r * .04 });
   }
 }
-export function jagannath(c, cx, cy, s, lit) {   // Mahaprabhu in glass: dark face, great round eyes, tilak, red smile, gold crown
+function jagannath2(c, cx, cy, s, lit) {   // Mahaprabhu, composed and dignified: calm half-lowered gaze, slim red lips, tiered crown, garland
+  const S = v => v * s, face = '#14111c';
+  for (const d of [-1, 1]) { const x = cx + d * S(222), y = cy + S(54); glass(c, P(p => ell(p, x, y, S(30), S(30))), '#e8b43c', { glow: .3, lead: 4 }); glass(c, P(p => ell(p, x, y, S(13), S(13))), '#a8262b', { lead: 2 }); glass(c, P(p => { p.moveTo(x - S(6), y + S(28)); p.lineTo(x + S(6), y + S(28)); p.lineTo(x + S(4), y + S(96)); p.lineTo(x - S(4), y + S(96)); p.closePath(); }), '#e8b43c', { lead: 2, glow: .2 }); }
+  glass(c, P(p => { p.moveTo(cx - S(196), cy - S(150)); p.quadraticCurveTo(cx - S(206), cy - S(176), cx - S(160), cy - S(178)); p.lineTo(cx + S(160), cy - S(178)); p.quadraticCurveTo(cx + S(206), cy - S(176), cx + S(196), cy - S(150)); p.quadraticCurveTo(cx + S(220), cy + S(60), cx + S(168), cy + S(236)); p.quadraticCurveTo(cx, cy + S(290), cx - S(168), cy + S(236)); p.quadraticCurveTo(cx - S(220), cy + S(60), cx - S(196), cy - S(150)); p.closePath(); }), face, { tex: .14, lead: 6 });
+  // crown: a gold band, then a tiered spire with ruby studs
+  glass(c, P(p => { p.moveTo(cx - S(214), cy - S(168)); p.lineTo(cx + S(214), cy - S(168)); p.lineTo(cx + S(204), cy - S(206)); p.lineTo(cx - S(204), cy - S(206)); p.closePath(); }), '#e0a830', { glow: .3, lead: 4 });
+  for (const [dx, h, w] of [[0, 150, 44], [-96, 104, 36], [96, 104, 36], [-176, 62, 28], [176, 62, 28]]) { const x = cx + S(dx); glass(c, P(p => { p.moveTo(x - S(w), cy - S(206)); p.bezierCurveTo(x - S(w), cy - S(206 + h * .6), x - S(w * .3), cy - S(206 + h * .85), x, cy - S(206 + h)); p.bezierCurveTo(x + S(w * .3), cy - S(206 + h * .85), x + S(w), cy - S(206 + h * .6), x + S(w), cy - S(206)); p.closePath(); }), '#f0c25a', { glow: .3, lead: 4 });
+    glass(c, P(p => ell(p, x, cy - S(206 + h * .42), S(w * .3), S(w * .3))), '#b81f2c', { glow: .35, lead: 2 }); }
+  for (let k = -4; k <= 4; k++) glass(c, P(p => ell(p, cx + S(k * 48), cy - S(187), S(9), S(9))), k % 2 ? '#b81f2c' : '#f6efdc', { glow: .3, lead: 2 });
+  // eyes: large round, red-gold rims, a deep iris ring, and a calm upper lid
+  for (const d of [-1, 1]) { const ex = cx + d * S(98), ey = cy - S(30);
+    glass(c, P(p => ell(p, ex, ey, S(84), S(78))), '#b81f2c', { glow: .3, lead: 5 });
+    glass(c, P(p => ell(p, ex, ey, S(70), S(65))), '#e8b43c', { glow: .25, lead: 3 });
+    glass(c, P(p => ell(p, ex, ey, S(60), S(56))), '#f4efe2', { glow: .35 * lit, lead: 3 });
+    glass(c, P(p => ell(p, ex, ey, S(44), S(44))), '#1e3350', { glow: .15, lead: 3 });
+    glass(c, P(p => ell(p, ex, ey, S(30), S(30))), '#07060a', { tex: .05, lead: 2 });
+    c.save(); c.strokeStyle = `rgba(255,248,230,${.45 + .3 * lit})`; c.lineWidth = S(5); c.lineCap = 'round'; c.beginPath(); c.arc(ex, ey, S(37), Math.PI * 1.1, Math.PI * 1.38); c.stroke(); c.restore();
+    c.save(); c.beginPath(); ell(c, ex, ey, S(84), S(78)); c.clip(); c.fillStyle = face; c.fillRect(ex - S(90), ey - S(90), S(180), S(90 - 52)); c.strokeStyle = '#e0a830'; c.lineWidth = S(5); c.beginPath(); c.moveTo(ex - S(86), ey - S(52)); c.lineTo(ex + S(86), ey - S(52)); c.stroke(); c.restore(); }
+  glass(c, P(p => { p.moveTo(cx - S(12), cy - S(150)); p.lineTo(cx + S(12), cy - S(150)); p.lineTo(cx + S(9), cy + S(36)); p.quadraticCurveTo(cx, cy + S(48), cx - S(9), cy + S(36)); p.closePath(); }), '#f2ead8', { glow: .3, lead: 3 });
+  glass(c, P(p => { p.moveTo(cx - S(3), cy - S(130)); p.lineTo(cx + S(3), cy - S(130)); p.lineTo(cx + S(2), cy + S(8)); p.lineTo(cx - S(2), cy + S(8)); p.closePath(); }), '#b81f2c', { lead: 1 });
+  glass(c, P(p => { p.moveTo(cx - S(62), cy + S(150)); p.bezierCurveTo(cx - S(30), cy + S(160), cx + S(30), cy + S(160), cx + S(62), cy + S(150)); p.bezierCurveTo(cx + S(40), cy + S(172), cx + S(20), cy + S(176), cx, cy + S(176)); p.bezierCurveTo(cx - S(20), cy + S(176), cx - S(40), cy + S(172), cx - S(62), cy + S(150)); p.closePath(); }), '#a8262b', { glow: .25, lead: 3 });
+  // the garland over the chest: gold beads and flowers
+  for (let k = 0; k <= 16; k++) { const u = k / 16, x = cx + S(-200 + 400 * u), y = cy + S(262 + 70 * Math.sin(u * Math.PI)); glass(c, P(p => ell(p, x, y, S(k % 2 ? 13 : 17), S(k % 2 ? 13 : 17))), k % 2 ? '#e8b43c' : '#b81f2c', { glow: .3, lead: 3 }); }
+}
+export function jagannath(c, cx, cy, s, lit) {
+  if (PROP) return jagannath2(c, cx, cy, s, lit);   // Mahaprabhu in glass: dark face, great round eyes, tilak, red smile, gold crown
   const S = v => v * s;
   glass(c, P(p => { p.moveTo(cx - S(190), cy - S(170)); p.lineTo(cx + S(190), cy - S(170)); p.quadraticCurveTo(cx + S(214), cy + S(60), cx + S(170), cy + S(250)); p.quadraticCurveTo(cx, cy + S(300), cx - S(170), cy + S(250)); p.quadraticCurveTo(cx - S(214), cy + S(60), cx - S(190), cy - S(170)); p.closePath(); }), '#1b1826', { tex: .18 });
   for (let k = 0; k < 7; k++) { const x = cx + S((k - 3) * 58); glass(c, P(p => { p.moveTo(x - S(26), cy - S(176)); p.quadraticCurveTo(x - S(26), cy - S(250), x, cy - S(290) - (k % 2 ? 0 : S(26))); p.quadraticCurveTo(x + S(26), cy - S(250), x + S(26), cy - S(176)); p.closePath(); }), k % 2 ? '#c8352a' : '#e8b43c', { glow: .2 }); }
@@ -246,7 +322,7 @@ export function sceneB(c, t) {
   // camera: out of Mahaprabhu's left pupil, then a slow drift down to the frieze
   const walk = seg(t, 16.8, 21.4), bx = lerp(820, 330, walk) + 120, by = 1004;
   let fx, fy, sx, sy, z;
-  if (t < 18.4) { const u = eio(seg(t, 16.3, 18.4)); z = Math.exp(lerp(Math.log(25), 0, u)); fx = 449.8; fy = 572.4; sx = lerp(442, 449.8, u); sy = lerp(570, 572.4, u); }
+  if (t < 18.4) { const zm = 11 * zAt(Math.min(t, 16.55)) / 27.6, u = eio(seg(t, 16.55, 18.4)); z = Math.exp(lerp(Math.log(zm), 0, u)); fx = 449.8; fy = 572.4; sx = lerp(442, 449.8, u); sy = lerp(570, 572.4, u); }
   else if (t < 20.2) { z = 1; fx = sx = 540; fy = sy = 760; }
   else { const u = eio(seg(t, 20.2, 21.15)); z = Math.exp(lerp(0, Math.log(4.1), u)); fx = lerp(540, bx, u); fy = lerp(760, by, u); sx = 540; sy = lerp(760, 560, u); }
   c.save(); c.translate(sx, sy); c.scale(z, z); c.translate(-fx, -fy);
@@ -266,7 +342,7 @@ export function sceneB(c, t) {
 export function lb(c, path, col, o = {}) {   // a dark cut sheet in front of the lit paper: soft cast shadow behind, warm rim on its edge
   c.save(); c.shadowColor = 'rgba(30,8,2,.55)'; c.shadowBlur = 14 * (o.d ?? 1); c.shadowOffsetY = 4; c.fillStyle = col; c.fill(path, 'evenodd'); c.restore();
   texture(c, path, FIBP, .2);
-  if (o.glowCol) { texture(c, path, BLOTP, .35, 'overlay'); c.save(); c.clip(path, 'evenodd'); c.globalCompositeOperation = 'lighter'; c.globalAlpha = o.glow ?? .25; c.fillStyle = o.glowCol; c.fill(path); c.restore(); }
+  if (o.glowCol) { texture(c, path, BLOTP, .35, 'overlay'); c.save(); c.clip(path, 'evenodd'); c.globalCompositeOperation = 'lighter'; c.globalAlpha *= o.glow ?? .25; c.fillStyle = o.glowCol; c.fill(path); c.restore(); }
   c.save(); c.clip(path, 'evenodd'); c.lineWidth = o.rim ?? 3; c.strokeStyle = o.rimCol || 'rgba(255,170,90,.35)'; c.stroke(path); c.restore();
 }
 export function litPaper(c, x, y, r, warm = 1) {
