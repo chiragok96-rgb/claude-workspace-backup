@@ -180,6 +180,7 @@ _a = B.cyl(0.042, 0.62, (0, 0, -0.31), m=M_SHADOW); SH.append(_a); _a.parent = A
 for o in SH:
     if o.parent is None: o.parent = WOMAN
     o.visible_camera = False; o.visible_diffuse = False; o.visible_glossy = False; o.visible_transmission = False
+    o.hide_render = True           # v2: the woman's shadow is drawn in 2D (compositor), not by this primitive caster
 # the court paper (A4), flat plane with the notice texture
 bmp = bmesh.new(); bmp.loops.layers.uv.new(); bmesh.ops.create_grid(bmp, x_segments=1, y_segments=1, size=0.5, calc_uvs=True)
 bmesh.ops.scale(bmp, vec=(0.21, 0.297, 1), verts=bmp.verts)
@@ -323,7 +324,7 @@ def state(t):
         o.rotation_euler = (0.010 * math.sin(0.7 * t + y * 0.2), 0.014 * math.sin(0.9 * t + x * 0.3), rz)
     # red split-line: draws 2.0-3.4 (hook), retracts 6.7-6.95, draws again 20.3-21.5 along the drive
     if t < 6.95: kr = ss(2.0, 3.4, t) * (1 - ss(6.7, 6.95, t))
-    else: kr = ss(20.3, 21.5, t) * (7.23 / RLEN) + ss(21.5, 22.4, t) * (1 - 7.23 / RLEN)
+    else: kr = 0.0                 # v2: the second split-line is drawn in 2D by the compositor
     Lr = kr * RLEN
     for o, L in RSEG:
         v = cl(Lr, 0, L); Lr -= L; o.scale = (1, 1, max(v, 1e-3)); o.hide_render = v < 0.003
