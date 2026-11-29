@@ -59,8 +59,8 @@ def base(f):
     return load(PAP, f)
 def frame(f):
     fr = base(f).copy(); captions(fr, f / FPS)
-    if f >= NF - 9:                                          # loop: the last frames dissolve into frame 0
-        f0 = base(0).copy(); captions(f0, 0.0); k = ss(NF - 9.5, NF - 1, f); fr = fr * (1 - k) + f0 * k
+    if f >= NF - 16:                                          # loop: the last frames dissolve into frame 0
+        f0 = base(0).copy(); captions(f0, 0.0); k = ss(NF - 16.5, NF - 1, f); fr = fr * (1 - k) + f0 * k
     return fr
 def one(args):
     outd, f = args; o = os.path.join(outd, "f_%05d.jpg" % f)

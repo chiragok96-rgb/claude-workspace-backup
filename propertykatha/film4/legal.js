@@ -16,7 +16,7 @@ const img=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i
 let R,scene,cam,gl,spot,hemi;const st={};
 // ---------------------------------------------------------------- camera: stations along the desk (-z is up the frame)
 const KEYS=[ // t, target [x,z], height, fov
- [21.9,[-0.12,0.2],4.45,40],[22.75,[-0.12,0.2],4.4,40],[24.1,[0,0.2],12.6,40],[31.4,[0.1,0.35],12.0,40],
+ [21.9,[-0.12,-0.45],6.35,40],[22.75,[-0.12,-0.45],6.3,40],[24.1,[0,0.2],12.6,40],[31.4,[0.1,0.35],12.0,40],
  [33.0,[0,-9.0],10.6,40],[38.8,[0.05,-9.1],10.0,40],
  [40.4,[0,-18.0],9.6,40],[42.4,[0,-18.0],9.0,40],[45.9,[0,-18.25],6.8,40],
  [47.1,[0,-27.0],8.8,40],[49.9,[0.05,-27.1],8.2,40],
@@ -194,14 +194,14 @@ function update(t){
     for(const [m,x,z,r,y,z0] of F){if(m===st.mRel){place(m,x*fan,lerp(-35,z,fan),.006+(y-.006)*fan,r*fan)}else{const k=sm(53.8,55.6,t);place(m,x*k,lerp(-35-9,z,k),y+.2*(1-k),r*k+(1-k)*.3)}}}
   // S5 (z=-35): Release deed slides in (50.1); stamp slams 52.05, lifts 52.5
   const ra=slide(t,50.05,.9);if(t<53.8)place(st.mRel,0,-35-ra*4.5,.006+ra*.3,ra*.2);st.mRel.visible=t>49.5;
-  let sy=t<51.55?2.6:t<52.05?lerp(2.6,0,clamp((t-51.55)/.5)**3):t<52.45?0:lerp(0,3.2,sm(52.45,53.1,t));
-  st.stamp.visible=t>51.0&&t<53.4;st.stamp.position.set(.62*2.1-1.05,sy+.012,-35+.24*2.97);st.stamp.rotation.set(0,.18,0);
+  let sy=t<51.55?1.6:t<52.05?lerp(1.6,0,clamp((t-51.55)/.5)**3):t<52.45?0:lerp(0,1.6,sm(52.45,52.85,t));const sx=4.2*(1-sm(50.95,51.55,t))+4.2*sm(52.8,53.3,t);
+  st.stamp.visible=t>50.95&&t<53.35;st.stamp.position.set(.62*2.1-1.05+sx,sy+.012,-35+.24*2.97);st.stamp.rotation.set(0,.18,0);
   const imp=ss(52.05,52.12,t);redraw(st.rel,'r'+Math.round(imp*6),(g,w,h)=>releaseTex(g,w,h,imp));
   return c}
 
 // ---------------------------------------------------------------- 2D post: warm vignette, slam flash
 function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,5,2,.55)');O.fillStyle=g;O.fillRect(0,0,W,H);
-  const fl=t>52.05?Math.exp(-(t-52.05)*7)*.22:0;if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
+  const fl=t>52.05?Math.exp(-(t-52.05)*6)*.12*Math.min(1,(t-52.05)/.03):0;if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
 window.render=async function(t){t=clamp(t,21.9,DUR);update(t);R.render(scene,cam);O.clearRect(0,0,W,H);O.drawImage(gl,0,0);post(t);return true};
 window.DUR=DUR;
 init().then(()=>{window.render(parseFloat(P.get('t')||'22'))}).catch(e=>{console.error(e);window.ERR=String(e&&e.stack||e)});
