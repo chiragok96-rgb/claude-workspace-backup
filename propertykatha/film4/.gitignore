@@ -1,0 +1,7 @@
+frames/
+cycles/
+cycles_check/
+final/
+audio/*.wav
+node_modules
+*.mp4
