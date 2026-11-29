@@ -353,6 +353,16 @@ import time
 T0 = time.time(); os.makedirs(OUT, exist_ok=True)
 FS = frames(SPEC)
 keyframe_all(FS)
+if os.environ.get("CAMDUMP"):                     # export world->pixel matrices only (for 2D overlays), no render
+    import numpy as np
+    dg = bpy.context.evaluated_depsgraph_get(); MS = {}
+    for f in FS:
+        SCN.frame_set(f); state(f / FPS); bpy.context.view_layer.update()
+        P = CAM.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=1080, y=1920)
+        MS[f] = np.array(P @ CAM.matrix_world.inverted())
+        SUNV = B.sky_sun_vector(*[sun_at(f / FPS)[0] % 360, sun_at(f / FPS)[1]])
+    np.savez(os.environ["CAMDUMP"], f=np.array(list(MS)), m=np.stack(list(MS.values())))
+    print("CAMDUMP", len(MS)); sys.exit(0)
 for f in FS:
     t = f / FPS
     path = os.path.join(OUT, "f_%05d.png" % f)
