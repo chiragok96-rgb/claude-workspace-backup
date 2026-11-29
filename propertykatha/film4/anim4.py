@@ -155,8 +155,9 @@ DECK = B.box((11.9, 7.9, 0.03), (0, hy, ZT - 0.015), m=M_PLY)
 SLAB = boxb((11.9, 7.9, 0.25), (-5.95, hy, ZT), M_WET, "slab")
 sme = SLAB.data; sme.transform(Matrix.Translation((5.95, 0, 0)))            # origin on the -x edge
 # the red split-line: gate -> plinth -> up the front wall -> across the slab -> down the back -> rear peg
-RP = [(0.0, 40.45, 0.075), (0.0, 47.68, 0.075), (0.0, 47.68, 0.53), (0.0, 47.86, 0.53), (0.0, 47.86, 3.6),
+RP_OLD = [(0.0, 40.45, 0.075), (0.0, 47.68, 0.075), (0.0, 47.68, 0.53), (0.0, 47.86, 0.53), (0.0, 47.86, 3.6),
       (0.0, 47.52, 3.6), (0.0, 47.52, 3.875), (0.0, 55.48, 3.875), (0.0, 55.48, 0.53), (0.0, 57.8, 0.075)]
+RP = [(0.0, 40.45, 0.075), (0.0, 57.8, 0.075)]                                 # v3: straight down the middle of the bare plot
 RSEG = []
 for a, b in zip(RP[:-1], RP[1:]):
     a, b = Vector(a), Vector(b); L = (b - a).length
@@ -188,7 +189,7 @@ PAPER = B._fin(bmp, "paper", (0, 0, 0), (0, 0, 0), m_image("court", os.path.join
 
 # ---------------------------------------------------------------- build progress
 def build_b(t):
-    if t < 6.7: return 5.0
+    if t < 6.7: return 5.0 * sm5(3.65, 4.75, t)       # v3: bare land first, the house shoots up on 'ଫସିଗଲେ'
     if t < 7.6: return 5.0 * (1 - sm5(6.7, 7.55, t))
     if t < 11.25: return 0.0
     if t < 14.45: return 4.0 * ss(11.25, 14.35, t)
@@ -205,8 +206,8 @@ def apply_build(b):
     ks = cl(b - 4.0); SLAB.scale = (max(ks, 1e-3), 1, 1); SLAB.hide_render = ks < 0.002
 
 # ---------------------------------------------------------------- camera
-K = [(0.0, (13.0, 67.0, 13.5), (0.0, 50.5, 2.0), 30),
-     (3.5, (9.0, 62.5, 9.5), (0.0, 51.0, 2.4), 30),
+K = [(0.0, (0.0, 76.0, 17.0), (0.0, 47.5, 0.0), 30),
+     (3.5, (0.0, 69.0, 11.0), (0.0, 49.0, 1.6), 30),
      (6.5, (-1.45, 52.0, 4.3), (-12.0, 41.0, 3.6), 24),
      (7.7, (11.0, 65.0, 17.5), (0.0, 49.0, 0.3), 28),
      (11.2, (8.5, 62.5, 14.5), (0.0, 49.5, 0.6), 28),
@@ -296,9 +297,9 @@ def set_sun(rot, el):
     SUN.rotation_euler = (math.radians(90 - el), 0, math.radians(188 - rot))
     if BOUNCE: BOUNCE.rotation_euler = (math.radians(118), 0, math.radians(188 - rot))
 def sun_at(t):
-    if t < 6.7: return 233.0 + 0.4 * t, 7.0, 0.0
+    if t < 6.7: return 233.0 + 0.4 * t, 11.0, 0.0
     if t < 7.6:
-        ph = sm5(6.7, 7.6, t); return 233.0 - 495.0 * ph, lerp(7, 18, ph) + 26 * math.sin(ph * math.pi * 2) ** 2, 3.0 * ph
+        ph = sm5(6.7, 7.6, t); return 233.0 - 495.0 * ph, lerp(11, 18, ph) + 26 * math.sin(ph * math.pi * 2) ** 2, 3.0 * ph
     if t < 11.25: return 98.0 + 1.5 * (t - 7.6), 18.0 + 0.4 * (t - 7.6), 3.0
     if t < 14.4:
         ph = ss(11.25, 14.35, t); return 103.5 + (556.0 - 103.5) * ph, lerp(19.5, 32.0, ph) + 24 * math.sin(ph * math.pi * 2) ** 2, 3.0 + 4.0 * ph
@@ -328,10 +329,10 @@ def state(t):
     Lr = kr * RLEN
     for o, L in RSEG:
         v = cl(Lr, 0, L); Lr -= L; o.scale = (1, 1, max(v, 1e-3)); o.hide_render = v < 0.003
-    ge = 0.0 if t < 9.3 else ss(9.45, 10.0, t) * (1 - ss(11.0, 11.9, t))
+    ge = (1 - ss(3.4, 3.9, t)) if t < 6.0 else (0.0 if t < 9.3 else ss(9.45, 10.0, t) * (1 - ss(11.0, 11.9, t)))
     GOLD_ES.default_value = 9.0 * ge
     for o in EDGE: o.hide_render = ge < 0.002
-    GLOW_K.default_value = 0.0 if t < 9.3 else 0.22 * ss(9.5, 10.4, t) * (1 - ss(11.0, 11.9, t))
+    GLOW_K.default_value = 0.12 * ss(0.3, 0.9, t) * (1 - ss(1.9, 2.4, t)) if t < 6.0 else 0.0 if t < 9.3 else 0.22 * ss(9.5, 10.4, t) * (1 - ss(11.0, 11.9, t))
     GLOW.hide_render = GLOW_K.default_value < 0.002
     PAPER.hide_render = t < 18.4
 
