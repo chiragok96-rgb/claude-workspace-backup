@@ -234,7 +234,7 @@ export function frieze(c, t) {   // Niali to Srimandir along the Prachi: dawn ba
   glass(c, P(p => { p.moveTo(846, y1 - 352); p.lineTo(846, y1 - 384); p.lineTo(872, y1 - 376); p.lineTo(846, y1 - 368); p.closePath(); }), '#e8b43c', { lead: 2, glow: .2 + .6 * nl });
   for (const px of [190, 260]) glass(c, P(p => { p.moveTo(px, y1 - 120); p.quadraticCurveTo(px + 6, y1 - 200, px + 12, y1 - 260); p.lineTo(px + 20, y1 - 260); p.quadraticCurveTo(px + 12, y1 - 200, px + 8, y1 - 120); p.closePath(); for (let k = 0; k < 5; k++) { const a = -2.6 + k * .55; p.moveTo(px + 16, y1 - 262); p.quadraticCurveTo(px + 16 + Math.cos(a) * 40, y1 - 262 + Math.sin(a) * 40 - 10, px + 16 + Math.cos(a) * 70, y1 - 262 + Math.sin(a) * 70 + 14); p.lineTo(px + 16, y1 - 256); p.closePath(); } }), '#2f4a2a', { lead: 3 });
   const walk = seg(t, 16.8, 21.4);
-  for (let i = 0; i < 3; i++) { const x = lerp(820, 330, walk) - i * 150 + 120; if (x < 180 || x > 760) continue; bearer(c, x, y1 - 124, .95, t * 5.2 + i * 1.7, 1 - ss(seg(t, 20.7, 21.0))); }
+  for (let i = 0; i < 3; i++) { const x = lerp(820, 330, walk) - i * 150 + 120; if (x < 180 || x > 760) continue; bearer(c, x, y1 - 124, .95, t * 5.2 + i * 1.7, 1 - ss(seg(t, 20.2, 20.6))); }
 }
 export function sceneB(c, t) {
   pat();
@@ -247,8 +247,8 @@ export function sceneB(c, t) {
   const walk = seg(t, 16.8, 21.4), bx = lerp(820, 330, walk) + 120, by = 1004;
   let fx, fy, sx, sy, z;
   if (t < 18.4) { const u = eio(seg(t, 16.3, 18.4)); z = Math.exp(lerp(Math.log(25), 0, u)); fx = 449.8; fy = 572.4; sx = lerp(442, 449.8, u); sy = lerp(570, 572.4, u); }
-  else if (t < 20.6) { z = 1; fx = sx = 540; fy = sy = 760; }
-  else { const u = eio(seg(t, 20.6, 21.3)); z = Math.exp(lerp(0, Math.log(4.1), u)); fx = lerp(540, bx, u); fy = lerp(760, by, u); sx = 540; sy = lerp(760, 560, u); }
+  else if (t < 20.2) { z = 1; fx = sx = 540; fy = sy = 760; }
+  else { const u = eio(seg(t, 20.2, 21.15)); z = Math.exp(lerp(0, Math.log(4.1), u)); fx = lerp(540, bx, u); fy = lerp(760, by, u); sx = 540; sy = lerp(760, 560, u); }
   c.save(); c.translate(sx, sy); c.scale(z, z); c.translate(-fx, -fy);
   const win = P(WIN);
   c.save(); c.clip(win); c.fillStyle = '#1a1420'; c.fillRect(0, 0, W, H); halo(c);
