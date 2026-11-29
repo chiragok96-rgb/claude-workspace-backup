@@ -65,3 +65,9 @@ e.g. #18 Klimt gold leaf), claude-drawing (83 painterly styles), OpenVideoHarnes
   patta cards, stamp-paper deed, registered deed with embossed seal), `film.js` loupe, pins, readouts, smoke words, monotone camera keys.
 
 - **Blender render farm** (`scripts/tools/render_chunk.sh` + `merge_chunk.sh`): helpers (Haiku sessions "Render helper N", reuse them) render a contiguous block of `render-jobs/<film>/scene.blend` with that film's `render.py`, pack losslessly (libx264rgb -qp 0, bit-exact) in 60-frame segments, push to `render-<film>-pN`; the orchestrator merges + verifies a check frame. Blender (bpy 5.0.1, Py 3.11) comes from the claude-workspace-backup environment setup script into /home/user/bpyenv. Use 10–12 helpers by default.
+
+## Prathamashtami additions (`projects/prathamashtami`)
+`sc_fig2.js`: `boyStanding`, `manWalking` (profile man, bowed head, bhara `pole()` + `basket()` with items sari/books/wish/fruit and a `lamp` variant), `aaiStanding`, `manHead`;
+`sc_fig.js` girl has an open eye (`open:[lx,ly]`). `sc_court.js`: dawn courtyard (lattice window, sun patch, jhoti, `night` mode), `dressFolded`, `thali`, `bharaRest`, `castShadow` (dir/skew/sq).
+`sc_puri.js`: Srimandir at sunrise (vimana, pidha, Singhadwara, bhara procession). `sc_bund.js`: paddy bund golden-hour→dusk, banyan occluder, lit hut. `sc_end.js`: macro strip (palm, arm, pole with gilded words),
+`nightCourt`, `floorTop`. `sc_tilt.js`: pitchView/tiltAt (wall→floor).
