@@ -52,3 +52,11 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 - **flag_small z fix**: change `z_pole + 6.75` → `z_pole + 8.1` in both `build.py` files; rebuild blend; re-render frame 403
 - **claude-mem telemetry**: run `npx claude-mem telemetry disable` (privacy rule)
 - **context-mode MCP**: not yet wired into `.claude/settings.json`; add if owner wants it persistent
+
+
+## Prathamashtami v4 "the bhara" (2026-11-29)
+- Source: `projects/prathamashtami2` (`index.html?p=4` → `film4.js`; scenes in `sc_v3.js` paper-cut + glass, `sc_house.js` watercolour house, `sc_rest.js` notebook / night city / doorway / golden hour; plates in `plates4/` painted by `paint_house.py`, `paint_day.py`; score `mix4.py`).
+- Handoff chain (object carries each): pole → child's eye → Mahaprabhu's eye → bearer's pole → pole on pegs → ridge beam → sari → notebook cover → torn page → paper plane → home's window → doorway → brass weight → sun → shared pole.
+- Media (7): paper-cut, stained glass, watercolour, notebook paper-cut, night-city paper-cut, doorway paper-cut, golden-hour layered cut.
+- Render: `node $LIB/core/render/video.mjs <dir> --fps 30 --size 1080x1920 --workers 3 --q "p=4"` (~35 min); mux with `mux.sh v4_raw.mp4 mix4.wav out.mp4 30 0`.
+- Open: 50–70 s calmer than the first half (gate: yellow, blue-violet night 16%); owner has not yet reviewed v4.

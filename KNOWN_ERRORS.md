@@ -54,3 +54,10 @@ _Read before rendering, before any error handling, or when something fails._
 | Symptom | Cause | Verified fix |
 |---|---|---|
 | `/tmp/claude-0/asr/` missing | `/tmp` wiped on container restart | Re-run `bash scripts/bootstrap.sh --asr` |
+
+
+## Canvas alpha and layered scenes (2026-11-29)
+- `c.globalAlpha = 1` inside a scene function silently defeats a parent `layer(alpha)` crossfade → a pop at the start of the fade. Always wrap in save/restore and use `*=`.
+- A panel that appears the instant a transition starts (e.g. the notebook's left page when the cover begins to open) is a pop; reveal it only when the moving object has uncovered it.
+- Still renders at `--size` smaller than the page canvas CROP the page; render full size and downscale for review.
+- Eye/blink at 50× zoom needs ≥0.2 s smoothing or popscan flags it.
