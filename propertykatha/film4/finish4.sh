@@ -4,7 +4,7 @@ set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"; OUT="$D/../deliverables"; mkdir -p final
 miss=$(python3 -c "
 import os
-print(sum(not os.path.exists('cycles/f_%05d.png'%f) for f in range(0,684))+sum(not os.path.exists('frames/f_%05d.png'%f) for f in range(660,1917)))")
+print(sum(not os.path.exists('cycles/f_%05d.png'%f) for f in range(0,696))+sum(not os.path.exists('frames/f_%05d.png'%f) for f in range(708,1917)))")
 echo "missing frames: $miss"; [ "$miss" = "0" ] || exit 1
 python3 cap4.py final 0-1916
 python3 - <<'PY'
@@ -24,5 +24,5 @@ for k in full:PropertyKatha_LegalHeirs nomusic:PropertyKatha_LegalHeirs_NoMusic 
   a=${k%%:*}; n=${k##*:}
   ffmpeg -loglevel error -y -i "$V" -i "audio/mix_$a.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart "$OUT/$n.mp4"
 done
-cp final/f_00012.jpg "$OUT/PropertyKatha_LegalHeirs_cover.jpg"
+cp final/f_00039.jpg "$OUT/PropertyKatha_LegalHeirs_cover.jpg"
 ls -la "$OUT"/*LegalHeirs*

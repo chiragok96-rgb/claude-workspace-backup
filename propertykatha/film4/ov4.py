@@ -77,7 +77,7 @@ def box_edges(x0, x1, y0, y1, z0, z1):
 
 # ---------------------------------------------------------------- the woman's shadow (sari silhouette, ground-projected)
 def sun_vec(s):
-    rot = 196.0 + 0.3 * (s - 14.4); el = 24.0; a, e = math.radians(rot - 8), math.radians(el)
+    rot = 196.0 + 0.3 * (s - 14.4); el = 40.0; a, e = math.radians(rot - 8), math.radians(el)
     return np.array([math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)])
 def woman(s):
     k = sm(16.95, 17.95, s); x = -3.6 + (0.35 + 3.6) * k; bob = 0.012 * math.sin(k * math.pi * 7) * (1 - k)
@@ -88,20 +88,23 @@ def shadow(fr, M, s, a):
     if a <= 0.01: return
     x, bob, th = woman(s); L = sun_vec(s); sw = 0.03 * math.sin(s * 2.3)
     def g(u, h):                     # body-plane point -> ground shadow point (z = 0.06)
-        P = np.array([x + u, 39.55, h + bob]); return P - (P[2] - 0.06) / L[2] * L
-    polys = [BODY, [(-0.12, 1.42), (-0.24, 1.37), (-0.31, 1.0), (-0.37 + sw, 0.58), (-0.25 + sw, 0.56), (-0.19, 0.98)]]   # body, pallu
+        P = np.array([x + u, 40.45, h + bob]); return P - (P[2] - 0.06) / L[2] * L
+    drape = [(-0.215, 1.36), (-0.15, 1.52), (-0.115, 1.64), (-0.06, 1.715), (0.0, 1.73), (0.06, 1.715), (0.115, 1.64), (0.13, 1.52),
+             (0.21, 1.37), (0.0, 1.30)]                                                     # pallu over the head (ghoomta)
+    pallu = [(-0.215, 1.36), (-0.30, 1.12), (-0.37 + sw, 0.80), (-0.42 + 1.4 * sw, 0.50), (-0.29 + sw, 0.47), (-0.24, 0.80), (-0.19, 1.10)]
+    polys = [BODY, drape, pallu]
     hx, hh = 0.21 + 0.62 * math.sin(th), 1.40 - 0.62 * math.cos(th)
     ang = math.atan2(hh - 1.37, hx - 0.2); nx, nz = -math.sin(ang) * 0.042, math.cos(ang) * 0.042
     polys.append([(0.2 + nx, 1.37 + nz), (hx + nx, hh + nz), (hx - nx, hh - nz), (0.2 - nx, 1.37 - nz)])                     # raised arm
     if s < 19.55: polys.append([(hx - .055, hh + .0), (hx + .155, hh), (hx + .155, hh + .3), (hx - .055, hh + .3)])         # the court paper
     circ = lambda cu, ch, r, n=20: [(cu + r * math.cos(q), ch + r * 1.12 * math.sin(q)) for q in np.linspace(0, 2 * math.pi, n, endpoint=False)]
-    polys += [circ(0, 1.585, 0.095), circ(0.085, 1.61, 0.058), circ(hx, hh, 0.05, 12)]                                     # head, hair knot, bangles
+    polys += [circ(0, 1.585, 0.10), circ(hx, hh, 0.05, 12)]                                                                # head, bangles
     S2 = 2; Lm = Image.new("L", (W * S2 // 2, H * S2 // 2), 0); d = ImageDraw.Draw(Lm)
     for poly in polys:
         pts, w = proj(M, [g(u, h) for u, h in poly])
         if (w > 0).all(): d.polygon([tuple(p * S2 / 2) for p in pts], fill=255)
     m = np.asarray(Lm.filter(ImageFilter.GaussianBlur(3.5))).astype(np.float32) / 255
-    fr[...] = fr * (1 - 0.52 * a * m[..., None]) + np.array([40, 22, 12.]) * (0.10 * a * m[..., None])
+    fr[...] = fr * (1 - 0.62 * a * m[..., None]) + np.array([40, 22, 12.]) * (0.10 * a * m[..., None])
 
 # ---------------------------------------------------------------- the plan (new film time t, old render time s)
 BHAI, BUYER, SIS, BAPA = ("ଭାଇ", "BROTHER"), ("କ୍ରେତା", "BUYER"), ("ଭଉଣୀ", "SISTER"), ("ବାପା", "FATHER")
@@ -159,7 +162,7 @@ def ov(fr, t, s, raw=None):
         E = box_edges(-5.9, 5.9, 47.6, 55.4, 0.0, 3.85) + box_edges(-2.9, 5.3, 48.2, 54.8, 3.85, 6.8) + box_edges(-3.3, 5.7, 47.8, 55.2, 6.8, 7.05)
         glow_lines(fr, M, E, GOLDC, a * .75, 3, 9, prog=sm(14.4, 15.2, t))
     # 18.2-22.4 the woman: her sari silhouette shadow (she is just out of frame, at the gate)
-    a = (1 - ss(21.95, 22.4, t)) if t > 17.7 else 0
+    a = (1 - ss(21.8, 22.1, t)) if t > 17.7 else 0
     if a > 0: shadow(fr, M, s, a)
     # 22.0-23.6 "ଏଇଟା ମୋ ବାପାଙ୍କ ଜମି": a red line splits the land; the father's token on her side
     a = ss(22.0, 22.1, t) * (1 - ss(23.35, 23.65, t))
