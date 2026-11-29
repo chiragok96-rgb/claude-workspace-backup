@@ -155,7 +155,7 @@ function sceneA(c, t) {
   // camera keys: [t, worldX, worldY, zoom] — world point shown at screen (540, 850)
   const ex = 770, ey = 800;
   const [wx, wy, z] = KEYS(t, [[0, 540, 850, 1], [4.4, 540, 830, 1.06], [5.4, 360, 880, 1.3], [7.7, 360, 880, 1.3], [8.6, 540, 880, 1], [10.0, 540, 900, 1], [11.0, 330, 1000, 1.45], [13.4, 330, 1000, 1.5],
-    [14.4, 830, 1000, 1.45], [15.2, ex, ey, 2.4], [15.75, ex - 6, ey - 3, 2.5], [16.55, ex - 6, ey - 3, 30]]);
+    [14.4, 830, 1000, 1.45], [15.2, ex, ey, 2.4], [15.75, ex - 6, ey - 3, 2.5], [16.55, ex - 6, ey - 3, 60]]);
   const [sx, sy] = t > 15.3 ? [lerp(540, 442, eio(seg(t, 15.75, 16.55))), lerp(850, 570, eio(seg(t, 15.75, 16.55)))] : [540, 850];
   c.save(); cam(c, wx, wy, z, sx, sy);
   c.fillStyle = '#e7d5ae'; c.fillRect(-300, -300, W + 600, H + 600);
@@ -209,20 +209,21 @@ function jagannath(c, cx, cy, s, lit) {   // Mahaprabhu in glass: dark face, gre
     c.save(); c.fillStyle = `rgba(255,250,236,${.55 + .4 * lit})`; c.beginPath(); c.arc(ex - S(9), ey - S(10), S(6), 0, 7); c.fill(); c.restore(); }
   glass(c, P(p => { p.moveTo(cx - S(16), cy - S(160)); p.lineTo(cx + S(16), cy - S(160)); p.lineTo(cx + S(10), cy + S(40)); p.quadraticCurveTo(cx, cy + S(52), cx - S(10), cy + S(40)); p.closePath(); }), '#f2ead8', { glow: .3 });
   glass(c, P(p => { p.moveTo(cx - S(5), cy - S(140)); p.lineTo(cx + S(5), cy - S(140)); p.lineTo(cx + S(4), cy + S(10)); p.lineTo(cx - S(4), cy + S(10)); p.closePath(); }), '#c8352a', { lead: 3 });
-  glass(c, P(p => { p.moveTo(cx - S(110), cy + S(140)); p.quadraticCurveTo(cx, cy + S(210), cx + S(110), cy + S(140)); p.quadraticCurveTo(cx, cy + S(180), cx - S(110), cy + S(140)); p.closePath(); }), '#c8352a', { glow: .3 });
+  glass(c, P(p => { p.moveTo(cx - S(124), cy + S(128)); p.bezierCurveTo(cx - S(70), cy + S(150), cx + S(70), cy + S(150), cx + S(124), cy + S(128)); p.bezierCurveTo(cx + S(104), cy + S(206), cx + S(40), cy + S(236), cx, cy + S(236)); p.bezierCurveTo(cx - S(40), cy + S(236), cx - S(104), cy + S(206), cx - S(124), cy + S(128)); p.closePath(); }), '#c8352a', { glow: .3 });
 }
-function bearer(c, x, y, s, ph) {   // a bearer in dark glass: pole on the shoulder, two gold baskets swinging
+function bearer(c, x, y, s, ph, ba = 1) {   // a bearer in dark glass: pole on the shoulder, two gold baskets swinging
   const S = v => v * s, sw = Math.sin(ph) * .06, st = Math.sin(ph);
   const body = P(p => { ell(p, x, y - S(150), S(15), S(17)); p.moveTo(x - S(14), y - S(130)); p.lineTo(x + S(14), y - S(130)); p.lineTo(x + S(18), y - S(60)); p.lineTo(x - S(18), y - S(60)); p.closePath();
     p.moveTo(x - S(20), y - S(62)); p.lineTo(x + S(20), y - S(62)); p.lineTo(x + S(26), y - S(30)); p.lineTo(x - S(26), y - S(30)); p.closePath();
     for (const d of [-1, 1]) { const f = d * st * S(14); p.moveTo(x - S(8) + d * S(6), y - S(32)); p.lineTo(x + S(2) + d * S(6), y - S(32)); p.lineTo(x + f + S(4), y); p.lineTo(x + f - S(6), y); p.closePath(); } });
-  glass(c, body, '#2a1a28', { lead: 4 });
+  if (ba > 0) { c.save(); c.globalAlpha *= ba; glass(c, body, '#2a1a28', { lead: 4 }); c.restore(); }
   c.save(); c.translate(x, y - S(128)); c.rotate(sw * .3); glass(c, P(p => p.rect(-S(95), -S(5), S(190), S(9))), '#d9a648', { lead: 3 });
   for (const d of [-1, 1]) { c.save(); c.translate(d * S(86), 0); c.rotate(-sw); c.strokeStyle = '#17110c'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(-S(16), S(42)); c.moveTo(0, 0); c.lineTo(S(16), S(42)); c.stroke();
     glass(c, P(p => { p.moveTo(-S(24), S(42)); p.lineTo(S(24), S(42)); p.quadraticCurveTo(S(20), S(72), 0, S(72)); p.quadraticCurveTo(-S(20), S(72), -S(24), S(42)); p.closePath(); }), '#e8b43c', { lead: 3, glow: .2 }); c.restore(); }
   c.restore();
 }
-function rekha(p, x, y, s) { const S = v => v * s; p.moveTo(x - S(40), y); p.lineTo(x - S(36), y - S(80)); p.bezierCurveTo(x - S(36), y - S(150), x - S(20), y - S(185), x, y - S(196)); p.bezierCurveTo(x + S(20), y - S(185), x + S(36), y - S(150), x + S(36), y - S(80)); p.lineTo(x + S(40), y); p.closePath(); }
+function rekha(p, x, y, s) { const S = v => v * s; p.moveTo(x - S(44), y); p.lineTo(x - S(40), y - S(70)); p.bezierCurveTo(x - S(40), y - S(140), x - S(26), y - S(176), x - S(14), y - S(184)); p.lineTo(x - S(26), y - S(186)); p.quadraticCurveTo(x, y - S(204), x + S(26), y - S(186)); p.lineTo(x + S(14), y - S(184));
+  p.bezierCurveTo(x + S(26), y - S(176), x + S(40), y - S(140), x + S(40), y - S(70)); p.lineTo(x + S(44), y); p.closePath(); p.moveTo(x - S(5), y - S(196)); p.quadraticCurveTo(x, y - S(222), x + S(5), y - S(196)); p.closePath(); }
 function frieze(c, t) {   // Niali to Srimandir along the Prachi: dawn bands, river, temple, bearers walking toward the face
   const y0 = 910, y1 = 1250;
   const bands = ['#f3c46a', '#eaa456', '#d9784a', '#b9563e'];
@@ -230,10 +231,10 @@ function frieze(c, t) {   // Niali to Srimandir along the Prachi: dawn bands, ri
   for (let k = 0; k < 2; k++) glass(c, P(p => { const a = y1 - 120 + k * 60; p.moveTo(130, a); for (let x = 130; x <= 950; x += 40) p.lineTo(x, a + 8 * Math.sin(x * .04 + k * 2 + t * .8)); p.lineTo(950, a + 60); p.lineTo(130, a + 60); p.closePath(); }), k ? '#1f3f6e' : '#2d5a8a', { glow: .15 });
   const nl = ss(seg(t, 20.1, 20.7));
   glass(c, P(p => rekha(p, 846, y1 - 120, 1.05)), '#3a2440', { glow: .5 * nl });
-  glass(c, P(p => ell(p, 846, y1 - 340, 9, 9)), '#f4d27a', { lead: 3, glow: .2 + .6 * nl });
+  glass(c, P(p => { p.moveTo(846, y1 - 352); p.lineTo(846, y1 - 384); p.lineTo(872, y1 - 376); p.lineTo(846, y1 - 368); p.closePath(); }), '#e8b43c', { lead: 2, glow: .2 + .6 * nl });
   for (const px of [190, 260]) glass(c, P(p => { p.moveTo(px, y1 - 120); p.quadraticCurveTo(px + 6, y1 - 200, px + 12, y1 - 260); p.lineTo(px + 20, y1 - 260); p.quadraticCurveTo(px + 12, y1 - 200, px + 8, y1 - 120); p.closePath(); for (let k = 0; k < 5; k++) { const a = -2.6 + k * .55; p.moveTo(px + 16, y1 - 262); p.quadraticCurveTo(px + 16 + Math.cos(a) * 40, y1 - 262 + Math.sin(a) * 40 - 10, px + 16 + Math.cos(a) * 70, y1 - 262 + Math.sin(a) * 70 + 14); p.lineTo(px + 16, y1 - 256); p.closePath(); } }), '#2f4a2a', { lead: 3 });
   const walk = seg(t, 16.8, 21.4);
-  for (let i = 0; i < 3; i++) { const x = lerp(820, 330, walk) - i * 150 + 120; if (x < 180 || x > 760) continue; bearer(c, x, y1 - 124, .95, t * 5.2 + i * 1.7); }
+  for (let i = 0; i < 3; i++) { const x = lerp(820, 330, walk) - i * 150 + 120; if (x < 180 || x > 760) continue; bearer(c, x, y1 - 124, .95, t * 5.2 + i * 1.7, 1 - ss(seg(t, 20.7, 21.0))); }
 }
 function sceneB(c, t) {
   pat();
@@ -245,7 +246,7 @@ function sceneB(c, t) {
   // camera: out of Mahaprabhu's left pupil, then a slow drift down to the frieze
   const walk = seg(t, 16.8, 21.4), bx = lerp(820, 330, walk) + 120, by = 1004;
   let fx, fy, sx, sy, z;
-  if (t < 18.4) { z = Math.exp(lerp(Math.log(25), 0, eio(seg(t, 16.3, 18.4)))); fx = sx = 442; fy = sy = 570; }
+  if (t < 18.4) { const u = eio(seg(t, 16.3, 18.4)); z = Math.exp(lerp(Math.log(25), 0, u)); fx = 449.8; fy = 572.4; sx = lerp(442, 449.8, u); sy = lerp(570, 572.4, u); }
   else if (t < 20.6) { z = 1; fx = sx = 540; fy = sy = 760; }
   else { const u = eio(seg(t, 20.6, 21.3)); z = Math.exp(lerp(0, Math.log(4.1), u)); fx = lerp(540, bx, u); fy = lerp(760, by, u); sx = 540; sy = lerp(760, 560, u); }
   c.save(); c.translate(sx, sy); c.scale(z, z); c.translate(-fx, -fy);
@@ -306,9 +307,9 @@ function bentPole(c, x0, x1, y, sag, col = '#3a1c0c') {   // the bamboo pole as 
 function cord(c, x0, y0, x1, y1) { c.save(); c.strokeStyle = '#1e0c05'; c.lineWidth = 3; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); }
 function sceneC(c, t) {
   pat();
-  const z = lerp(1, 1.04, ss(seg(t, 21.2, 32.6))), fx = 540, fy = 560;
+  const [wx, wy, z] = KEYS(t, [[21.2, 540, 850, 1], [22.8, 540, 850, 1.04], [24.0, 800, 895, 1.35], [24.9, 800, 895, 1.35], [26.2, 330, 900, 1.3], [28.9, 340, 895, 1.36], [30.4, 540, 830, 1], [32.6, 540, 830, 1.03]]);
   const dawn = ss(seg(t, 30.6, 32.4));
-  c.save(); c.translate(fx, fy); c.scale(z, z); c.translate(-fx, -fy);
+  c.save(); cam(c, wx, wy, z);
   litPaper(c, 540, 820, 1150);
   if (dawn > 0) { c.save(); c.globalAlpha = dawn * .6; c.globalCompositeOperation = 'screen'; const g = c.createLinearGradient(0, 300, 0, 1250); g.addColorStop(0, '#ffe9b8'); g.addColorStop(1, '#ff9e5a'); c.fillStyle = g; c.fillRect(-300, -300, W + 600, H + 600); c.restore(); }
   // distant village on the lit paper: palms and roofs (a paler, farther sheet)
@@ -345,7 +346,7 @@ function sceneC(c, t) {
   if (lift > 0) { const y = lerp(1500, hy + 18, lift);
     lb(c, P(p => { p.moveTo(250, y + 1600); p.bezierCurveTo(250, y + 300, 270, y + 90, 340, y + 50); p.bezierCurveTo(420, y + 16, 490, y + 12, 506, y - 6); p.lineTo(508, y - 40);
       p.bezierCurveTo(484, y - 58, 478, y - 110, 486, y - 140); p.bezierCurveTo(496, y - 182, 584, y - 182, 594, y - 140); p.bezierCurveTo(602, y - 110, 596, y - 58, 572, y - 40); p.lineTo(574, y - 6);
-      p.bezierCurveTo(590, y + 12, 660, y + 16, 740, y + 50); p.bezierCurveTo(810, y + 90, 830, y + 300, 830, y + 1600); p.closePath(); ell(p, 482, y - 100, 6, 14); ell(p, 598, y - 100, 6, 14); }), '#170904', { d: 2, rimCol: 'rgba(255,200,130,.6)', rim: 4 }); }
+      p.bezierCurveTo(590, y + 12, 660, y + 16, 740, y + 50); p.bezierCurveTo(810, y + 90, 830, y + 300, 830, y + 1600); p.closePath(); ell(p, 482, y - 100, 6, 14); ell(p, 598, y - 100, 6, 14); }), '#170904', { d: 2, rimCol: 'rgba(255,200,130,.6)', rim: 4 }); lb(c, P(p => p.rect(-300, 1250, W + 600, 900)), '#160803', { d: 2 }); }
   c.restore();
   const vg = c.createRadialGradient(540, 900, 300, 540, 960, 1250); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(6,2,1,.55)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
 }

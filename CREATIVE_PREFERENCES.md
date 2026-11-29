@@ -80,6 +80,14 @@ Strong language = emphasis, not anger. Map frame-by-frame feedback to exact time
 - Avoid one hue for the whole film: give each section its own palette (pearl dawn, vivid appliqué, gold sunset, lamp-lit night).
 - Pipili appliqué (chandua) is a new Odia medium that suits Jagannath material; keep it uncluttered (few motifs, spaced figures).
 
+## Prathamashtami lessons, round 2 (2026-11-29)
+- The owner's observations about past films (lightbox, Radha Pada, Panchuka) are **inspiration, never a template**. Copying one look across frames = rejected.
+- Use **8–9 media per film**, each scene on its own base. Never stage one scene behind a foreground object (v4 "wall behind the scale" = rejected).
+- Each handoff: find a **physical object in the outgoing scene** that becomes the incoming scene (not light alone). The morph may start inside the next phrase.
+- Nothing static, nothing overdone: continuous motion, clean, posh.
+- Give each medium its own caption look (dark ink on light paper, cream on dark), never paint dark floors under everything.
+- Judge independently: the owner's latest sentence is not a spec; weigh it against the whole body of approved work.
+
 ## Transition vocabulary (the "Panchuka standard")
 Physical carriers only: thread, light bloom, shadow, push through a doorway, eye pupil, 2.5D tilt, dust/rice wipe, pull-back where
 one shape becomes another. A crossfade is acceptable only on the same object at the same position/scale (figure → its puppet),
