@@ -16,7 +16,7 @@ const img=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i
 let R,scene,cam,gl,spot,hemi;const st={};
 // ---------------------------------------------------------------- camera: stations along the desk (-z is up the frame)
 const KEYS=[ // t, target [x,z], height, fov
- [21.9,[0,0.0],4.95,40],[23.4,[0,0.2],12.6,40],[31.4,[0.1,0.35],12.0,40],
+ [21.9,[-0.12,0.2],4.45,40],[22.75,[-0.12,0.2],4.4,40],[24.1,[0,0.2],12.6,40],[31.4,[0.1,0.35],12.0,40],
  [33.0,[0,-9.0],10.6,40],[38.8,[0.05,-9.1],10.0,40],
  [40.4,[0,-18.0],9.6,40],[42.4,[0,-18.0],9.0,40],[45.9,[0,-18.25],6.8,40],
  [47.1,[0,-27.0],8.8,40],[49.9,[0.05,-27.1],8.2,40],
@@ -24,7 +24,7 @@ const KEYS=[ // t, target [x,z], height, fov
  [56.0,[0,-35.3],10.6,40],[63.9,[0,-35.4],11.4,40]];
 function camAt(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1];
   const u=sm(0,1,(t-a[0])/(b[0]-a[0]));const tg=[lerp(a[1][0],b[1][0],u),lerp(a[1][1],b[1][1],u)];const h=lerp(a[2],b[2],u);
-  const close=1-ss(21.9,23.2,t);                       // straight down over the court paper, then tilt in
+  const close=1-ss(22.75,23.9,t);                       // straight down over the court paper, then tilt in
   const tilt=lerp(.30,0.0,close), off=lerp(.19*h,0,close);     // off: the station sits below the caption band
   const d=[Math.sin(t*.31)*.10,0,Math.cos(t*.27)*.08];
   return {pos:[tg[0]+d[0],h,tg[1]+h*tilt+d[2]],tgt:[tg[0]+d[0],0,tg[1]-off+d[2]],fov:lerp(a[3],b[3],u)}}
@@ -148,21 +148,21 @@ function update(t){
   const tg=c.tgt;spot.position.set(tg[0]-4.5,15+.4*c.pos[1],tg[2]+5);spot.target.position.set(tg[0],0,tg[2]+.6);
   const ov=ss(53.7,56.2,t);spot.angle=lerp(.62,1.05,ov);spot.intensity=lerp(900,2600,ov);hemi.intensity=lerp(.55,.9,ov);
   // court notice: under the camera at the hand-off, slides off to the right
-  const ex=sm(22.55,23.6,t);place(st.court,ex*5.5,0.05-ex*.4,.006+ex*.25,-ex*.5);st.court.visible=t<23.8;
+  const ex=sm(23.0,23.95,t);place(st.court,ex*5.5,0.05-ex*.4,.006+ex*.25,-ex*.5);st.court.visible=t<24.1;
   // family tree: father + son (22.3, 22.8); mother + daughter join at 23.95 / 24.5; heirs light up 25.2
   const TK=st.tok,BR=st.bars;const spread=sm(23.9,24.8,t);const mar=sm(27.05,28.2,t);
   const pos={father:[lerp(0,.95,spread),-1.75],mother:[-.95,-1.75],son:[lerp(0,-.95,spread),.15],daughter:[.95+.55*mar,.15]};
-  const appear={father:22.25,son:22.75,mother:23.95,daughter:24.55};
+  const appear={father:23.0,son:23.4,mother:23.95,daughter:24.55};
   for(const k in TK){const m=TK[k],a=sm(appear[k],appear[k]+.55,t);m.visible=a>.002;const p=pos[k];
     m.position.set(p[0]+(k==='mother'?-(1-a)*3:k==='daughter'?(1-a)*3:0),.065+(1-a)*(k==='father'||k==='son'?1.6:0),p[1]);m.rotation.set(0,Math.PI/2+(1-a)*1.2,0);
     const em=k==='father'?0:ss(25.1,25.9,t)*(.5+.5*ss(29.6,30.4,t));m.material[1].emissive=new THREE.Color('#ffb84a');m.material[1].emissiveIntensity=.35*em;
     if(k==='father'){m.material[1].color.setScalar(1-.35*ss(25.0,25.8,t))}}
-  const kp=ss(24.1,24.7,t),kd=ss(22.75,23.25,t);
+  const kp=ss(24.1,24.7,t),kd=ss(23.4,23.85,t);
   const midTop=[(pos.mother[0]+pos.father[0])/2*kp+pos.father[0]*(1-kp),-1.75];
   setBar(BR.pp,pos.mother,pos.father,kp);setBar(BR.drop,[midTop[0],-1.1],[midTop[0],-.62],kd);
   const kS=ss(24.5,25.0,t);setBar(BR.sib,[pos.son[0],-.62],[pos.daughter[0],-.62],kS);
   setBar(BR.dS,[pos.son[0],-.62],[pos.son[0],-.5],kS);setBar(BR.dD,[pos.daughter[0],-.62],[pos.daughter[0],-.5],kS);
-  BR.drop.visible=kd>.01&&t>22.7;if(spread<1&&kd>0){setBar(BR.drop,[pos.father[0],-1.1],[pos.son[0],-.5],kd)}
+  BR.drop.visible=kd>.01&&t>23.35;if(spread<1&&kd>0){setBar(BR.drop,[pos.father[0],-1.1],[pos.son[0],-.5],kd)}
   st.ring.visible=mar>.01;st.ring.position.set(pos.daughter[0],.08,pos.daughter[1]);st.ring.scale.setScalar(lerp(1.6,1,mar));st.ring.material.opacity=mar;
   // land: rises at 28.0, splits into three equal shares 28.7, gold lines from each heir 29.4-30.4
   const la=sm(27.9,28.6,t),sp=sm(28.7,29.6,t);

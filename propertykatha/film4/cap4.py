@@ -9,7 +9,7 @@ import compose as C
 sys.argv = _argv
 from compose import Block, blit, ss, cl, eo, W, H, CG6I, GOLD, IVORY
 FPS = 30; NF = 1917; CYC = os.path.join(HERE, "cycles"); PAP = os.path.join(HERE, "frames")
-H0, H1 = 22.0, 22.75                       # the hand-off: court paper on the drive -> the same paper on the desk
+H0, H1 = 22.5, 23.05                       # the hand-off: court paper on the drive -> the same paper on the desk
 RED = (232, 120, 96)
 CAPS = []
 def cap(t0, t1, y, mode="sweep", glint=False, din=0.45, dout=0.3, **kw):

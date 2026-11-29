@@ -58,7 +58,7 @@ prog = [(22.0, [50, 53, 57], 38), (24.0, [46, 50, 53], 34), (25.9, [43, 46, 50],
         (29.4, [50, 53, 57], 38), (31.9, [46, 50, 53], 34), (34.4, [43, 46, 50], 31), (36.9, [45, 49, 52], 33)]
 for (t0, c3, b), (t1, _, _) in zip(prog, prog[1:] + [(38.85, None, None)]):
     note(STR, t0, t1 - t0, c3, 56); note(CB, t0, t1 - t0, b, 58); pulse(PNO, t0, t1, c3, 38)
-for t0, p in ((22.25, 74), (22.75, 69), (23.95, 77), (24.55, 81)): note(CEL, t0, 0.9, p, 64)
+for t0, p in ((23.0, 74), (23.4, 69), (23.95, 77), (24.55, 81)): note(CEL, t0, 0.9, p, 64)
 note(CHO, 25.1, 2.0, [62, 65, 69], 54); note(HRP, 27.05, 1.6, [74, 78, 81], 58)
 for j, p in enumerate((62, 69, 74)): note(CEL, 29.35 + j * 0.25, 0.9, p + 12, 66)
 note(STR, 30.4, 1.6, [62, 69, 74], 64)
@@ -182,8 +182,8 @@ add(S, pour, 14.45, 0.35)
 for i, t0 in enumerate((17.05, 17.32, 17.58, 17.84)): add(S, step(), t0, 0.12 - i * 0.012, -0.3)              # her footsteps at the gate
 add(S, paper(0.6, 1800, 6000), 18.55, 0.10, -0.2); add(S, whoosh(1.4, 1600, 0.9), 19.55, 0.10, 0.2)
 add(S, paper(0.25, 1500, 5000) * 1.4, 20.92, 0.12); add(S, zap(1.3), 20.3, 0.05, 0.0)
-add(S, whoosh(0.9, 700, 0.8), 22.45, 0.10)                                       # the notice slides away
-for t0 in (22.30, 22.80, 24.00, 24.62): add(S, clack(1500 + rng.random() * 600), t0, 0.08, rng.uniform(-.3, .3))
+add(S, whoosh(0.9, 700, 0.8), 23.0, 0.10)                                       # the notice slides away
+for t0 in (23.05, 23.45, 24.00, 24.62): add(S, clack(1500 + rng.random() * 600), t0, 0.08, rng.uniform(-.3, .3))
 tb = tt(1.2); add(S, sum(a * np.sin(2 * np.pi * f * tb) * np.exp(-tb * d) for f, a, d in ((2093, 1, 3), (3140, .5, 4))), 27.1, 0.03, 0.3)    # the ring
 add(S, thunk(54, 0.6), 28.2, 0.16); add(S, bp(noise(0.25), 400, 2500) * np.exp(-tt(0.25) * 18), 28.75, 0.14)
 for t0 in (29.35, 29.6, 29.85): add(S, clack(1200) * 0.6, t0 + 0.4, 0.05)
