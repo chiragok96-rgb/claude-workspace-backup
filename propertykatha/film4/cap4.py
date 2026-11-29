@@ -9,35 +9,44 @@ import compose as C
 sys.argv = _argv
 from compose import Block, blit, ss, cl, eo, W, H, CG6I, GOLD, IVORY
 FPS = 30; NF = 1917; CYC = os.path.join(HERE, "cycles"); PAP = os.path.join(HERE, "frames")
-H0, H1 = 22.5, 23.05                       # the hand-off: court paper on the drive -> the same paper on the desk
-RED = (232, 120, 96)
+import timing4 as TM
+import ov4
+H0, H1 = TM.HAND0, TM.HAND1                # wet hand-off: court paper on the drive -> the same paper on the desk
+RED = (232, 120, 96); BOT = 1420
 CAPS = []
 def cap(t0, t1, y, mode="sweep", glint=False, din=0.45, dout=0.3, **kw):
     CAPS.append((t0, t1, Block(**kw), y, dict(mode=mode, glint=glint, din=din, dout=dout)))
-cap(0.10, 1.95, 360, hero="ଜମି କିଣିଲେ ଭାଇଠୁ", size=96, label="LAND BOUGHT FROM THE BROTHER", dout=.12)
-cap(2.00, 3.62, 360, mode="hard", hero="Case କଲେ ଭଉଣୀ", size=104, label="THE SISTER FILED A CASE", labcol=RED, dout=.12)
-cap(3.68, 6.60, 360, hero="ଫସିଗଲେ ସେ, ଯିଏ ଟଙ୍କା ଦେଇଥିଲେ", size=66, label="AND THE ONE WHO PAID IS TRAPPED", dout=.15)
-cap(6.70, 9.40, 360, hero="Registry ଦିନ ଭାଇ ହସି ହସି କହିଥିଲେ", size=60, label="ON REGISTRY DAY THE BROTHER SMILED")
-cap(9.46, 11.15, 360, glint=True, hero="“ମୁଁ ଘରର ଏକା ପୁଅ, ଜମି ପୂରା ମୋର”", size=62, color=GOLD, label="“I AM THE ONLY SON. IT IS ALL MINE.”")
-cap(11.22, 14.35, 360, hero="ଭରସା କରି, ସ୍ୱପ୍ନର ଘର ଆରମ୍ଭ", size=70, label="TRUSTING HIM, THE DREAM HOME BEGAN")
-cap(14.41, 16.40, 360, hero="ଛାତ ଢଳେଇ ଦିନ", size=104, label="THE DAY THE ROOF WAS CAST", dout=.15)
-cap(16.91, 18.55, 380, hero="Gate ପାଖରେ ଜଣେ ମହିଳା", size=80, label="A WOMAN STOOD AT THE GATE", din=.6)
-cap(18.60, 20.15, 380, hero="ହାତରେ Court କାଗଜ", size=92, label="A COURT PAPER IN HER HAND")
-cap(20.30, 21.90, 380, mode="hard", hero="“ଏଇଟା ମୋ ବାପାଙ୍କ ଜମି”", size=80, label="“THIS IS MY FATHER'S LAND.”", labcol=RED, dout=.2)
-cap(22.02, 23.85, 380, hero="ଭାଇ ସତରେ ଏକା ପୁଅ ଥିଲେ", size=80, label="HE REALLY WAS THE ONLY SON")
-cap(23.92, 26.95, 380, glint=True, hero="କିନ୍ତୁ ଏକା ଉତ୍ତରାଧିକାରୀ ନୁହେଁ", size=72, label="BUT NOT THE ONLY LEGAL HEIR")
-cap(27.04, 29.10, 380, hero="ବାହା ହୋଇଗଲେ ବି", size=100, label="EVEN AFTER SHE MARRIES")
-cap(29.15, 31.85, 380, glint=True, hero="ଝିଅର ପୁଅପରି ସମାନ ଅଧିକାର", size=74, color=GOLD, label="A DAUGHTER HAS THE SAME RIGHT AS A SON")
-cap(31.95, 34.15, 380, hero="Advance ଆଗରୁ ପଚାରନ୍ତୁ", size=86, label="BEFORE ANY ADVANCE, ASK THE SELLER")
-cap(34.25, 38.75, 380, hero="ନିଜେ କିଣିଥିଲେ, ନା ବାପାଙ୍କଠୁ ପାଇଛନ୍ତି?", size=58, label="BOUGHT IT HIMSELF, OR INHERITED IT?")
-cap(38.87, 40.52, 380, hero="ଉତ୍ତର ଯଦି “ବାପାଙ୍କଠୁ”", size=80, label="IF THE ANSWER IS “FROM MY FATHER”")
-cap(40.61, 42.58, 400, glint=True, hero="Legal Heir Certificate", size=100, latin=CG6I, lscale=1.0, color=GOLD, label="ASK FOR IT · ISSUED BY THE TAHASIL")
-cap(42.64, 46.45, 380, hero="ମା, ଭାଇ, ଭଉଣୀ: ସମସ୍ତଙ୍କ ନାଁ ଅଛି ତ?", size=60, label="MOTHER, BROTHER, SISTER: ALL NAMED?")
-cap(46.56, 50.05, 380, hero="ପ୍ରତ୍ୟେକଙ୍କ ଦସ୍ତଖତ Sale Deed ରେ", size=66, label="EVERY HEIR SIGNS THE SALE DEED")
-cap(50.16, 53.70, 380, glint=True, hero="ନ ହେଲେ Registered ତ୍ୟାଗପତ୍ର", size=70, label="OR A REGISTERED RELEASE DEED FROM EACH")
-cap(53.80, 56.32, 400, hero="ଘରେ କେହି ଜମି କିଣିବାକୁ ଭାବୁଛନ୍ତି?", size=62, label="SOMEONE AT HOME PLANNING TO BUY LAND?", dout=.25)
-cap(56.39, 58.62, 430, hero="ତାଙ୍କୁ ପଠାନ୍ତୁ", size=84, label="SEND THIS TO THEM", dout=.3)
-cap(59.10, 63.40, 820, hero="ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Follow କରନ୍ତୁ", size=58, label="MORE PROPERTY ESSENTIALS, EVERY WEEK", din=.6, dout=.4)
+# times = measured voice (asr_chunks.txt)
+cap(0.12, 1.80, 360, hero="ଜମି କିଣିଲେ ଭାଇଠୁ", size=96, label="LAND BOUGHT FROM THE BROTHER", dout=.15)
+cap(2.00, 3.50, 360, mode="hard", hero="Case କଲେ ଭଉଣୀ", size=104, label="THE SISTER FILED A CASE", labcol=RED, dout=.15)
+cap(3.63, 5.02, 360, hero="ଆଉ ଫସିଗଲେ ସେ", size=92, label="AND THE ONE TRAPPED", dout=.12)
+cap(5.06, 6.60, 360, hero="ଯିଏ ଟଙ୍କା ଦେଇଥିଲେ", size=92, label="IS THE ONE WHO PAID", din=.35, dout=.15)
+cap(6.66, 9.25, 360, hero="Registry ଦିନ ଭାଇ ହସି ହସି କହିଥିଲେ", size=60, label="ON REGISTRY DAY, THE BROTHER SMILED")
+cap(9.43, 11.05, 360, hero="“ମୁଁ ଘରର ଏକା ପୁଅ,", size=84, color=GOLD, label="“I AM THE ONLY SON,")
+cap(11.19, 12.85, 360, glint=True, hero="ଜମି ପୂରା ମୋର”", size=96, color=GOLD, label="THE LAND IS ALL MINE.”")
+cap(12.99, 14.30, 360, hero="ଭରସା କରି", size=104, label="TRUSTING HIM", dout=.15)
+cap(14.38, 16.70, 360, hero="ସ୍ୱପ୍ନର ଘର ତିଆରି ଆରମ୍ଭ କଲେ", size=66, label="THEY STARTED BUILDING THEIR DREAM HOME")
+cap(16.89, 18.00, 360, hero="ଛାତ ଢଳେଇ ଦିନ", size=104, label="THE DAY THE ROOF WAS CAST", dout=.12)
+cap(18.08, 20.15, BOT, hero="Gate ପାଖରେ ଜଣେ ମହିଳା ଠିଆ ହେଲେ", size=62, label="A WOMAN STOOD AT THE GATE", din=.5)
+cap(20.27, 21.85, BOT, hero="ହାତରେ Court କାଗଜ", size=92, label="A COURT PAPER IN HER HAND", dout=.2)
+cap(22.00, 23.62, 380, mode="hard", hero="“ଏଇଟା ମୋ ବାପାଙ୍କ ଜମି”", size=80, label="“THIS IS MY FATHER'S LAND.”", labcol=RED, dout=.2)
+cap(23.89, 26.85, 380, hero="ଭାଇ ସତରେ ଏକା ପୁଅ ଥିଲେ", size=80, label="HE REALLY WAS THE ONLY SON")
+cap(27.02, 29.30, 380, glint=True, hero="କିନ୍ତୁ ଏକା ଉତ୍ତରାଧିକାରୀ ନୁହେଁ", size=72, label="BUT NOT THE ONLY LEGAL HEIR")
+cap(29.47, 30.62, 380, hero="ବାହା ହୋଇଗଲେ ବି", size=100, label="EVEN AFTER SHE MARRIES", dout=.12)
+cap(30.68, 31.90, 380, hero="ବାପାଙ୍କ ଜମିରେ", size=100, label="IN THE FATHER'S LAND", dout=.12)
+cap(31.92, 34.00, 380, glint=True, hero="ଝିଅର ପୁଅପରି ସମାନ ଅଧିକାର", size=74, color=GOLD, label="A DAUGHTER HAS THE SAME RIGHT AS A SON", din=.35)
+cap(34.23, 36.95, 380, hero="ତେଣୁ Advance ଆଗରୁ ବିକାଳିଙ୍କୁ ପଚାରନ୍ତୁ", size=58, label="SO BEFORE ANY ADVANCE, ASK THE SELLER")
+cap(37.13, 38.78, 380, hero="“ଏ ଜମି ନିଜେ କିଣିଥିଲେ,", size=80, label="“DID YOU BUY THIS LAND YOURSELF,", dout=.12)
+cap(38.84, 40.48, 380, hero="ନା ବାପାଙ୍କଠୁ ପାଇଛନ୍ତି?”", size=76, label="OR INHERIT IT FROM YOUR FATHER?”", din=.35)
+cap(40.58, 42.52, 380, hero="ଉତ୍ତର ଯଦି “ବାପାଙ୍କଠୁ”", size=80, label="IF THE ANSWER IS “FROM MY FATHER”")
+cap(42.62, 45.70, 400, glint=True, hero="Legal Heir Certificate", size=100, latin=CG6I, lscale=1.0, color=GOLD, label="ASK FOR IT · ISSUED BY THE TAHASIL")
+cap(45.84, 48.22, 380, hero="ଦେଖନ୍ତୁ: ମା, ଭାଇ, ଭଉଣୀ", size=80, label="CHECK: MOTHER, BROTHER, SISTER", dout=.12)
+cap(48.28, 49.85, 380, hero="ସମସ୍ତଙ୍କ ନାଁ ଅଛି ତ?", size=84, label="IS EVERY HEIR NAMED?")
+cap(50.13, 52.95, 380, hero="ପ୍ରତ୍ୟେକଙ୍କ ଦସ୍ତଖତ Sale Deed ରେ", size=66, label="EVERY HEIR SIGNS THE SALE DEED")
+cap(53.12, 56.10, 380, glint=True, hero="ନ ହେଲେ Registered ତ୍ୟାଗପତ୍ର", size=70, label="OR A REGISTERED RELEASE DEED FROM EACH")
+cap(56.36, 58.58, 400, hero="ଘରେ କେହି ଜମି କିଣିବାକୁ ଭାବୁଛନ୍ତି?", size=62, label="SOMEONE AT HOME PLANNING TO BUY LAND?", dout=.25)
+cap(58.69, 59.80, 430, hero="ତାଙ୍କୁ ପଠାନ୍ତୁ", size=84, label="SEND THIS TO THEM", dout=.25)
+cap(60.05, 63.45, 820, hero="ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Follow କରନ୍ତୁ", size=58, label="MORE PROPERTY ESSENTIALS, EVERY WEEK", din=.6, dout=.4)
 
 def captions(fr, t):
     for t0, t1, blk, y, o in CAPS:
@@ -48,14 +57,21 @@ def captions(fr, t):
         else:
             k = eo((t - t0) / o["din"]); g = cl((t - t0 - o["din"]) / .7) if o["glint"] and t - t0 > o["din"] else -1
             blit(fr, blk, W / 2, y, alpha=min(1, k * 1.4) * aout, sweep=k, dy=12 * (1 - k) - 6 * (1 - aout), glint=g if 0 <= g < 1 else -1)
-    if 56.39 <= t < 58.62: C.send_icon(fr, ss(56.39, 56.7, t) * (1 - ss(58.3, 58.62, t)), 540, 300)
-    C.end_card(fr, ss(58.71, 59.25, t) * (1 - ss(63.3, 63.75, t)))
+    if 58.69 <= t < 59.8: C.send_icon(fr, ss(58.69, 59.0, t) * (1 - ss(59.5, 59.8, t)), 540, 300)
+    C.end_card(fr, ss(59.85, 60.4, t) * (1 - ss(63.3, 63.75, t)))
 
 def load(d, f): return C.grade(Image.open(os.path.join(d, "f_%05d.png" % f)), f).astype(np.float32)
+def raw(f): return np.asarray(Image.open(os.path.join(CYC, "f_%05d.png" % f)).convert("RGB")).astype(np.float32)
+def story(f):
+    """Blender story at new time t: time-warped (blend of the two nearest rendered frames), graded, with overlays."""
+    t = f / FPS; s = TM.wb(t); x = min(s * FPS, 695.0); i = int(np.floor(x)); k = x - i; j = min(i + 1, 695)
+    fr = load(CYC, i) if k < 0.02 or i == j else load(CYC, i) * (1 - k) + load(CYC, j) * k
+    rw = raw(i) if (3.7 < t < 6.8) else None
+    ov4.ov(fr, t, s, rw); return fr
 def base(f):
     t = f / FPS
-    if t < H0: return load(CYC, f)
-    if t <= H1: return C.wet(load(CYC, f), load(PAP, f), ss(H0, H1, t))
+    if t < H0: return story(f)
+    if t <= H1: return C.wet(story(f), load(PAP, f), ss(H0, H1, t))
     return load(PAP, f)
 def frame(f):
     fr = base(f).copy(); captions(fr, f / FPS)

@@ -9,17 +9,20 @@ SF = "/usr/share/sounds/sf3/MuseScore_General.sf3"
 rng = np.random.default_rng(13)
 PROG = {0: 0, 1: 48, 2: 42, 3: 43, 4: 8, 5: 46, 6: 61, 7: 60, 8: 47, 10: 52, 11: 45, 12: 89, 13: 44, 14: 49}
 PAN = {0: 60, 1: 50, 2: 74, 3: 64, 4: 84, 5: 40, 6: 64, 7: 56, 8: 64, 10: 64, 11: 80, 12: 64, 13: 46, 14: 70}
-CUTS = [6.68, 16.80]                      # the music stops dead on the rewind and when the woman's shadow arrives
+import timing4 as TM
+_R = TM.old_to_new
+CUTS = [6.68, 18.05]                      # the music stops dead on the rewind and when the woman's shadow arrives
 def seg(t): return sum(t >= c for c in CUTS)
 EVS = [[], [], []]; TPS = 480
 def T(s): return int(round(s * TPS))
-def note(ch, t, dur, pitches, vel):
+def note(ch, t, dur, pitches, vel, new=False):
+    if not new: t, dur = _R(t), _R(t + dur) - _R(t)
     L = EVS[seg(t)]
     for p in (pitches if isinstance(pitches, (list, tuple)) else [pitches]):
         L.append((T(t), 1, mido.Message('note_on', channel=ch, note=int(p), velocity=int(max(1, min(127, vel))))))
         L.append((T(t + dur), 0, mido.Message('note_off', channel=ch, note=int(p), velocity=0)))
 def cc(ch, t, num, val, allb=False):
-    m = (T(t), 0, mido.Message('control_change', channel=ch, control=num, value=int(max(0, min(127, val)))))
+    t = _R(t); m = (T(t), 0, mido.Message('control_change', channel=ch, control=num, value=int(max(0, min(127, val)))))
     for i, L in enumerate(EVS):
         if allb or i == seg(t): L.append(m)
 def ramp(ch, t0, t1, v0, v1, num=11, steps=24):
@@ -30,8 +33,8 @@ for ch in PROG:
 PNO, STR, VC, CB, CEL, HRP, BRS, HRN, TIM, CHO, PIZ, PAD, TRM, SLW = 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14
 E8 = 60 / 96 / 2
 def pulse(ch, t0, t1, ch3, vel, step=E8, oct=12):
-    i = 0; t = t0
-    while t < t1 - 0.05: note(ch, t, step * .85, ch3[i % len(ch3)] + oct, vel + (8 if i % 4 == 0 else 0)); t += step; i += 1
+    i = 0; t = _R(t0); t1 = _R(t1)
+    while t < t1 - 0.05: note(ch, t, step * .85, ch3[i % len(ch3)] + oct, vel + (8 if i % 4 == 0 else 0), new=True); t += step; i += 1
 # ---------------------------------------------------------------- 0-6.68 hook (D minor): the stalled house, the split, the cage
 note(PAD, 0.0, 6.7, [38, 45, 50, 53], 52); ramp(PAD, 0.0, 1.2, 40, 100)
 for j, p in enumerate((62, 65, 69, 74)): note(PNO, 0.05 + j * 0.42, 1.6, p, 58 - j * 2)
@@ -56,7 +59,7 @@ note(VC, 20.3, 2.2, [26, 38], 92); note(TIM, 20.3, 1.4, 26, 110); note(BRS, 20.3
 # ---------------------------------------------------------------- 22-38.8 the law (D minor, thoughtful pulse)
 prog = [(22.0, [50, 53, 57], 38), (24.0, [46, 50, 53], 34), (25.9, [43, 46, 50], 31), (27.6, [45, 49, 52], 33),
         (29.4, [50, 53, 57], 38), (31.9, [46, 50, 53], 34), (34.4, [43, 46, 50], 31), (36.9, [45, 49, 52], 33)]
-for (t0, c3, b), (t1, _, _) in zip(prog, prog[1:] + [(38.85, None, None)]):
+for (t0, c3, b), (t1, _, _) in zip(prog, prog[1:] + [(38.3, None, None)]):
     note(STR, t0, t1 - t0, c3, 56); note(CB, t0, t1 - t0, b, 58); pulse(PNO, t0, t1, c3, 38)
 for t0, p in ((23.0, 74), (23.4, 69), (23.95, 77), (24.55, 81)): note(CEL, t0, 0.9, p, 64)
 note(CHO, 25.1, 2.0, [62, 65, 69], 54); note(HRP, 27.05, 1.6, [74, 78, 81], 58)
@@ -64,10 +67,10 @@ for j, p in enumerate((62, 69, 74)): note(CEL, 29.35 + j * 0.25, 0.9, p + 12, 66
 note(STR, 30.4, 1.6, [62, 69, 74], 64)
 note(TIM, 33.53, 0.9, 33, 84); note(PNO, 33.53, 1.4, [26, 38], 86)
 note(CEL, 34.45, 0.8, 76, 60); note(CEL, 37.05, 0.8, 81, 64)
-# ---------------------------------------------------------------- 38.85-53.7 the remedy (D major, brighter pulse)
-note(HRP, 38.85, 1.2, [62, 66, 69, 74], 66)
-for j, p in enumerate((66, 69, 74, 78, 81, 86)): note(HRP, 38.9 + j * 0.1, 1.2, p, 60)
-prog = [(38.85, [50, 54, 57], 38), (40.9, [47, 50, 54], 35), (42.6, [43, 47, 50], 31), (44.4, [45, 49, 52], 33),
+# ---------------------------------------------------------------- 38.3-53.7 the remedy (D major, brighter pulse)
+note(HRP, 38.3, 1.2, [62, 66, 69, 74], 66)
+for j, p in enumerate((66, 69, 74, 78, 81, 86)): note(HRP, 38.35 + j * 0.1, 1.2, p, 60)
+prog = [(38.3, [50, 54, 57], 38), (40.9, [47, 50, 54], 35), (42.6, [43, 47, 50], 31), (44.4, [45, 49, 52], 33),
         (46.2, [50, 54, 57], 38), (48.0, [47, 50, 54], 35), (49.8, [43, 47, 50], 31), (51.55, [45, 49, 52], 33)]
 for (t0, c3, b), (t1, _, _) in zip(prog, prog[1:] + [(52.05, None, None)]):
     note(STR, t0, t1 - t0, c3, 60); note(CB, t0, t1 - t0, b, 58); pulse(PIZ, t0, t1, c3, 50); pulse(PNO, t0, t1, c3, 36, oct=24)
@@ -100,9 +103,9 @@ def lp(x, f, o=2): return sosfilt(sos('low', f, o), x)
 def hp(x, f, o=2): return sosfilt(sos('high', f, o), x)
 def bp(x, a, b, o=2): return sosfilt(sos('band', [a, b], o), x)
 def noise(d): return rng.standard_normal(int(d * SR))
-def addm(sig, t0, g=1.0, pan=0.0): add(BUS[seg(t0)], sig, t0, g, pan)
-def add(bus, sig, t0, g=1.0, pan=0.0):
-    i0 = int(t0 * SR)
+def addm(sig, t0, g=1.0, pan=0.0, new=False): add(BUS[seg(t0 if new else _R(t0))], sig, t0, g, pan, new)
+def add(bus, sig, t0, g=1.0, pan=0.0, new=False):
+    i0 = int((t0 if new else _R(t0)) * SR)
     if i0 >= N or len(sig) == 0: return
     if i0 < 0: sig = sig[-i0:]; i0 = 0
     n = min(len(sig), N - i0); l = np.cos((pan + 1) * np.pi / 4) * 1.414; r = np.sin((pan + 1) * np.pi / 4) * 1.414
@@ -141,14 +144,14 @@ addm(riser(2.9, 200, 3000), 3.75, 0.06); addm(boom(50, 28, 2.4, 1.4), 6.3, 0.25)
 addm(shimmer(2.0, (86, 90, 93)), 9.5, 0.06); addm(rev_swell(0.7, (62, 69, 74)), 13.8, 0.10); addm(boom(46, 30, 2.4, 1.2), 15.9, 0.22)
 addm(rev_swell(1.2, (38, 45, 50), 0.6), 19.1, 0.14); addm(boom(50, 26, 3.2, 1.8), 20.3, 0.55); addm(braam(2.6), 20.3, 0.22)
 addm(rev_swell(0.7, (50, 57, 62)), 21.4, 0.10); addm(shimmer(2.0, (86, 90, 93)), 25.1, 0.04); addm(boom(44, 28, 2.0, 1.1), 33.53, 0.22)
-addm(shimmer(2.2, (86, 90, 93, 98)), 38.85, 0.05); addm(riser(0.55, 400, 6000), 51.5, 0.06); addm(boom(52, 26, 2.8, 1.8), 52.05, 0.5)
+addm(shimmer(2.2, (86, 90, 93, 98)), 38.3, 0.05); addm(riser(0.55, 400, 6000), 51.5, 0.06); addm(boom(52, 26, 2.8, 1.8), 52.05, 0.5)
 addm(shimmer(3.2, (86, 90, 93)), 58.71, 0.05)
 
 # ============================================================== FOLEY (sfx bus)
 S = np.zeros((N, 2), np.float32)
 t_all = tt(DUR)
 wind = lp(noise(DUR), 420) * 0.022 + bp(noise(DUR), 600, 2400) * 0.004 * (1 + np.sin(2 * np.pi * 0.13 * t_all))
-wg = np.clip(1 - (t_all - 21.6) / 0.9, 0, 1)                                   # land wind until the desk
+wg = np.clip(1 - (t_all - 23.3) / 0.9, 0, 1)                                   # land wind until the desk
 add(S, wind * wg, 0, 1, 0); add(S, lp(noise(DUR), 260) * 0.008 * (1 - wg), 0, 1, 0)  # quiet room on the desk
 def whoosh(d, f=900, q=0.8):
     t = tt(d); x = bp(noise(d), f * (1 - q * 0.5), f * (1 + q)); return x * np.sin(np.pi * t / d) ** 2
@@ -195,6 +198,15 @@ for a, b in ((47.2, 47.9), (48.0, 48.7), (48.8, 49.5)): add(S, nib(b - a), a, 0.
 add(S, whoosh(0.5, 1200, 0.8), 51.55, 0.08); add(S, thunk(66, 0.6, 1.0), 52.05, 0.42)
 for t0 in (53.9, 54.2, 54.5): add(S, paper(0.6), t0, 0.07, rng.uniform(-.4, .4))
 add(S, whoosh(0.5, 2200, 0.8), 56.4, 0.06, 0.5)
+
+for t0 in (0.32, 0.58, 2.57): add(S, clack(1700 + 400 * rng.random()), t0, 0.06, rng.uniform(-.4, .4), new=True)      # tokens: brother, buyer, sister
+add(S, paper(0.5, 1800, 6000), 0.78, 0.06, -0.2, new=True); add(S, clink() if 'clink' in dir() else clack(3000), 0.9, 0.04, 0.2, new=True)
+for j in range(3): add(S, clack(3200 + 300 * j) * 0.5, 5.42 + j * .12, 0.04, -0.3, new=True)                        # the coins behind the bars
+for t0 in (9.5, 10.45): add(S, clack(1500), t0, 0.06, 0, new=True)                                                      # father, the one son
+tb = tt(1.6); add(S, sum(a * np.sin(2 * np.pi * f * tb) * np.exp(-tb * d) for f, a, d in ((1568, 1, 3), (2349, .5, 4))), 13.72, 0.035, 0, new=True)  # trust spark
+addm(shimmer(1.8, (86, 90, 93, 98)), 14.4, 0.05, new=True)                                                               # the dream home in gold
+add(S, zap(0.8), 22.02, 0.05, 0, new=True); add(S, clack(1300), 22.48, 0.05, 0.2, new=True)
+note(CEL, 9.45, 1.2, [81, 86], 60, new=True); note(CEL, 10.45, 1.6, 86, 66, new=True); note(HRP, 13.72, 1.4, [74, 81, 86], 58, new=True)
 
 # ============================================================== space + write
 def ir(rt=2.6, d=3.2, damp=5000):

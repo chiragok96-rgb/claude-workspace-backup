@@ -173,7 +173,7 @@ function update(t){
   const cs=slide(t,31.9,.8);place(st.cash,3.4*cs,-8.1,.17);st.cash.visible=t>31.0&&t<41;
   const wd=clamp((t-33.25)/.28);const bo=t>33.53?Math.exp(-(t-33.53)*9)*Math.abs(Math.sin((t-33.53)*24))*.12:0;
   st.weight.position.set(.62,.34+(1-wd*wd)*3.5+bo,-8.1);st.weight.visible=t>33.0&&t<41;
-  const qa=sm(34.45,35.15,t),qb=sm(37.05,37.75,t),pick=ss(38.85,39.4,t);
+  const qa=sm(34.45,35.15,t),qb=sm(37.05,37.75,t),pick=ss(38.3,38.7,t);
   place(st.mA,-1.0-(1-qa)*3.5,-10.05+(1-qa)*.2,.006,.05*(1-qa)+.03);place(st.mB,1.0+(1-qb)*3.5,-10.05,.006+pick*.12,-.03);
   st.mA.visible=qa>.002&&t<41;st.mB.visible=qb>.002&&t<41;
   st.mA.material[2].color.setScalar(1-.45*pick);st.mB.material[2].emissive=new THREE.Color('#ffcf7a');st.mB.material[2].emissiveIntensity=.12*pick;
@@ -202,6 +202,8 @@ function update(t){
 // ---------------------------------------------------------------- 2D post: warm vignette, slam flash
 function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,5,2,.55)');O.fillStyle=g;O.fillRect(0,0,W,H);
   const fl=t>52.05?Math.exp(-(t-52.05)*6)*.12*Math.min(1,(t-52.05)/.03):0;if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
-window.render=async function(t){t=clamp(t,21.9,DUR);update(t);R.render(scene,cam);O.clearRect(0,0,W,H);O.drawImage(gl,0,0);post(t);return true};
+const WD=[[23.6,22.5],[24.1,23.0],[26.1,23.4],[27.55,23.95],[28.3,24.55],[28.95,25.1],[29.5,27.05],[30.9,27.9],[32.0,28.7],[32.55,29.3],[33.3,30.4],[33.5,31.4],[34.67,31.9],[35.3,33.25],[37.25,34.45],[38.95,37.05],[41.0,38.3],[41.9,38.8],[43.0,40.05],[46.56,43.15],[47.12,43.75],[47.7,44.4],[48.4,45.05],[49.75,45.9],[50.2,46.2],[50.6,47.2],[52.0,48.8],[52.7,49.5],[53.1,49.9],[53.3,50.1],[54.6,52.05],[55.3,52.45],[56.0,53.8],[57.6,55.6],[63.9,63.9]];
+function warp(t){if(t<=WD[0][0])return WD[0][1]-(WD[0][0]-t);for(let i=0;i<WD.length-1;i++){const a=WD[i],b=WD[i+1];if(t<=b[0])return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0])}return WD[WD.length-1][1]}
+window.render=async function(t){t=clamp(warp(t),21.9,DUR);update(t);R.render(scene,cam);O.clearRect(0,0,W,H);O.drawImage(gl,0,0);post(t);return true};
 window.DUR=DUR;
 init().then(()=>{window.render(parseFloat(P.get('t')||'22'))}).catch(e=>{console.error(e);window.ERR=String(e&&e.stack||e)});
