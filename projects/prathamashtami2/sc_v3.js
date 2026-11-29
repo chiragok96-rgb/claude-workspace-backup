@@ -110,7 +110,7 @@ export function peekFace(c, t) {   // the younger, half hidden by the door frame
   paper(c, P(p => { p.moveTo(ex - 70, 1250); p.bezierCurveTo(ex - 76, 1000, ex - 92, 880, ex - 78, 790); p.bezierCurveTo(ex - 66, 720, ex - 20, 690, ex + 60, 690); p.lineTo(ex + 200, 690); p.lineTo(ex + 200, 1250); p.closePath(); }), '#6a3a24', 1.4);
   paper(c, P(p => { p.moveTo(ex - 60, 600); p.bezierCurveTo(ex - 20, 560, ex + 120, 560, ex + 200, 600); p.lineTo(ex + 200, 730); for (let k = 0; k < 7; k++) { const x = ex + 180 - k * 38; p.quadraticCurveTo(x - 8, 752 - (k % 2) * 12, x - 30, 726 + (k % 3) * 6); } p.bezierCurveTo(ex - 100, 730, ex - 104, 660, ex - 60, 600); p.closePath(); }), '#1c1210', 1.6);
   paper(c, P(p => { p.moveTo(ex - 46, ey - 44); p.quadraticCurveTo(ex, ey - 60, ex + 52, ey - 46); p.lineTo(ex + 50, ey - 38); p.quadraticCurveTo(ex, ey - 50, ex - 44, ey - 36); p.closePath(); }), '#2a1a14', .6, { sh: .2 });
-  const look = Math.sin(t * .8) * 3, blink = Math.max(0, 1 - Math.abs(t - 15.95) / .07);
+  const look = Math.sin(t * .8) * 3, blink = ss(Math.max(0, 1 - Math.abs(t - 15.95) / .2));
   const eyeP = P(p => { p.moveTo(ex - 50, ey); p.quadraticCurveTo(ex, ey - 34 * (1 - blink), ex + 50, ey - 2); p.quadraticCurveTo(ex, ey + 26 * (1 - blink), ex - 50, ey); p.closePath(); });
   paper(c, eyeP, '#f3ead8', .5, { sh: .25 });
   c.save(); c.clip(eyeP); c.fillStyle = '#4a2a18'; c.beginPath(); c.arc(ex - 6 + look, ey - 3, 21, 0, 7); c.fill(); c.fillStyle = '#0c0606'; c.beginPath(); c.arc(ex - 6 + look, ey - 3, 11, 0, 7); c.fill();

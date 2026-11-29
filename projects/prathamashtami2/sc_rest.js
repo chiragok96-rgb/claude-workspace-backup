@@ -24,11 +24,11 @@ function doodle(c, x, y, idx) {
 }
 function pageArt(c, x, y, w, h, idx) { c.fillStyle = '#f3ead6'; c.fillRect(x, y, w, h); ruled(c, x, y, w, h); scribble(c, x + 62, y + 190, w - 90, 8 - (idx > 1 ? 0 : 3), clamp(idx / 4), idx * 11); doodle(c, x + w * .5, y + 110, idx % 4); }
 const PG = { x: 540, y: 470, w: 420, h: 640 };
-function flipPages(c, t) {
+function flipPages(c, t, showLeft = true) {
   const tf = [37.9, 38.3, 38.7, 39.1], dur = .34;
   const n = tf.filter(a => t >= a + dur).length, idx = Math.min(n, 4);
   // left: the last flipped page's back (mirrored marks); right: the next page
-  c.fillStyle = '#f0e6cf'; c.fillRect(PG.x - PG.w, PG.y, PG.w, PG.h); ruled(c, PG.x - PG.w, PG.y, PG.w, PG.h); if (n > 0) { scribble(c, PG.x - PG.w + 40, PG.y + 190, PG.w - 90, 6, clamp((n - 1) / 4), n * 5); doodle(c, PG.x - PG.w * .5, PG.y + 110, (n + 1) % 4); }
+  if (showLeft) { c.fillStyle = '#f0e6cf'; c.fillRect(PG.x - PG.w, PG.y, PG.w, PG.h); ruled(c, PG.x - PG.w, PG.y, PG.w, PG.h); } if (showLeft && n > 0) { scribble(c, PG.x - PG.w + 40, PG.y + 190, PG.w - 90, 6, clamp((n - 1) / 4), n * 5); doodle(c, PG.x - PG.w * .5, PG.y + 110, (n + 1) % 4); }
   pageArt(c, PG.x, PG.y, PG.w, PG.h, idx);
   const k = tf.findIndex(a => t >= a && t < a + dur);
   if (k >= 0) { const u = eio((t - tf[k]) / dur), ang = u * Math.PI, sx = Math.cos(ang);
@@ -48,8 +48,8 @@ export function sceneN(c, t) {
   const lg = c.createRadialGradient(540, 760, 60, 540, 800, 900); lg.addColorStop(0, 'rgba(255,200,120,.35)'); lg.addColorStop(1, 'rgba(255,160,80,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lg; c.fillRect(-400, -400, W + 800, H + 800); c.restore();
   // the notebook: shadow, cover edge, pages
   const open = eio(seg(t, 37.15, 37.75)), cx0 = 540;
-  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 18; c.fillStyle = '#7a1812'; c.fillRect(open > 0 ? PG.x - PG.w - 14 : PG.x, PG.y - 12, open > 0 ? 2 * PG.w + 28 : PG.w + 14, PG.h + 24); c.restore();
-  if (open > 0) flipPages(c, t);
+  c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 18; c.fillStyle = '#7a1812'; c.fillRect(open > .5 ? PG.x - PG.w - 14 : PG.x, PG.y - 12, open > .5 ? 2 * PG.w + 28 : PG.w + 14, PG.h + 24); c.restore();
+  if (open > 0) flipPages(c, t, open > .5);
   // the cover: red with a gold frame, its spine stitched; it swings open around the spine
   const cs = Math.cos(open * Math.PI), showFront = cs >= 0;
   c.save(); c.translate(cx0, 0); c.scale(cs, 1); c.translate(-cx0, 0);
@@ -142,7 +142,8 @@ export function sceneK(c, t) {
   c.fillStyle = '#e7d5ae'; c.fillRect(-400, -400, W + 800, H + 800); chitaArch(c);
   paper(c, P(p => p.rect(-400, 1250, W + 800, 900)), '#6b2716', 2.4);
   const fg = c.createLinearGradient(0, 1250, 0, 1920); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(20,6,2,.8)'); c.fillStyle = fg; c.fillRect(-400, 1250, W + 800, 900);
-  const px = 540, py = 470, L = 740, ang = poleAng(t) * 1.0;
+  const px = 540, py = 470, L = 740, ang = poleAng(t) * 1.0 + .006 * Math.sin(t * 1.3);
+  c.save(); c.globalCompositeOperation = 'lighter'; for (let k = 0; k < 30; k++) { const x = 330 + hh(k) * 420 + Math.sin(t * .7 + k) * 16, y = 1230 - ((t * (22 + 14 * hh(k + 3)) + hh(k + 9) * 800) % 760); c.fillStyle = `rgba(255,214,150,${.28 * (.5 + .5 * Math.sin(t * 1.6 + k * 2))})`; c.beginPath(); c.arc(x, y, 2 + 2.4 * hh(k + 5), 0, 7); c.fill(); } c.restore();
   const exx = k => px + Math.cos(ang) * k * L / 2 * .93, eyy = k => py + Math.sin(ang) * k * L / 2 * .93;
   const lb = [exx(-1), eyy(-1)], rb = [exx(1), eyy(1)], lt = lb[1] + 190 * 1.0, rt = rb[1] + 190 * .95;
   basket(c, lb[0], lb[1], 1.0, 0, null); basket(c, rb[0], rb[1], .95, 0, null);
@@ -161,12 +162,12 @@ export function sceneK(c, t) {
   c.restore();
 }
 export function sunDisc(c, t) {   // the third brass weight leaves the basket and becomes the setting sun
-  const u = eio(seg(t, 58.5, 60.0)); if (u <= 0 || t > 60.6) return;
+  const u = eio(seg(t, 58.5, 60.0)); if (u <= 0 || t > 60.8) return; const fa = 1 - ss(seg(t, 60.2, 60.75));
   const [wx, wy, z, sy] = KEYS(Math.min(t, 58.5), [[46.8, 540, 850, 1.0, 850], [50.5, 540, 850, 1.04, 850], [53.6, 520, 880, 1.16, 860], [55.0, 540, 900, 1.2, 860], [58.4, 540, 900, 1.1, 860], [60.0, 540, 900, .92, 860]]);
   const ang = poleAng(58.5), rbx = 540 + Math.cos(ang) * 740 / 2 * .93, rby = 470 + Math.sin(ang) * 740 / 2 * .93 + 190 * .95 - 190 + 60;
   const sx = 540 + z * (rbx - wx), syy = sy + z * (rby - wy), x = lerp(sx, SUN.x, u), y = lerp(syy, SUN.y, u), r = lerp(28 * z, SUN.r, ei(u) * .6 + u * .4);
-  c.save(); c.globalCompositeOperation = 'lighter'; const gg = c.createRadialGradient(x, y, r * .5, x, y, r * 3); gg.addColorStop(0, `rgba(255,220,150,${.5 * u})`); gg.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = gg; c.fillRect(0, 0, W, H); c.restore();
-  const g = c.createRadialGradient(x - r * .15, y - r * .2, r * .1, x, y, r); g.addColorStop(0, '#fff6d0'); g.addColorStop(.7, '#ffd27a'); g.addColorStop(1, lerp(0, 1, u) > .5 ? '#ffb050' : '#c8902a'); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.save(); c.globalAlpha = fa; c.globalCompositeOperation = 'lighter'; const gg = c.createRadialGradient(x, y, r * .5, x, y, r * 3); gg.addColorStop(0, `rgba(255,220,150,${.5 * u})`); gg.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = gg; c.fillRect(0, 0, W, H); c.restore();
+  const k2 = r / SUN.r, g = c.createRadialGradient(x - 40 * k2, y - 60 * k2, 20 * k2, x, y, r); g.addColorStop(0, '#fff6d0'); g.addColorStop(.7, '#ffd27a'); g.addColorStop(1, '#ffb050'); c.save(); c.globalAlpha = fa; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore();
 }
 // ———————————————— golden hour: trust ————————————————
 function palmS(c, x, y, h, col, lean) { c.fillStyle = col; c.strokeStyle = col; c.lineWidth = Math.max(3, h * .035); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + lean * .4, y - h * .55, x + lean, y - h); c.stroke(); for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * .46, L = h * .4; c.beginPath(); c.moveTo(x + lean, y - h); c.quadraticCurveTo(x + lean + Math.cos(a) * L * .6, y - h + Math.sin(a) * L * .6 - L * .2, x + lean + Math.cos(a) * L, y - h + Math.sin(a) * L + L * .22); c.quadraticCurveTo(x + lean + Math.cos(a) * L * .6, y - h + Math.sin(a) * L * .6 - L * .06, x + lean, y - h); c.fill(); } }
@@ -203,5 +204,6 @@ export function sceneF(c, t) {
   c.save(); c.translate(bx, by + 100); c.scale(.62, .62); dark(c, () => { c.beginPath(); c.moveTo(-70, 0); c.lineTo(-70, -70); c.lineTo(-96, -70); c.lineTo(0, -150); c.lineTo(96, -70); c.lineTo(70, -70); c.lineTo(70, 0); c.closePath(); c.fill(); });
   const lg = ss(seg(t, 62.9, 64.9)); c.fillStyle = `rgba(255,200,110,${.55 + .45 * lg})`; c.fillRect(-16, -62, 34, 34); c.globalCompositeOperation = 'lighter'; const hl = c.createRadialGradient(0, -44, 2, 0, -44, 110 * (.6 + lg)); hl.addColorStop(0, `rgba(255,190,100,${.55 * (.5 + lg)})`); hl.addColorStop(1, 'rgba(255,150,70,0)'); c.fillStyle = hl; c.fillRect(-130, -170, 260, 260); c.restore();
   c.restore();
+  c.fillStyle = '#1a0804'; for (let k = 0; k < 5; k++) { const x = ((k * 190 + t * 55) % 1500) - 200, y = 540 + k * 36 + 10 * Math.sin(t * 2 + k), f = Math.sin(t * 7 + k * 1.7) * 9; c.beginPath(); c.moveTo(x - 24, y - f); c.quadraticCurveTo(x - 10, y - 8, x, y); c.quadraticCurveTo(x + 10, y - 8, x + 24, y - f); c.quadraticCurveTo(x + 10, y - 2, x, y + 3); c.quadraticCurveTo(x - 10, y - 2, x - 24, y - f); c.fill(); }
   const bs = c.createLinearGradient(0, gy - 20, 0, gy + 120); bs.addColorStop(0, 'rgba(14,4,2,0)'); bs.addColorStop(1, 'rgba(14,4,2,.95)'); c.fillStyle = bs; c.fillRect(0, gy - 20, W, H);
 }

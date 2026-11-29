@@ -18,7 +18,7 @@ function silhouettes(c, t) {   // Aai and the younger inside the lit window (sma
   c.restore();
 }
 function windowGlow(c, t, night) {
-  const g = c.createLinearGradient(0, 904, 0, 1038); g.addColorStop(0, '#ffe3a2'); g.addColorStop(1, '#ff9a3c'); c.fillStyle = g; c.globalAlpha *= lerp(.55, 1, night) * (.97 + .03 * Math.sin(t * 9)); c.fillRect(580, 900, 120, 142); c.globalAlpha = 1;
+  const g = c.createLinearGradient(0, 904, 0, 1038); g.addColorStop(0, '#ffe3a2'); g.addColorStop(1, '#ff9a3c'); c.save(); c.fillStyle = g; c.globalAlpha *= lerp(.55, 1, night) * (.97 + .03 * Math.sin(t * 9)); c.fillRect(580, 900, 120, 142); c.restore();
   silhouettes(c, t);
 }
 function pegs(c) { for (const x of [300, 780]) { c.save(); c.fillStyle = '#3a1c0c'; c.beginPath(); c.roundRect(x - 9, 836, 18, 34, 4); c.fill(); c.fillStyle = 'rgba(255,214,150,.35)'; c.fillRect(x - 6, 838, 3, 28); c.restore(); } }
