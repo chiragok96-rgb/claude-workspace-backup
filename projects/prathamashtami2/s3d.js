@@ -46,7 +46,7 @@ function leafTex() { return tex(cv(512, 256, (x, w, h) => { const g = x.createLi
 // a silhouette cut-out (alpha) that only casts a shadow
 function cutout(draw, w = 512, h = 1024) { const c = cv(w, h, (x) => { x.fillStyle = '#fff'; draw(x, w, h); }); const t = new THREE.CanvasTexture(c);
   const geo = new THREE.PlaneGeometry(1, h / w); const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, transparent: false, colorWrite: false, depthWrite: false, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, m); mesh.castShadow = true; mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5, side: THREE.DoubleSide }); return mesh; }
+  const mesh = new THREE.Mesh(geo, m); mesh.userData.cv = c; mesh.userData.tex = t; mesh.castShadow = true; mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: .5, side: THREE.DoubleSide }); return mesh; }
 // two children in profile, facing the scale (+x for the elder on the left, flipped for the younger); drawn as plain silhouettes for their shadows
 export function elderSil(x, w, h) { x.save(); x.translate(w * .5, h); const s = w / 300;
   x.scale(s, s); x.beginPath(); x.moveTo(-40, 0); x.lineTo(-38, -230); x.quadraticCurveTo(-50, -300, -46, -380); x.quadraticCurveTo(-48, -440, -30, -470); x.lineTo(-18, -478);
@@ -76,8 +76,8 @@ export function init() {
   Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -1.2, near: .3, far: 12 });  key.shadow.bias = -.0006; S.add(key, key.target); rig.key = key;
   rig.hemi = new THREE.HemisphereLight(0x9a6a44, 0x1a0c06, .5); S.add(rig.hemi); rig.fill = new THREE.PointLight(0xffc890, 1.2, 8, 2); rig.fill.position.set(.4, .9, 2.6); S.add(rig.fill); const rim = new THREE.PointLight(0xffb060, 3, 4, 2); rim.position.set(.9, 1.3, -.4); S.add(rim); rig.rim = rim;
   // wall and floor
-  const wallT = wallTex(); const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshStandardMaterial({ map: wallT, roughness: .95, metalness: 0 })); wall.position.set(0, 1.5, -.7); wall.receiveShadow = true; S.add(wall);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshStandardMaterial({ map: floorTex(), roughness: .9, metalness: 0 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.2); floor.receiveShadow = true; S.add(floor);
+  const wallT = wallTex(); const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshStandardMaterial({ map: wallT, roughness: .95, metalness: 0 })); wall.position.set(0, 1.5, -.7); rig.bg = [wall]; wall.receiveShadow = true; S.add(wall);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshStandardMaterial({ map: floorTex(), roughness: .9, metalness: 0 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1.2); floor.receiveShadow = true; S.add(floor); rig.bg.push(floor);
   const jh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshStandardMaterial({ map: jhotiTex(), transparent: true, roughness: .9 })); jh.rotation.x = -Math.PI / 2; jh.position.set(0, .002, .05); jh.receiveShadow = true;
   const band = new THREE.Mesh(new THREE.PlaneGeometry(6, .22), new THREE.MeshStandardMaterial({ color: 0x9a5a34, roughness: .9 })); band.position.set(0, .11, -.695);   // limewash band at the base of the wall
   // brass
@@ -155,7 +155,11 @@ export function render(st = {}) {
   const place = (m, p, sc) => { m.visible = !!p; if (p) { m.position.set(p[0], p[1], p[2]); const k = p[3] ?? 1; m.scale.set((m === rig.younger || m === rig.woman ? -1 : 1) * k, k, k); } };
   const fh = 1100 / 1400 * 1.0;   // cut-out plane height for scale 1 (width 1 unit = 1400 body units → a 1000-unit adult is .71 high)
   place(rig.elder, 'elder' in sib ? sib.elder : [-1.55, .95, 2.2, 2.4]); place(rig.younger, 'younger' in sib ? sib.younger : [-.55, .95, 2.2, 2.4]); place(rig.aai, sib.aai); place(rig.man, sib.man); place(rig.woman, sib.woman); 
-  const dy = st.diya; rig.diya.intensity = dy ? dy.i : 0; rig.flame.visible = rig.lampBowl.visible = !!dy; if (dy) { rig.diya.position.set(dy.x, dy.y + .06, dy.z); rig.flame.position.set(dy.x, dy.y + .05, dy.z); rig.lampBowl.position.set(dy.x, dy.y, dy.z); }
+  const dy = st.diya; rig.diya.intensity = dy ? dy.i : 0; rig.flame.visible = rig.lampBowl.visible = !!dy; if (st.only === 'fg') { rig.flame.visible = rig.lampBowl.visible = false; } if (dy) { rig.diya.position.set(dy.x, dy.y + .06, dy.z); rig.flame.position.set(dy.x, dy.y + .05, dy.z); rig.lampBowl.position.set(dy.x, dy.y, dy.z); }
+  if (st.reach !== undefined && st.reach !== rig.lastReach) { rig.lastReach = st.reach; const cv2 = rig.younger.userData.cv, x = cv2.getContext('2d'), r = st.reach; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv2.width, cv2.height); x.fillStyle = '#fff';
+    x.save(); x.translate(cv2.width / 2, cv2.height - 4); x.scale(cv2.width / 1400, cv2.width / 1400); B.person(x, 'girl', { bow: -.28 - .25 * r, legs: [[.03, 0], [-.03, 0]], arms: [[.4 + 2.3 * r, 1.0 - .95 * r], [.3, 1.1]] }); x.restore(); rig.younger.userData.tex.needsUpdate = true; }
+  const cs = !st.noScaleShadow; rig.g.traverse(o => { if (o.isMesh) o.castShadow = cs; }); rig.pans.forEach(P => { P.pan.traverse(o => { if (o.isMesh) o.castShadow = cs; }); P.cords.forEach(c => c.castShadow = cs); });
+  const fg = st.only === 'fg'; for (const m of rig.bg || []) m.visible = !fg; if (fg) for (const k of ['elder', 'younger', 'aai', 'man', 'woman']) rig[k].visible = false; rig.diyaVis = !fg;
   rig.win.visible = (st.win ?? 1) > 0; rig.g.visible = st.scale ?? true; rig.pans.forEach(P => { P.pan.visible = st.scale ?? true; P.cords.forEach(c => c.visible = st.scale ?? true); });
   rig.key.intensity = 3.4 * keyI; const amb = st.amb ?? 1; rig.hemi.intensity = .5 * amb; rig.fill.intensity = 1.2 * amb; rig.rim.intensity = 3 * amb; S.environmentIntensity = .25 + .75 * amb;
   C.position.set(cam.x ?? 0, cam.y ?? .8, cam.z ?? 4.0); C.lookAt(cam.tx ?? 0, cam.ty ?? .42, 0); C.fov = cam.fov ?? 32; C.updateProjectionMatrix();

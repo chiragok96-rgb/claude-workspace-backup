@@ -3,7 +3,9 @@
 // The scale = the bhara pole = the eldest's shoulder: gifts tip it "unfairly"; at the end his own pan is balanced by birth, duty, sacrifice; the pans become lamps.
 import { W, H, clamp, lerp, seg, ss, eo, eio, hh, mk } from './common.js';
 import * as S3 from './s3d.js';
-import { sunsetWalk, applique, templeDawn } from './sc2d.js';
+import { sunsetWalk, applique, templeDawn, palmLeaf } from './sc2d.js';
+import * as B from './body.js';
+import { puppetPlay, put, AAI, BOY, BOYH, MANH, UNCLE, HUT, TOWER, BEARER } from './sc_puppet.js';
 const Q = new URLSearchParams(location.search), cv = document.getElementById('c'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
 const DUR = 70.7, FROM = +(Q.get('from') || 0); window.DUR = (+(Q.get('to') || DUR)) - FROM;
 const L3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
@@ -19,30 +21,36 @@ function beams(c, t, a = 1) {
 const vign = (c, a, cy = 900) => { const g = c.createRadialGradient(540, cy, 300, 540, cy, 1250); g.addColorStop(0, 'rgba(8,4,2,0)'); g.addColorStop(1, `rgba(8,4,2,${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); };
 function bloom(c, a, x = 540, y = 960, r = 1400, col = '255,214,150') { if (a <= .01) return; c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }
 
-// ———— A. the hook (0 – 17) ————
+// ———— 0 – 32.6: one wall, one scale; the light goes from dawn to night; the story plays as shadows on the wall ————
 function camHook(t) {
-  const a = eio(seg(t, 0, 13.4)), b = eio(seg(t, 13.55, 15.0)), d = eio(seg(t, 15.25, 16.9));
+  const a = eio(seg(t, 0, 13.4)), b = eio(seg(t, 13.55, 15.0)), d = eio(seg(t, 16.0, 17.4));
   let p = L3([0, .8, 4.0], [-.04, .8, 3.75], a), tg = L3([0, .36, 0], [-.04, .32, 0], a);
   p = L3(p, [.42, .74, 3.3], b); tg = L3(tg, [.42, .34, 0], b);
-  p = L3(p, [-.36, .55, .62], d); tg = L3(tg, [-.42, .47, 0], d);
+  p = L3(p, [0, .82, 4.05], d); tg = L3(tg, [0, .36, 0], d);
   return { x: p[0], y: p[1], z: p[2], tx: tg[0], ty: tg[1], fov: 32 };
 }
-function sHook(c, t) {
-  const tilt = springs(t, HOOK_EV), g = te => seg(t, te - .45, te);
-  const im = S3.render({ tilt, gifts: { weight: g(3.02), dress: g(5.85), basket: g(7.95), enduri: g(10.45) }, cam: camHook(t), t });
-  c.drawImage(im, 0, 0); beams(c, t, 1 - ss(seg(t, 15.5, 16.6))); vign(c, .62);
+const HZ = 1240, F = 1130;
+function sWall(c, t) {
+  const tilt = springs(t, HOOK_EV), g = te => seg(t, te - .45, te), night = ss(seg(t, 21.0, 22.2)), off = eio(seg(t, 15.9, 16.8));
+  const st = { tilt, gifts: { weight: g(3.02), dress: g(5.85), basket: g(7.95), enduri: g(10.45) }, cam: camHook(t), reach: Math.round(ss(seg(t, 13.75, 14.7)) * 20) / 20, t,
+    keyI: 1 - night, amb: lerp(1, .14, night), win: night < .99 ? 1 : 0, noScaleShadow: night > .5, diya: night > 0 ? { x: .55, y: 0, z: 1.3, i: 14 * night } : null,
+    sib: { elder: off < 1 ? [lerp(-1.55, -3.4, off), .95, 2.2, 2.4] : null, younger: off < 1 ? [lerp(-.55, 1.6, off), .95, 2.2, 2.4] : null } };
+  c.drawImage(S3.render(st), 0, 0);
+  // the story, in shadow, on the wall behind the scale
+  if (t > 16.4) {
+    const mh = ss(seg(t, 16.5, 17.2)) * (1 - ss(seg(t, 20.9, 21.7))), walk = seg(t, 16.6, 20.9);
+    if (mh > 0) { const FM = 470; put(c, TOWER(), 850, FM, .62, mh, 1, false, false);
+      for (let i = 0; i < 2; i++) put(c, BEARER(Math.round(t * 6 + i * 3) % 8), lerp(-200 - i * 200, 690 - i * 170, walk), FM, .34, mh, 1, false, false);
+      const gl = Math.exp(-Math.pow((t - 17.7) / .35, 2)); if (gl > .02) bloom(c, .5 * gl * mh, 850, FM - 455, 120, '255,236,190'); }
+    const ai = ss(seg(t, 21.9, 22.6)), aai = ss(seg(t, 23.55, 24.1)), unc = ss(seg(t, 24.7, 25.2)), give = eio(seg(t, 24.9, 27.2)), hut = ss(seg(t, 28.2, 29.3)), grow = seg(t, 30.4, 32.0);
+    if (ai > 0) { put(c, AAI(), 230, F, .72, aai * (1 - .5 * hut), 1, false, false); put(c, BOY(), 462, F, .72, ai * (1 - hut), 1, true, false);
+      put(c, UNCLE(Math.round(t * 6) % 8), lerp(1350, 800, give), F, .66, unc * (1 - hut), 1, true, false);
+      if (hut > 0) { const hy = lerp(300, F - 640 * lerp(.68, 1, grow) * .72, eio(hut)); put(c, HUT(), 462, hy, .78, hut, 1, false, false); }
+      const near = Math.sin(Math.PI * clamp(grow)); put(c, BOYH(), 462, F, .72, hut * (grow < .5 ? 1 : 0), 1 - .9 * near, false, false); put(c, MANH(), 462, F, .72, hut * (grow >= .5 ? 1 : 0), 1 - .9 * near, false, false); }
+    c.drawImage(S3.render({ ...st, only: 'fg' }), 0, 0);   // the scale in front of its wall
+  }
+  beams(c, t, 1 - night); vign(c, .62 + .1 * night);
 }
-// ———— B. Pipili appliqué (16.5 – 21.5) ————
-function sCloth(c, t) {   // out of the gold silk: the dawn sky over Srimandir; the bhara arrives; dusk; a lamp on the wall lights, and we go into its flame
-  const u = eio(seg(t, 20.3, 21.45)), Z = Math.exp(Math.log(7) * u), fx = 860, fy = 1130;
-  c.save(); c.translate(lerp(fx, 540, u), lerp(fy, 1040, u)); c.scale(Z, Z); c.translate(-fx, -fy);
-  templeDawn(c, t, { march: eio(seg(t, 16.8, 20.6)), dusk: ss(seg(t, 19.6, 20.8)), push: eio(seg(t, 16.5, 20.3)) }); c.restore();
-  const gold = 1 - ss(seg(t, 16.5, 17.3)); if (gold > 0) { const g = c.createLinearGradient(0, 1150, 0, 1500); g.addColorStop(0, `rgba(240,184,80,${gold})`); g.addColorStop(1, `rgba(60,36,16,${gold})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }   // the silk's gold is the sky's gold
-  c.save(); c.translate(lerp(fx, 540, u), lerp(fy, 1040, u)); c.scale(Z, Z); c.fillStyle = '#140b07'; c.beginPath(); c.moveTo(-26, 8); c.quadraticCurveTo(0, 26, 26, 8); c.lineTo(20, 0); c.lineTo(-20, 0); c.fill(); c.restore();   // the lamp in a niche of the wall
-  const gl = ss(seg(t, 20.0, 20.8)); if (gl > 0) { c.save(); c.globalAlpha *= gl; flameGlow(c, lerp(fx, 540, u), lerp(fy, 1040, u), .32 * Z); c.restore(); }
-}
-function flameGlow(c, x, y, s = 1) { c.save(); c.globalCompositeOperation = 'lighter'; let g = c.createRadialGradient(x, y, 0, x, y, 300 * s); g.addColorStop(0, 'rgba(255,190,100,.5)'); g.addColorStop(1, 'rgba(255,140,60,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.translate(x, y); c.scale(s, s); g = c.createLinearGradient(0, -90, 0, 20); g.addColorStop(0, 'rgba(255,250,220,0)'); g.addColorStop(.3, 'rgba(255,240,190,.95)'); g.addColorStop(1, 'rgba(255,160,60,.9)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, -90); c.quadraticCurveTo(26, -20, 0, 14); c.quadraticCurveTo(-26, -20, 0, -90); c.fill(); c.restore(); }
 // ———— C. the night wall (21.4 – 31) ————
 function sNight(c, t) {
   const back = eio(seg(t, 21.4, 22.6)), grow = seg(t, 28.2, 30.0), sw = t > 29.15;
@@ -140,14 +148,12 @@ window.render = t0 => {
   const t = t0 + FROM; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
   try {
     ctx.fillStyle = '#0a0503'; ctx.fillRect(0, 0, W, H);
-    if (t < 17.0) sHook(ctx, t);
-    if (t >= 16.5 && t < 22.0) layer(ctx, ss(seg(t, 16.5, 16.95)), () => sCloth(ctx, t));
-    if (t >= 21.35 && t < 31.0) layer(ctx, ss(seg(t, 21.3, 21.95)), () => sNight(ctx, t));
-    if (t >= 30.3 && t < 47.2) layer(ctx, ss(seg(t, 30.3, 31.0)), () => sWalk(ctx, t));
-    if (t >= 30.2 && t < 31.2) bloom(ctx, Math.sin(Math.PI * seg(t, 30.2, 31.2)) * .45, 540, 760, 900, '255,170,90');
+    if (t < 32.6) sWall(ctx, t);
+    if (t >= 32.6 && t < 47.2) sWalk(ctx, t);
+    if (false) bloom(ctx, Math.sin(Math.PI * seg(t, 30.2, 31.2)) * .45, 540, 760, 900, '255,170,90');
     if (t >= 46.6) layer(ctx, ss(seg(t, 46.6, 47.3)), () => sEnd(ctx, t));
     if (t >= 46.2 && t < 47.6) bloom(ctx, Math.sin(Math.PI * seg(t, 46.2, 47.6)) * .55, 540, 820, 820, '255,190,110');
-    if (t >= 70.2) layer(ctx, ss(seg(t, 70.2, 70.7)), () => sHook(ctx, 0));
+    if (t >= 70.2) layer(ctx, ss(seg(t, 70.2, 70.7)), () => sWall(ctx, 0));
     if (t < 7.6) title(ctx, ss(seg(t, 4.45, 5.1)) * (1 - ss(seg(t, 6.6, 7.4))), 300);
     grain(ctx, t); captions(ctx, t);
   } catch (e) { console.error('RENDER ' + e.stack); throw e; }

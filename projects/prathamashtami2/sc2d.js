@@ -112,5 +112,46 @@ export function templeDawn(c, t, o = {}) {
   for (let k = 0; k < 4; k++) { c.save(); c.filter = 'blur(18px)'; c.fillStyle = `rgba(250,236,220,${.22 - k * .04})`; c.fillRect(-100, HZ - 160 + k * 40 + 10 * Math.sin(t * .3 + k), W + 200, 60); c.restore(); }   // morning mist
   g = c.createLinearGradient(0, HZ, 0, H); g.addColorStop(0, '#3a2418'); g.addColorStop(.35, '#1e120c'); g.addColorStop(1, '#0c0705'); c.fillStyle = g; c.fillRect(0, HZ, W, H - HZ);
   c.fillStyle = '#140b07'; c.strokeStyle = '#140b07';   // the bearers walk toward the gate, small, in a quiet line
-  for (let i = 0; i < 3; i++) { const x = -160 + i * 250 + march * 420; if (x > 520) continue; c.save(); c.translate(x, HZ + 70); c.scale(.3, .3); B.person(c, 'man', B.walk(t * 4.2 + i * 1.7, .1, .14)); B.pole(c, { x: 30, y: -880, drop: 320 }); c.restore(); }
+  if (o.crowd) for (let i = 0; i < 3; i++) { const x = -160 + i * 250 + march * 420; if (x > 520) continue; c.save(); c.translate(x, HZ + 70); c.scale(.3, .3); B.person(c, 'man', B.walk(t * 4.2 + i * 1.7, .1, .14)); B.pole(c, { x: 30, y: -880, drop: 320 }); c.restore(); }
+}
+// —— the palm leaf: Aai's words engraved; soot-filled figures; the camera travels along it ——
+let LEAF;
+function leafTexture() { if (LEAF) return LEAF; LEAF = mk(1600, 700); const x = LEAF.getContext('2d'); let g = x.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, '#d8b67a'); g.addColorStop(.5, '#e6c88e'); g.addColorStop(1, '#c49c60'); x.fillStyle = g; x.fillRect(0, 0, 1600, 700);
+  for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(${hh(i) > .5 ? '120,84,40' : '255,240,200'},${.06 + .08 * hh(i * 3)})`; x.lineWidth = 1 + 2 * hh(i * 5); const y = hh(i * 1.7) * 700; x.beginPath(); x.moveTo(0, y); x.lineTo(1600, y + (hh(i * 7) - .5) * 8); x.stroke(); }
+  for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(90,60,30,${.06 * hh(i)})`; x.fillRect(hh(i * 2.3) * 1600, hh(i * 3.1) * 700, 2, 1); } return LEAF; }
+// engraved line art: the silhouette's outline cut in, a little cross-hatching inside, soot in the grooves
+const ENG = {}; function engraved(key, drawFn, w = 700, h = 900) {
+  if (ENG[key]) return ENG[key]; const sil = mk(w, h), x = sil.getContext('2d'); x.fillStyle = '#000'; x.strokeStyle = '#000'; drawFn(x);
+  const o = mk(w, h), y = o.getContext('2d'); for (const [dx, dy] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2]]) y.drawImage(sil, dx, dy);
+  y.globalCompositeOperation = 'destination-out'; y.drawImage(sil, 0, 0); y.globalCompositeOperation = 'source-over';
+  const hatch = mk(w, h), z = hatch.getContext('2d'); z.strokeStyle = '#000'; z.lineWidth = 1.6; for (let k = -h; k < w; k += 9) { z.beginPath(); z.moveTo(k, 0); z.lineTo(k + h * .6, h); z.stroke(); } z.globalCompositeOperation = 'destination-in'; z.drawImage(sil, 0, 0);
+  y.globalAlpha = .55; y.drawImage(hatch, 0, 0); y.globalAlpha = 1; y.globalCompositeOperation = 'source-in'; y.fillStyle = '#2a1608'; y.fillRect(0, 0, w, h); return (ENG[key] = o); }
+const fig = (kind, pose, extra) => x => { x.translate(350, 880); x.scale(.62, .62); B.person(x, kind, pose); if (extra) extra(x); };
+export function palmLeaf(c, t, camX, o = {}) {   // a lamp-lit pothi leaf, close: incised borders, string holes with red thread, engraved figures
+  const { words = 0, uncle = 0, give = 0, roof = 0, grow = 0, reveal = 1 } = o, Y0 = 360, LH = 940, X = x => 540 + x - camX;
+  c.fillStyle = '#0e0805'; c.fillRect(0, 0, W, H);
+  c.save(); c.globalAlpha *= reveal;
+  for (let k = 3; k >= 1; k--) { c.save(); c.translate(0, k * 14); c.fillStyle = `rgba(${150 - k * 20},${110 - k * 16},${60 - k * 10},1)`; c.beginPath(); c.roundRect(X(-500), Y0, 4000, LH, 120); c.fill(); c.restore(); }   // the bundle beneath
+  c.save(); c.beginPath(); c.roundRect(X(-500), Y0, 4000, LH, 120); c.clip(); for (let x0 = -500; x0 < 3500; x0 += 1600) c.drawImage(leafTexture(), X(x0), Y0, 1600, LH);
+  let g = c.createLinearGradient(0, Y0, 0, Y0 + LH); g.addColorStop(0, 'rgba(60,30,8,.35)'); g.addColorStop(.15, 'rgba(60,30,8,0)'); g.addColorStop(.85, 'rgba(60,30,8,0)'); g.addColorStop(1, 'rgba(60,30,8,.45)'); c.fillStyle = g; c.fillRect(0, Y0, W, LH);   // the leaf's curl
+  const ink = '#2a1608'; c.strokeStyle = ink; c.fillStyle = ink;
+  for (const yy of [Y0 + 46, Y0 + 62, Y0 + LH - 62, Y0 + LH - 46]) { c.lineWidth = 2.2; c.beginPath(); c.moveTo(X(-500), yy); c.lineTo(X(3500), yy); c.stroke(); }   // incised borders
+  for (let xx = -480; xx < 3500; xx += 34) { c.beginPath(); c.arc(X(xx), Y0 + 84, 3.2, 0, 7); c.fill(); c.beginPath(); c.arc(X(xx + 17), Y0 + LH - 84, 3.2, 0, 7); c.fill(); }
+  for (let xx = -460; xx < 3500; xx += 120) { c.lineWidth = 2; c.beginPath(); c.moveTo(X(xx), Y0 + 30); c.quadraticCurveTo(X(xx + 30), Y0 + 8, X(xx + 60), Y0 + 30); c.quadraticCurveTo(X(xx + 90), Y0 + 52, X(xx + 120), Y0 + 30); c.stroke(); }
+  if (o.q > 0) { c.save(); c.globalAlpha *= o.q * (1 - words); c.translate(X(390), Y0 + LH / 2 + 40); c.rotate(.16); c.lineWidth = 5; c.strokeStyle = ink; c.beginPath(); c.moveTo(0, -200); c.lineTo(0, 190); c.moveTo(-90, 190); c.lineTo(90, 190); c.moveTo(-210, -150); c.lineTo(210, -150); c.stroke();
+    for (const [sx, d] of [[-1, 120], [1, 40]]) { c.beginPath(); c.moveTo(sx * 210, -150); c.lineTo(sx * 210 - 70, -150 + d); c.moveTo(sx * 210, -150); c.lineTo(sx * 210 + 70, -150 + d); c.stroke(); c.beginPath(); c.moveTo(sx * 210 - 85, -150 + d); c.quadraticCurveTo(sx * 210, -150 + d + 50, sx * 210 + 85, -150 + d); c.closePath(); c.stroke(); }
+    for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(-210 + (k - 2) * 24, -150 + 108 - (k % 2) * 16, 11, 0, 7); c.stroke(); } c.restore(); }
+  if (words > 0) { c.save(); c.beginPath(); c.rect(X(-40), Y0, 900 * words, LH); c.clip(); c.font = '700 136px "OdiaSans"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,240,210,.5)'; c.fillText('ଆଈ କହୁଥିଲା', X(392), Y0 + LH / 2 + 3); c.fillStyle = ink; c.fillText('ଆଈ କହୁଥିଲା', X(390), Y0 + LH / 2); c.restore(); }
+  const put = (img, x, a) => { if (a <= 0) return; c.save(); c.globalAlpha *= a; c.drawImage(img, X(x) - 350, Y0 + LH - 110 - 880); c.save(); c.globalAlpha *= .5; c.globalCompositeOperation = 'lighter'; c.drawImage(img, X(x) - 349, Y0 + LH - 110 - 878); c.restore(); c.restore(); };
+  if (uncle > 0) { put(engraved('uncle' + Math.round(t * 6) % 8, fig('man', B.walk((Math.round(t * 6) % 8) * .8, .08, .1), x => B.pole(x, { x: 30, y: -880, drop: 300, lw: 18 }))), lerp(820, 1120, give), uncle);
+    put(engraved('boyL', fig('boy', { bow: -.12, legs: [[.03, 0], [-.03, 0]], arms: [[.5, .6], [-.05, .1]] })), 1560, uncle); }
+  if (roof > 0) { const bx = 2300, top = Y0 + LH - 110 - lerp(.62 * 700, .62 * 1000, grow) * .98;
+    c.save(); c.globalAlpha *= roof; c.lineWidth = 5; c.beginPath(); c.moveTo(X(bx - 300), top); c.lineTo(X(bx), top - 170); c.lineTo(X(bx + 300), top); c.closePath(); c.stroke();
+    for (let k = -6; k <= 6; k++) { c.lineWidth = 1.6; c.beginPath(); c.moveTo(X(bx + k * 46), top); c.lineTo(X(bx + k * 22), top - 170 * (1 - Math.abs(k) / 7)); c.stroke(); } c.restore();
+    put(engraved('boyR', fig('boy', { bow: .05, legs: [[.03, 0], [-.03, 0]], arms: [[2.75, .15], [2.85, .1]] })), bx, roof * (1 - grow));
+    put(engraved('manR', fig('man', { bow: .05, legs: [[.03, 0], [-.03, 0]], arms: [[2.75, .15], [2.85, .1]] })), bx, roof * grow); }
+  c.restore();
+  for (const hx of [-320, 3300]) { c.fillStyle = '#0e0805'; c.beginPath(); c.arc(X(hx), Y0 + LH / 2, 20, 0, 7); c.fill(); c.strokeStyle = '#9a1a12'; c.lineWidth = 5; c.beginPath(); c.moveTo(X(hx), Y0 + LH / 2); c.bezierCurveTo(X(hx - 30), Y0 + LH + 60, X(hx + 20), Y0 + LH + 160, X(hx - 10), H); c.stroke(); }   // the string holes and red thread
+  c.save(); c.globalCompositeOperation = 'lighter'; g = c.createRadialGradient(540, 820, 50, 540, 820, 900); g.addColorStop(0, 'rgba(255,180,90,.18)'); g.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+  c.restore();
 }
