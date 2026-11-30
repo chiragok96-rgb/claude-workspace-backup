@@ -44,9 +44,13 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 
 ## Odia voiceover script — in progress
 - `projects/srimandir/SCRIPT_ODIA_v1.md` written (2026-11-27)
-- 186 words; at natural Odia pace runs 74–93 s (fits 84 s film at ~2.2 w/s)
-- Awaiting owner proofread (see proofread list in the file) and recording
-- If owner wants strict 60 s cut: say so; trim to ~150 words
+- **v2 is the current script** (`SCRIPT_ODIA_v2.md`, 2026-11-30): 151 words, 58–69 s, hook-first.
+  v1 (186 words, 74–93 s) kept alongside for reference.
+- v2 changes: command-not-conditional opening, "ଛୋଟ ଘର" → ଶ୍ରୀମନ୍ଦିର scale arc, tower-cracks beat cut,
+  ending replaced with present-tense twist (sevayat still climbs barefoot daily, "ଆଜି ବି")
+- Awaiting owner proofread (list at the end of the file) and recording
+- **Open decision:** existing cut is 84 s and its `mix.wav`/`ph.npy` belong to a different VO.
+  A ~63 s Odia VO needs either a re-cut to ~65 s or re-timing across 84 s. Owner's call.
 
 ## Open items (not yet done)
 - **flag_small z fix**: change `z_pole + 6.75` → `z_pole + 8.1` in both `build.py` files; rebuild blend; re-render frame 403
