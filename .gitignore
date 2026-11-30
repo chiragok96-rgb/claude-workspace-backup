@@ -6,3 +6,9 @@ __pycache__/
 *.pem
 .DS_Store
 *.log
+propertykatha/film5/sb/
+propertykatha/film5/sbcap/
+propertykatha/film5/sb_land/
+propertykatha/film5/frames/
+propertykatha/film5/cycles/
+propertykatha/film5/final/
