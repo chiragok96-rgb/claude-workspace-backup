@@ -46,3 +46,8 @@ VO phrase table: `projects/manabasa/ph.npy`; word onsets measured: "Jagannath" 0
   2D table drawn crisply between 17.85 and 42.55 s; hand-overs at an identical top-down view (D 3.6 ↔ 1155 px/unit).
 - Captions: one Odia key phrase per line (one gold accent) + a small English line; readouts (₹, days) and pins in-picture.
 - Open: channel name/handle for the end card (currently only "FOLLOW"); the patta's owner name ଶ୍ରୀ ହରିହର ମହାନ୍ତି is invented — owner to confirm.
+
+## Prathamashtami "Bhara" (storyboard v1, 2026-11-29) — `projects/prathamashtami`
+Owner's VO (70.6 s): the eldest's burden was trust, not a gift. Storyboard delivered (30 real-engine stills, captions burned in, `STORYBOARD*.jpg`);
+awaiting approval to render. Spine: pool of light + the bhara pole (ଭାର→ଭରସା). Decisions to confirm: son/daughter, shared-enduri ending, Aai = grandmother.
+Not built yet: `mix.py` score/SFX, full render, pop scan, gate, loop seam (floor tilts back up to the dawn window).

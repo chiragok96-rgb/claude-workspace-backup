@@ -74,3 +74,9 @@ end card must be classic (gold-foil Cormorant italic, ornament rule, Odia line),
 - Odia text: use Noto Sans Oriya 2.x (fonts/NotoSansOriya-*.ttf, RAQM layout). The old Noto Serif Oriya 1.051 mis-renders conjuncts (ନ୍ଦ in ଶ୍ରୀମନ୍ଦିର stacked wrong); the fontsource Oriya subset lacks · , and quotes, so draw those in Cormorant.
 - Cycles clouds: build them in the world shader (ray-plane hit + noise), never as transparent planes (speckle at 12 spp).
 - Distributed renders: split by measured seconds per section, not frame count (kitchen/steam frames are 1.5–3x slower; helpers 1–2 finished last on Srimandir). Helpers are pixel-identical (check frame diff 0). The session proxy cannot delete other branches: temp render branches need deleting by the owner or by each helper on its own branch.
+
+**Prathamashtami (`prathamashtami`)** — advisor review before building changed the plan: (1) build and test characters first (new boy, man+pole, Aai in the sc_people look);
+(2) do not reuse a previous film's visible hero devices: gold plaques (Panchuka), eye push (Manabasa), lane-wall shadows (Manabasa) → replaced by words inlaid in gold ON the pole,
+a camera crane-up, a cloth carrier, a bund with a shadow that carries the pole; (3) fact-check deity claims before drawing a face (Niali bhara: whole trinity, link to Balabhadra disputed);
+(4) frame 0 must already be lit; (5) plan 2–3 fast beats for the gate. Layout lessons: keep lit floors/jhoti out of the caption band (y 1390–1470); title in-picture at y~300, not over a window;
+a hard-edged cloth "wipe" reads as a swipe — go INTO the cloth instead; the macro sleeve still reads like a bandage (weak).

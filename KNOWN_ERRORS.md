@@ -28,6 +28,10 @@ _Read before rendering, before any error handling, or when something fails._
 | Light "flicker on" reads as a pop | Instant ON | Ramp it over at least 3–5 frames |
 | Hermite camera keys overshoot | Hermite interpolation overshoots | Use monotone (Fritsch–Carlson) camera interpolation |
 | Odia text conjuncts wrong (e.g. ନ୍ଦ in ଶ୍ରୀମନ୍ଦିର stacked wrong) | Noto Serif Oriya 1.051 mis-renders conjuncts | Use **Noto Sans Oriya 2.x** (`fonts/NotoSansOriya-*.ttf`, RAQM layout). The fontsource Oriya subset also lacks `·` `,` and quotes — draw those in Cormorant. |
+| three.js page: first frame of a render worker times out (page.screenshot 30 s) | scene build + shader compile + big canvas textures on the first frame | Warm up before `window.READY`: call `render(t)` at a few times covering every lighting setup (the READY wait allows 180 s) |
+| Canvas appliqué / cut-paper frames take 20 s+ | `shadowBlur` on many large paths (worse under zoom) | Use an offset darker fill (translate 2,3) for the sewn-on shadow instead of `shadowBlur` |
+| Point-light shadows blocky | 512 cube map | Use a SpotLight aimed at the wall with a 2048 map |
+| Captions land on busy/bright picture | Composition not checked | `projects/prathamashtami2/tools/capcheck.py` on caption-free stills (`--q cap=0`): band y 1360–1485 must be mean < 105, p95 < 175, edges < 9 |
 | Red projected light on white reads terracotta | Additive light blending | Expected; it is the intended look in `plot1` |
 
 ## GitHub / git
@@ -50,3 +54,14 @@ _Read before rendering, before any error handling, or when something fails._
 | Symptom | Cause | Verified fix |
 |---|---|---|
 | `/tmp/claude-0/asr/` missing | `/tmp` wiped on container restart | Re-run `bash scripts/bootstrap.sh --asr` |
+
+
+## Canvas alpha and layered scenes (2026-11-29)
+- `c.globalAlpha = 1` inside a scene function silently defeats a parent `layer(alpha)` crossfade → a pop at the start of the fade. Always wrap in save/restore and use `*=`.
+- A panel that appears the instant a transition starts (e.g. the notebook's left page when the cover begins to open) is a pop; reveal it only when the moving object has uncovered it.
+- Still renders at `--size` smaller than the page canvas CROP the page; render full size and downscale for review.
+- Eye/blink at 50× zoom needs ≥0.2 s smoothing or popscan flags it.
+
+- (2026-11-29) glass()/lb(): `c.globalAlpha = o.glow` inside a layer fade ignores the fade → an orange flash on the first fade frame. Use `*=`.
+- (2026-11-29) Many `clip()`ped paper shapes drawn directly into a clipped region flickered dark on some frames in VIDEO mode only (stills were fine). Draw such a group on its own small offscreen canvas, then drawImage it. Always verify suspicious spots by sampling pixels across consecutive video frames, not just stills.
+- Range re-render + splice: render `from/to` windows, then concat with ffmpeg trim; use `--workers 2` if page.screenshot times out under load.
