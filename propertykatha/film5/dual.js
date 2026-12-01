@@ -151,28 +151,29 @@ function update(t){
   spot.angle=lerp(.62,1.05,ov);spot.intensity=lerp(900,2600,ov)*lerp(1,.45,dim)*lerp(1,.08,fin);hemi.intensity=lerp(.55,.9,ov)*lerp(1,.5,dim)*lerp(1,.10,fin);
 
   // --- S1: the deed arrives under the camera, the agreement and the advance come up beside it
+  const ex1=sm(28.05,29.10,t);                               // S1 clears the desk by sinking, not by cutting
   const dz=ss(24.4,25.6,t);
-  st.mDeed.visible=t<28.6;place(st.mDeed,0,lerp(.10,-1.55,dz),.038,0);
+  st.mDeed.visible=ex1<.99;place(st.mDeed,-5.2*ex1,lerp(.10,-1.55,dz),.038,0);
   const ag=sm(23.95,25.20,t);
-  st.mAgr.visible=t>23.9&&t<28.6;place(st.mAgr,lerp(-4.6,-1.35,ag),lerp(-1.0,-2.35,ag),.006,.06);
+  st.mAgr.visible=t>23.9&&ex1<.99;place(st.mAgr,lerp(-4.6,-1.35,ag)-5.2*ex1,lerp(-1.0,-2.35,ag),.006,.06);
   const ad=sm(24.60,25.80,t);
-  st.adv.visible=(t>24.5&&t<28.6)||(t>32.25&&t<34.6);
-  if(t<30){st.adv.position.set(lerp(4.8,1.45,ad),.15,lerp(-1.0,-2.35,ad));st.adv.scale.setScalar(1)}
-  else{const bg=sm(32.25,33.10,t);st.adv.position.set(0,.15+(1-bg)*1.6,-10.55);st.adv.scale.setScalar(lerp(1,1.45,bg))}
+  st.adv.visible=(t>24.5&&ex1<.99)||(t>32.25&&t<35.4);
+  if(t<30){st.adv.position.set(lerp(4.8,1.45,ad)+5.2*ex1,.15,lerp(-1.0,-2.35,ad));st.adv.scale.setScalar(1)}
+  else{const bg=sm(32.25,33.10,t),gx=sm(34.60,35.30,t);st.adv.position.set(7.2*gx,.15+(1-bg)*1.6,-10.55);st.adv.scale.setScalar(lerp(1,1.45,bg))}
   st.adv.rotation.set(0,-.05,0);
   // the OWNER bar comes down; the deed slides under it, the other two are stopped dead
   const ow=sm(26.10,26.75,t);
-  st.own.visible=t>26.0&&t<28.35;st.own.position.set(0,lerp(3.6,.23,ow),-2.95);
+  st.own.visible=t>26.0&&ex1<.99;st.own.position.set(0,lerp(3.6,.23,ow)+3.4*ex1,-2.95);
   if(t>26.8&&t<28.6){const push=sm(26.85,27.45,t);
     st.mAgr.position.z=lerp(-2.35,-2.42,push);st.adv.position.z=lerp(-2.35,-2.42,push);
     st.mDeed.position.z=lerp(-1.55,-3.95,sm(26.85,27.60,t));}
   const rip=ss(27.30,27.50,t)*(1-ss(27.5,28.3,t));st.ripple.material.opacity=.55*rip;st.ripple.position.set(0,.02,-2.62);st.ripple.scale.set(1,1,1+1.6*rip);
   // --- the years of case: a corridor of files with the lost advance on top
   const fz=sm(29.40,31.60,t);
-  st.files.forEach((m,i)=>{const k=sm(28.30+i*.22,28.95+i*.22,t);m.visible=k>.01&&t<32.6;
-    m.position.set((i%2?-1.05:1.05)+(i%3-1)*.20,.11+(i>4?.24:0)-(1-k)*0.42,-4.9-i*.60);m.rotation.set(0,(i%2?.08:-.07),0)});
-  const lk=sm(30.20,31.10,t);st.lost.visible=lk>.01&&t<32.6;
-  st.lost.position.set(1.05,.30+(1-lk)*0.9,-7.6);st.lost.rotation.set(0,-.07,0);
+  st.files.forEach((m,i)=>{const k=sm(28.30+i*.22,28.95+i*.22,t);const fx=sm(31.95,33.05,t);m.visible=k>.01&&fx<.99;
+    m.position.set((i%2?-1.05:1.05)+(i%3-1)*.20+(i%2?-5.5:5.5)*fx,.11+(i>4?.24:0)-(1-k)*0.42,-4.9-i*.60);m.rotation.set(0,(i%2?.08:-.07),0)});
+  const lk=sm(30.20,31.10,t);st.lost.visible=lk>.01&&sm(31.95,33.05,t)<.99;
+  st.lost.position.set(1.05+5.5*sm(31.95,33.05,t),.30+(1-lk)*0.9,-7.6);st.lost.rotation.set(0,-.07,0);
   st.lost.material.forEach(m=>{if(m.color)m.color.setScalar(1-.45*sm(31.4,32.4,t))});
 
   // --- S2 (z ≈ -9.7): the agreement is registered and keeps priority
@@ -180,9 +181,9 @@ function update(t){
   st.mAgr2.visible=t>32.5&&t<56.4;
   
   if(t<50.3)place(st.mAgr2,lerp(-4.8,0,a2),lerp(-9.7,-9.7,a2),.006,.03);
-  const press=t>34.55&&t<36.3;
+  const press=t>34.25&&t<36.45;const sin_=sm(34.25,34.70,t)*(1-sm(36.05,36.45,t));
   let sy=t<34.95?lerp(2.0,0,sm(34.55,34.95,t)):t<35.35?0:lerp(0,2.0,sm(35.35,35.85,t));
-  st.stamp.visible=press;st.stamp.position.set(.55,sy+.02,-10.45);st.stamp.rotation.set(0,.16,0);
+  st.stamp.visible=press;st.stamp.position.set(.55+4.2*(1-sin_),sy+.02,-10.45);st.stamp.rotation.set(0,.16,0);
   const reg=ss(34.95,35.10,t);redraw(st.agr2,'r'+Math.round(reg*6),(g,w,h)=>agrTex(g,w,h,reg));
   if(reg>.5&&t<50.3){st.mAgr2.scale.y=lerp(1,4.2,ss(35.0,35.9,t))}                 // thin paper becomes a heavy document
   const lt=sm(36.40,37.45,t);
@@ -201,22 +202,22 @@ function update(t){
 
   // --- S4 (z = -27): the rail keeps a trace, cash keeps none
   const rk=sm(46.20,46.90,t),mv=sm(46.90,48.10,t);
-  st.rail.visible=t>46.1&&t<56.4;st.rail.scale.x=6.4*rk;st.rail.position.set(0,.018,-28.10);st.rail.material.opacity=.60*rk;
-  st.trace.visible=st.rail.visible;st.trace.scale.x=Math.max(.01,6.4*mv);st.trace.position.set(-3.2+3.2*mv,.028,-28.10);st.trace.material.opacity=.9*rk;
+  st.rail.visible=t>46.1&&t<56.4;st.rail.scale.x=4.2*rk;st.rail.position.set(0,.018,-28.10);st.rail.material.opacity=.60*rk;
+  st.trace.visible=st.rail.visible;st.trace.scale.x=Math.max(.01,3.5*mv);st.trace.position.set(-1.75+1.75*mv,.028,-28.10);st.trace.material.opacity=.9*rk;
   st.coin.visible=t>46.3&&t<56.4;
-  if(t<50.3)st.coin.position.set(lerp(-3.2,3.2,mv),.11,-28.10);
+  if(t<50.3)st.coin.position.set(lerp(-1.75,1.75,mv),.11,-28.10);
   const cm=sm(48.40,49.30,t),fade=ss(49.00,49.60,t);
-  st.cash2.visible=t>48.3&&t<50.2;st.cash2.position.set(lerp(-3.2,3.2,cm),.16,-28.60);
+  st.cash2.visible=t>48.3&&t<50.2;st.cash2.position.set(lerp(-1.75,1.75,cm),.16,-28.60);
   st.cash2.material.forEach(m=>{m.transparent=true;m.opacity=1-fade});
   st.dust.forEach((m,i)=>{const r=((i*37)%100)/100,k=ss(49.0,49.9,t);m.visible=k>.02&&t<50.4;
-    m.material.opacity=.5*k*(1-k);m.position.set(lerp(-3.2,3.2,cm)+(r-.5)*1.7,.05+k*(.3+r*.7),-28.60+(r-.5)*.9)});
+    m.material.opacity=.5*k*(1-k);m.position.set(lerp(-1.75,1.75,cm)+(r-.5)*1.7,.05+k*(.3+r*.7),-28.60+(r-.5)*.9)});
 
   // --- S5 (z = -35): the three shields fan out beneath the call to action
   // --- S5: the three shields come in under the call to action, then clear for the end card
   if(t>=50.3){const F=[[st.mAgr2,-1.70,-35.85,.16,.012],[st.mEC,0,-36.35,0,.018],[st.coin,1.78,-35.80,-.16,.11]];
-    F.forEach(([m,x,z,r,y],i)=>{const k=sm(50.30+i*.18,50.95+i*.18,t),go=sm(56.80,57.60,t);
+    F.forEach(([m,x,z,r,y],i)=>{const k=sm(50.30+i*.18,50.95+i*.18,t),go=sm(56.50,58.10,t);
       m.visible=k>.01&&go<.99;if(m!==st.coin)m.scale.y=1;
-      m.position.set(lerp(x<0?-6.4:6.4,x,k),y-1.5*go,z);m.rotation.set(0,r*k,0)})}
+      m.position.set(lerp(x<0?-3.6:3.6,x,k)+(x<0?-7.5:7.5)*go,y,z);m.rotation.set(0,r*k,0)})}
   return c}
 
 // ---------------------------------------------------------------- 2D post
