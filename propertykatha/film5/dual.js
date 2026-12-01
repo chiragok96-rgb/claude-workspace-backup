@@ -133,7 +133,7 @@ async function init(){await fonts();
   st.trace=new THREE.Mesh(new THREE.BoxGeometry(1,.025,.20),glowMat('#bfe9ff'));st.trace.position.set(0,.03,-27);scene.add(st.trace);
   st.coin=brass(.95,.18,.95,canvasT(256,256,(g,w,h)=>plateTex(g,w,h,'₹','TRANSFER',1)).t);
   st.cash2=brass(1.85,.30,.86,canvasT(1024,256,(g,w,h)=>bandTex(g,w,h,'CASH')).t);
-  st.mark=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.13),glowMat(i<2?'#8ff0a8':'#ff8a7a'));m.position.y=.14;scene.add(m);st.mark.push(m)}
+  st.mark=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,.07,.26),new THREE.MeshBasicMaterial({color:i<2?'#27a558':'#c8321f',transparent:true,depthWrite:false}));m.position.y=.14;m.renderOrder=5;scene.add(m);st.mark.push(m)}
   st.dust=[];for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.07,.07),glowMat('#c9ad7c'));m.rotation.x=-Math.PI/2;m.material.opacity=0;scene.add(m);st.dust.push(m)}
 
   // S5 (z = -35): the three shields fan out under the CTA
@@ -204,22 +204,23 @@ function update(t){
   // --- S4 (z = -27): the rail keeps a trace, cash keeps none
   const rk=sm(46.20,46.90,t),mv=sm(46.90,48.10,t);
   st.rail.visible=t>46.1&&t<56.4;st.rail.scale.x=4.2*rk;st.rail.position.set(0,.018,-28.10);st.rail.material.opacity=.60*rk;
-  st.trace.visible=st.rail.visible;st.trace.scale.x=Math.max(.01,3.5*mv);st.trace.position.set(-1.75+1.75*mv,.028,-28.10);st.trace.material.opacity=.9*rk;
+  st.trace.visible=st.rail.visible;st.trace.scale.x=Math.max(.01,2.6*mv);st.trace.position.set(-1.55+1.3*mv,.028,-28.10);st.trace.material.opacity=.9*rk;
   st.coin.visible=t>46.3&&t<56.4;
-  if(t<50.3)st.coin.position.set(lerp(-1.75,1.75,mv),.11,-28.10);
+  if(t<50.3)st.coin.position.set(lerp(-1.55,1.05,mv),.11,-28.10);
   const cm=sm(48.40,49.30,t),fade=ss(49.00,49.60,t);
-  st.cash2.visible=t>48.3&&t<50.2;st.cash2.position.set(lerp(-1.75,1.75,cm),.16,-28.60);
+  st.cash2.visible=t>48.3&&t<50.2;st.cash2.position.set(lerp(-1.55,1.05,cm),.16,-28.60);
   st.cash2.material.forEach(m=>{m.transparent=true;m.opacity=1-fade});
   st.dust.forEach((m,i)=>{const r=((i*37)%100)/100,k=ss(49.0,49.9,t);m.visible=k>.02&&t<50.4;
-    m.material.opacity=.5*k*(1-k);m.position.set(lerp(-1.75,1.75,cm)+(r-.5)*1.7,.05+k*(.3+r*.7),-28.60+(r-.5)*.9)});
+    m.material.opacity=.5*k*(1-k);m.position.set(lerp(-1.55,1.05,cm)+(r-.5)*1.7,.05+k*(.3+r*.7),-28.60+(r-.5)*.9)});
 
   // --- S5 (z = -35): the three shields fan out beneath the call to action
   // a tick beside the transfer, a cross over the cash
-  const tk=ss(48.00,48.45,t)*(1-ss(50.30,50.80,t)),xk=ss(49.10,49.55,t)*(1-ss(50.30,50.80,t));
-  const MK=[[0,tk,1.95,-28.10,-0.42,0.42,-.9],[1,tk,2.18,-28.10,0.62,0.62,.55],
-            [2,xk,1.75,-28.60,0.74,0.74,.78],[3,xk,1.75,-28.60,0.74,0.74,-.78]];
-  MK.forEach(([i,k,x,z,sx,sy,rz])=>{const m=st.mark[i];m.visible=k>.02;m.material.opacity=.95*k;
-    m.scale.set(sx*k,1,1);m.position.set(x+(i<2?(i?.22:-.28):0),.14,z);m.rotation.y=rz});
+  const tk=ss(48.00,48.45,t)*(1-ss(50.30,50.80,t)),xk=ss(48.55,48.90,t)*(1-ss(50.10,50.50,t));
+  const cxp=st.cash2.position.x;
+  const MK=[[0,tk,0.10,-28.05,-0.46,-.95,.17],[1,tk,0.36,-28.05,0.74,.50,.17],
+            [2,xk,cxp,-28.60,0.98,.78,.46],[3,xk,cxp,-28.60,0.98,-.78,.46]];
+  MK.forEach(([i,k,x,z,sx,rz,my])=>{const m=st.mark[i];m.visible=k>.02;m.material.opacity=.95*k;
+    m.scale.set(Math.abs(sx)*k,1,1);m.position.set(x,my,z);m.rotation.y=rz});
   // --- S5: the three shields come in under the call to action, then clear for the end card
   if(t>=50.3){const F=[[st.mAgr2,-1.70,-35.85,.16,.012],[st.mEC,0,-36.35,0,.018],[st.coin,1.78,-35.80,-.16,.11]];
     F.forEach(([m,x,z,r,y],i)=>{const k=sm(50.30+i*.18,50.95+i*.18,t),go=sm(55.90,57.40,t);
