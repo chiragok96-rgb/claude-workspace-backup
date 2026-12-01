@@ -23,7 +23,7 @@ python3 -c "import ctypes; ctypes.CDLL('libEGL.so.1')" 2>/dev/null || {
 OUT=/tmp/pk_frames_p$PART; mkdir -p "$OUT"
 echo "rendering part $PART: $SPEC (+ check frame $CHECK)"
 LOG=/tmp/render_p$PART.log
-"$PY" "$SRC/anim5.py" "$OUT" "$SPEC,$CHECK" 1.0 28 > "$LOG" 2>&1 || echo "renderer exited non-zero"
+"$PY" "$SRC/anim5.py" "$OUT" "$SPEC,$CHECK" 1.0 20 > "$LOG" 2>&1 || echo "renderer exited non-zero"
 grep -E "FRAME|Error|Traceback" "$LOG" | tail -5 || true
 # verify every frame exists
 LOG="$LOG" python3 - "$OUT" "$SPEC" <<'EOF'
