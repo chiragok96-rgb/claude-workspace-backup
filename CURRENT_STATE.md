@@ -42,15 +42,16 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 - Not yet wired into `.claude/settings.json` as an MCP server
 - Action needed: add it to MCP config if owner wants it persistent
 
-## Odia voiceover script — in progress
-- `projects/srimandir/SCRIPT_ODIA_v1.md` written (2026-11-27)
-- **v2 is the current script** (`SCRIPT_ODIA_v2.md`, 2026-11-30): 151 words, 58–69 s, hook-first.
-  v1 (186 words, 74–93 s) kept alongside for reference.
-- v2 changes: command-not-conditional opening, "ଛୋଟ ଘର" → ଶ୍ରୀମନ୍ଦିର scale arc, tower-cracks beat cut,
-  ending replaced with present-tense twist (sevayat still climbs barefoot daily, "ଆଜି ବି")
-- Awaiting owner proofread (list at the end of the file) and recording
-- **Open decision:** existing cut is 84 s and its `mix.wav`/`ph.npy` belong to a different VO.
-  A ~63 s Odia VO needs either a re-cut to ~65 s or re-timing across 84 s. Owner's call.
+## Odia voiceover script — ready to record
+- **`SCRIPT_ODIA_v3.md` is final.** It is the owner's own draft verbatim, minus two unverified numbers
+  (`କୋଡ଼ିଏ ଫୁଟ` platform height — unpublished; `ସାତଶହରୁ ବେଶି ଚୁଲି` — records say 240, not 700+).
+- Owner's untouched original saved at `SCRIPT_ODIA_owner_draft.md` (do not edit). v1/v2 kept for reference.
+- 171 words, 36 breath groups, **~66 s** (range 61–72 s).
+- **Owner's measured Odia speaking rate: 1.84 s per breath group** (77% speech / 23% pause), derived from
+  `projects/prathamashtami2/audio/vo.wav` (70.56 s) + its `ph.npy` (38 phrases). Use this for all future
+  Odia VO length estimates instead of guessing a words-per-second figure.
+- **Open decision:** existing cut is 84 s and its `mix.wav`/`ph.npy` belong to the old English VO.
+  A ~66 s Odia VO needs either a re-cut to ~66 s or re-timing across 84 s. Owner's call.
 
 ## Open items (not yet done)
 - **flag_small z fix**: change `z_pole + 6.75` → `z_pole + 8.1` in both `build.py` files; rebuild blend; re-render frame 403
