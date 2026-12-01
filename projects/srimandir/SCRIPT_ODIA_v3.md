@@ -2,8 +2,10 @@
 _This is the owner's own draft, word for word, with exactly two unverified numbers removed._
 _Owner's untouched original: `SCRIPT_ODIA_owner_draft.md`. Earlier attempts: `SCRIPT_ODIA_v1.md`, `SCRIPT_ODIA_v2.md`._
 
-**175 words · 35 breath groups · ~64 s** at the owner's own measured speaking rate.
-_Revised 2026-12-01 per owner: `ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ`; pot count dropped and wood fire named; ending is now `ଜୟ ଜଗନ୍ନାଥ`._
+**180 words · 33 breath groups · ~61 s** at the owner's own measured speaking rate (range 56–66 s).
+_Revised 2026-12-01 per owner: `ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ`; pot count dropped, wood fire named; ending `ଜୟ ଜଗନ୍ନାଥ`;
+`ସେବାୟତ` not `ମଣିଷ`; `ଆଜି ବି` dropped. From the audit: 240 chulhas restored, `ସିଂହଦ୍ୱାର` added,
+`ପତିତପାବନ` named, and the walls hinge reworded to mirror the Ratha Yatra line._
 Rate measured from the owner's Odia VO for Prathamashtami (`prathamashtami2/audio/vo.wav`, 70.56 s,
 38 phrases in `ph.npy`): **1.84 s per breath group**, 77 % speech / 23 % pause.
 Range at 1.70–2.00 s per group: **61–72 s**. No cuts needed.
@@ -30,7 +32,7 @@ Range at 1.70–2.00 s per group: **61–72 s**. No cuts needed.
 
 ହେଲେ ପର୍ବ ଦିନେ ଏକ ଲକ୍ଷ ଭକ୍ତଙ୍କ ପେଟ ଭରିବ କେମିତି?
 
-ତେଣୁ ରୋଷଘର ତୋଳନ୍ତୁ।
+ତେଣୁ ଦୁଇଶହ ଚାଳିଶ ଚୁଲିର ରୋଷଘର ତୋଳନ୍ତୁ।
 
 ଗୋଟିଏ କାଠ ଚୁଲିରେ ହାଣ୍ଡି ଉପରେ ହାଣ୍ଡି ଥାକ ଥାକ, ଆଉ ସବା ଉପରଟା ସବୁଠୁ ଆଗ ସିଝେ।
 
@@ -38,13 +40,13 @@ Range at 1.70–2.00 s per group: **61–72 s**. No cuts needed.
 
 ତେଣୁ ଦୁଇଟି ପାଚେରୀରେ ଘେରନ୍ତୁ: ଭିତରେ କୂର୍ମ ବେଢ଼ା, ବାହାରେ ମେଘନାଦ ପାଚେରୀ।
 
-ହେଲେ ଭିତରକୁ ସମସ୍ତେ ଆସିପାରନ୍ତି ନାହିଁ।
+ହେଲେ ଏବେ ସମସ୍ତେ ତାଙ୍କ ପାଖକୁ ଆସିପାରିବେ ନାହିଁ।
 
 ତେଣୁ ବର୍ଷକେ ଥରେ ମହାପ୍ରଭୁ ନିଜେ ନୂଆ ରଥରେ ସମସ୍ତଙ୍କ ପାଖକୁ ଆସନ୍ତି। ଏଇଟା ରଥଯାତ୍ରା।
 
-ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ। ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ।
+ସିଂହଦ୍ୱାର ଆଉ ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ। ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ।
 
-ଆଉ ଜଣେ ମଣିଷ ଯୋଡ଼ନ୍ତୁ, ଯିଏ ପ୍ରତିଦିନ ଖାଲି ପାଦରେ ସେଠିକୁ ଚଢ଼ି ବାନା ବଦଳାନ୍ତି। ଆଜି ବି।
+ଆଉ ଜଣେ ସେବାୟତ ଯିଏ ପ୍ରତିଦିନ ଖାଲି ପାଦରେ ସେଠିକୁ ଚଢ଼ି ପତିତପାବନ ବାନା ବଦଳାନ୍ତି।
 
 ଜୟ ଜଗନ୍ନାଥ। ଆପଣ ତୋଳିଲେ ଶ୍ରୀମନ୍ଦିର।
 
