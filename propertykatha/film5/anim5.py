@@ -91,9 +91,21 @@ M_INK = B.mat("ink5", (0.11, 0.09, 0.08), rough=0.55)
 M_AGR = B.mat("agr5", (0.72, 0.71, 0.68), rough=0.86)
 M_RED = B.mat("red5", (0.52, 0.06, 0.04), rough=0.38)
 TEX = os.path.join(HERE5, "tex")
-M_AGRF = m_image("agrf", os.path.join(TEX, "agr.png"), rough=0.72)
-M_DEEDF = m_image("deedf", os.path.join(TEX, "deed.png"), rough=0.66)
-M_N2 = m_image("n2f", os.path.join(TEX, "name2.png"), rough=0.55)
+def m_doc(name, path, w, h, rough=0.70):
+    """image mapped by object coordinates onto the -Y face of a boxb(w, thin, h): no UVs needed"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
+    tc = N(nt, "ShaderNodeTexCoord"); mp = N(nt, "ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.0 / w, 1.0, 1.0 / h)
+    mp.inputs["Rotation"].default_value = (-math.pi / 2, 0.0, 0.0)
+    mp.inputs["Location"].default_value = (0.5, 0.0, 0.0)
+    im = N(nt, "ShaderNodeTexImage"); im.image = bpy.data.images.load(path); im.extension = 'EXTEND'
+    L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
+    L.new(im.outputs["Color"], bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = rough
+    return m
+M_AGRF = m_doc("agrf", os.path.join(TEX, "agr.png"), 2.42, 3.42, 0.72)
+M_DEEDF = m_doc("deedf", os.path.join(TEX, "deed.png"), 2.48, 3.50, 0.66)
+M_N2 = m_doc("n2f", os.path.join(TEX, "name2.png"), 3.0, 1.88, 0.55)
 def m_ghost(name):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
     bs.inputs["Base Color"].default_value = (0.82, 0.88, 0.98, 1.0)
@@ -150,12 +162,12 @@ K = [(0.00, (0.0, 76.0, 26.0), (0.0, 49.5, 0.60), 36),
      (8.50, (0.0, 55.0, 14.0), (0.0, 50.0, 1.40), 33),
      (11.00, (0.0, 44.0, 12.6), (0.0, 52.0, 1.80), 34),
      (13.70, (0.0, 34.5, 11.8), (0.0, 50.2, 2.30), 34),
-     (15.80, (0.0, 36.0, 11.6), (0.0, 49.6, 2.80), 33),
-     (17.60, (0.0, 37.6, 11.0), (0.0, 46.6, 4.10), 31),
-     (19.70, (0.0, 39.8, 10.2), (0.0, 51.1, 4.30), 29),
-     (21.40, (0.0, 43.2, 8.80), (0.0, 52.5, 4.45), 27),
-     (22.50, (0.0, 46.8, 7.10), (0.0, 52.5, 4.50), 30),
-     (23.50, (0.0, 50.0, 5.55), (0.0, 52.5, 4.52), 38)]
+     (15.80, (0.0, 36.0, 12.4), (0.0, 49.6, 2.80), 33),
+     (17.60, (0.0, 37.4, 13.4), (0.0, 46.4, 3.60), 31),
+     (19.70, (0.0, 39.6, 12.6), (0.0, 51.0, 3.80), 29),
+     (21.40, (0.0, 43.0, 10.6), (0.0, 52.5, 4.10), 27),
+     (22.50, (0.0, 46.6, 8.20), (0.0, 52.5, 4.35), 30),
+     (23.50, (0.0, 50.0, 5.90), (0.0, 52.5, 4.50), 38)]
 HOLD = (6, 7)
 def camera_at(t):
     if t <= K[0][0]: k = K[0]; return Vector(k[1]), Vector(k[2]), k[3]
@@ -266,8 +278,10 @@ def state(t):
     AGR.location = (lerp(TKN[0], TKN[0] - 2.1, lo), TKN[1], lerp(2.35, 2.95, ak) - 3.2 * lo)
     AGR.rotation_euler = (math.radians(3.5 * math.sin(t * 0.7)), math.radians(2.5 * math.sin(t * 0.5)), math.radians(5 * math.sin(t * 0.33)))
     dk = sm5(17.85, 18.70, t)
-    for o in (DEED, SEAL, SEALR):
-        o.hide_render = dk < 0.02
+    DEED.hide_render = dk < 0.02
+    SEALR.hide_render = True
+    SEAL.hide_render = t < 20.95 or t > 23.6
+    SEAL.scale = (0.62, 0.62, 0.62)
     wn = sm5(19.70, 21.40, t)
     DEED.location = (lerp(TKF[0], 0.0, wn), TKF[1], lerp(2.30, 2.90, dk) + 1.15 * sm5(20.9, 22.3, t))
     DEED.rotation_euler = (math.radians(2 * math.sin(t * 0.6)), math.radians(1.6 * math.sin(t * 0.44)), math.radians(3 * math.sin(t * 0.29)))
