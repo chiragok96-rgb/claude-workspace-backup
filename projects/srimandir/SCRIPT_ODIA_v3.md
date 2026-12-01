@@ -2,7 +2,8 @@
 _This is the owner's own draft, word for word, with exactly two unverified numbers removed._
 _Owner's untouched original: `SCRIPT_ODIA_owner_draft.md`. Earlier attempts: `SCRIPT_ODIA_v1.md`, `SCRIPT_ODIA_v2.md`._
 
-**171 words · 36 breath groups · ~66 s** at the owner's own measured speaking rate.
+**175 words · 35 breath groups · ~64 s** at the owner's own measured speaking rate.
+_Revised 2026-12-01 per owner: `ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ`; pot count dropped and wood fire named; ending is now `ଜୟ ଜଗନ୍ନାଥ`._
 Rate measured from the owner's Odia VO for Prathamashtami (`prathamashtami2/audio/vo.wav`, 70.56 s,
 38 phrases in `ph.npy`): **1.84 s per breath group**, 77 % speech / 23 % pause.
 Range at 1.70–2.00 s per group: **61–72 s**. No cuts needed.
@@ -25,13 +26,13 @@ Range at 1.70–2.00 s per group: **61–72 s**. No cuts needed.
 
 ତେଣୁ ଆଗରେ ଥାକ ଥାକ ଛାତର ହଲ୍ ଯୋଡ଼ନ୍ତୁ। ଏଇଟା ଜଗମୋହନ।
 
-ହେଲେ ନୃତ୍ୟ ଓ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ। ତେଣୁ ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ, ଭୋଗମଣ୍ଡପ।
+ହେଲେ ନୃତ୍ୟ ଓ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ। ତେଣୁ ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ।
 
 ହେଲେ ପର୍ବ ଦିନେ ଏକ ଲକ୍ଷ ଭକ୍ତଙ୍କ ପେଟ ଭରିବ କେମିତି?
 
 ତେଣୁ ରୋଷଘର ତୋଳନ୍ତୁ।
 
-ଗୋଟିଏ ଚୁଲିରେ ସାତ ହାଣ୍ଡି ଥାକ ଥାକ, ଆଉ ସବା ଉପରଟା ସବୁଠୁ ଆଗ ସିଝେ।
+ଗୋଟିଏ କାଠ ଚୁଲିରେ ହାଣ୍ଡି ଉପରେ ହାଣ୍ଡି ଥାକ ଥାକ, ଆଉ ସବା ଉପରଟା ସବୁଠୁ ଆଗ ସିଝେ।
 
 ହେଲେ ମନ୍ଦିରର ଧନସମ୍ପଦ ଲୁଟିବାକୁ ଅଠର ଥର ଆକ୍ରମଣ ହେଲା।
 
@@ -45,7 +46,7 @@ Range at 1.70–2.00 s per group: **61–72 s**. No cuts needed.
 
 ଆଉ ଜଣେ ମଣିଷ ଯୋଡ଼ନ୍ତୁ, ଯିଏ ପ୍ରତିଦିନ ଖାଲି ପାଦରେ ସେଠିକୁ ଚଢ଼ି ବାନା ବଦଳାନ୍ତି। ଆଜି ବି।
 
-ଅଭିନନ୍ଦନ। ଆପଣ ତୋଳିଦେଲେ ଶ୍ରୀମନ୍ଦିର।
+ଜୟ ଜଗନ୍ନାଥ। ଆପଣ ତୋଳିଲେ ଶ୍ରୀମନ୍ଦିର।
 
 ---
 
@@ -95,7 +96,7 @@ The owner's punctuation is kept in the clean text above — this is only about w
 
 At ~66 s nothing needs cutting. If it comes in over ~72 s, remove **one whole beat**, not scattered words — every `ହେଲେ` must keep its `ତେଣୁ`. The one beat whose names are least iconic:
 
-> ~~ହେଲେ ନୃତ୍ୟ ଓ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ। ତେଣୁ ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ, ଭୋଗମଣ୍ଡପ।~~
+> ~~ହେଲେ ନୃତ୍ୟ ଓ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ। ତେଣୁ ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ।~~
 
 Saves 15 words / 3 breath groups / ~5.5 s → ~60 s. Cost: loses two of the four axis structures. Owner's call, not mine.
 
@@ -103,7 +104,7 @@ Saves 15 words / 3 breath groups / ~5.5 s → ~60 s. Cost: loses two of the four
 
 ## Facts
 
-**Verified:** 214 ft / 65 m · wrought-iron clamps and dowels joining Khondalite, no mortar · raised stone platform (height unpublished) · "White Pagoda", European sailors' navigation landmark from the 17th c. · four structures on one axis · seven earthen pots stacked on one hearth · Kurmabedha inner, Meghanada Pacheri outer · three new chariots built each year · 22 steps · Nilachakra = ashtadhatu · Chunara Sevayat climbs daily, barefoot, without safety equipment.
+**Verified:** 214 ft / 65 m · wrought-iron clamps and dowels joining Khondalite, no mortar · raised stone platform (height unpublished) · "White Pagoda", European sailors' navigation landmark from the 17th c. · four structures on one axis · earthen pots stacked on a single wood hearth, wood the only fuel (no gas or electricity) · Kurmabedha inner, Meghanada Pacheri outer · three new chariots built each year · 22 steps · Nilachakra = ashtadhatu · Chunara Sevayat climbs daily, barefoot, without safety equipment.
 
 **Lore / traditional framing — kept in the VO, but not documented fact:**
 - **`ସବା ଉପରଟା ସବୁଠୁ ଆଗ ସିଝେ`** — consistently reported across sources and central to the Rosaghara's fame, but it is temple tradition and visitor account, with no accepted scientific explanation. Keep it; just know it is lore, not a measurement.
