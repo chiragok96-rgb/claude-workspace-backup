@@ -60,6 +60,24 @@ def captions(fr, t):
     if 53.71 <= t < 55.0: C.send_icon(fr, ss(53.71, 54.05, t) * (1 - ss(54.6, 55.0, t)), 540, 300)
     C.end_card(fr, ss(57.35, 57.95, t) * (1 - ss(60.7, 61.1, t)))
 
+CYC = os.path.join(HERE, "cycles"); PAP = os.path.join(HERE, "frames"); NF = 1836
+H0, H1 = 697, 709                                  # wet hand-off: the deed's paper becomes the desk
+def load(d, f): return C.grade(Image.open(os.path.join(d, "f_%05d.png" % f)), f).astype(np.float32)
+def base(f):
+    if f < H0: return load(CYC, f)
+    if f > H1: return load(PAP, f)
+    k = ss(H0, H1, f)
+    return C.wet(load(CYC, min(f, 705)), load(PAP, max(f, 706)), k)
+def frame(f):
+    fr = base(f).copy(); captions(fr, f / FPS)
+    if f >= NF - 16:                                           # loop: the tail dissolves into frame 0
+        f0 = base(0).copy(); captions(f0, 0.0); k = ss(NF - 16.5, NF - 1, f); fr = fr * (1 - k) + f0 * k
+    return fr
+def one(args):
+    outd, f = args; o = os.path.join(outd, "f_%05d.jpg" % f)
+    if os.path.exists(o): return
+    Image.fromarray(np.clip(frame(f), 0, 255).astype(np.uint8)).save(o, quality=96, subsampling=0)
+
 def still(args):
     outd, sd, name, t = args
     im = Image.open(os.path.join(sd, name)).convert("RGB")
@@ -70,6 +88,13 @@ def still(args):
 
 if __name__ == "__main__":
     outd = sys.argv[1]; os.makedirs(outd, exist_ok=True)
+    from multiprocessing import Pool
+    if "--stills" not in sys.argv:
+        fs = []
+        for part in sys.argv[2].split(","):
+            a, b = (part.split("-") + [part])[:2]; fs += range(int(a), int(b) + 1)
+        with Pool(4) as p: p.map(one, [(outd, f) for f in fs], chunksize=6)
+        print("done", len(fs)); raise SystemExit
     sd = sys.argv[sys.argv.index("--stills") + 1]
     jobs = []
     for n in sorted(os.listdir(sd)):
@@ -78,6 +103,5 @@ if __name__ == "__main__":
         elif n.startswith("d_"): t = int(n[2:7]) / 100.0       # desk stills, named in 1/100 s
         else: continue
         jobs.append((outd, sd, n, t))
-    from multiprocessing import Pool
     with Pool(4) as p: p.map(still, jobs)
     print("done", len(jobs))
