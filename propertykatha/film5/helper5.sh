@@ -15,6 +15,11 @@ if [ ! -x "$PY" ]; then
   export PATH=/root/.local/bin:$PATH
   uv venv -q --python 3.11 /home/user/bpyenv && uv pip install -q --python "$PY" bpy==5.0.1 numpy
 fi
+# Blender's GPU module needs libEGL even for CPU-only Cycles; some containers ship without it
+python3 -c "import ctypes; ctypes.CDLL('libEGL.so.1')" 2>/dev/null || {
+  echo "installing libEGL"; apt-get update -qq >/dev/null 2>&1 || true
+  apt-get install -y -qq libegl1 libgles2 libgl1 >/dev/null 2>&1 || true
+  python3 -c "import ctypes; ctypes.CDLL('libEGL.so.1')" 2>/dev/null && echo "libEGL ok" || echo "libEGL still missing"; }
 OUT=/tmp/pk_frames_p$PART; mkdir -p "$OUT"
 echo "rendering part $PART: $SPEC (+ check frame $CHECK)"
 LOG=/tmp/render_p$PART.log
