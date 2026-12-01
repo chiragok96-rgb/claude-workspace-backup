@@ -90,6 +90,18 @@ M_PAP = B.mat("paper5", (0.94, 0.91, 0.83), rough=0.68)
 M_INK = B.mat("ink5", (0.11, 0.09, 0.08), rough=0.55)
 M_AGR = B.mat("agr5", (0.72, 0.71, 0.68), rough=0.86)
 M_RED = B.mat("red5", (0.52, 0.06, 0.04), rough=0.38)
+TEX = os.path.join(HERE5, "tex")
+M_AGRF = m_image("agrf", os.path.join(TEX, "agr.png"), rough=0.72)
+M_DEEDF = m_image("deedf", os.path.join(TEX, "deed.png"), rough=0.66)
+M_N2 = m_image("n2f", os.path.join(TEX, "name2.png"), rough=0.55)
+def m_ghost(name):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
+    bs.inputs["Base Color"].default_value = (0.82, 0.88, 0.98, 1.0)
+    bs.inputs["Roughness"].default_value = 0.22
+    for k, v in (("Transmission Weight", 0.55), ("IOR", 1.15)):
+        if k in bs.inputs: bs.inputs[k].default_value = v
+    return m, bs.inputs["Alpha"]
+M_GSL, GSL_A = m_ghost("gslab")
 M_GLD, GLD_S, _ = m_emit("edge5", (1.0, 0.44, 0.05), 0.0)
 M_GHO, GHO_S, _ = m_emit("ghost5", (0.84, 0.87, 0.96), 0.0)
 M_RL, RL_S, _ = m_emit("rline5", (1.0, 0.16, 0.10), 0.0)
@@ -102,46 +114,48 @@ def ring(x0, x1, y0, y1, m, z=0.0, tag="e"):
     c = [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)]
     return [bar(c[i], c[(i + 1) % 4], EW, EH, m, tag + str(i)) for i in range(4)]
 EDGE = ring(-PX, PX, PY0, PY1, M_GLD, 0.005, "edge")                       # the real boundary
-GHO = ring(-PX + 1.9, PX + 1.9, PY0 + 1.6, PY1 + 1.6, M_GHO, 0.055, "gho")  # the same plot, a second time
+GZ = 0.95                                                                  # the ghost plot floats just above the real one
+GSLAB = boxb((2 * PX, PY1 - PY0, 0.17), (1.9, (PY0 + PY1) / 2 + 1.6, GZ), M_GSL, "gslab")
+GHO = ring(-PX + 1.9, PX + 1.9, PY0 + 1.6, PY1 + 1.6, M_GHO, GZ + 0.17, "gho")   # its outline, on its own surface
 SNAP = ring(-PX, PX, SPLIT, PY1, M_SNAP, 0.085, "snap")       # the gold re-draws around the winning half
 RLINE = bar((-PX, SPLIT, 0.07), (PX, SPLIT, 0.07), 0.14, 0.05, M_RL, "rline")
 
 # ---------------------------------------------------------------- money, coins, papers
-SLAB = boxb((3.1, 2.05, 0.15), (0.0, SPLIT, 0.0), M_BR, "slab25")           # 25,00,000
-ADV = boxb((1.18, 0.86, 0.15), (0.0, SPLIT, 0.0), M_BR, "adv5")             # the fifth that breaks off
-NAME2 = boxb((2.2, 1.45, 0.13), (1.9, SPLIT + 1.6, 0.0), M_BRD, "name2")    # the other name, inside the ghost
+SLAB = boxb((2.45, 2.45, 2.60), (0.0, SPLIT, 0.0), M_BR, "slab25")        # the price, as a brass tower
+ADV = boxb((2.45, 2.45, 0.52), (0.0, SPLIT, 2.08), M_BR, "adv5")          # the fifth that breaks off: the advance
+NAME2 = boxb((3.0, 1.88, 0.14), (1.9, SPLIT + 1.6, GZ + 0.17), M_N2, "name2")   # the other name, on the ghost
 TKN, TKF = (-1.1, 45.5), (1.1, 52.5)                                        # near buyer / far buyer, mirrored
-COINN = disc(1.02, 0.17, (TKN[0], TKN[1], 1.02), M_CO, (math.radians(90), 0, 0), name="coinN")
-COINF = disc(1.02, 0.17, (TKF[0], TKF[1], 1.02), M_CO, (math.radians(90), 0, 0), name="coinF")
-RINGN = disc(0.74, 0.20, (TKN[0], TKN[1], 1.02), M_BRD, (math.radians(90), 0, 0), name="rN")
-RINGF = disc(0.74, 0.20, (TKF[0], TKF[1], 1.02), M_BRD, (math.radians(90), 0, 0), name="rF")
+COINN = disc(1.55, 0.26, (TKN[0], TKN[1], 1.55), M_CO, (math.radians(90), 0, 0), name="coinN")
+COINF = disc(1.55, 0.26, (TKF[0], TKF[1], 1.55), M_CO, (math.radians(90), 0, 0), name="coinF")
+RINGN = disc(1.12, 0.30, (TKN[0], TKN[1], 1.55), M_BRD, (math.radians(90), 0, 0), name="rN")
+RINGF = disc(1.12, 0.30, (TKF[0], TKF[1], 1.55), M_BRD, (math.radians(90), 0, 0), name="rF")
 CASH = []
-for i, (x, n) in enumerate(((-2.0, 3), (2.0, 7))):                          # the bigger offer is the taller stack
+for i, (x, n) in enumerate(((-2.6, 5), (2.6, 11))):                         # the bigger offer is the taller tower
     for j in range(n):
-        CASH.append((boxb((1.35, 0.78, 0.075), (x, 56.0, 0.08 * j), M_BR, "cash"), i, j))
+        CASH.append((boxb((1.95, 1.95, 0.21), (x, 55.8, 0.225 * j), M_BR, "cash"), i, j))
 CARD = boxb((1.42, 1.0, 0.055), (0.0, SPLIT, 0.0), M_PAP, "card")           # the plot card, handed over twice
 CARD2 = boxb((1.42, 1.0, 0.055), (0.0, SPLIT, 0.0), M_PAP, "card2")         # ... and the copy it leaves behind
-AGR = boxb((1.62, 0.016, 2.22), (TKN[0], TKN[1], 1.30), M_AGR, "agr")       # thin, translucent, unstamped
-DEED = boxb((1.74, 0.085, 2.38), (TKF[0], TKF[1], 1.26), M_PAP, "deed")     # thick, heavy, deckled
-SEAL = disc(0.33, 0.05, (TKF[0] + 0.46, TKF[1] - 0.08, 1.98), M_SEAL, (math.radians(90), 0, 0), name="seal")
-SEALR = disc(0.41, 0.035, (TKF[0] + 0.46, TKF[1] - 0.06, 1.98), M_RED, (math.radians(90), 0, 0), name="sealr")
-PROPS5 = [SLAB, ADV, NAME2, COINN, COINF, RINGN, RINGF, CARD, CARD2, AGR, DEED, SEAL, SEALR, RLINE] \
+AGR = boxb((2.42, 0.022, 3.42), (TKN[0], TKN[1], 2.95), M_AGRF, "agr")    # the unstamped agreement
+DEED = boxb((2.48, 0.11, 3.50), (TKF[0], TKF[1], 2.90), M_DEEDF, "deed")  # the registered deed, thick and sealed
+SEAL = disc(0.52, 0.06, (TKF[0] + 0.66, TKF[1] - 0.09, 3.90), M_SEAL, (math.radians(90), 0, 0), name="seal")
+SEALR = disc(0.60, 0.04, (TKF[0] + 0.66, TKF[1] - 0.07, 3.90), M_RED, (math.radians(90), 0, 0), name="sealr")
+PROPS5 = [SLAB, ADV, NAME2, GSLAB, COINN, COINF, RINGN, RINGF, CARD, CARD2, AGR, DEED, SEAL, SEALR, RLINE] \
          + EDGE + GHO + SNAP + [c for c, _, _ in CASH]
 
 # ---------------------------------------------------------------- camera: one descending approach, then one push in
-K = [(0.00, (0.0, 78.0, 27.0), (0.0, 49.5, 0.00), 34),
-     (1.85, (0.0, 73.5, 23.5), (0.0, 49.5, 0.20), 35),
-     (3.40, (0.0, 71.0, 21.0), (0.0, 49.5, 0.40), 33),
-     (5.50, (0.0, 65.0, 17.5), (0.0, 49.5, 0.70), 32),
-     (8.50, (0.0, 56.0, 14.5), (0.0, 50.0, 1.00), 33),
-     (11.00, (0.0, 45.0, 13.0), (0.0, 51.5, 1.20), 34),
-     (13.70, (0.0, 36.0, 11.5), (0.0, 50.5, 1.40), 34),
-     (15.80, (0.0, 36.5, 10.6), (0.0, 50.2, 1.50), 33),
-     (17.60, (0.0, 37.5, 9.00), (0.0, 49.6, 1.60), 31),
-     (19.70, (0.0, 39.5, 6.80), (0.0, 51.2, 1.60), 29),
-     (21.40, (0.0, 43.5, 4.60), (0.0, 52.5, 2.10), 27),
-     (22.50, (0.0, 47.8, 3.30), (0.0, 52.5, 2.30), 30),
-     (23.50, (0.0, 51.3, 2.34), (0.0, 52.5, 2.33), 38)]
+K = [(0.00, (0.0, 76.0, 26.0), (0.0, 49.5, 0.60), 36),
+     (1.85, (0.0, 73.5, 23.5), (0.0, 49.5, 1.00), 35),
+     (3.40, (0.0, 70.0, 20.5), (0.0, 49.5, 1.10), 33),
+     (5.50, (0.0, 64.0, 17.0), (0.0, 49.5, 1.20), 32),
+     (8.50, (0.0, 55.0, 14.0), (0.0, 50.0, 1.40), 33),
+     (11.00, (0.0, 44.0, 12.6), (0.0, 52.0, 1.80), 34),
+     (13.70, (0.0, 34.5, 11.8), (0.0, 50.2, 2.30), 34),
+     (15.80, (0.0, 36.0, 11.6), (0.0, 49.6, 2.80), 33),
+     (17.60, (0.0, 37.6, 11.0), (0.0, 46.6, 4.10), 31),
+     (19.70, (0.0, 39.8, 10.2), (0.0, 51.1, 4.30), 29),
+     (21.40, (0.0, 43.2, 8.80), (0.0, 52.5, 4.45), 27),
+     (22.50, (0.0, 46.8, 7.10), (0.0, 52.5, 4.50), 30),
+     (23.50, (0.0, 50.0, 5.55), (0.0, 52.5, 4.52), 38)]
 HOLD = (6, 7)
 def camera_at(t):
     if t <= K[0][0]: k = K[0]; return Vector(k[1]), Vector(k[2]), k[3]
@@ -206,22 +220,31 @@ def state(t):
     for i, o in enumerate(GHO):
         kk = gk * sm5(5.60 + i * 0.22, 6.70 + i * 0.22, t) if t < 21.6 else gk
         o.scale = (max(kk, 1e-3), 1, 1); o.hide_render = kk < 0.004
-    GHO_S.default_value = 0.62 * fl * (1 if t < 21.6 else 1.0)
-    NAME2.hide_render = t < 5.9
-    NAME2.scale = (1, 1, max(sm5(5.9, 6.8, t) * (1 - sm5(21.7, 22.3, t)), 1e-3))
+    GHO_S.default_value = 0.62 * fl
+    GSLAB.hide_render = True
+    GSLAB.location = (1.9, (PY0 + PY1) / 2 + 1.6, lerp(0.22, GZ, sm5(5.60, 7.40, t)))
+    GSLAB.scale = (1, 1, max(1 - sm5(21.60, 22.40, t), 1e-3))
+    GSL_A.default_value = 0.34 * gk * (1 if t < 21.6 else 1.0)
+    NAME2.hide_render = t < 6.1 or gk < 0.02
+    NAME2.location = (1.9, SPLIT + 1.6, GSLAB.location[2] + 0.17)
+    NAME2.scale = (1, 1, max(sm5(6.1, 7.0, t) * (1 - sm5(21.7, 22.3, t)), 1e-3))
     # the red split line draws across on "two buyers face off", then burns hot under the seal
     rk = sm5(13.60, 15.10, t)
     RLINE.scale = (max(rk, 1e-3), 1, 1); RLINE.hide_render = rk < 0.004
     RL_S.default_value = 1.5 * rk * (1 - 0.4 * ss(21.6, 22.4, t))
     # the money
-    sk = 1 - sm5(1.90, 2.45, t)                                  # the 25 L slab loses its fifth
-    SLAB.scale = (1, 1, 1); SLAB.hide_render = t > 5.4 or t < 0.45
+    gr = sm5(0.45, 1.25, t)                                      # the price rises out of the plot
+    SLAB.hide_render = gr < 0.02 or t > 8.8
+    SLAB.scale = (1, 1, max(gr * (1 - 0.2 * sm5(1.90, 2.45, t)), 1e-3))
     SLAB.location = (0.0, SPLIT, 0.0)
     a = sm5(1.95, 3.30, t)
-    ADV.hide_render = t < 1.90 or t > 8.4
-    ADV.location = (lerp(0.0, TKN[0], a), lerp(SPLIT, TKN[1] + 1.35, a), 0.45 * math.sin(math.pi * a))
+    ADV.hide_render = t < 1.90 or t > 8.8
+    ADV.location = (lerp(0.0, TKN[0], a), lerp(SPLIT, TKN[1] + 2.1, a),
+                    lerp(2.08, 0.0, a) + 1.5 * math.sin(math.pi * a))
+    ADV.rotation_euler = (0, 0, math.radians(26 * math.sin(math.pi * a)))
     for o, i, j in CASH:
-        kc = sm5(8.95 + i * 0.95 + j * 0.055, 9.85 + i * 0.95 + j * 0.055, t) * (1 - sm5(12.9, 13.6, t))
+        t0 = 8.95 + i * 0.55 + j * 0.085
+        kc = sm5(t0, t0 + 0.65, t) * (1 - sm5(12.9, 13.6, t))
         o.scale = (1, 1, max(kc, 1e-3)); o.hide_render = kc < 0.01
     # the plot card is handed over twice: once openly, once in the dark
     def card(o, t0, t1, dst, hide_after):
@@ -240,26 +263,26 @@ def state(t):
     ak = sm5(15.95, 16.80, t)
     AGR.hide_render = ak < 0.02
     lo = sm5(19.90, 21.30, t)
-    AGR.location = (lerp(TKN[0], TKN[0] - 1.5, lo), TKN[1], lerp(0.85, 1.30, ak) - 1.9 * lo)
+    AGR.location = (lerp(TKN[0], TKN[0] - 2.1, lo), TKN[1], lerp(2.35, 2.95, ak) - 3.2 * lo)
     AGR.rotation_euler = (math.radians(3.5 * math.sin(t * 0.7)), math.radians(2.5 * math.sin(t * 0.5)), math.radians(5 * math.sin(t * 0.33)))
     dk = sm5(17.85, 18.70, t)
     for o in (DEED, SEAL, SEALR):
         o.hide_render = dk < 0.02
     wn = sm5(19.70, 21.40, t)
-    DEED.location = (lerp(TKF[0], 0.0, wn), TKF[1], lerp(0.80, 1.26, dk) + 1.05 * sm5(20.9, 22.3, t))
+    DEED.location = (lerp(TKF[0], 0.0, wn), TKF[1], lerp(2.30, 2.90, dk) + 1.15 * sm5(20.9, 22.3, t))
     DEED.rotation_euler = (math.radians(2 * math.sin(t * 0.6)), math.radians(1.6 * math.sin(t * 0.44)), math.radians(3 * math.sin(t * 0.29)))
-    for o, dy in ((SEAL, -0.08), (SEALR, -0.06)):
-        o.location = (DEED.location[0] + 0.46, TKF[1] + dy, DEED.location[2] + 0.72)
-    SEAL_S.default_value = 0.9 + 16.0 * ss(21.30, 21.85, t) * (1 - 0.72 * ss(22.1, 23.0, t))
+    for o, dy in ((SEAL, -0.09), (SEALR, -0.07)):
+        o.location = (DEED.location[0] + 0.66, TKF[1] + dy, DEED.location[2] + 1.00)
+    SEAL_S.default_value = 0.8 + 13.0 * ss(21.30, 21.85, t) * (1 - 0.72 * ss(22.1, 23.0, t))
     # the gold fills the winning half as the ghost dies
     snk = ss(21.75, 22.55, t)
     for i, o in enumerate(SNAP):
         kk = sm5(21.75 + i * 0.12, 22.35 + i * 0.12, t)
         o.scale = (max(kk, 1e-3), 1, 1); o.hide_render = kk < 0.01
     SNAP_S.default_value = 1.5 * snk
-POINTS = {"cN": (TKN[0], TKN[1], 2.15), "cF": (TKF[0], TKF[1], 2.15), "slab": (0.0, SPLIT, 0.2),
+POINTS = {"cN": (TKN[0], TKN[1], 3.2), "cF": (TKF[0], TKF[1], 3.2), "slab": (0.0, SPLIT, 0.2),
           "adv": (TKN[0], TKN[1] + 1.35, 0.2), "c1": (-2.0, 56.0, 0.3), "c2": (2.0, 56.0, 0.6),
-          "g": (PX + 1.9 - 3.0, PY1 + 1.6, 0.1), "pN": (TKN[0], TKN[1], 2.55), "pF": (TKF[0], TKF[1], 2.55),
+          "g": (PX + 1.9 - 3.0, PY1 + 1.6, 0.1), "pN": (TKN[0], TKN[1], 4.6), "pF": (TKF[0], TKF[1], 4.6),
           "mid": (0.0, SPLIT, 0.1), "n0": (-PX, SPLIT, 0.1), "n1": (PX, SPLIT, 0.1)}
 
 ANIM = PROPS5 + [CAM, TGT]
