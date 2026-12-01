@@ -43,7 +43,9 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 - Action needed: add it to MCP config if owner wants it persistent
 
 ## Odia voiceover script — ready to record
-- **`SCRIPT_ODIA_v3.md` is final.** It is the owner's own draft verbatim, minus two unverified numbers
+- **`SCRIPT_ODIA_v4.md` is the current script** (139 words, ~61 s) — short cut requested by owner.
+- `SCRIPT_ODIA_v3.md` is the long version (180 words, ~64 s), kept.
+- v3 origin: It is the owner's own draft verbatim, minus two unverified numbers
   (`କୋଡ଼ିଏ ଫୁଟ` platform height — unpublished; `ସାତଶହରୁ ବେଶି ଚୁଲି` — records say 240, not 700+).
 - Owner's untouched original saved at `SCRIPT_ODIA_owner_draft.md` (do not edit). v1/v2 kept for reference.
 - 171 words, 36 breath groups, **~66 s** (range 61–72 s).
