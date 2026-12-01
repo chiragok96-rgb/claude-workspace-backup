@@ -41,15 +41,14 @@ def plate(fig, lab, hot=False, w=340, h=150):
     _text(d, lab, w // 2, int(h * .76), 24, (134, 88, 22, 255), ls=5)
     _CACHE[k] = im; return im
 
-def stamp(w=430, h=250):
+def stamp(w=560, h=320):
     if "st" in _CACHE: return _CACHE["st"]
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    R = (176, 42, 32, 235)
-    d.ellipse([8, 8, w - 9, h - 9], outline=R, width=11)
-    d.ellipse([28, 28, w - 29, h - 29], outline=R, width=4)
-    _text(d, "ଆଉ ଜଣଙ୍କ ନାଁରେ", w // 2, int(h * .40), 48, R)
-    _text(d, "ALREADY REGISTERED", w // 2, int(h * .66), 25, R, ls=5)
-    im = im.rotate(-9, resample=Image.BICUBIC)
+    R = (208, 54, 38, 250)
+    d.ellipse([46, 42, w - 47, h - 43], outline=R, width=15)
+    d.ellipse([68, 64, w - 69, h - 65], outline=R, width=6)
+    _text(d, "REGISTERED", w // 2, int(h * .42), 62, R, ls=9)
+    _text(d, "TO SOMEONE ELSE", w // 2, int(h * .66), 30, R, ls=7)
     _CACHE["st"] = im; return im
 
 def paste(fr, im, cx, cy, a=1.0, scale=1.0):
@@ -73,17 +72,23 @@ def ov(fr, t, pts):
         p = pts.get(k)
         if not p: return None
         return (cl(p[0] * W + dx, xlo, W - xlo), cl(p[1] * H + dy, ylo, ylim))
-    # the price, and the fifth of it that is paid as advance
-    a1 = ss(0.60, 1.20, t) * (1 - ss(7.6, 8.4, t))
-    q = P("slab", 0, -170, 1400, 700)
-    if q and a1 > .004: paste(fr, plate("₹25,00,000", "PLOT PRICE"), q[0], q[1], a1, 1.0)
-    a2 = ss(2.05, 2.55, t) * (1 - ss(7.6, 8.4, t))
-    q = P("adv", 0, -130, 1400, 700)
-    if q and a2 > .004: paste(fr, plate("₹5,00,000", "ADVANCE PAID", True), q[0], q[1], a2, 0.88)
-    # the same plot, already registered to someone else
-    a3 = ss(6.10, 7.00, t) * (1 - ss(8.40, 9.00, t))
-    q = P("g", 150, -260, 1250, 780, 310)
-    if q and a3 > .004: paste(fr, stamp(), q[0], q[1], a3, 1.30)
+    # the opening is shot low and warm; lift the midtones so the plot and the brass read
+    lf = ss(0.0, 0.3, t) * (1 - ss(8.9, 9.4, t))
+    if lf > .01:
+        np.power(fr / 255.0, 1.0 - 0.11 * lf, out=(b := np.empty_like(fr)))
+        fr[:] = fr * (1 - lf) + b * 255.0 * lf
+    # one figure at a time: the price, then the advance. Never both.
+    a1 = ss(0.70, 1.25, t) * (1 - ss(1.95, 2.35, t))
+    q = P("slab", 0, -205, 1340, 720)
+    if q and a1 > .004: paste(fr, plate("₹25,00,000", "PLOT PRICE", False, 384, 164), q[0], q[1], a1, 1.0)
+    a2 = ss(2.45, 2.95, t) * (1 - ss(3.45, 3.85, t))
+    q = P("adv", 0, -160, 1340, 720)
+    if q and a2 > .004: paste(fr, plate("₹5,00,000", "ADVANCE PAID", True, 384, 164), q[0], q[1], a2, 1.0)
+    # registry day stays clean: nothing on screen but the land and the light
+    # then the one thing that matters - the plot is already someone else's
+    a3 = ss(6.20, 6.95, t) * (1 - ss(8.30, 8.85, t))
+    q = P("g", -210, -660, 1000, 760, 400)
+    if q and a3 > .004: paste(fr, stamp(), q[0], q[1], a3, 1.32)
     # the two offers: the seller takes the bigger one
     a4 = ss(9.30, 9.90, t) * (1 - ss(12.20, 12.80, t))
     if a4 > .004:
