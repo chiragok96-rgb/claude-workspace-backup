@@ -62,7 +62,9 @@ def captions(fr, t):
 
 def still(args):
     outd, sd, name, t = args
-    fr = C.grade(Image.open(os.path.join(sd, name)).convert("RGB"), 1).astype(np.float32).copy()
+    im = Image.open(os.path.join(sd, name)).convert("RGB")
+    if im.size != (W, H): im = im.resize((W, H), Image.LANCZOS)
+    fr = C.grade(im, 1).astype(np.float32).copy()
     captions(fr, t)
     Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)).save(os.path.join(outd, name[:-4] + ".jpg"), quality=94, subsampling=0)
 
