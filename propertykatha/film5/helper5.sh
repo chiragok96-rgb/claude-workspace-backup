@@ -17,15 +17,21 @@ if [ ! -x "$PY" ]; then
 fi
 OUT=/tmp/pk_frames_p$PART; mkdir -p "$OUT"
 echo "rendering part $PART: $SPEC (+ check frame $CHECK)"
-"$PY" "$SRC/anim5.py" "$OUT" "$SPEC,$CHECK" 1.0 28 2>&1 | grep --line-buffered -E "FRAME|Error|Traceback" || true
+LOG=/tmp/render_p$PART.log
+"$PY" "$SRC/anim5.py" "$OUT" "$SPEC,$CHECK" 1.0 28 > "$LOG" 2>&1 || echo "renderer exited non-zero"
+grep -E "FRAME|Error|Traceback" "$LOG" | tail -5 || true
 # verify every frame exists
-python3 - "$OUT" "$SPEC" <<'EOF'
+LOG="$LOG" python3 - "$OUT" "$SPEC" <<'EOF'
 import os, sys
 out, spec = sys.argv[1], sys.argv[2]; need = []
 for p in spec.split(","):
     a, b = (p.split("-") + [p])[:2]; need += range(int(a), int(b) + 1)
 miss = [f for f in need if not os.path.exists(os.path.join(out, "f_%05d.png" % f))]
-print("missing:", len(miss)); sys.exit(1 if miss else 0)
+print("missing:", len(miss))
+if miss:
+    print("---- last 40 lines of the renderer log ----")
+    print(open(os.environ["LOG"]).read()[-4000:])
+sys.exit(1 if miss else 0)
 EOF
 # pack: lossless chunks of 30 frames (stays under GitHub's 100 MB file limit)
 PK=/tmp/pk_pack_p$PART; rm -rf "$PK"; mkdir -p "$PK"
