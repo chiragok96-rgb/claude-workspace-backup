@@ -45,7 +45,6 @@ cap(49.72, 52.32, 400, hero="ଆପଣଙ୍କ ଚିହ୍ନା କେହି 
 cap(52.52, 53.40, 400, hero="Comment ରେ କୁହନ୍ତୁ", size=90, label="TELL US IN THE COMMENTS", dout=.2)
 cap(53.71, 56.00, 400, hero="ଜମି କିଣୁଥିବା ବନ୍ଧୁଙ୍କୁ ପଠାନ୍ତୁ", size=66, label="SEND THIS TO A FRIEND BUYING LAND", dout=.22)
 cap(56.03, 57.30, 430, hero="ଆଉ Follow କରନ୍ତୁ", size=92, label="AND FOLLOW", dout=.25)
-cap(57.55, 60.90, 820, hero="ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Follow କରନ୍ତୁ", size=58, label="MORE PROPERTY ESSENTIALS, EVERY WEEK", din=.6, dout=.4)
 
 def captions(fr, t):
     for t0, t1, blk, y, o in CAPS:
@@ -58,16 +57,22 @@ def captions(fr, t):
             blit(fr, blk, W / 2, y, alpha=min(1, k * 1.4) * aout, sweep=k,
                  dy=12 * (1 - k) - 6 * (1 - aout), glint=g if 0 <= g < 1 else -1)
     if 53.71 <= t < 55.0: C.send_icon(fr, ss(53.71, 54.05, t) * (1 - ss(54.6, 55.0, t)), 540, 300)
-    C.end_card(fr, ss(57.35, 57.95, t) * (1 - ss(60.7, 61.1, t)))
+    C.end_card(fr, ss(55.55, 56.30, t) * (1 - ss(57.70, 58.00, t)))
 
-CYC = os.path.join(HERE, "cycles"); PAP = os.path.join(HERE, "frames"); NF = 1836
+CYC = os.path.join(HERE, "cycles"); PAP = os.path.join(HERE, "frames"); NF = 1740
 H0, H1 = 697, 709                                  # wet hand-off: the deed's paper becomes the desk
+import json, ov5
 def load(d, f): return C.grade(Image.open(os.path.join(d, "f_%05d.png" % f)), f).astype(np.float32)
+def land(f):
+    fr = load(CYC, f)
+    try: pts = json.load(open(os.path.join(CYC, "f_%05d.json" % f)))["pts"]
+    except Exception: pts = {}
+    ov5.ov(fr, f / FPS, pts); return fr
 def base(f):
-    if f < H0: return load(CYC, f)
+    if f < H0: return land(f)
     if f > H1: return load(PAP, f)
     k = ss(H0, H1, f)
-    return C.wet(load(CYC, min(f, 705)), load(PAP, max(f, 706)), k)
+    return C.wet(land(min(f, 705)), load(PAP, max(f, 706)), k)
 def frame(f):
     fr = base(f).copy(); captions(fr, f / FPS)
     if f >= NF - 16:                                           # loop: the tail dissolves into frame 0

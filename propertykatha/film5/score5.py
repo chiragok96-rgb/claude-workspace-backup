@@ -4,7 +4,7 @@ import os, subprocess, numpy as np, mido
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
 HERE = os.path.dirname(os.path.abspath(__file__)); AD = os.path.join(HERE, "audio"); os.makedirs(AD, exist_ok=True)
-SR = 48000; DUR = 61.2; N = int(SR * DUR)
+SR = 48000; DUR = 58.0; N = int(SR * DUR)
 SF = "/usr/share/sounds/sf3/MuseScore_General.sf3"
 rng = np.random.default_rng(13)
 PROG = {0: 0, 1: 48, 2: 42, 3: 43, 4: 8, 5: 46, 6: 61, 7: 60, 8: 47, 10: 52, 11: 45, 12: 89, 13: 44, 14: 49}

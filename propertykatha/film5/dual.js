@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {clamp,lerp,ss,sm,rng,makeNoise,fbmOf,cnv,pix,tex,spaced,fitFont} from '../film3/lib.js';
 
-const W=1080,H=1920,DUR=61.2;
+const W=1080,H=1920,DUR=58.0;
 const out=document.getElementById('out'),O=out.getContext('2d');
 const P=new URLSearchParams(location.search);
 const GOLD='#e2b866',INK='#2a1d14',PAPER='#efe6d0',RED='#a8231c';
@@ -20,7 +20,7 @@ const KEYS=[[23.50,[0,0.10],3.15,38],[24.40,[0,-0.55],6.10,40],[26.20,[0,-2.20],
  [40.50,[0,-18.10],7.20,40],[43.00,[0,-18.20],6.50,40],[45.40,[0,-18.30],6.00,40],
  [46.50,[0,-26.60],6.90,40],[49.10,[0,-26.90],6.40,40],
  [50.30,[0,-35.20],9.50,40],[53.40,[0,-35.30],9.10,40],
- [56.20,[0,-35.40],9.90,40],[61.20,[0,-35.50],10.50,40]];
+ [56.20,[0,-35.40],9.90,40],[58.00,[0,-35.50],10.20,40]];
 function camAt(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1];
   const u=sm(0,1,(t-a[0])/(b[0]-a[0]));const tg=[lerp(a[1][0],b[1][0],u),lerp(a[1][1],b[1][1],u)];const h=lerp(a[2],b[2],u);
   const close=1-ss(24.40,25.60,t);                          // straight down on the deed at the hand-off, then tilt in
@@ -133,6 +133,7 @@ async function init(){await fonts();
   st.trace=new THREE.Mesh(new THREE.BoxGeometry(1,.025,.20),glowMat('#bfe9ff'));st.trace.position.set(0,.03,-27);scene.add(st.trace);
   st.coin=brass(.95,.18,.95,canvasT(256,256,(g,w,h)=>plateTex(g,w,h,'₹','TRANSFER',1)).t);
   st.cash2=brass(1.85,.30,.86,canvasT(1024,256,(g,w,h)=>bandTex(g,w,h,'CASH')).t);
+  st.mark=[];for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.13),glowMat(i<2?'#8ff0a8':'#ff8a7a'));m.position.y=.14;scene.add(m);st.mark.push(m)}
   st.dust=[];for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(.07,.07),glowMat('#c9ad7c'));m.rotation.x=-Math.PI/2;m.material.opacity=0;scene.add(m);st.dust.push(m)}
 
   // S5 (z = -35): the three shields fan out under the CTA
@@ -155,10 +156,10 @@ function update(t){
   const dz=ss(24.4,25.6,t);
   st.mDeed.visible=ex1<.99;place(st.mDeed,-5.2*ex1,lerp(.10,-1.55,dz),.038,0);
   const ag=sm(23.95,25.20,t);
-  st.mAgr.visible=t>23.9&&ex1<.99;place(st.mAgr,lerp(-4.6,-1.35,ag)-5.2*ex1,lerp(-1.0,-2.35,ag),.006,.06);
+  st.mAgr.visible=t>23.9&&ex1<.99;place(st.mAgr,lerp(-4.6,-0.98,ag)-5.2*ex1,lerp(-1.0,-2.35,ag),.006,.06);
   const ad=sm(24.60,25.80,t);
   st.adv.visible=(t>24.5&&ex1<.99)||(t>32.25&&t<35.4);
-  if(t<30){st.adv.position.set(lerp(4.8,1.45,ad)+5.2*ex1,.15,lerp(-1.0,-2.35,ad));st.adv.scale.setScalar(1)}
+  if(t<30){st.adv.position.set(lerp(4.8,1.08,ad)+5.2*ex1,.15,lerp(-1.0,-2.35,ad));st.adv.scale.setScalar(1)}
   else{const bg=sm(32.25,33.10,t),gx=sm(34.60,35.30,t);st.adv.position.set(7.2*gx,.15+(1-bg)*1.6,-10.55);st.adv.scale.setScalar(lerp(1,1.45,bg))}
   st.adv.rotation.set(0,-.05,0);
   // the OWNER bar comes down; the deed slides under it, the other two are stopped dead
@@ -213,9 +214,15 @@ function update(t){
     m.material.opacity=.5*k*(1-k);m.position.set(lerp(-1.75,1.75,cm)+(r-.5)*1.7,.05+k*(.3+r*.7),-28.60+(r-.5)*.9)});
 
   // --- S5 (z = -35): the three shields fan out beneath the call to action
+  // a tick beside the transfer, a cross over the cash
+  const tk=ss(48.00,48.45,t)*(1-ss(50.30,50.80,t)),xk=ss(49.10,49.55,t)*(1-ss(50.30,50.80,t));
+  const MK=[[0,tk,1.95,-28.10,-0.42,0.42,-.9],[1,tk,2.18,-28.10,0.62,0.62,.55],
+            [2,xk,1.75,-28.60,0.74,0.74,.78],[3,xk,1.75,-28.60,0.74,0.74,-.78]];
+  MK.forEach(([i,k,x,z,sx,sy,rz])=>{const m=st.mark[i];m.visible=k>.02;m.material.opacity=.95*k;
+    m.scale.set(sx*k,1,1);m.position.set(x+(i<2?(i?.22:-.28):0),.14,z);m.rotation.y=rz});
   // --- S5: the three shields come in under the call to action, then clear for the end card
   if(t>=50.3){const F=[[st.mAgr2,-1.70,-35.85,.16,.012],[st.mEC,0,-36.35,0,.018],[st.coin,1.78,-35.80,-.16,.11]];
-    F.forEach(([m,x,z,r,y],i)=>{const k=sm(50.30+i*.18,50.95+i*.18,t),go=sm(56.50,58.10,t);
+    F.forEach(([m,x,z,r,y],i)=>{const k=sm(50.30+i*.18,50.95+i*.18,t),go=sm(55.90,57.40,t);
       m.visible=k>.01&&go<.99;if(m!==st.coin)m.scale.y=1;
       m.position.set(lerp(x<0?-3.6:3.6,x,k)+(x<0?-7.5:7.5)*go,y,z);m.rotation.set(0,r*k,0)})}
   return c}

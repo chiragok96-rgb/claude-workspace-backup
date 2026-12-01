@@ -4,14 +4,14 @@ set -euo pipefail
 D="$(cd "$(dirname "$0")" && pwd)"; cd "$D"; OUT="$D/../deliverables"; mkdir -p final
 miss=$(python3 -c "
 import os
-print(sum(not os.path.exists('cycles/f_%05d.png'%f) for f in range(0,706))+sum(not os.path.exists('frames/f_%05d.png'%f) for f in range(706,1836)))")
+print(sum(not os.path.exists('cycles/f_%05d.png'%f) for f in range(0,706))+sum(not os.path.exists('frames/f_%05d.png'%f) for f in range(706,1740)))")
 echo "missing frames: $miss"; [ "$miss" = "0" ] || exit 1
-python3 cap5.py final 0-1835
+python3 cap5.py final 0-1739
 python3 - <<'PY'
 import numpy as np
 from PIL import Image
 d=[]; prev=None
-for f in range(1836):
+for f in range(1740):
     a=np.asarray(Image.open('final/f_%05d.jpg'%f).resize((270,480))).astype(np.float32)
     if prev is not None: d.append(np.abs(a-prev).mean())
     prev=a
