@@ -79,7 +79,27 @@ def tex_mat(name, diff=None, nor=None, rough=None, scale=1.0, tint=None, rough_f
     return m
 
 M = {}
-M['skin2'] = noisy(pbsdf('skin2', (.337, .180, .102), rough=.52, spec=.35, sss=.22, sss_r=(1.0, .33, .19)), 260, .13)
+M['skin2'] = pbsdf('skin2', (.205, .106, .058), rough=.46, spec=.42, sss=.34, sss_r=(1.0, .36, .21))
+def skin_detail(m):
+    '''tonal variation plus fine pore bump — flat uniform skin is what reads as plastic'''
+    nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    big = nt.nodes.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 5.5
+    big.inputs['Detail'].default_value = 4.0
+    ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].color = (.196, .088, .042, 1); ramp.color_ramp.elements[0].position = .34
+    ramp.color_ramp.elements[1].color = (.330, .168, .088, 1); ramp.color_ramp.elements[1].position = .66
+    nt.links.new(big.outputs['Fac'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
+    pore = nt.nodes.new('ShaderNodeTexNoise'); pore.inputs['Scale'].default_value = 420.0
+    pore.inputs['Detail'].default_value = 6.0
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .10
+    nt.links.new(pore.outputs['Fac'], bump.inputs['Height'])
+    nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
+    rv = nt.nodes.new('ShaderNodeValToRGB')
+    rv.color_ramp.elements[0].color = (.38, .38, .38, 1); rv.color_ramp.elements[1].color = (.56, .56, .56, 1)
+    nt.links.new(pore.outputs['Fac'], rv.inputs['Fac']); nt.links.new(rv.outputs['Color'], b.inputs['Roughness'])
+    return m
+skin_detail(M['skin2'])
 M['cloth2'] = noisy(pbsdf('cloth2', (.88, .86, .80), rough=.86, spec=.18, sheen=.55), 420, .14)
 M['cloth_saf'] = noisy(pbsdf('cloth_saf', (.72, .30, .055), rough=.82, spec=.20, sheen=.6), 420, .16)
 M['cloth_grn'] = noisy(pbsdf('cloth_grn', (.10, .32, .20), rough=.84, spec=.18, sheen=.5), 420, .16)
@@ -112,23 +132,17 @@ sun.color = (1.0, .86, .68)
 so = bpy.data.objects.new('sun', sun); C.objects.link(so)
 so.rotation_euler = (math.radians(68), 0, math.radians(-52))
 
-fill = bpy.data.lights.new('fill', 'AREA'); fill.energy = 90; fill.size = 9; fill.color = (.62, .74, 1.0)
+fill = bpy.data.lights.new('fill', 'AREA'); fill.energy = 110; fill.size = 9; fill.color = (.95, .80, .62)
 fo = bpy.data.objects.new('fill', fill); C.objects.link(fo)
 fo.location = (-5, -4.5, 4); fo.rotation_euler = (math.radians(62), 0, math.radians(-150))
 
 # subjects
 if WHAT in ('all', 'human'):
-    b, cl, hr = human('h0', M, C, h=1.70, kind='dhoti', pose='haul', seed=3, sim=True, cloth_mat=M['cloth2'])
-    b.location = (0, 0, 0); b.rotation_euler = (0, 0, math.radians(2))
-    # the rope and the stone he is dragging: action is most of what makes a figure read as a person
-    import mathutils
-    for k in range(2):
-        bpy.ops.mesh.primitive_cylinder_add(radius=.021, depth=3.4,
-            location=(-.16 + k * .10, 1.55, .62), rotation=(math.radians(96), 0, math.radians(-7)))
-        bpy.context.object.data.materials.append(M['cloth_saf'])
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 3.25, .33))
-    st = bpy.context.object; st.scale = (.52, .80, .33); st.data.materials.append(M['stone'])
-    bpy.ops.object.modifier_add(type='BEVEL'); st.modifiers['Bevel'].width = .035
+    import basemesh_load, importlib
+    importlib.reload(basemesh_load)
+    bod, J = basemesh_load.build(C, M['skin2'], height=1.70, name='h0')
+    print('joints:', len(J), sorted(J)[:14], flush=True)
+    sub = bod.modifiers.new('sub', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
 
 if WHAT in ('all', 'horse'):
     hz, hm = horse('hz', M, C)
@@ -164,7 +178,7 @@ sc.cycles.max_bounces = 6; sc.cycles.use_adaptive_sampling = True
 sc.render.resolution_x, sc.render.resolution_y = 720, 1280
 sc.render.resolution_percentage = int(os.environ.get('PCT', 100))
 sc.view_settings.view_transform = 'AgX'
-sc.view_settings.exposure = -0.35
+sc.view_settings.exposure = -0.15
 try: sc.view_settings.look = 'AgX - Punchy'
 except Exception: pass
 sc.render.image_settings.file_format = 'PNG'
