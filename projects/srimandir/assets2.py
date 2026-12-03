@@ -93,10 +93,10 @@ def torso_rings(h, kind, bend=0.0):
     # on a 1.70 m figure. v3's torso was half again too wide, which is most of why the figures read as blobs.
     # (z, half-width, depth FORWARD, depth BACK). Front/back differ: the chest sits forward,
     # the buttocks back. A symmetric circle at every height is exactly what made v3 read as a mannequin.
-    prof = [(.455, .098, .058, .086), (.500, .094, .056, .076), (.545, .085, .052, .064),
-            (.590, .084, .055, .061), (.635, .090, .062, .063), (.675, .098, .070, .065),
-            (.715, .106, .078, .067), (.755, .112, .081, .068), (.790, .116, .074, .066),
-            (.812, .104, .064, .058), (.832, .074, .050, .049), (.846, .046, .041, .041)]
+    prof = [(.455, .086, .046, .066), (.500, .081, .044, .058), (.545, .072, .040, .048),
+            (.590, .071, .042, .046), (.635, .076, .047, .048), (.675, .083, .053, .050),
+            (.715, .090, .059, .051), (.755, .096, .061, .052), (.790, .101, .056, .050),
+            (.812, .089, .049, .045), (.832, .064, .039, .039), (.846, .040, .034, .034)]
     if kind == 'sari':
         prof = [(z, rx * (1.04 if z < .62 else .92), f * (1.03 if z < .62 else .98), b) for z, rx, f, b in prof]
     rings = []
@@ -115,9 +115,8 @@ def human(name, mats, coll, h=1.70, kind='dhoti', pose='stand', seed=0, cloth_ma
     rnd = random.Random(seed)
     rings, H = torso_rings(h, kind)
     # neck, then a real head: brow, nose, chin. Built from HEAD, spanning .872 -> 1.0 of height.
-    rings += [_oval((0, .003 * h, h * .856), h * .040, h * .038, h * .041, 24),
-              _oval((0, .005 * h, h * .866), h * .038, h * .037, h * .039, 24),
-              _oval((0, .006 * h, h * .874), h * .037, h * .037, h * .038, 24)]
+    rings += [_oval((0, .004 * h, h * .858), h * .039, h * .037, h * .040, 24),
+              _oval((0, .006 * h, h * .870), h * .037, h * .036, h * .038, 24)]
     z0, z1 = .874, 1.0
     for t, rx, ryf, ryb, nose in HEAD:
         z = z0 + (z1 - z0) * t
@@ -133,82 +132,109 @@ def human(name, mats, coll, h=1.70, kind='dhoti', pose='stand', seed=0, cloth_ma
     P = POSE2.get(pose, POSE2['stand'])
     parts = [body]
     for sgn in (1, -1):
-        sh = (sgn * h * .096, 0, h * .798)
+        sh = (sgn * h * .085, 0, h * .792)
         el, wr = P['arm']
         el = (sgn * el[0] * h, el[1] * h, el[2] * h); wr = (sgn * wr[0] * h, wr[1] * h, wr[2] * h)
         hnd = (wr[0] + sgn * .006 * h, wr[1] + .040 * h, wr[2] - .042 * h)
-        parts.append(_tube([sh, el, wr, hnd], [h * .040, h * .031, h * .024, h * .021], 12))
+        parts.append(_tube([sh, el, wr, hnd], [h * .027, h * .022, h * .017, h * .015], 12))
         # a hand: a flattened palm, not a tube stub
         d = Vector(hnd) - Vector(wr); d = d.normalized() if d.length > 1e-6 else Vector((0, 0, -1))
-        pr = [_oval((hnd[0], hnd[1], hnd[2]), h * .021, h * .024, h * .020, 12),
-              _oval((hnd[0] + d.x * .030 * h, hnd[1] + d.y * .030 * h, hnd[2] + d.z * .030 * h), h * .024, h * .028, h * .022, 12),
-              _oval((hnd[0] + d.x * .062 * h, hnd[1] + d.y * .062 * h, hnd[2] + d.z * .062 * h), h * .016, h * .020, h * .015, 12)]
+        pr = [_oval((hnd[0], hnd[1], hnd[2]), h * .016, h * .019, h * .015, 12),
+              _oval((hnd[0] + d.x * .030 * h, hnd[1] + d.y * .030 * h, hnd[2] + d.z * .030 * h), h * .018, h * .022, h * .017, 12),
+              _oval((hnd[0] + d.x * .062 * h, hnd[1] + d.y * .062 * h, hnd[2] + d.z * .062 * h), h * .012, h * .016, h * .011, 12)]
         parts.append(_loft(pr))
-        hp = (sgn * h * .050, 0, h * .466)
+        hp = (sgn * h * .044, 0, h * .462)
         kn, an = P['leg']
         kn = (sgn * kn[0] * h, kn[1] * h, kn[2] * h); an = (sgn * an[0] * h, an[1] * h, an[2] * h)
-        parts.append(_tube([hp, kn, an], [h * .058, h * .042, h * .028], 12))
+        parts.append(_tube([hp, kn, an], [h * .042, h * .030, h * .021], 12))
         # a foot: heel behind the ankle, toes forward, flat on the ground
         fz = h * .013
-        parts.append(_loft([_oval((an[0], an[1] - .022 * h, an[2]), h * .026, h * .024, h * .026, 12),
-                            _oval((an[0], an[1] - .018 * h, fz * 1.9), h * .029, h * .040, h * .030, 12),
-                            _oval((an[0], an[1] + .030 * h, fz), h * .030, h * .052, h * .028, 12),
-                            _oval((an[0], an[1] + .074 * h, fz * .7), h * .024, h * .020, h * .024, 12)]))
+        parts.append(_loft([_oval((an[0], an[1] - .022 * h, an[2]), h * .020, h * .019, h * .020, 12),
+                            _oval((an[0], an[1] - .018 * h, fz * 1.9), h * .022, h * .032, h * .023, 12),
+                            _oval((an[0], an[1] + .030 * h, fz), h * .023, h * .042, h * .022, 12),
+                            _oval((an[0], an[1] + .074 * h, fz * .7), h * .018, h * .016, h * .018, 12)]))
     skin = mats['skin2']
-    ob = _join(name, parts, skin, coll, subsurf=2)
+    # A loft cannot express a shoulder, an armpit or a crotch — those are branch junctions, which is why
+    # stacked cross-sections always read as a dummy. Overlap the parts generously, weld them into one mesh,
+    # then voxel-remesh so every junction becomes a single organic surface, and relax it.
+    ob = _join(name, parts, skin, coll, subsurf=0)
+    rm = ob.modifiers.new('remesh', 'REMESH')
+    rm.mode = 'VOXEL'; rm.voxel_size = h * 0.0105; rm.adaptivity = 0.0
+    sm = ob.modifiers.new('smooth', 'SMOOTH'); sm.factor = .58; sm.iterations = 8
+    sub = ob.modifiers.new('sub', 'SUBSURF'); sub.levels = 1; sub.render_levels = 1
     # cloth: dhoti as a draped truncated cone, sari adds a shoulder drape — separate object so it takes a cloth shader
     cm = cloth_mat or mats['cloth2']
     ph = rnd.uniform(0, 6.28)
     if kind == 'sari':   # ankle-length, pleats deepening toward the hem, plus a drape over the left shoulder
-        cr = [_ring((0, 0, h * .040), h * .124, h * .104, 28, 9, .090, ph),
-              _ring((0, 0, h * .20), h * .118, h * .098, 28, 9, .072, ph),
-              _ring((0, 0, h * .38), h * .114, h * .094, 28, 9, .050, ph),
-              _ring((0, 0, h * .50), h * .110, h * .090, 28, 9, .030, ph),
-              _ring((0, 0, h * .575), h * .100, h * .082, 28, 6, .014, ph)]
+        cr = [_ring((0, 0, h * .040), h * .104, h * .090, 28, 9, .090, ph),
+              _ring((0, 0, h * .20), h * .100, h * .086, 28, 9, .072, ph),
+              _ring((0, 0, h * .38), h * .097, h * .083, 28, 9, .050, ph),
+              _ring((0, 0, h * .50), h * .095, h * .081, 28, 9, .030, ph),
+              _ring((0, 0, h * .575), h * .088, h * .076, 28, 6, .014, ph)]
     else:                # dhoti: knotted at the waist, hanging to mid-calf, pleats falling open at the hem
-        cr = [_ring((0, .004, h * .185), h * .124, h * .104, 28, 8, .110, ph),
-              _ring((0, .003, h * .270), h * .118, h * .099, 28, 8, .082, ph),
-              _ring((0, .002, h * .365), h * .112, h * .094, 28, 8, .054, ph),
-              _ring((0, 0, h * .455), h * .107, h * .090, 28, 8, .030, ph),
-              _ring((0, 0, h * .532), h * .100, h * .084, 28, 5, .013, ph)]
+        cr = [_ring((0, .002, h * .255), h * .101, h * .088, 28, 8, .115, ph),
+              _ring((0, .002, h * .320), h * .096, h * .084, 28, 8, .088, ph),
+              _ring((0, .001, h * .390), h * .092, h * .080, 28, 8, .058, ph),
+              _ring((0, 0, h * .448), h * .089, h * .078, 28, 8, .032, ph),
+              _ring((0, 0, h * .486), h * .090, h * .079, 28, 6, .016, ph),
+              _ring((0, 0, h * .505), h * .094, h * .082, 28, 4, .022, ph),
+              _ring((0, 0, h * .517), h * .088, h * .077, 28, 3, .010, ph)]
     cparts = [_loft(cr, cap_lo=False, cap_hi=False)]
-    if kind == 'sari':   # the drape: a thin band from the left hip up across the chest and over the shoulder
-        dr = [(-h * .120, h * .030, h * .560), (-h * .055, h * .080, h * .680), (h * .060, h * .066, h * .780),
-              (h * .110, -h * .010, h * .820), (h * .070, -h * .085, h * .760)]
-        rr2 = [h * .026, h * .030, h * .032, h * .028, h * .020]
-        cparts.append(_tube(dr, rr2, 8))
+    if kind == 'sari':   # a flat sheet of cloth over the left shoulder, not a tube
+        dz = [(.560, .104, .030), (.650, .098, .040), (.730, .086, .046), (.800, .066, .044), (.846, .040, .034)]
+        dr = []
+        for z, rx, ry in dz:
+            r = _oval((0, 0, h * z), h * rx * 1.04, h * ry * 1.06, h * ry * 1.06, 24)
+            # keep only the left-front arc so it reads as a draped sheet, not a second skin
+            dr.append([p_ if (p_[0] < h * .012) else (h * .012, p_[1] * .55, p_[2]) for p_ in r])
+        cparts.append(_loft(dr, cap_lo=False, cap_hi=False))
     cl = _join(name + '_cloth', cparts, cm, coll, subsurf=2)
     sol = cl.modifiers.new('sol', 'SOLIDIFY'); sol.thickness = .006
     cl.parent = ob
     # hair: a shaped cap, plus a bun for sari / topknot for dhoti
     # hair sits just proud of the skull and starts behind the hairline, so it reads as hair and not a headband
     # hair caps the skull from the hairline back; the front radius stays small so the face is not buried
-    hr = [_oval((0, -.004 * h, h * .948), h * .049, h * .030, h * .059, 20),
-          _oval((0, -.003 * h, h * .963), h * .048, h * .036, h * .060, 20),
-          _oval((0, -.002 * h, h * .978), h * .044, h * .040, h * .056, 20),
-          _oval((0, -.001 * h, h * .991), h * .033, h * .032, h * .042, 20),
-          _oval((0, 0, h * 1.002), h * .013, h * .013, h * .016, 20)]
+    hr = [_oval((0, -.003 * h, h * .934), h * .0475, h * .016, h * .0585, 20),
+          _oval((0, -.002 * h, h * .952), h * .0485, h * .026, h * .0595, 20),
+          _oval((0, -.002 * h, h * .968), h * .0475, h * .034, h * .0585, 20),
+          _oval((0, -.001 * h, h * .982), h * .0440, h * .040, h * .0540, 20),
+          _oval((0, 0, h * .994), h * .0330, h * .033, h * .0410, 20),
+          _oval((0, 0, h * 1.002), h * .0120, h * .012, h * .0150, 20)]
     hv, hf = _loft(hr, cap_lo=False)
     # face: eyes, brows and a mouth. A blank face is the single thing that most makes a figure read as a dummy.
-    fp = []
-    ez = h * .952; ey = h * .038; ex = h * .020
+    def _sph(c, r, n=9):
+        rs = []
+        for k in range(n):
+            t_ = math.pi * k / (n - 1)
+            rr = max(r * math.sin(t_), 1e-5)
+            rs.append(_oval((c[0], c[1], c[2] + r * math.cos(t_)), rr, rr, rr, 10))
+        return _loft(rs)
+
+    dark = []; white = []
+    ez = h * .950; ey = h * .036; ex = h * .019
     for sg in (1, -1):
-        fp.append(_loft([_oval((sg * ex, ey - h * .004, ez - h * .008), h * .011, h * .007, h * .007, 10),
-                         _oval((sg * ex, ey + h * .003, ez), h * .013, h * .009, h * .009, 10),
-                         _oval((sg * ex, ey - h * .004, ez + h * .008), h * .011, h * .007, h * .007, 10)]))
-        bz_ = h * .966
-        fp.append(_loft([_oval((sg * (ex - h * .012), ey + h * .002, bz_), h * .005, h * .005, h * .005, 8),
-                         _oval((sg * (ex + h * .004), ey + h * .005, bz_ + h * .002), h * .006, h * .006, h * .006, 8),
-                         _oval((sg * (ex + h * .018), ey - h * .002, bz_ - h * .001), h * .004, h * .004, h * .004, 8)]))
-    mz = h * .914
-    fp.append(_loft([_oval((-h * .016, ey - h * .002, mz), h * .004, h * .004, h * .004, 8),
-                     _oval((0, ey + h * .004, mz - h * .002), h * .007, h * .006, h * .006, 8),
-                     _oval((h * .016, ey - h * .002, mz), h * .004, h * .004, h * .004, 8)]))
-    face = _join(name + '_face', fp, mats['dark2'], coll, subsurf=1)
-    face.parent = ob
-    bz = h * (.952 if kind == 'sari' else .998); by = -h * (.062 if kind == 'sari' else .030)
-    br = [_ring((0, by, bz - h * .024), h * .018, h * .018, 10), _ring((0, by, bz), h * .030, h * .029, 10),
-          _ring((0, by, bz + h * .024), h * .016, h * .016, 10)]
+        white.append(_sph((sg * ex, ey, ez), h * .0118))              # sclera
+        dark.append(_sph((sg * ex, ey + h * .0070, ez), h * .0064))   # iris set into the white
+        bz_ = h * .9655                                               # brow
+        dark.append(_loft([_oval((sg * (ex - h * .013), ey, bz_), h * .0045, h * .0040, h * .0040, 8),
+                           _oval((sg * (ex + h * .003), ey + h * .005, bz_ + h * .0022), h * .0058, h * .0050, h * .0050, 8),
+                           _oval((sg * (ex + h * .017), ey - h * .003, bz_ - h * .0012), h * .0038, h * .0034, h * .0034, 8)]))
+    # a moustache: the reference figure has one, and facial hair reads as a face faster than any other detail
+    mu = h * .9265
+    dark.append(_loft([_oval((-h * .019, ey - h * .003, mu - h * .002), h * .005, h * .005, h * .004, 8),
+                       _oval((-h * .008, ey + h * .006, mu + h * .002), h * .008, h * .008, h * .006, 8),
+                       _oval((h * .008, ey + h * .006, mu + h * .002), h * .008, h * .008, h * .006, 8),
+                       _oval((h * .019, ey - h * .003, mu - h * .002), h * .005, h * .005, h * .004, 8)]))
+    mz = h * .9095
+    dark.append(_loft([_oval((-h * .013, ey - h * .003, mz), h * .0035, h * .0035, h * .0035, 8),
+                       _oval((0, ey + h * .003, mz - h * .002), h * .0062, h * .0050, h * .0050, 8),
+                       _oval((h * .013, ey - h * .003, mz), h * .0035, h * .0035, h * .0035, 8)]))
+    face = _join(name + '_face', dark, mats['dark2'], coll, subsurf=1); face.parent = ob
+    eyes = _join(name + '_eyes', white, mats['eyew'], coll, subsurf=1); eyes.parent = ob
+    bz = h * (.962 if kind == 'sari' else .998); by = -h * (.054 if kind == 'sari' else .040)
+    br = [_ring((0, by, bz - h * .020), h * .010, h * .010, 12), _ring((0, by, bz - h * .009), h * .022, h * .021, 12),
+          _ring((0, by, bz + h * .002), h * .026, h * .025, 12), _ring((0, by, bz + h * .014), h * .021, h * .020, 12),
+          _ring((0, by, bz + h * .023), h * .009, h * .009, 12)]
     bv, bf = _loft(br)
     hair = _join(name + '_hair', [(hv, hf), (bv, bf)], mats['hair2'], coll, subsurf=2)
     hair.parent = ob

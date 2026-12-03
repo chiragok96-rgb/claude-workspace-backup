@@ -86,7 +86,8 @@ M['cloth_grn'] = noisy(pbsdf('cloth_grn', (.10, .32, .20), rough=.84, spec=.18, 
 M['cloth_ylw'] = noisy(pbsdf('cloth_ylw', (.80, .58, .09), rough=.82, spec=.20, sheen=.6), 420, .16)
 M['cloth_red'] = noisy(pbsdf('cloth_red', (.56, .075, .065), rough=.84, spec=.18, sheen=.5), 420, .16)
 M['hair2'] = pbsdf('hair2', (.030, .021, .018), rough=.36, spec=.45)
-M['dark2'] = pbsdf('dark2', (.045, .032, .026), rough=.42, spec=.40)
+M['dark2'] = pbsdf('dark2', (.040, .028, .024), rough=.40, spec=.42)
+M['eyew'] = pbsdf('eyew', (.86, .84, .82), rough=.22, spec=.60)
 M['horse2'] = noisy(pbsdf('horse2', (.22, .135, .085), rough=.58, spec=.30), 200, .22)
 M['sand'] = tex_mat('sand', f'{TEX}/aerial_sand_diff.jpg', f'{TEX}/aerial_sand_nor.jpg', f'{TEX}/aerial_sand_rough.jpg', scale=14.0, tint=(1.02,.96,.84))
 M['stone'] = tex_mat('stone', f'{TEX}/rock_wall_09_diff.jpg', f'{TEX}/rock_wall_09_nor.jpg', f'{TEX}/rock_wall_09_rough.jpg', scale=3.0, tint=(1.05,1.02,.96))
@@ -116,23 +117,43 @@ fo.location = (-5, -4.5, 4); fo.rotation_euler = (math.radians(62), 0, math.radi
 
 # subjects
 if WHAT in ('all', 'human'):
-    for i, (pose, kind, x, cm) in enumerate((('haul', 'dhoti', -1.20, 'cloth2'), ('namaste', 'sari', 0.05, 'cloth_red'), ('carry', 'dhoti', 1.25, 'cloth_saf'))):
-        b, cl, hr = human(f'h{i}', M, C, h=1.70, kind=kind, pose=pose, seed=i, cloth_mat=M.get(cm) if cm else None)
-        b.location = (x, 0, 0); b.rotation_euler = (0, 0, math.radians(182 + i * 9))
+    b, cl, hr = human('h0', M, C, h=1.70, kind='dhoti', pose='stand', seed=3, cloth_mat=M['cloth2'])
+    b.location = (0, 0, 0); b.rotation_euler = (0, 0, math.radians(2))
+    # the rope and the stone he is dragging: action is most of what makes a figure read as a person
+    import mathutils
+    for k in range(2):
+        bpy.ops.mesh.primitive_cylinder_add(radius=.021, depth=3.4,
+            location=(-.16 + k * .10, 1.55, .62), rotation=(math.radians(96), 0, math.radians(-7)))
+        bpy.context.object.data.materials.append(M['cloth_saf'])
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 3.25, .33))
+    st = bpy.context.object; st.scale = (.52, .80, .33); st.data.materials.append(M['stone'])
+    bpy.ops.object.modifier_add(type='BEVEL'); st.modifiers['Bevel'].width = .035
+
 if WHAT in ('all', 'horse'):
     hz, hm = horse('hz', M, C)
     hz.location = (0, 2.6, 0); hz.rotation_euler = (0, 0, math.radians(-105))
     r, rc, rh = human('rider', M, C, h=1.66, kind='dhoti', pose='walk', seed=9, cloth_mat=M['cloth_red'])
     r.location = (0, 2.6, 1.08); r.rotation_euler = (0, 0, math.radians(-105))
 
-# camera
-cam = bpy.data.cameras.new('cam'); cam.lens = 62
+# camera — framed from the subject's actual bounding box so the figure is never cut off
+cam = bpy.data.cameras.new('cam'); cam.lens = 55
 co = bpy.data.objects.new('cam', cam); C.objects.link(co); sc.camera = co
-if WHAT == 'horse':
-    co.location = (3.9, -0.6, 1.55); tgt = (0, 2.4, 1.0)
-else:
-    co.location = (1.5, -5.0, 1.36); tgt = (0.05, 0, 1.00)
-tg = bpy.data.objects.new('tgt', None); C.objects.link(tg); tg.location = tgt
+bpy.context.view_layer.update()
+import mathutils
+pts = []
+for o in C.objects:
+    if o.type != 'MESH' or o.name in ('Plane',): continue
+    if o.name.startswith(('Cylinder', 'Cube')) and WHAT == 'human': continue   # rope/stone are context, not the subject
+    for c in o.bound_box: pts.append(o.matrix_world @ mathutils.Vector(c))
+if not pts: pts = [mathutils.Vector((0, 0, 0)), mathutils.Vector((0, 0, 1.7))]
+mn = mathutils.Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+mx = mathutils.Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+ctr = (mn + mx) / 2
+size = max((mx - mn).length, .6)
+AZ = math.radians(float(os.environ.get('AZ', 70)))      # 0 = front (-Y side), 90 = right side
+dist = size * float(os.environ.get('DIST', 1.55))
+co.location = (ctr.x + dist * math.sin(AZ), ctr.y - dist * math.cos(AZ), ctr.z + size * .18)
+tg = bpy.data.objects.new('tgt', None); C.objects.link(tg); tg.location = ctr
 tc = co.constraints.new('TRACK_TO'); tc.target = tg; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
 bpy.context.view_layer.update()
 
