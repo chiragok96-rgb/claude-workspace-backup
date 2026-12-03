@@ -65,3 +65,13 @@ _Read before rendering, before any error handling, or when something fails._
 - (2026-11-29) glass()/lb(): `c.globalAlpha = o.glow` inside a layer fade ignores the fade → an orange flash on the first fade frame. Use `*=`.
 - (2026-11-29) Many `clip()`ped paper shapes drawn directly into a clipped region flickered dark on some frames in VIDEO mode only (stills were fine). Draw such a group on its own small offscreen canvas, then drawImage it. Always verify suspicious spots by sampling pixels across consecutive video frames, not just stills.
 - Range re-render + splice: render `from/to` windows, then concat with ffmpeg trim; use `--workers 2` if page.screenshot times out under load.
+
+## Blender — added 2026-12-03
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Patitapabana flag renders inside the Nilachakra for almost the whole film | Ordering bug in `build.py`. The flag-change block sets `fb.location.z = -9.1` to key the descent and never restores it. The `BUILD` loop further down reads `ob.location` as each part's **home** position, so it keyed the flag's resting height at −9.1 and the flag then crept back up over 64 s. | Restore `fb.location.z = 0` immediately after keying the descent. Verify numerically, not by eye: at frame 403 `flag_big` must be z 76.90–79.70 against a chakra at 66.09–69.81. |
+| Several Blender processes in parallel are OOM-killed | This container has 4 cores and one shared memory cap; each `bpy` process loads the whole scene. | Render single-process locally, one blend load for many frames. Parallelism comes from Haiku helper sessions in separate containers, not from local forks. |
+| Frames look soft even at high sample counts | The scene was set to 720×1280 and `finish.py` upscaled to 1080×1920. | `build.py` now sets 1080×1920 natively. Cost: ~4× render time, so sample count has to be retuned. |
+| `Action.fcurves` raises AttributeError on bpy 5.x | Blender 5 uses slotted actions. | Walk `action.layers[].strips[].channelbag(animation_data.action_slot).fcurves`. |
+| Tools missing after a container rebuild (`/home/user/tools/ffmpeg`, `lemomo-ai`, skills) | The container was rebuilt and `bootstrap.sh` had not been run. | Nothing is lost — run `scripts/bootstrap.sh --instruments --asr`, then `verify.sh --render` to `ALL GOOD`. Do this before concluding anything is gone. |

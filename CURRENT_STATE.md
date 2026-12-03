@@ -56,7 +56,8 @@ Owner said build it; full video render + score (`mix.py`) in progress.
   A ~66 s Odia VO needs either a re-cut to ~66 s or re-timing across 84 s. Owner's call.
 
 ## Open items (not yet done)
-- **flag_small z fix**: change `z_pole + 6.75` → `z_pole + 8.1` in both `build.py` files; rebuild blend; re-render frame 403
+- ~~flag_small z fix~~ **WRONG DIAGNOSIS — superseded 2026-12-03.** The visible fault was `flag_big`, not
+  `flag_small`, and it was an ordering bug, not an offset. Fixed and verified; see KNOWN_ERRORS.
 - **claude-mem telemetry**: run `npx claude-mem telemetry disable` (privacy rule)
 - **context-mode MCP**: not yet wired into `.claude/settings.json`; add if owner wants it persistent
 
