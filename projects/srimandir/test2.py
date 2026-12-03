@@ -85,7 +85,8 @@ M['cloth_saf'] = noisy(pbsdf('cloth_saf', (.72, .30, .055), rough=.82, spec=.20,
 M['cloth_grn'] = noisy(pbsdf('cloth_grn', (.10, .32, .20), rough=.84, spec=.18, sheen=.5), 420, .16)
 M['cloth_ylw'] = noisy(pbsdf('cloth_ylw', (.80, .58, .09), rough=.82, spec=.20, sheen=.6), 420, .16)
 M['cloth_red'] = noisy(pbsdf('cloth_red', (.56, .075, .065), rough=.84, spec=.18, sheen=.5), 420, .16)
-M['hair2'] = pbsdf('hair2', (.035, .025, .022), rough=.38, spec=.45)
+M['hair2'] = pbsdf('hair2', (.030, .021, .018), rough=.36, spec=.45)
+M['dark2'] = pbsdf('dark2', (.045, .032, .026), rough=.42, spec=.40)
 M['horse2'] = noisy(pbsdf('horse2', (.22, .135, .085), rough=.58, spec=.30), 200, .22)
 M['sand'] = tex_mat('sand', f'{TEX}/aerial_sand_diff.jpg', f'{TEX}/aerial_sand_nor.jpg', f'{TEX}/aerial_sand_rough.jpg', scale=14.0, tint=(1.02,.96,.84))
 M['stone'] = tex_mat('stone', f'{TEX}/rock_wall_09_diff.jpg', f'{TEX}/rock_wall_09_nor.jpg', f'{TEX}/rock_wall_09_rough.jpg', scale=3.0, tint=(1.05,1.02,.96))
@@ -117,7 +118,7 @@ fo.location = (-5, -4.5, 4); fo.rotation_euler = (math.radians(62), 0, math.radi
 if WHAT in ('all', 'human'):
     for i, (pose, kind, x, cm) in enumerate((('haul', 'dhoti', -1.20, 'cloth2'), ('namaste', 'sari', 0.05, 'cloth_red'), ('carry', 'dhoti', 1.25, 'cloth_saf'))):
         b, cl, hr = human(f'h{i}', M, C, h=1.70, kind=kind, pose=pose, seed=i, cloth_mat=M.get(cm) if cm else None)
-        b.location = (x, 0, 0); b.rotation_euler = (0, 0, math.radians(-14 + i * 12))
+        b.location = (x, 0, 0); b.rotation_euler = (0, 0, math.radians(182 + i * 9))
 if WHAT in ('all', 'horse'):
     hz, hm = horse('hz', M, C)
     hz.location = (0, 2.6, 0); hz.rotation_euler = (0, 0, math.radians(-105))
@@ -125,12 +126,12 @@ if WHAT in ('all', 'horse'):
     r.location = (0, 2.6, 1.08); r.rotation_euler = (0, 0, math.radians(-105))
 
 # camera
-cam = bpy.data.cameras.new('cam'); cam.lens = 52
+cam = bpy.data.cameras.new('cam'); cam.lens = 62
 co = bpy.data.objects.new('cam', cam); C.objects.link(co); sc.camera = co
 if WHAT == 'horse':
     co.location = (3.9, -0.6, 1.55); tgt = (0, 2.4, 1.0)
 else:
-    co.location = (1.6, -6.4, 1.30); tgt = (0, 0, .90)
+    co.location = (1.5, -5.0, 1.36); tgt = (0.05, 0, 1.00)
 tg = bpy.data.objects.new('tgt', None); C.objects.link(tg); tg.location = tgt
 tc = co.constraints.new('TRACK_TO'); tc.target = tg; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
 bpy.context.view_layer.update()
