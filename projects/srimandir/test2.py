@@ -86,8 +86,8 @@ def skin_detail(m):
     big = nt.nodes.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 5.5
     big.inputs['Detail'].default_value = 4.0
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (.196, .088, .042, 1); ramp.color_ramp.elements[0].position = .34
-    ramp.color_ramp.elements[1].color = (.330, .168, .088, 1); ramp.color_ramp.elements[1].position = .66
+    ramp.color_ramp.elements[0].color = (.148, .066, .032, 1); ramp.color_ramp.elements[0].position = .34
+    ramp.color_ramp.elements[1].color = (.252, .124, .062, 1); ramp.color_ramp.elements[1].position = .66
     nt.links.new(big.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
     pore = nt.nodes.new('ShaderNodeTexNoise'); pore.inputs['Scale'].default_value = 420.0
@@ -138,11 +138,24 @@ fo.location = (-5, -4.5, 4); fo.rotation_euler = (math.radians(62), 0, math.radi
 
 # subjects
 if WHAT in ('all', 'human'):
-    import basemesh_load, importlib
-    importlib.reload(basemesh_load)
-    bod, J = basemesh_load.build(C, M['skin2'], height=1.70, name='h0')
-    print('joints:', len(J), sorted(J)[:14], flush=True)
-    sub = bod.modifiers.new('sub', 'SUBSURF'); sub.levels = 0; sub.render_levels = 1
+    import basemesh_load, rig, dress, importlib
+    for m in (basemesh_load, rig, dress): importlib.reload(m)
+    bod, J0 = basemesh_load.build(C, M['skin2'], height=1.70, name='h0')
+    bod.modifiers.new('sub', 'SUBSURF').render_levels = 1
+    # hair and beard are built on the REST skull, then skinned with the body so the rig carries them
+    extra = dress.hair(C, J0, M, body=bod) + dress.beard(C, J0, M, body=bod)
+    ao = rig.build(C, J0, [bod] + extra)
+    rig.pose(ao, os.environ.get('POSE', 'haul'))
+    rig.ground(ao, [bod] + extra)
+    # the dhoti is simulated onto the body AFTER posing, so it drapes over the real legs
+    dg = bpy.context.evaluated_depsgraph_get()
+    def jpos(bone, tail=False):
+        pb = ao.pose.bones.get(bone)
+        return tuple(ao.matrix_world @ (pb.tail if tail else pb.head)) if pb else J0['pelvis']
+    JP = dict(J0)
+    JP['pelvis'] = jpos('pelvis'); JP['l-knee'] = jpos('shin_L'); JP['r-knee'] = jpos('shin_R')
+    cl, SETTLE = dress.dhoti(C, bod, JP, M, seed=2)
+    print('dressed, settle', SETTLE, flush=True)
 
 if WHAT in ('all', 'horse'):
     hz, hm = horse('hz', M, C)
@@ -182,8 +195,9 @@ sc.view_settings.exposure = -0.15
 try: sc.view_settings.look = 'AgX - Punchy'
 except Exception: pass
 sc.render.image_settings.file_format = 'PNG'
-sc.frame_start = 1; sc.frame_end = 90
-for fr in range(1, 91):
+N_ = globals().get('SETTLE', 1)
+sc.frame_start = 1; sc.frame_end = N_
+for fr in range(1, N_ + 1):
     sc.frame_set(fr)
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
