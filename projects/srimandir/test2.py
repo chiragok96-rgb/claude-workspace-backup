@@ -88,6 +88,7 @@ M['cloth_red'] = noisy(pbsdf('cloth_red', (.56, .075, .065), rough=.84, spec=.18
 M['hair2'] = pbsdf('hair2', (.030, .021, .018), rough=.36, spec=.45)
 M['dark2'] = pbsdf('dark2', (.040, .028, .024), rough=.40, spec=.42)
 M['eyew'] = pbsdf('eyew', (.86, .84, .82), rough=.22, spec=.60)
+M['border'] = noisy(pbsdf('border', (.50, .085, .075), rough=.80, spec=.22, sheen=.5), 520, .18)
 M['horse2'] = noisy(pbsdf('horse2', (.22, .135, .085), rough=.58, spec=.30), 200, .22)
 M['sand'] = tex_mat('sand', f'{TEX}/aerial_sand_diff.jpg', f'{TEX}/aerial_sand_nor.jpg', f'{TEX}/aerial_sand_rough.jpg', scale=14.0, tint=(1.02,.96,.84))
 M['stone'] = tex_mat('stone', f'{TEX}/rock_wall_09_diff.jpg', f'{TEX}/rock_wall_09_nor.jpg', f'{TEX}/rock_wall_09_rough.jpg', scale=3.0, tint=(1.05,1.02,.96))
@@ -117,7 +118,7 @@ fo.location = (-5, -4.5, 4); fo.rotation_euler = (math.radians(62), 0, math.radi
 
 # subjects
 if WHAT in ('all', 'human'):
-    b, cl, hr = human('h0', M, C, h=1.70, kind='dhoti', pose='stand', seed=3, cloth_mat=M['cloth2'])
+    b, cl, hr = human('h0', M, C, h=1.70, kind='dhoti', pose='haul', seed=3, sim=True, cloth_mat=M['cloth2'])
     b.location = (0, 0, 0); b.rotation_euler = (0, 0, math.radians(2))
     # the rope and the stone he is dragging: action is most of what makes a figure read as a person
     import mathutils
@@ -167,6 +168,9 @@ sc.view_settings.exposure = -0.35
 try: sc.view_settings.look = 'AgX - Punchy'
 except Exception: pass
 sc.render.image_settings.file_format = 'PNG'
+sc.frame_start = 1; sc.frame_end = 90
+for fr in range(1, 91):
+    sc.frame_set(fr)
 sc.render.filepath = OUT
 bpy.ops.render.render(write_still=True)
 print('TEST DONE', OUT, flush=True)
