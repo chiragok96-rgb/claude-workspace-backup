@@ -33,24 +33,29 @@ def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
     """A cloth cylinder pinned at the waist and dropped onto the posed body."""
     pel = Vector(J['pelvis']); lk = Vector(J['l-knee']); rk = Vector(J['r-knee'])
     cx, cy = pel.x, pel.y
-    top = pel.z + h * .055
-    bot = min(lk.z, rk.z) - h * .055            # just below the knee
-    N = 40; rows = 16
+    top = pel.z + h * .060
+    bot = min(lk.z, rk.z) + h * .052            # kachha sits above the knee
+    N = 56; rows = 22
     rings = []
     for k in range(rows + 1):
         t = k / rows
         z = top - (top - bot) * t
-        r = h * (.098 + .052 * t)               # flares toward the hem
-        rings.append(_ring(cx, cy, z, r, r * .88, N, .012, seed * 1.7))
+        # tight at the waist, surplus below: the band cannot grow, so the extra cloth must fold
+        r = h * (.088 + .062 * math.sin(min(1.0, t * 1.25) * math.pi * .62))
+        wob = .030 + .115 * min(1.0, t * 1.5)   # seed the pleats, deepening down the drop
+        rings.append(_ring(cx, cy, z, r, r * .86, N, wob, seed * 1.7))
     V, F = _loft(rings)
     cl = _mk('dhoti', V, F, mats['cloth2'], coll)
 
-    if mats.get('border') is not None:          # woven hem band
-        cl.data.materials.append(mats['border'])
-        zs = [v.co.z for v in cl.data.vertices]
-        band = min(zs) + (max(zs) - min(zs)) * .13
+    # the reference dhoti is cream with a bold red panel wrapped round one hip and thigh
+    if mats.get('dhoti_red') is not None:
+        cl.data.materials.append(mats['dhoti_red'])
+        zs2 = [v.co.z for v in cl.data.vertices]
+        wband = max(zs2) - (max(zs2) - min(zs2)) * .22
         for p in cl.data.polygons:
-            if sum(cl.data.vertices[i].co.z for i in p.vertices) / len(p.vertices) < band:
+            c0 = sum((cl.data.vertices[i].co for i in p.vertices), Vector()) / len(p.vertices)
+            ang = math.atan2(c0.y - cy, c0.x - cx)
+            if -1.95 < ang < -0.45 and c0.z < wband:
                 p.material_index = 1
 
     vg = cl.vertex_groups.new(name='pin')       # the waistband holds it up
@@ -62,10 +67,10 @@ def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
     body.collision.thickness_outer = h * .004
     cm = cl.modifiers.new('cloth', 'CLOTH')
     cs = cm.settings
-    cs.quality = 10
-    cs.mass = .34
+    cs.quality = 12
+    cs.mass = .50
     cs.tension_stiffness = 20; cs.compression_stiffness = 20; cs.shear_stiffness = 20
-    cs.bending_stiffness = 2.6
+    cs.bending_stiffness = .16
     cs.use_pressure = False
     for attr in ('vertex_group_mass', 'pin_group'):
         if hasattr(cs, attr):
@@ -73,11 +78,12 @@ def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
     cm.collision_settings.distance_min = h * .0035
     cm.collision_settings.use_self_collision = True
     cm.collision_settings.self_distance_min = h * .005
-    sm = cl.modifiers.new('smooth', 'SMOOTH'); sm.factor = .4; sm.iterations = 2
+    sm = cl.modifiers.new('smooth', 'SMOOTH'); sm.factor = .25; sm.iterations = 1
     return cl, settle
 
 
 def _shell(body, keep, name, mat, coll, grow):
+    """grow may be a float or a function of the vertex position"""
     """Copy the part of the body mesh selected by keep(co) and push it out along its normals.
     Derived from the real head geometry, so hair and beard always fit the skull exactly."""
     me = body.data
@@ -90,7 +96,8 @@ def _shell(body, keep, name, mat, coll, grow):
     V = []
     for o in used:
         v = me.vertices[o]
-        V.append(tuple(v.co + v.normal * grow))
+        g = grow(v.co) if callable(grow) else grow
+        V.append(tuple(v.co + v.normal * g))
     F = [tuple(remap[i] for i in p.vertices) for p in faces]
     nm = bpy.data.meshes.new(name); nm.from_pydata(V, [], F); nm.validate(); nm.update()
     ob = bpy.data.objects.new(name, nm); coll.objects.link(ob)
@@ -100,30 +107,95 @@ def _shell(body, keep, name, mat, coll, grow):
 
 
 def hair(coll, J, mats, h=1.70, body=None):
-    """skull cap taken from the head geometry itself, plus a topknot"""
+    """Swept back off the forehead, volume at the back of the skull, gathered into a high jura.
+    Observed in the reference: no hairline cap — the mass sits behind and above."""
     hd = Vector(J['head']); h2 = Vector(J['head-2'])
     span = max(h2.z - hd.z, h * .05)
-    top = hd.z + span
     obs = []
     if body is not None:
-        # Measured on this mesh: head joint z=.909h sits at the BACK of the skull, eyes at .928h,
-        # crown at .995h. Hairline runs above the brow at the front and drops to the nape behind.
-        front = hd.z + span * 0.52          # just above the brow
-        back = hd.z + span * 0.10           # nape
+        front = hd.z + span * 0.56           # brow line
+        back = hd.z - span * 0.26            # down the nape
         def _cap(c):
-            t = max(0.0, min(1.0, (c.y - hd.y) / (h * .090) + 0.72))
+            t = max(0.0, min(1.0, (c.y - hd.y) / (h * .095) + 0.66))
             return c.z > front + (back - front) * t
-        cap = _shell(body, _cap, 'hair_cap', mats['hair2'], coll, h * .0045)
-        if cap: obs.append(cap)
-    bz = h2.z + h * .010
+        def _grow(c):
+            # thin over the crown, thick at the back where the hair is gathered
+            t = max(0.0, min(1.0, (c.y - hd.y) / (h * .085) + 0.5))
+            return h * (.004 + .017 * t)
+        cap = _shell(body, _cap, 'hair_cap', mats['hair2'], coll, _grow)
+        if cap:
+            cap.modifiers.new('sm', 'SMOOTH').iterations = 2
+            obs.append(cap)
+    # the jura: a round bun high on the crown-back with a small nub above it
+    bx, by = hd.x, hd.y + h * .040
+    bz = h2.z + h * .004
     br = []
-    for k, r in enumerate((.009, .020, .025, .020, .008)):
-        br.append(_ring(hd.x, hd.y + h * .004, bz + h * (k - 2) * .012, h * r, h * r, 14))
+    for k, r in enumerate((.008, .018, .023, .022, .014, .005)):
+        br.append(_ring(bx, by, bz + h * (k - 2.4) * .0098, h * r, h * r * 1.05, 16))
     V, F = _loft(br)
-    knot = _mk('topknot', V, F, mats['hair2'], coll)
+    knot = _mk('jura', V, F, mats['hair2'], coll)
     knot.modifiers.new('sub', 'SUBSURF').levels = 1
     obs.append(knot)
     return obs
+
+
+def tilak(coll, J, mats, h=1.70, body=None):
+    """Vaishnava urdhva pundra: the vertical U on the forehead and on both upper arms.
+    This is the 'he is a Hindu devotee' read in the reference figure."""
+    if body is None:
+        return []
+    hd = Vector(J['head']); span = max(Vector(J['head-2']).z - hd.z, h * .05)
+    obs = []
+    # forehead: two vertical strokes with the gap between them
+    fz0 = hd.z + span * .62; fz1 = hd.z + span * .96
+    for sg in (1, -1):
+        def _f(c, sg=sg):
+            return (fz0 < c.z < fz1 and (c.y - hd.y) < -h * .044
+                    and h * .006 < sg * (c.x - hd.x) < h * .015)
+        o = _shell(body, _f, f'tilak_f{sg}', mats['tilak'], coll, h * .0016)
+        if o: obs.append(o)
+    # upper arms, on the outer deltoid
+    for side, sg in (('l', 1), ('r', -1)):
+        sh = Vector(J.get(f'{side}-shoulder', (0, 0, 0)))
+        el = Vector(J.get(f'{side}-elbow', (0, 0, 0)))
+        mid = sh * .62 + el * .38
+        def _a(c, mid=mid, sg=sg):
+            d2 = c - mid
+            return (abs(d2.z) < h * .030 and abs(d2.y) < h * .011
+                    and sg * d2.x > h * .016)
+        o = _shell(body, _a, f'tilak_a{side}', mats['tilak'], coll, h * .0016)
+        if o: obs.append(o)
+    return obs
+
+
+def uttariya(coll, J, mats, h=1.70):
+    """The cream upper cloth draped over the left shoulder and across the chest."""
+    ls = Vector(J['l-shoulder']); nk = Vector(J['neck']); pel = Vector(J['pelvis'])
+    pts = [(ls.x + h * .014, ls.y + h * .062, ls.z + h * .010),
+           (ls.x + h * .008, ls.y + h * .010, ls.z + h * .018),
+           (nk.x - h * .016, nk.y - h * .044, nk.z - h * .070),
+           (pel.x - h * .040, pel.y - h * .046, pel.z + h * .105),
+           (pel.x - h * .052, pel.y - h * .026, pel.z + h * .048)]
+    rings = []
+    for k, p in enumerate(pts):
+        w = h * (.044, .055, .062, .056, .042)[k]
+        rings.append(_ring(p[0], p[1], p[2], w, w * .16, 16))
+    V, F = _loft(rings)
+    ob = _mk('uttariya', V, F, mats['cloth2'], coll)
+    ob.modifiers.new('sub', 'SUBSURF').levels = 1
+    return ob
+
+
+def sash(coll, J, mats, h=1.70):
+    """the cream waist band tied over the dhoti"""
+    pel = Vector(J['pelvis'])
+    rings = []
+    for k, (dz, r) in enumerate(((.052, .104), (.030, .110), (.006, .112), (-.018, .107))):
+        rings.append(_ring(pel.x, pel.y, pel.z + h * dz, h * r, h * r * .88, 26, .010, 1.1))
+    V, F = _loft(rings)
+    ob = _mk('sash', V, F, mats['cloth2'], coll)
+    ob.modifiers.new('sub', 'SUBSURF').levels = 1
+    return ob
 
 
 def beard(coll, J, mats, h=1.70, body=None):

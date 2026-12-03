@@ -69,13 +69,15 @@ def rot(ao, bone, x=0.0, y=0.0, z=0.0):
 # A labourer dragging a stone sledge: weight forward over a bent front leg, the back leg driving,
 # the spine pitched hard, both arms out along the rope, head up and looking ahead.
 HAUL = [
-    ('pelvis',     16, 0, 0),
-    ('spine_low',  13, 0, 0), ('spine_mid', 11, 0, 0), ('spine_up', 8, 0, 0), ('chest', 5, 0, 0),
-    ('neck',      -30, 0, 0), ('head',     -14, 0, 0),
-    ('thigh_L',   -40, 0, 0), ('shin_L',    52, 0, 0), ('foot_L', -14, 0, 0),
-    ('thigh_R',    24, 0, 0), ('shin_R',   -22, 0, 0), ('foot_R',  16, 0, 0),
-    ('clav_L',      0, 0, -6), ('arm_L',   -34, 0, 10), ('fore_L', -18, 0, 0),
-    ('clav_R',      0, 0,  6), ('arm_R',   -30, 0, -10), ('fore_R', -22, 0, 0),
+    # deep squat: hips dropped almost to a sitting height, both knees hard bent,
+    # torso pitched over the thighs, both arms straight out at chest height on the rope
+    ('pelvis',     30, 0, 0),
+    ('spine_low',  10, 0, 0), ('spine_mid', 8, 0, 0), ('spine_up', 6, 0, 0), ('chest', 4, 0, 0),
+    ('neck',      -34, 0, 0), ('head',     -18, 0, 0),
+    ('thigh_L',   -86, 0,  18), ('shin_L',  98, 0, 0), ('foot_L', -34, 0, 0),
+    ('thigh_R',   -70, 0, -22), ('shin_R',  92, 0, 0), ('foot_R', -38, 0, 0),
+    ('clav_L',      0, 0, -10), ('arm_L', -96, 0, 16), ('fore_L', -6, 0, 0),
+    ('clav_R',      0, 0,  10), ('arm_R', -92, 0, -16), ('fore_R', -8, 0, 0),
 ]
 
 STAND = [('thigh_L', 3, 0, 0), ('thigh_R', -3, 0, 0), ('arm_L', -6, 0, 4), ('arm_R', -6, 0, -4)]

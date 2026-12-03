@@ -79,15 +79,17 @@ def tex_mat(name, diff=None, nor=None, rough=None, scale=1.0, tint=None, rough_f
     return m
 
 M = {}
-M['skin2'] = pbsdf('skin2', (.205, .106, .058), rough=.46, spec=.42, sss=.34, sss_r=(1.0, .36, .21))
+# NOTE: Blender's random-walk subsurface bleaches a dark base colour to grey. Calibrated on spheres:
+# sss=0 keeps a rich brown, sss=.14 greys it, sss=.30 washes it out. Keep it minimal and the specular low.
+M['skin2'] = pbsdf('skin2', (.168, .076, .034), rough=.52, spec=.18, sss=.04, sss_r=(1.0, .28, .14))
 def skin_detail(m):
     '''tonal variation plus fine pore bump — flat uniform skin is what reads as plastic'''
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
     big = nt.nodes.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 5.5
     big.inputs['Detail'].default_value = 4.0
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (.148, .066, .032, 1); ramp.color_ramp.elements[0].position = .34
-    ramp.color_ramp.elements[1].color = (.252, .124, .062, 1); ramp.color_ramp.elements[1].position = .66
+    ramp.color_ramp.elements[0].color = (.112, .048, .020, 1); ramp.color_ramp.elements[0].position = .34
+    ramp.color_ramp.elements[1].color = (.208, .098, .044, 1); ramp.color_ramp.elements[1].position = .66
     nt.links.new(big.outputs['Fac'], ramp.inputs['Fac'])
     nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
     pore = nt.nodes.new('ShaderNodeTexNoise'); pore.inputs['Scale'].default_value = 420.0
@@ -99,17 +101,23 @@ def skin_detail(m):
     rv.color_ramp.elements[0].color = (.38, .38, .38, 1); rv.color_ramp.elements[1].color = (.56, .56, .56, 1)
     nt.links.new(pore.outputs['Fac'], rv.inputs['Fac']); nt.links.new(rv.outputs['Color'], b.inputs['Roughness'])
     return m
-skin_detail(M['skin2'])
+#skin_detail disabled for calibration
+if os.environ.get('SKINDET','1')=='1': skin_detail(M['skin2'])
 M['cloth2'] = noisy(pbsdf('cloth2', (.88, .86, .80), rough=.86, spec=.18, sheen=.55), 420, .14)
 M['cloth_saf'] = noisy(pbsdf('cloth_saf', (.72, .30, .055), rough=.82, spec=.20, sheen=.6), 420, .16)
 M['cloth_grn'] = noisy(pbsdf('cloth_grn', (.10, .32, .20), rough=.84, spec=.18, sheen=.5), 420, .16)
 M['cloth_ylw'] = noisy(pbsdf('cloth_ylw', (.80, .58, .09), rough=.82, spec=.20, sheen=.6), 420, .16)
 M['cloth_red'] = noisy(pbsdf('cloth_red', (.56, .075, .065), rough=.84, spec=.18, sheen=.5), 420, .16)
-M['hair2'] = pbsdf('hair2', (.030, .021, .018), rough=.36, spec=.45)
+M['hair2'] = pbsdf('hair2', (.0135, .0092, .0078), rough=.74, spec=.05)
 M['dark2'] = pbsdf('dark2', (.040, .028, .024), rough=.40, spec=.42)
+M['tilak'] = pbsdf('tilak', (.86, .83, .74), rough=.88, spec=.06)
 M['eyew'] = pbsdf('eyew', (.86, .84, .82), rough=.22, spec=.60)
-M['border'] = noisy(pbsdf('border', (.50, .085, .075), rough=.80, spec=.22, sheen=.5), 520, .18)
+M['border'] = noisy(pbsdf('border', (.46, .075, .065), rough=.82, spec=.16, sheen=.45), 520, .18)
+M['cloth2'] = noisy(pbsdf('dhoti', (.78, .745, .675), rough=.86, spec=.14, sheen=.5), 540, .10)
+M['dhoti_red'] = noisy(pbsdf('dhoti_red', (.285, .055, .040), rough=.86, spec=.12, sheen=.40), 540, .16)
 M['horse2'] = noisy(pbsdf('horse2', (.22, .135, .085), rough=.58, spec=.30), 200, .22)
+M['wood'] = noisy(pbsdf('wood', (.21, .125, .062), rough=.78, spec=.20), 180, .22)
+M['rope'] = noisy(pbsdf('rope', (.40, .305, .165), rough=.92, spec=.10), 900, .20)
 M['sand'] = tex_mat('sand', f'{TEX}/aerial_sand_diff.jpg', f'{TEX}/aerial_sand_nor.jpg', f'{TEX}/aerial_sand_rough.jpg', scale=14.0, tint=(1.02,.96,.84))
 M['stone'] = tex_mat('stone', f'{TEX}/rock_wall_09_diff.jpg', f'{TEX}/rock_wall_09_nor.jpg', f'{TEX}/rock_wall_09_rough.jpg', scale=3.0, tint=(1.05,1.02,.96))
 
@@ -123,16 +131,16 @@ w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
 wn = w.node_tree; wn.nodes.clear()
 bg = wn.nodes.new('ShaderNodeBackground'); out = wn.nodes.new('ShaderNodeOutputWorld')
 sky = wn.nodes.new('ShaderNodeTexSky'); sky.sky_type = 'MULTIPLE_SCATTERING'
-sky.sun_elevation = math.radians(13); sky.sun_rotation = math.radians(-42); sky.sun_intensity = .35 if hasattr(sky,'sun_intensity') else None
-wn.links.new(sky.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = .55
+sky.sun_elevation = math.radians(46); sky.sun_rotation = math.radians(-38); sky.sun_intensity = .35 if hasattr(sky,'sun_intensity') else None
+wn.links.new(sky.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = .78
 wn.links.new(bg.outputs['Background'], out.inputs['Surface'])
 
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.0; sun.angle = math.radians(1.6)
-sun.color = (1.0, .86, .68)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.1; sun.angle = math.radians(1.6)
+sun.color = (1.0, .965, .92)
 so = bpy.data.objects.new('sun', sun); C.objects.link(so)
-so.rotation_euler = (math.radians(68), 0, math.radians(-52))
+so.rotation_euler = (math.radians(44), 0, math.radians(-38))
 
-fill = bpy.data.lights.new('fill', 'AREA'); fill.energy = 110; fill.size = 9; fill.color = (.95, .80, .62)
+fill = bpy.data.lights.new('fill', 'AREA'); fill.energy = 55; fill.size = 10; fill.color = (1.0, .93, .80)
 fo = bpy.data.objects.new('fill', fill); C.objects.link(fo)
 fo.location = (-5, -4.5, 4); fo.rotation_euler = (math.radians(62), 0, math.radians(-150))
 
@@ -142,20 +150,55 @@ if WHAT in ('all', 'human'):
     for m in (basemesh_load, rig, dress): importlib.reload(m)
     bod, J0 = basemesh_load.build(C, M['skin2'], height=1.70, name='h0')
     bod.modifiers.new('sub', 'SUBSURF').render_levels = 1
-    # hair and beard are built on the REST skull, then skinned with the body so the rig carries them
-    extra = dress.hair(C, J0, M, body=bod) + dress.beard(C, J0, M, body=bod)
+    # everything that rides on the skin is built at REST and skinned with the body,
+    # so the rig carries it through any pose
+    extra = (dress.hair(C, J0, M, body=bod)
+             + dress.beard(C, J0, M, body=bod)
+             + dress.tilak(C, J0, M, body=bod)
+             + [dress.sash(C, J0, M)])
+    extra = [o for o in extra if o]
     ao = rig.build(C, J0, [bod] + extra)
     rig.pose(ao, os.environ.get('POSE', 'haul'))
     rig.ground(ao, [bod] + extra)
-    # the dhoti is simulated onto the body AFTER posing, so it drapes over the real legs
-    dg = bpy.context.evaluated_depsgraph_get()
-    def jpos(bone, tail=False):
+    def jp(bone, tail=False):
         pb = ao.pose.bones.get(bone)
         return tuple(ao.matrix_world @ (pb.tail if tail else pb.head)) if pb else J0['pelvis']
-    JP = dict(J0)
-    JP['pelvis'] = jpos('pelvis'); JP['l-knee'] = jpos('shin_L'); JP['r-knee'] = jpos('shin_R')
+    JP = dict(J0); JP['pelvis'] = jp('pelvis'); JP['l-knee'] = jp('shin_L'); JP['r-knee'] = jp('shin_R')
     cl, SETTLE = dress.dhoti(C, bod, JP, M, seed=2)
-    print('dressed, settle', SETTLE, flush=True)
+    print('assembled, pieces', len(extra), flush=True)
+
+    # --- the shot: ropes running to a wooden sledge loaded with khondalite blocks ---
+    import mathutils as _mu
+    hL = ao.pose.bones.get('hand_L'); hR = ao.pose.bones.get('hand_R')
+    gl = (ao.matrix_world @ hL.tail) if hL else _mu.Vector((-.2, -.5, .9))
+    gr = (ao.matrix_world @ hR.tail) if hR else _mu.Vector((.2, -.5, .9))
+    SLED = _mu.Vector((0.0, -3.05, 0.0))
+    for g0, dx in ((gl, -.16), (gr, .16)):
+        end = SLED + _mu.Vector((dx, .62, .17))
+        d = end - g0; L = d.length
+        bpy.ops.mesh.primitive_cylinder_add(radius=.016, depth=L, location=tuple((g0 + end) / 2))
+        o = bpy.context.object
+        o.rotation_mode = 'QUATERNION'
+        o.rotation_quaternion = d.to_track_quat('Z', 'Y')
+        o.data.materials.append(M['rope'])
+        for pp in o.data.polygons: pp.use_smooth = True
+    # sledge: two runners and a cross beam
+    for dx in (-.30, .30):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(SLED.x + dx, SLED.y, .085))
+        r_ = bpy.context.object; r_.scale = (.065, .92, .085); r_.data.materials.append(M['wood'])
+        bpy.ops.object.modifier_add(type='BEVEL'); r_.modifiers['Bevel'].width = .018
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(SLED.x, SLED.y + .66, .20))
+    cb = bpy.context.object; cb.scale = (.40, .075, .058); cb.data.materials.append(M['wood'])
+    import random as _rnd
+    rr = _rnd.Random(5)
+    for i in range(3):
+        bpy.ops.mesh.primitive_cube_add(size=1,
+            location=(SLED.x + (i - 1) * .30 + rr.uniform(-.03, .03), SLED.y - .18 + rr.uniform(-.18, .18), .30))
+        st = bpy.context.object
+        st.scale = (.17, .22, .14); st.rotation_euler = (0, 0, rr.uniform(-.3, .3))
+        st.data.materials.append(M['stone'])
+        bpy.ops.object.modifier_add(type='BEVEL'); st.modifiers['Bevel'].width = .035
+        bpy.ops.object.modifier_add(type='SUBSURF'); st.modifiers['Subdivision'].levels = 1
 
 if WHAT in ('all', 'horse'):
     hz, hm = horse('hz', M, C)
@@ -191,7 +234,7 @@ sc.cycles.max_bounces = 6; sc.cycles.use_adaptive_sampling = True
 sc.render.resolution_x, sc.render.resolution_y = 720, 1280
 sc.render.resolution_percentage = int(os.environ.get('PCT', 100))
 sc.view_settings.view_transform = 'AgX'
-sc.view_settings.exposure = -0.15
+sc.view_settings.exposure = -0.42
 try: sc.view_settings.look = 'AgX - Punchy'
 except Exception: pass
 sc.render.image_settings.file_format = 'PNG'
