@@ -82,7 +82,9 @@ M = {}
 # NOTE: Blender's random-walk subsurface bleaches a dark base colour to grey. Calibrated on spheres:
 # sss=0 keeps a rich brown, sss=.14 greys it, sss=.30 washes it out. Keep it minimal and the specular low.
 M['skin2'] = pbsdf('skin2', (.168, .076, .034), rough=.52, spec=.18, sss=.04, sss_r=(1.0, .28, .14))
-SKIN = '/home/user/srimandir/mhskin/skins/young_darkskinned_male_diffuse.png'
+# young_asian_male light-skinned map: brightening a dark-skinned texture only greys it,
+# so start from a fair base and warm it slightly instead.
+SKIN = '/home/user/srimandir/mhskin/skins/young_lightskinned_male_diffuse3.png'
 
 def skin_detail(m):
     """Real MakeHuman CC0 skin photo, mapped through the base mesh's own UVs — this is where the
@@ -99,7 +101,7 @@ def skin_detail(m):
     # lift the stock scan slightly rather than darkening it
     tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'MULTIPLY'
     tint.inputs['Fac'].default_value = 1.0
-    tint.inputs['Color2'].default_value = (1.16, 1.07, 1.00, 1)
+    tint.inputs['Color2'].default_value = (.955, .885, .825, 1)
     nt.links.new(tex.outputs['Color'], tint.inputs['Color1'])
 
     # occlusion and cavity off the mesh, multiplied over the photo

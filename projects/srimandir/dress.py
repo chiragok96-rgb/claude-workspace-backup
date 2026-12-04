@@ -121,9 +121,9 @@ def hair(coll, J, mats, h=1.70, body=None):
     obs = []
     if body is not None:
         front = hd.z + span * 0.56           # brow line
-        back = hd.z - span * 0.95            # long hair: well down the nape
+        back = hd.z - span * 0.55            # length down the nape, not around the jaw
         def _cap(c):
-            t = max(0.0, min(1.0, (c.y - hd.y) / (h * .095) + 0.66))
+            t = max(0.0, min(1.0, (c.y - hd.y) / (h * .095) + 0.34))
             return c.z > front + (back - front) * t
         def _grow(c):
             # thin over the crown, thick at the back and down the nape where the length gathers
@@ -241,16 +241,17 @@ def beard(coll, J, mats, h=1.70, body=None):
     # beard: jawline and chin
     def _jaw(c):
         ax = abs(c.x)
-        # the top edge climbs with x: chin height near the centre line, up to the ear at the side
-        top = 1.4990 * k + max(0.0, ax - 0.0120 * k) * 1.55
-        top = min(top, 1.5720 * k)
-        lim = 0.0620 * k - max(0.0, 1.4700 * k - c.z) * 1.70
+        # The cheek curves sharply back: the chin sits at y=-0.059 but the ear is at y=+0.072.
+        # A fixed depth cut can never reach the ear, so the limit follows the curve of the face.
+        ymax = -0.0480 * k + (ax / (0.0700 * k)) * 0.0880 * k
+        top = 1.5095 * k + max(0.0, ax - 0.0120 * k) * 0.80
+        top = min(top, 1.5390 * k)
+        bot = 1.4520 * k + max(0.0, ax - 0.0380 * k) * 0.90
         # leave the lips bare: a full beard frames the mouth, it does not cover it
-        if (1.4980 * k < c.z < 1.5235 * k) and ax < 0.0245 * k and c.y < -0.0455 * k:
+        if (1.5035 * k < c.z < 1.5300 * k) and ax < 0.0290 * k and c.y < -0.0440 * k:
             return False
-        return (1.4520 * k < c.z < top
-                and c.y < -0.0205 * k
-                and ax < max(0.006 * k, lim))
+        return bot < c.z < top and c.y < ymax and ax < 0.0680 * k
+
     o = _shell(body, _jaw, 'beard', mats['hair2'], coll, h * .0030)
     if o: out.append(o)
 
