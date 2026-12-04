@@ -99,7 +99,7 @@ def skin_detail(m):
     # lift the stock scan slightly rather than darkening it
     tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'MULTIPLY'
     tint.inputs['Fac'].default_value = 1.0
-    tint.inputs['Color2'].default_value = (1.02, .92, .84, 1)
+    tint.inputs['Color2'].default_value = (1.16, 1.07, 1.00, 1)
     nt.links.new(tex.outputs['Color'], tint.inputs['Color1'])
 
     # occlusion and cavity off the mesh, multiplied over the photo

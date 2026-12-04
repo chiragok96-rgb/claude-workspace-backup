@@ -240,18 +240,27 @@ def beard(coll, J, mats, h=1.70, body=None):
 
     # beard: jawline and chin
     def _jaw(c):
-        lim = 0.0445 * k - max(0.0, 1.4760 * k - c.z) * 1.55
-        return (1.4560 * k < c.z < 1.4990 * k
-                and c.y < -0.0300 * k
-                and abs(c.x) < max(0.006 * k, lim))
+        ax = abs(c.x)
+        # the top edge climbs with x: chin height near the centre line, up to the ear at the side
+        top = 1.4990 * k + max(0.0, ax - 0.0120 * k) * 1.55
+        top = min(top, 1.5720 * k)
+        lim = 0.0620 * k - max(0.0, 1.4700 * k - c.z) * 1.70
+        # leave the lips bare: a full beard frames the mouth, it does not cover it
+        if (1.4980 * k < c.z < 1.5235 * k) and ax < 0.0245 * k and c.y < -0.0455 * k:
+            return False
+        return (1.4520 * k < c.z < top
+                and c.y < -0.0205 * k
+                and ax < max(0.006 * k, lim))
     o = _shell(body, _jaw, 'beard', mats['hair2'], coll, h * .0030)
     if o: out.append(o)
 
     # moustache: the strip between the nose base and the upper lip, 18 mm tall
     def _mous(c):
-        return (1.5175 * k < c.z < 1.5305 * k
-                and c.y < -0.0430 * k
-                and abs(c.x) < 0.0205 * k)
+        ax = abs(c.x)
+        lo = 1.5175 * k - max(0.0, ax - 0.0170 * k) * 0.85
+        return (lo < c.z < 1.5310 * k
+                and c.y < -0.0385 * k
+                and ax < 0.0305 * k)
     o = _shell(body, _mous, 'moustache', mats['hair2'], coll, h * .0034)
     if o: out.append(o)
     return out
