@@ -83,26 +83,73 @@ M = {}
 # sss=0 keeps a rich brown, sss=.14 greys it, sss=.30 washes it out. Keep it minimal and the specular low.
 M['skin2'] = pbsdf('skin2', (.168, .076, .034), rough=.52, spec=.18, sss=.04, sss_r=(1.0, .28, .14))
 def skin_detail(m):
-    '''tonal variation plus fine pore bump — flat uniform skin is what reads as plastic'''
-    nt = m.node_tree; b = nt.nodes['Principled BSDF']
-    big = nt.nodes.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value = 5.5
-    big.inputs['Detail'].default_value = 4.0
+    """Real skin reads through its CREASES. Drive the colour with ambient occlusion and surface
+    cavity (pointiness) from the mesh itself, then add multi-scale pore noise on top. This is what
+    procedural object-space noise could never give: darkening in the armpit, the elbow, the neck
+    fold, around the knuckles and under the jaw."""
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
+    ao.samples = 12
+    ao.inputs['Distance'].default_value = .085
+
+    # cavity: pointiness is 0.5 flat, <0.5 concave, >0.5 convex
+    cav = nt.nodes.new('ShaderNodeMapRange')
+    cav.inputs['From Min'].default_value = .42
+    cav.inputs['From Max'].default_value = .58
+    cav.clamp = True
+    nt.links.new(geo.outputs['Pointiness'], cav.inputs['Value'])
+
+    # combine occlusion and cavity into one shading mask
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'
+    nt.links.new(ao.outputs['AO'], mul.inputs[0])
+    nt.links.new(cav.outputs['Result'], mul.inputs[1])
+    gam = nt.nodes.new('ShaderNodeMath'); gam.operation = 'POWER'
+    gam.inputs[1].default_value = .55
+    nt.links.new(mul.outputs[0], gam.inputs[0])
+
+    # pores and fine grain, two scales
+    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 480.0
+    n1.inputs['Detail'].default_value = 6.0
+    n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 42.0
+    n2.inputs['Detail'].default_value = 5.0
+    blend = nt.nodes.new('ShaderNodeMixRGB'); blend.blend_type = 'OVERLAY'
+    blend.inputs['Fac'].default_value = .30
+    nt.links.new(n2.outputs['Fac'], blend.inputs['Color1'])
+    nt.links.new(n1.outputs['Fac'], blend.inputs['Color2'])
+
+    # crease shading tints toward a deeper, redder brown rather than just going dark
     ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (.112, .048, .020, 1); ramp.color_ramp.elements[0].position = .34
-    ramp.color_ramp.elements[1].color = (.208, .098, .044, 1); ramp.color_ramp.elements[1].position = .66
-    nt.links.new(big.outputs['Fac'], ramp.inputs['Fac'])
-    nt.links.new(ramp.outputs['Color'], b.inputs['Base Color'])
-    pore = nt.nodes.new('ShaderNodeTexNoise'); pore.inputs['Scale'].default_value = 420.0
-    pore.inputs['Detail'].default_value = 6.0
-    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .10
-    nt.links.new(pore.outputs['Fac'], bump.inputs['Height'])
+    ramp.color_ramp.elements[0].position = .05
+    ramp.color_ramp.elements[0].color = (.046, .015, .007, 1)     # deep crease
+    ramp.color_ramp.elements[1].position = .95
+    ramp.color_ramp.elements[1].color = (.205, .094, .040, 1)     # lit skin
+    e = ramp.color_ramp.elements.new(.52)
+    e.color = (.118, .050, .022, 1)
+    nt.links.new(gam.outputs[0], ramp.inputs['Fac'])
+
+    tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'SOFT_LIGHT'
+    tint.inputs['Fac'].default_value = .20
+    nt.links.new(ramp.outputs['Color'], tint.inputs['Color1'])
+    nt.links.new(blend.outputs['Color'], tint.inputs['Color2'])
+    nt.links.new(tint.outputs['Color'], b.inputs['Base Color'])
+
+    # roughness: creases hold moisture and read glossier, high points are drier
+    rr = nt.nodes.new('ShaderNodeMapRange')
+    rr.inputs['To Min'].default_value = .42
+    rr.inputs['To Max'].default_value = .64
+    nt.links.new(gam.outputs[0], rr.inputs['Value'])
+    nt.links.new(rr.outputs['Result'], b.inputs['Roughness'])
+
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .16
+    bump.inputs['Distance'].default_value = .004
+    nt.links.new(blend.outputs['Color'], bump.inputs['Height'])
     nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
-    rv = nt.nodes.new('ShaderNodeValToRGB')
-    rv.color_ramp.elements[0].color = (.38, .38, .38, 1); rv.color_ramp.elements[1].color = (.56, .56, .56, 1)
-    nt.links.new(pore.outputs['Fac'], rv.inputs['Fac']); nt.links.new(rv.outputs['Color'], b.inputs['Roughness'])
     return m
-#skin_detail disabled for calibration
-if os.environ.get('SKINDET','1')=='1': skin_detail(M['skin2'])
+
+
+skin_detail(M['skin2'])
 M['cloth2'] = noisy(pbsdf('cloth2', (.88, .86, .80), rough=.86, spec=.18, sheen=.55), 420, .14)
 M['cloth_saf'] = noisy(pbsdf('cloth_saf', (.72, .30, .055), rough=.82, spec=.20, sheen=.6), 420, .16)
 M['cloth_grn'] = noisy(pbsdf('cloth_grn', (.10, .32, .20), rough=.84, spec=.18, sheen=.5), 420, .16)
@@ -113,8 +160,8 @@ M['dark2'] = pbsdf('dark2', (.040, .028, .024), rough=.40, spec=.42)
 M['tilak'] = pbsdf('tilak', (.86, .83, .74), rough=.88, spec=.06)
 M['eyew'] = pbsdf('eyew', (.86, .84, .82), rough=.22, spec=.60)
 M['border'] = noisy(pbsdf('border', (.46, .075, .065), rough=.82, spec=.16, sheen=.45), 520, .18)
-M['cloth2'] = noisy(pbsdf('dhoti', (.78, .745, .675), rough=.86, spec=.14, sheen=.5), 540, .10)
-M['dhoti_red'] = noisy(pbsdf('dhoti_red', (.285, .055, .040), rough=.86, spec=.12, sheen=.40), 540, .16)
+M['cloth2'] = tex_mat('dhoti', f'{TEX}/f087/Fabric087_1K-JPG_Color.jpg', f'{TEX}/f087/Fabric087_1K-JPG_NormalGL.jpg', f'{TEX}/f087/Fabric087_1K-JPG_Roughness.jpg', scale=9.0, tint=(1.22,1.18,1.06))
+M['dhoti_red'] = tex_mat('dhoti_red', f'{TEX}/f087/Fabric087_1K-JPG_Color.jpg', f'{TEX}/f087/Fabric087_1K-JPG_NormalGL.jpg', f'{TEX}/f087/Fabric087_1K-JPG_Roughness.jpg', scale=9.0, tint=(.58,.13,.10))
 M['horse2'] = noisy(pbsdf('horse2', (.22, .135, .085), rough=.58, spec=.30), 200, .22)
 M['wood'] = noisy(pbsdf('wood', (.21, .125, .062), rough=.78, spec=.20), 180, .22)
 M['rope'] = noisy(pbsdf('rope', (.40, .305, .165), rough=.92, spec=.10), 900, .20)
@@ -155,7 +202,8 @@ if WHAT in ('all', 'human'):
     extra = (dress.hair(C, J0, M, body=bod)
              + dress.beard(C, J0, M, body=bod)
              + dress.tilak(C, J0, M, body=bod)
-             + [dress.sash(C, J0, M)])
+             + dress.brows(C, J0, M, body=bod)
+             )
     extra = [o for o in extra if o]
     ao = rig.build(C, J0, [bod] + extra)
     rig.pose(ao, os.environ.get('POSE', 'haul'))

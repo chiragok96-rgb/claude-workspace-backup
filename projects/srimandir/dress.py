@@ -32,7 +32,7 @@ def _mk(name, V, F, mat, coll):
 def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
     """A cloth cylinder pinned at the waist and dropped onto the posed body."""
     pel = Vector(J['pelvis']); lk = Vector(J['l-knee']); rk = Vector(J['r-knee'])
-    cx, cy = pel.x, pel.y
+    kneemid = (lk + rk) * .5
     top = pel.z + h * .060
     bot = min(lk.z, rk.z) + h * .052            # kachha sits above the knee
     N = 56; rows = 22
@@ -40,9 +40,15 @@ def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
     for k in range(rows + 1):
         t = k / rows
         z = top - (top - bot) * t
+        # follow the thigh line: in a forward crouch the knees travel ahead of the hips, and the
+        # cloth rides with them instead of hanging behind as a bustle
+        f = (z - pel.z) / (kneemid.z - pel.z) if abs(kneemid.z - pel.z) > 1e-4 else 0.0
+        f = max(0.0, min(1.15, f))
+        cx = pel.x + (kneemid.x - pel.x) * f
+        cy = pel.y + (kneemid.y - pel.y) * f
         # tight at the waist, surplus below: the band cannot grow, so the extra cloth must fold
-        r = h * (.088 + .062 * math.sin(min(1.0, t * 1.25) * math.pi * .62))
-        wob = .030 + .115 * min(1.0, t * 1.5)   # seed the pleats, deepening down the drop
+        r = h * (.086 + .038 * math.sin(min(1.0, t * 1.2) * math.pi * .55))
+        wob = (.0 if t < .16 else .030 + .115 * min(1.0, (t - .16) * 1.7))
         rings.append(_ring(cx, cy, z, r, r * .86, N, wob, seed * 1.7))
     V, F = _loft(rings)
     cl = _mk('dhoti', V, F, mats['cloth2'], coll)
@@ -60,7 +66,7 @@ def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
 
     vg = cl.vertex_groups.new(name='pin')       # the waistband holds it up
     for v in cl.data.vertices:
-        if v.co.z > top - h * .028:
+        if v.co.z > top - h * .052:
             vg.add([v.index], 1.0, 'REPLACE')
 
     body.modifiers.new('coll', 'COLLISION')
@@ -68,7 +74,7 @@ def dhoti(coll, body, J, mats, h=1.70, settle=110, seed=0):
     cm = cl.modifiers.new('cloth', 'CLOTH')
     cs = cm.settings
     cs.quality = 12
-    cs.mass = .50
+    cs.mass = .68
     cs.tension_stiffness = 20; cs.compression_stiffness = 20; cs.shear_stiffness = 20
     cs.bending_stiffness = .16
     cs.use_pressure = False
@@ -137,6 +143,24 @@ def hair(coll, J, mats, h=1.70, body=None):
     knot.modifiers.new('sub', 'SUBSURF').levels = 1
     obs.append(knot)
     return obs
+
+
+def brows(coll, J, mats, h=1.70, body=None):
+    """eyebrows cut from the brow ridge — the reference has them and a face without them reads dead"""
+    if body is None:
+        return []
+    hd = Vector(J['head']); span = max(Vector(J['head-2']).z - hd.z, h * .05)
+    le = Vector(J.get('l-eye', hd))
+    bz = le.z + h * .0155
+    out = []
+    for sg in (1, -1):
+        def _b(c, sg=sg):
+            dx = sg * (c.x - hd.x)
+            return (abs(c.z - bz) < h * .0072 and (c.y - hd.y) < -h * .046
+                    and h * .004 < dx < h * .030)
+        o = _shell(body, _b, f'brow{sg}', mats['hair2'], coll, h * .0022)
+        if o: out.append(o)
+    return out
 
 
 def tilak(coll, J, mats, h=1.70, body=None):
