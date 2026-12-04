@@ -96,10 +96,10 @@ def skin_detail(m):
     uv = nt.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
     nt.links.new(uv.outputs['UV'], tex.inputs['Vector'])
 
-    # weather it: a labourer in Puri is darker and warmer than the stock scan
+    # lift the stock scan slightly rather than darkening it
     tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'MULTIPLY'
     tint.inputs['Fac'].default_value = 1.0
-    tint.inputs['Color2'].default_value = (.80, .62, .50, 1)
+    tint.inputs['Color2'].default_value = (1.02, .92, .84, 1)
     nt.links.new(tex.outputs['Color'], tint.inputs['Color1'])
 
     # occlusion and cavity off the mesh, multiplied over the photo
@@ -157,6 +157,9 @@ M['cloth_ylw'] = noisy(pbsdf('cloth_ylw', (.80, .58, .09), rough=.82, spec=.20, 
 M['cloth_red'] = noisy(pbsdf('cloth_red', (.56, .075, .065), rough=.84, spec=.18, sheen=.5), 420, .16)
 M['hair2'] = pbsdf('hair2', (.0135, .0092, .0078), rough=.74, spec=.05)
 M['dark2'] = pbsdf('dark2', (.040, .028, .024), rough=.40, spec=.42)
+M['sclera'] = pbsdf('sclera', (.74, .72, .70), rough=.16, spec=.62)
+M['iris'] = pbsdf('iris', (.108, .058, .026), rough=.22, spec=.70)
+M['pupil'] = pbsdf('pupil', (.006, .005, .005), rough=.26, spec=.60)
 M['tilak'] = pbsdf('tilak', (.86, .83, .74), rough=.88, spec=.06)
 M['eyew'] = pbsdf('eyew', (.86, .84, .82), rough=.22, spec=.60)
 M['border'] = noisy(pbsdf('border', (.46, .075, .065), rough=.82, spec=.16, sheen=.45), 520, .18)
@@ -201,6 +204,8 @@ if WHAT in ('all', 'human'):
     # so the rig carries it through any pose
     extra = (dress.hair(C, J0, M, body=bod)
              + dress.beard(C, J0, M, body=bod)
+             + dress.brows(C, J0, M, body=bod)
+             + dress.eyes(C, J0, M)
              + dress.tilak(C, J0, M, body=bod)
 
              )
@@ -269,6 +274,23 @@ mn = mathutils.Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for
 mx = mathutils.Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
 ctr = (mn + mx) / 2
 size = max((mx - mn).length, .6)
+if os.environ.get('FACE') == '1':
+    hb = None
+    for o in C.objects:
+        if o.name == 'h0':
+            hb = o
+    if hb is not None:
+        import mathutils as _m
+        dgx = bpy.context.evaluated_depsgraph_get()
+        ev = hb.evaluated_get(dgx); mm = ev.to_mesh()
+        top = max((hb.matrix_world @ v.co).z for v in mm.vertices)
+        hp = [hb.matrix_world @ v.co for v in mm.vertices if (hb.matrix_world @ v.co).z > top - 0.26]
+        ev.to_mesh_clear()
+        if hp:
+            ctr = _m.Vector((sum(p.x for p in hp) / len(hp),
+                             sum(p.y for p in hp) / len(hp),
+                             sum(p.z for p in hp) / len(hp)))
+            size = 0.30
 AZ = math.radians(float(os.environ.get('AZ', 70)))      # 0 = front (-Y side), 90 = right side
 dist = size * float(os.environ.get('DIST', 1.55))
 co.location = (ctr.x + dist * math.sin(AZ), ctr.y - dist * math.cos(AZ), ctr.z + size * .18)

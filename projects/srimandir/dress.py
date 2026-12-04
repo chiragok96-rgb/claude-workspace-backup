@@ -109,6 +109,7 @@ def _shell(body, keep, name, mat, coll, grow):
     ob = bpy.data.objects.new(name, nm); coll.objects.link(ob)
     if mat: ob.data.materials.append(mat)
     for p in nm.polygons: p.use_smooth = True
+    sb = ob.modifiers.new('sub', 'SUBSURF'); sb.levels = 1; sb.render_levels = 2
     return ob
 
 
@@ -120,14 +121,15 @@ def hair(coll, J, mats, h=1.70, body=None):
     obs = []
     if body is not None:
         front = hd.z + span * 0.56           # brow line
-        back = hd.z - span * 0.26            # down the nape
+        back = hd.z - span * 0.95            # long hair: well down the nape
         def _cap(c):
             t = max(0.0, min(1.0, (c.y - hd.y) / (h * .095) + 0.66))
             return c.z > front + (back - front) * t
         def _grow(c):
-            # thin over the crown, thick at the back where the hair is gathered
+            # thin over the crown, thick at the back and down the nape where the length gathers
             t = max(0.0, min(1.0, (c.y - hd.y) / (h * .085) + 0.5))
-            return h * (.004 + .017 * t)
+            drop = max(0.0, min(1.0, (hd.z + span * .25 - c.z) / (span * .9)))
+            return h * (.004 + .020 * t + .022 * drop)
         cap = _shell(body, _cap, 'hair_cap', mats['hair2'], coll, _grow)
         if cap:
             cap.modifiers.new('sm', 'SMOOTH').iterations = 2
@@ -136,8 +138,8 @@ def hair(coll, J, mats, h=1.70, body=None):
     bx, by = hd.x, hd.y + h * .040
     bz = h2.z + h * .004
     br = []
-    for k, r in enumerate((.008, .018, .023, .022, .014, .005)):
-        br.append(_ring(bx, by, bz + h * (k - 2.4) * .0098, h * r, h * r * 1.05, 16))
+    for k, r in enumerate((.010, .024, .031, .030, .020, .007)):
+        br.append(_ring(bx, by, bz + h * (k - 2.4) * .0122, h * r, h * r * 1.06, 16))
     V, F = _loft(br)
     knot = _mk('jura', V, F, mats['hair2'], coll)
     knot.modifiers.new('sub', 'SUBSURF').levels = 1
@@ -223,18 +225,90 @@ def sash(coll, J, mats, h=1.70):
 
 
 def beard(coll, J, mats, h=1.70, body=None):
-    """short beard taken from the jaw and chin surface of the head itself"""
+    """Beard AND moustache, placed from measured surface coordinates.
+
+    The earlier version keyed off the 'mouth' joint, which sits ~10 cm INSIDE the skull
+    (y=+0.047) while the face surface is at y=-0.059. Every offset from it landed in the wrong
+    place, which is how the moustache ended up covering the nose. These use the eye and jaw
+    joints, which are at known heights, with explicit surface depths.
+    """
     if body is None:
         return []
-    hd = Vector(J['head']); h2 = Vector(J['head-2'])
-    span = max(h2.z - hd.z, h * .05)
-    jw = Vector(J['jaw'])
-    def _b(c):
-        dy = c.y - hd.y
-        if dy > -h * .052 or abs(c.x - hd.x) > h * .044:
-            return False
-        lo = jw.z - h * .016
-        hi = jw.z + h * .020 - abs(c.x - hd.x) * .35      # rises a little toward the sideburn
-        return lo < c.z < hi
-    ob = _shell(body, _b, 'beard', mats['hair2'], coll, h * .0028)
-    return [ob] if ob else []
+    k = h / 1.70                              # the measurements below are for a 1.70 m figure
+    le = Vector(J['l-eye']); jw = Vector(J['jaw'])
+    out = []
+
+    # beard: jawline and chin
+    def _jaw(c):
+        lim = 0.0445 * k - max(0.0, 1.4760 * k - c.z) * 1.55
+        return (1.4560 * k < c.z < 1.4990 * k
+                and c.y < -0.0300 * k
+                and abs(c.x) < max(0.006 * k, lim))
+    o = _shell(body, _jaw, 'beard', mats['hair2'], coll, h * .0030)
+    if o: out.append(o)
+
+    # moustache: the strip between the nose base and the upper lip, 18 mm tall
+    def _mous(c):
+        return (1.5175 * k < c.z < 1.5305 * k
+                and c.y < -0.0430 * k
+                and abs(c.x) < 0.0205 * k)
+    o = _shell(body, _mous, 'moustache', mats['hair2'], coll, h * .0034)
+    if o: out.append(o)
+    return out
+
+
+def brows(coll, J, mats, h=1.70, body=None):
+    """eyebrows, sitting just above the upper lid"""
+    if body is None:
+        return []
+    k = h / 1.70
+    out = []
+    for sg in (1, -1):
+        def _b(c, sg=sg):
+            x = sg * c.x
+            top = 1.6075 * k - max(0.0, x - 0.0230 * k) * 0.38
+            return (1.5955 * k < c.z < top
+                    and c.y < -0.0330 * k
+                    and 0.0090 * k < x < 0.0455 * k)
+        o = _shell(body, _b, f'brow{sg}', mats['hair2'], coll, h * .0026)
+        if o: out.append(o)
+    return out
+
+
+def eyes(coll, J, mats, h=1.70):
+    """The base mesh ships NO eyeballs — MakeHuman keeps them as a separate asset, which is why
+    the sockets were empty. Build sclera, iris and pupil at the measured eye centres."""
+    k = h / 1.70
+    out = []
+    for sg in (1, -1):
+        cx = sg * 0.0314 * k
+        cz = 1.5768 * k
+        # Measured: the eyelid/socket surface around the l-eye joint reaches y=-0.033, so the
+        # eyeball centre must sit one radius BEHIND that or the whole sphere bulges out of the face.
+        R = 0.0105 * k
+        cy = -0.0330 * k + R
+
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=R, segments=32, ring_count=16,
+                                             location=(cx, cy, cz))
+        sc = bpy.context.object; sc.name = f'sclera{sg}'
+        sc.data.materials.append(mats['sclera'])
+        for p in sc.data.polygons: p.use_smooth = True
+        out.append(sc)
+
+        # iris: a shallow dome on the front of the eye
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=R * 0.56, segments=28, ring_count=14,
+                                             location=(cx, cy - R * 0.995, cz))
+        ir = bpy.context.object; ir.name = f'iris{sg}'
+        ir.scale = (1.0, 0.30, 1.0)
+        ir.data.materials.append(mats['iris'])
+        for p in ir.data.polygons: p.use_smooth = True
+        out.append(ir)
+
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=R * 0.26, segments=20, ring_count=10,
+                                             location=(cx, cy - R * 1.045, cz))
+        pu = bpy.context.object; pu.name = f'pupil{sg}'
+        pu.scale = (1.0, 0.26, 1.0)
+        pu.data.materials.append(mats['pupil'])
+        for p in pu.data.polygons: p.use_smooth = True
+        out.append(pu)
+    return out
