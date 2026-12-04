@@ -82,69 +82,69 @@ M = {}
 # NOTE: Blender's random-walk subsurface bleaches a dark base colour to grey. Calibrated on spheres:
 # sss=0 keeps a rich brown, sss=.14 greys it, sss=.30 washes it out. Keep it minimal and the specular low.
 M['skin2'] = pbsdf('skin2', (.168, .076, .034), rough=.52, spec=.18, sss=.04, sss_r=(1.0, .28, .14))
+SKIN = '/home/user/srimandir/mhskin/skins/young_darkskinned_male_diffuse.png'
+
 def skin_detail(m):
-    """Real skin reads through its CREASES. Drive the colour with ambient occlusion and surface
-    cavity (pointiness) from the mesh itself, then add multi-scale pore noise on top. This is what
-    procedural object-space noise could never give: darkening in the armpit, the elbow, the neck
-    fold, around the knuckles and under the jaw."""
+    """Real MakeHuman CC0 skin photo, mapped through the base mesh's own UVs — this is where the
+    eyebrows, lips, nipples, nails, lip colour and all the tonal variation actually come from.
+    The AO/cavity shading from the mesh is then multiplied over it so creases still darken."""
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
-    geo = nt.nodes.new('ShaderNodeNewGeometry')
-    ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
-    ao.samples = 12
-    ao.inputs['Distance'].default_value = .085
 
-    # cavity: pointiness is 0.5 flat, <0.5 concave, >0.5 convex
+    img = bpy.data.images.load(SKIN, check_existing=True)
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
+    uv = nt.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
+    nt.links.new(uv.outputs['UV'], tex.inputs['Vector'])
+
+    # weather it: a labourer in Puri is darker and warmer than the stock scan
+    tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'MULTIPLY'
+    tint.inputs['Fac'].default_value = 1.0
+    tint.inputs['Color2'].default_value = (.80, .62, .50, 1)
+    nt.links.new(tex.outputs['Color'], tint.inputs['Color1'])
+
+    # occlusion and cavity off the mesh, multiplied over the photo
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    ao = nt.nodes.new('ShaderNodeAmbientOcclusion'); ao.samples = 10
+    ao.inputs['Distance'].default_value = .075
     cav = nt.nodes.new('ShaderNodeMapRange')
     cav.inputs['From Min'].default_value = .42
     cav.inputs['From Max'].default_value = .58
+    cav.inputs['To Min'].default_value = .55
     cav.clamp = True
     nt.links.new(geo.outputs['Pointiness'], cav.inputs['Value'])
-
-    # combine occlusion and cavity into one shading mask
-    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'
-    nt.links.new(ao.outputs['AO'], mul.inputs[0])
-    nt.links.new(cav.outputs['Result'], mul.inputs[1])
+    occ = nt.nodes.new('ShaderNodeMath'); occ.operation = 'MULTIPLY'
+    nt.links.new(ao.outputs['AO'], occ.inputs[0])
+    nt.links.new(cav.outputs['Result'], occ.inputs[1])
     gam = nt.nodes.new('ShaderNodeMath'); gam.operation = 'POWER'
-    gam.inputs[1].default_value = .55
-    nt.links.new(mul.outputs[0], gam.inputs[0])
+    gam.inputs[1].default_value = .45
+    nt.links.new(occ.outputs[0], gam.inputs[0])
 
-    # pores and fine grain, two scales
-    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 480.0
-    n1.inputs['Detail'].default_value = 6.0
-    n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 42.0
-    n2.inputs['Detail'].default_value = 5.0
-    blend = nt.nodes.new('ShaderNodeMixRGB'); blend.blend_type = 'OVERLAY'
-    blend.inputs['Fac'].default_value = .30
-    nt.links.new(n2.outputs['Fac'], blend.inputs['Color1'])
-    nt.links.new(n1.outputs['Fac'], blend.inputs['Color2'])
+    shade = nt.nodes.new('ShaderNodeMixRGB'); shade.blend_type = 'MULTIPLY'
+    shade.inputs['Fac'].default_value = .62
+    nt.links.new(tint.outputs['Color'], shade.inputs['Color1'])
+    nt.links.new(gam.outputs[0], shade.inputs['Color2'])
+    nt.links.new(shade.outputs['Color'], b.inputs['Base Color'])
 
-    # crease shading tints toward a deeper, redder brown rather than just going dark
-    ramp = nt.nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].position = .05
-    ramp.color_ramp.elements[0].color = (.046, .015, .007, 1)     # deep crease
-    ramp.color_ramp.elements[1].position = .95
-    ramp.color_ramp.elements[1].color = (.205, .094, .040, 1)     # lit skin
-    e = ramp.color_ramp.elements.new(.52)
-    e.color = (.118, .050, .022, 1)
-    nt.links.new(gam.outputs[0], ramp.inputs['Fac'])
-
-    tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'SOFT_LIGHT'
-    tint.inputs['Fac'].default_value = .20
-    nt.links.new(ramp.outputs['Color'], tint.inputs['Color1'])
-    nt.links.new(blend.outputs['Color'], tint.inputs['Color2'])
-    nt.links.new(tint.outputs['Color'], b.inputs['Base Color'])
-
-    # roughness: creases hold moisture and read glossier, high points are drier
+    # roughness varies with the texture's own luminance: oily highs, drier flats
     rr = nt.nodes.new('ShaderNodeMapRange')
-    rr.inputs['To Min'].default_value = .42
-    rr.inputs['To Max'].default_value = .64
-    nt.links.new(gam.outputs[0], rr.inputs['Value'])
+    rr.inputs['From Min'].default_value = .15
+    rr.inputs['From Max'].default_value = .75
+    rr.inputs['To Min'].default_value = .62
+    rr.inputs['To Max'].default_value = .40
+    rr.clamp = True
+    nt.links.new(tex.outputs['Color'], rr.inputs['Value'])
     nt.links.new(rr.outputs['Result'], b.inputs['Roughness'])
 
-    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .16
-    bump.inputs['Distance'].default_value = .004
-    nt.links.new(blend.outputs['Color'], bump.inputs['Height'])
+    # pores from the texture plus a fine noise
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 520.0
+    nz.inputs['Detail'].default_value = 5.0
+    mixb = nt.nodes.new('ShaderNodeMixRGB'); mixb.blend_type = 'OVERLAY'
+    mixb.inputs['Fac'].default_value = .35
+    nt.links.new(tex.outputs['Color'], mixb.inputs['Color1'])
+    nt.links.new(nz.outputs['Fac'], mixb.inputs['Color2'])
+    bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .22
+    bump.inputs['Distance'].default_value = .003
+    nt.links.new(mixb.outputs['Color'], bump.inputs['Height'])
     nt.links.new(bump.outputs['Normal'], b.inputs['Normal'])
     return m
 
@@ -202,7 +202,7 @@ if WHAT in ('all', 'human'):
     extra = (dress.hair(C, J0, M, body=bod)
              + dress.beard(C, J0, M, body=bod)
              + dress.tilak(C, J0, M, body=bod)
-             + dress.brows(C, J0, M, body=bod)
+
              )
     extra = [o for o in extra if o]
     ao = rig.build(C, J0, [bod] + extra)
