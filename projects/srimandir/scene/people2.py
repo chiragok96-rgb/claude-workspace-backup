@@ -380,9 +380,9 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         if hide: hide(bo, 48.9, 60.2)       # hide_render does not pass to children
         # the cavalry rank, out in front of the foot column
         hV, hF = [], []
-        for j in range(7):
-            hx = 3.0 + (j % 3) * 2.9 + rnd.uniform(-.5, .5)
-            hy = (-3.4 + (j // 3) * 2.6 + (1.3 if j % 2 else 0)) + rnd.uniform(-.5, .5)
+        for j in range(12):   # a wide vanguard: at 30 m on a 34 mm lens several of them cross the frame
+            hx = 2.6 + (j % 4) * 2.7 + rnd.uniform(-.45, .45)
+            hy = (-7.0 + (j // 4) * 3.6 + (1.5 if j % 2 else 0)) + rnd.uniform(-.45, .45)
             horse_rider(hV, hF, hx, hy, rnd.uniform(-.13, .13), rnd.uniform(.88, 1.05), rnd)
         hm = bpy.data.meshes.new(f'army{k}_cav'); hm.from_pydata(hV, [], hF); hm.validate(); hm.update()
         ho = bpy.data.objects.new(f'army{k}_cav', hm); C.objects.link(ho)
