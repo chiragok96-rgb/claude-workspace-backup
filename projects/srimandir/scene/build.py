@@ -136,7 +136,7 @@ for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
     for ob, t in parts: BUILD.append((ob, t))
     rp = RT.ropes(M, CR, nm, L_ / 2 + .2, 72)
     for r in rp: r.parent = par; hide(r, 65.0 + .1 * i)
-    pull = PP.scatter((L_ / 2 + 4, -5.2, L_ / 2 + 72, 5.2), 640, 10 + i, minsep=.6); pc = PP.crowd(nm + '_pullers', pull, FIG_PULL, CP, bob=.06, face=-math.pi / 2, spread=.15, lean=-.25); pc.parent = par; hide(pc, 64.6)
+    pull = PP.scatter((L_ / 2 + 4, -5.2, L_ / 2 + 72, 5.2), 640, 10 + i, minsep=.6); pc = PP.crowd(nm + '_pullers', pull, FIG_PULL, CP, bob=.06, face=-math.pi / 2, spread=.32, lean=-.25)   # 8 deg of facing variation made 640 men read as one stamped figure; pc.parent = par; hide(pc, 64.6)
     par.keyframe_insert('location', frame=F(65.6)); par.location.x += 14; par.keyframe_insert('location', frame=F(71.0))
 # ———————— armies; the sevayat; the new flag ————————
 P2.army(M, CX, PP, hide)
