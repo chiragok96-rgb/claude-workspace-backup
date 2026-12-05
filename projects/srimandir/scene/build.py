@@ -136,7 +136,7 @@ for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
     for ob, t in parts: BUILD.append((ob, t))
     rp = RT.ropes(M, CR, nm, L_ / 2 + .2, 72)
     for r in rp: r.parent = par; hide(r, 65.0 + .1 * i)
-    pull = PP.scatter((L_ / 2 + 4, -5.2, L_ / 2 + 72, 5.2), 640, 10 + i, minsep=.6); pc = PP.crowd(nm + '_pullers', pull, FIG_PULL, CP, bob=.06, face=-math.pi / 2, spread=.15, lean=-.25); pc.parent = par; hide(pc, 64.6)
+    pull = PP.scatter((L_ / 2 + 4, -5.2, L_ / 2 + 72, 5.2), 640, 10 + i, minsep=.6); pc = PP.crowd(nm + '_pullers', pull, FIG_PULL, CP, bob=.06, face=-math.pi / 2, spread=.32, lean=-.25)   # 8 deg of facing variation made 640 men read as one stamped figure; pc.parent = par; hide(pc, 64.6)
     par.keyframe_insert('location', frame=F(65.6)); par.location.x += 14; par.keyframe_insert('location', frame=F(71.0))
 # ———————— armies; the sevayat; the new flag ————————
 P2.army(M, CX, PP, hide)
@@ -148,6 +148,32 @@ path = [(74.9 + i * .3, east_x(T_ + 44 + i * 1.6), .3, T_ + 44 + i * 1.6, math.p
 path += [(77.2, wt * .78 + .45, .3, T_ + 52.4, math.pi / 2), (77.8, wt * .75 + .35, .3, T_ + 54.4, math.pi / 2),           # the beki
          (78.3, wt * 1.25 + .4, .3, T_ + 56.0, math.pi / 2), (78.7, wt * .52 + .35, .3, T_ + 58.0, math.pi / 2),          # over the amalaka, the khapuri
          (79.0, 1.6, .3, T_ + 60.5, math.pi / 2), (79.25, .2, -.5, z_pole - 2.2, 0.), (82.0, .2, -.5, z_pole - 2.2, 0.)]     # past the kalasha to the wheel
+# The hand-written radii put him INSIDE the amalaka at 77.8 (it bulges to about 5.1 m there and he
+# was at 4.66), so that shot was a wall of grey stone with no sevayat in it. Push every point of the
+# climb outside the tower's real silhouette, measured off the built mesh rather than guessed.
+_rad = {}
+for _o in bpy.data.objects:
+    if not _o.name.startswith('v_') or _o.name.startswith('v_clamp') or _o.type != 'MESH': continue
+    _mw = _o.matrix_world
+    for _v in _o.data.vertices:
+        _p = _mw @ _v.co; _k = int(_p.z * 2)
+        _r = math.hypot(_p.x, _p.y)
+        if _r > _rad.get(_k, 0): _rad[_k] = _r
+def _silh(z, band=2):
+    _c = [_rad[k] for k in range(int(z * 2) - band, int(z * 2) + band + 1) if k in _rad]
+    return max(_c) if _c else 0.
+path = [(t, (max(x, _silh(z) + .46) if t < 79.2 else x), y, z, rz) for t, x, y, z, rz in path]
+
+# he was a black silhouette against the sky. A small warm lamp rides with him for this shot only.
+_sl = bpy.data.lights.new('sevayat_key', 'AREA'); _sl.shape = 'DISK'; _sl.size = 2.6
+_sl.energy = 2600; _sl.color = (1.0, .86, .68)
+_slo = bpy.data.objects.new('sevayat_key', _sl); CX.objects.link(_slo)
+for _t, _x, _y, _z, _rz in path:
+    _n = math.hypot(_x, _y) or 1.
+    _slo.location = (_x + 4.2 * _x / _n, _y + 4.2 * _y / _n - 3.0, _z + 2.6)
+    _slo.rotation_euler = (math.radians(58), 0, math.atan2(_y, _x) - math.pi / 2)
+    _slo.keyframe_insert('location', frame=F(_t)); _slo.keyframe_insert('rotation_euler', frame=F(_t))
+hide(_slo, 74.6, 80.6)
 import sevayat_hero as SV; SV.climber(M, CX, path, 74.9, 82.0, 79.3)   # owner's call 2026-12-05 (reversed): the real MPFB sevayat from the skill run, not the tube figure
 fb = bpy.data.objects['flag_big']   # the old flag comes down the pole into his hands...
 fb.keyframe_insert('location', frame=F(79.35)); fb.location.z = -9.1; fb.keyframe_insert('location', frame=F(79.95)); fb.hide_render = True; fb.keyframe_insert('hide_render', frame=F(80.0))
