@@ -55,9 +55,9 @@ ffmpeg -y -loglevel error -i "$VO" -af "loudnorm=I=-14:TP=-1.5:LRA=11:${MEAS}:li
 
 echo "=== two-pass encode ==="
 ffmpeg -y -loglevel error -i "$WORK/picture.mp4" -i "$WORK/mix.wav" \
-  -c:v libx264 -b:v 9M -pass 1 -preset slow -pix_fmt yuv420p -an -f mp4 /dev/null
+  -c:v libx264 -b:v 9M -pass 1 -passlogfile /tmp/sri2pass -preset slow -pix_fmt yuv420p -an -f mp4 /dev/null
 ffmpeg -y -loglevel error -i "$WORK/picture.mp4" -i "$WORK/mix.wav" \
-  -map 0:v -map 1:a -c:v libx264 -b:v 9M -pass 2 -preset slow -pix_fmt yuv420p \
+  -map 0:v -map 1:a -c:v libx264 -b:v 9M -pass 2 -passlogfile /tmp/sri2pass -preset slow -pix_fmt yuv420p \
   -c:a aac -b:a 192k -movflags +faststart -shortest "$OUT"
 ls -la "$OUT"
 ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT"
