@@ -51,11 +51,14 @@ KEYS = [
  (50.4, (84.5, -80, 9),    (84, -84, 3),    24, 8),     # out through the roof
  # Owner, 2026-12-05: the raiders have to be SEEN. At 175 m up an eighteen-column army reads as
  # smudges on the sand, so the camera comes down onto the plain and lets the cavalry ride at it.
- (51.15, (130, -57, 16),   (262, -45, 12),  30, 10),   # over the roofs, turning east onto the plain
- (51.9, (178, -31, 9),     (430, -18, 9),   34, 11),   # down on the plain: the line appears, dust behind it
- (54.0, (198, -29, 5.0),   (282, -13, 4.6), 38, 11),   # closing: banners, then the horses under them
- (55.6, (210, -30, 2.9),   (234, -13, 3.2), 34, 11),   # 30 m off and wide: the horses cross the frame
- (56.8, (178, -90, 46),    (120, -10, 10),  34, 11),   # lift away as they reach the wall line
+ # Owner, 2026-12-05: the attack is the BLACK SWARM seen from above, over bare ground with
+ # nothing but the temple in it - not a ground-level charge past the town. So the high framing
+ # comes back, and the camera descends through the beat until the mass reads as bodies and the
+ # cavalry reads as shapes at the front of each column.
+ (53.2, (130, -210, 175),  (25, 0, 10),     28, 11),   # high above: the armies come
+ (55.0, (116, -176, 118),  (28, -4, 9),     30, 11),   # dropping toward them, the ring closing
+ (56.2, (104, -148, 76),   (32, -8, 7),     34, 11),   # low enough to see horses in the swarm
+ (56.8, (142, -180, 110), (60, -6, 8),     32, 11),   # lift away as they reach the wall line
  (57.4, (165, -235, 150),  (25, 0, 5),      30, 11),    # two walls
  (59.8, (205, -150, 62),   (128, 0, 8),     32, 11),
  (62.6, (150, -22, 13),    (240, 0, 8),     30, 8),     # out of Singhadwara onto Bada Danda
