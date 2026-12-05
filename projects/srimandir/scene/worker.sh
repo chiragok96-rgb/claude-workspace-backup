@@ -50,12 +50,15 @@ step push
 cd "$REPO" || exit 60
 git config user.email "chiragok180@gmail.com"; git config user.name "Chirag"
 mkdir -p render-chunks
-cp "/home/user/v2_$NN.mp4" "render-chunks/chunk_$NN.mp4"
+cp "/home/user/v2_$NN.mp4" "render-chunks/v2_$NN.mp4" || exit 62
+git add -f "render-chunks/v2_$NN.mp4" || exit 63
+git diff --cached --quiet && { echo "nothing staged for v2_$NN"; exit 64; }
+git commit -q -m "v2 chunk $NN (frames $F0-$F1)" || exit 65
 for i in $(seq 1 15); do
-  git add "render-chunks/v2_$NN.mp4"
-  git diff --cached --quiet || git commit -q -m "v2 chunk $NN (frames $F0-$F1)"
   if git pull --rebase -q origin stage && git push -q origin HEAD:stage; then
-    echo "PUSHED v2_$NN"; exit 0
+    # only a file actually on the remote counts as pushed
+    git fetch -q origin stage && git cat-file -e "FETCH_HEAD:render-chunks/v2_$NN.mp4" 2>/dev/null \
+      && { echo "PUSHED v2_$NN"; exit 0; }
   fi
   git rebase --abort 2>/dev/null
   sleep $(( (RANDOM % 25) + 5 ))
