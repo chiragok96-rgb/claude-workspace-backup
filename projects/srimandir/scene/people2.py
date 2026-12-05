@@ -41,7 +41,10 @@ def _garment_geo(h, kind, seed):
         prof = [(.30, .118), (.42, .112), (.55, .106), (.66, .110),
                 (.745, .104), (.80, .070)]
     else:
-        prof = [(.235, .116), (.33, .110), (.42, .104), (.50, .099), (.565, .092)]
+        # owner 2026-12-05: the men read as naked. The dhoti ran only from mid-thigh to the waist -
+        # it was a pair of shorts. A real dhoti falls below the knee, and that alone is most of
+        # the difference between a crowd of people and a crowd of dolls.
+        prof = [(.085, .101), (.16, .110), (.26, .115), (.37, .109), (.47, .101), (.565, .092)]
     N = 20
     V, F = [], []
     ph = rnd.uniform(0, 6.28)
