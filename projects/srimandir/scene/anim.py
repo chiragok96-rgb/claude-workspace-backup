@@ -39,6 +39,10 @@ KEYS = [
 (10.40, (-58, -2400, 2.6), (4, 0, 9),       40, 8),     # standing out to sea
 (11.43, (-95, -4300, 1.8), (6, 0, 7),       34, 8),     # the sailors' own eye: empty horizon, their boita in the foreground
 # line 5 (11.85-13.81) "So send the tower upward" — rush back in and climb with it.
+(11.664, (-82, -2514, 5.0),  (4.8, 0, 10.8),  35, 8),
+(11.898, (-69, -1470, 8.2),  (3.6, 0, 14.6),  36, 8),
+(12.132, (-56, -859, 11.5),  (2.4, 0, 18.4),  38, 8),
+(12.366, (-43, -502, 14.7),  (1.2, 0, 22.2),  39, 8),
 (12.60, (-30, -292, 18),  (0, 0, 26),      40, 8),
 (13.81, (44, -92, 30),    (0, 0, 33),      30, 8),
 # line 6 (14.25-17.53) "Every course steps inward, pinned with iron" — this line had NO visual at

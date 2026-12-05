@@ -32,8 +32,9 @@ for _t, _e, _b in ((3.35, 2.90, .080), (4.15, 1.75, .055), (4.90, 1.32, .044),
     _bg.default_value = _b; _bg.keyframe_insert('default_value', frame=F(_t))
 _bg.default_value = .08
 WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW); WD.ship(M, CX, -52, -290, math.radians(-60)); bpy.data.objects['ship'].scale = (.55, .55, .55)
-_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, 34, -4120, math.radians(-104))
-for _n in sorted(set(bpy.data.objects.keys()) - _pre): bpy.data.objects[_n].name = 'shipfar_' + _n   # the boita whose deck line 4 looks from, 4.1 km out   # a smaller boita, beside the temple, never in front of it
+_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, -71, -4131, math.radians(-108))
+for _n in sorted(set(bpy.data.objects.keys()) - _pre):
+    _o = bpy.data.objects[_n]; _o.name = 'shipfar_' + _n; _o.scale = (1.05, 1.05, 1.05)   # the boita whose deck line 4 looks from, 4.1 km out   # a smaller boita, beside the temple, never in front of it
 
 # ———————— the opening: a house on the sand, and the cyclone that takes it ————————
 SHORE = SH.build(M, CX)
@@ -53,7 +54,7 @@ V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc,
 
 BUILD = []    # (object, arrival time)
 BUILD += SHORE
-v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 7.6, 11.6, 17.6)   # the gandi now rises across 'send the tower upward' (11.85-13.81) and is still being pinned through 'every course steps inward, pinned with iron' (14.25-17.53); the kalasha lands at 18.3, as 'This is the Rekha Deula' arrives; BUILD += v_out
+v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 7.6, 11.6, 17.3)   # the gandi now rises across 'send the tower upward' (11.85-13.81) and is still being pinned through 'every course steps inward, pinned with iron' (14.25-17.53); the kalasha lands at 18.3, as 'This is the Rekha Deula' arrives; BUILD += v_out
 # "otherwise it collapses": a translucent straight-walled extension appears on the narrowing tower, cracks and slides off
 M['ghostred'] = bpy.data.materials.new('ghostred'); M['ghostred'].use_nodes = True
 _gb = M['ghostred'].node_tree.nodes['Principled BSDF']; _gb.inputs['Base Color'].default_value = (.85, .55, .45, 1); _gb.inputs['Alpha'].default_value = .38; _gb.inputs['Roughness'].default_value = .6
@@ -198,7 +199,7 @@ else:
         # a stone glows warm gold while it is laid, then settles to its own colour
         # the owner's note: the walls were reading "light and fancy". The gold lay-glow is what did
         # it, so the mud house and the two compound walls are laid plainly; only the temple stones glow.
-        if ob.name.startswith(('hut_', 'kurma', 'megha', 'devotees', 'spectators', 'rosei', 'bhoga_carriers', 'masons', 'haulers', 'figs_', 'figures')) or '_pullers' in ob.name: continue   # people are not laid stones; a glowing crowd looks absurd
+        if ob.name.startswith(('hut_', 'kurma', 'megha', 'v_clamp', 'devotees', 'spectators', 'rosei', 'bhoga_carriers', 'masons', 'haulers', 'figs_', 'figures')) or '_pullers' in ob.name: continue   # people are not laid stones; a glowing crowd looks absurd
         ob.color = (0, 1, 1, 1); ob.keyframe_insert('color', frame=F(t - d_) - 1); ob.keyframe_insert('color', frame=F(t))
         ob.color = (1, 1, 1, 1); ob.keyframe_insert('color', frame=F(t + .75))
 SH.destroy(SHORE)     # the thatch lifts, the courses go inland with the water, the plinth is buried
