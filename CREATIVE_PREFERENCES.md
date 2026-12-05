@@ -92,3 +92,24 @@ Strong language = emphasis, not anger. Map frame-by-frame feedback to exact time
 Physical carriers only: thread, light bloom, shadow, push through a doorway, eye pupil, 2.5D tilt, dust/rice wipe, pull-back where
 one shape becomes another. A crossfade is acceptable only on the same object at the same position/scale (figure → its puppet),
 or hidden inside a motivated light bloom. Dust wipe is fine once; never repeat the same device line after line.
+
+## What actually reads as "cartoonish" in Srimandir — measured on v5 frames, 2026-12-05
+The owner's note was "the film looks artificial/cartoonish versus the reference". Looking at finished
+frames rather than guessing, the cause is four specific objects, not the lighting or the grade:
+- **The Nandighosa canopy is a bulbous onion/egg dome** in dark red and yellow. The real chariot canopy
+  is a *tapered cone*, nearly straight-sided, closer to a tent than a dome. This is the single most
+  cartoonish object in the film and it sits on screen for ~8 s at the Rath Yatra.
+- **The deity figure on the chariot has large round googly eyes** and reads as a toy. Rule 11 asks for
+  dignified deities: the Jagannath face wants to be stylised-flat and symmetrical, matte, no specular
+  highlight in the eye, and it should be small/distant or silhouetted rather than legible as a cartoon.
+- **The Bada Danda town buildings are flat grey boxes with black rectangle windows.** No roofline, no
+  depth in the openings, no material variation. They read as placeholder architecture.
+- **Flat untextured panels** on the chariot deck — single colour, no cloth or grain.
+What is already right and must not be "fixed": the temple colours (dark khaki Rekha Deula body, white
+dome, white Natamandapa/Bhogamandapa with red-and-yellow edge lining), the figure humans, the climbing
+sevayat, and the burnt-in caption style.
+
+## Crowd framing
+Bare-chested male figures are correct for Puri. But in a **dark, tightly packed, waist-up** framing the
+mass of bare torsos reads as nudity (the Rosaghara doorway shot in v5). Either light the foreground or
+frame wide enough that the dhoti is in shot. Do not re-dress the figures — the garments are there.
