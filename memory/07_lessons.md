@@ -95,3 +95,17 @@ a hard-edged cloth "wipe" reads as a swipe — go INTO the cloth instead; the ma
 - A curve bevel used as a painted mark (tilak, stripe) looks like glued macaroni until you
   re-centre it and squash the depth axis.
 - AgX lifts and desaturates: use the `AgX - Medium High Contrast` look and start cloth albedo near 0.68.
+- Never audit a mix by subtracting the raw VO from it. `mix.py` EQs and compresses the voice first,
+  so the mismatch lands in the "bed" residual during speech only — it read voice-to-bed as +6.2 dB
+  when the buses said +15.1 dB, and faked backwards ducking. Print the real buses instead.
+- When a score seems inaudible, check WHICH bed the ear is hearing. In Srimandir it was the foley at
+  −33.6 dB; the music was 6.5 dB below that. Raise music alone, never the foley.
+- `loudnorm` single-pass is dynamic and flattens a tuned gap-vs-speech contrast. Two-pass with
+  `linear=true` moves the file by one constant gain.
+- A 9 Mbit 91 s vertical film is ~105 MB and GitHub rejects it at the 100 MiB hard limit. 7.5 Mbit
+  lands ~88 MB with no visible loss.
+- A dark, tightly packed, waist-up crowd shot reads as nudity even when every figure is dressed —
+  the dhoti's top edge is at the waist. Check a brighter, wider shot before calling it a bug.
+- Splitting one slow chunk across many small workers wins almost linearly: fixed setup is ~7 min and
+  these frames cost ~2.3 min each, so 10 workers of 3–4 frames did in 14 min what one worker needed
+  ~85 min for. Verify no popping afterwards with a seam-vs-within frame-difference ratio (got 0.97×).
