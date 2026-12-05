@@ -16,7 +16,7 @@ TOT=0
 : > "$WORK/list.txt"
 while read -r i a b; do
   NN=$(printf '%02d' "$i")
-  f="$CH/v2_$NN.mp4"
+  f="$CH/v5_$NN.mp4"
   if [ ! -s "$f" ]; then MISS="$MISS $NN"; continue; fi
   n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$f")
   want=$((b - a + 1))

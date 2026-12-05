@@ -217,6 +217,86 @@ def skin_mat(M):
     return m
 
 
+
+# ———————— cavalry: small horses and sword riders at the head of every raiding column ————————
+# Owner, 2026-12-05: "for the attackers we can show like horses, like small creatures, but small
+# horses and sword people coming like that". From this shot's altitude a rider is a few pixels, so
+# each horse+rider is one low-poly block; what has to read is the SILHOUETTE — four legs, a neck,
+# a head, and a raised curved blade. All of a column's riders merge into one mesh.
+def _bx(V, F, x0, y0, z0, x1, y1, z1):
+    o = len(V)
+    V += [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+          (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    F += [(o, o + 1, o + 2, o + 3), (o + 7, o + 6, o + 5, o + 4),
+          (o, o + 4, o + 5, o + 1), (o + 1, o + 5, o + 6, o + 2),
+          (o + 2, o + 6, o + 7, o + 3), (o + 3, o + 7, o + 4, o)]
+
+
+def _rod(V, F, p0, p1, r):
+    """a 4-sided bar between two points: legs, necks, arms, a sword shaft"""
+    import mathutils
+    a = mathutils.Vector(p0); b = mathutils.Vector(p1); d = (b - a)
+    if d.length < 1e-6: return
+    d.normalize()
+    u = d.cross(mathutils.Vector((0, 0, 1)))
+    if u.length < 1e-5: u = d.cross(mathutils.Vector((1, 0, 0)))
+    u.normalize(); w = d.cross(u)
+    o = len(V)
+    for p in (a, b):
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            V.append(tuple(p + u * (r * sx) + w * (r * sy)))
+    for i in range(4):
+        F.append((o + i, o + (i + 1) % 4, o + (i + 1) % 4 + 4, o + i + 4))
+    F += [(o, o + 1, o + 2, o + 3), (o + 7, o + 6, o + 5, o + 4)]
+
+
+def horse_rider(V, F, ox, oy, yaw, sc, rnd):
+    """one horse with a sword rider, baked into V/F at (ox, oy), facing +X (the column's advance)"""
+    ca, sa = math.cos(yaw), math.sin(yaw)
+
+    def P(x, y, z):
+        return (ox + (x * ca - y * sa) * sc, oy + (x * sa + y * ca) * sc, z * sc)
+
+    def bx(x0, y0, z0, x1, y1, z1):
+        o = len(V)
+        for (xx, yy, zz) in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                             (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)):
+            V.append(P(xx, yy, zz))
+        F.extend([(o, o + 1, o + 2, o + 3), (o + 7, o + 6, o + 5, o + 4),
+                  (o, o + 4, o + 5, o + 1), (o + 1, o + 5, o + 6, o + 2),
+                  (o + 2, o + 6, o + 7, o + 3), (o + 3, o + 7, o + 4, o)])
+
+    def rod(p0, p1, r):
+        _rod(V, F, P(*p0), P(*p1), r * sc)
+
+    g = rnd.uniform(0, 6.28)                                    # gallop phase: legs read as motion
+    bx(-0.95, -0.25, 0.86, 0.80, 0.25, 1.42)                    # barrel
+    bx(0.52, -0.21, 1.18, 0.92, 0.21, 1.50)                     # chest and withers
+    rod((0.80, 0, 1.40), (1.24, 0, 1.86), 0.105)                # neck
+    bx(1.16, -0.105, 1.74, 1.62, 0.105, 1.98)                   # head
+    bx(1.52, -0.07, 1.74, 1.70, 0.07, 1.84)                     # muzzle
+    rod((-0.95, 0, 1.34), (-1.30, 0, 0.82), 0.045)              # tail
+    for i, (lx, ly) in enumerate(((0.62, -0.20), (0.62, 0.20), (-0.72, -0.20), (-0.72, 0.20))):
+        sw = 0.30 * math.sin(g + i * 1.9)                       # mid-gallop, feet off the ground
+        rod((lx, ly, 1.00), (lx + sw, ly, 0.06 + 0.14 * abs(sw)), 0.055)
+    # the rider
+    bx(-0.22, -0.17, 1.42, 0.16, 0.17, 2.04)                    # torso
+    bx(-0.10, -0.12, 2.04, 0.14, 0.12, 2.28)                    # head
+    for sy in (-1, 1):                                          # thighs down the horse's flanks
+        rod((0.00, sy * 0.19, 1.86), (0.30, sy * 0.26, 1.34), 0.055)
+    rod((0.08, 0.20, 1.96), (0.40, 0.44, 2.58), 0.055)          # sword arm, raised
+    # the blade: a curved strip, the one detail that says "raider" at this distance
+    hx, hy, hz = 0.40, 0.46, 2.62
+    pts = [(hx + 0.05 * k - 0.016 * k * k, hy + 0.055 * k, hz + 0.145 * k) for k in range(6)]
+    o = len(V)
+    for k, (px, py, pz) in enumerate(pts):
+        wdt = 0.055 * (1.0 - 0.45 * k / 5)
+        V.append(P(px, py - wdt, pz)); V.append(P(px, py + wdt, pz))
+    for k in range(5):
+        F.append((o + 2 * k, o + 2 * k + 1, o + 2 * k + 3, o + 2 * k + 2))
+    rod((hx - 0.07, hy - 0.02, hz - 0.08), (hx + 0.07, hy + 0.02, hz + 0.06), 0.035)   # hilt
+
+
 def army(M, C, PP, hide=None, seed=18, n_col=18):
     """Eighteen raiding columns of real figures.
 
@@ -297,5 +377,21 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         bm = bpy.data.meshes.new(f'army{k}_ban'); bm.from_pydata(bV, [], bF); bm.validate(); bm.update()
         bo = bpy.data.objects.new(f'army{k}_ban', bm); C.objects.link(bo)
         bo.data.materials.append(M['dark_army']); bo.parent = ob
+        if hide: hide(bo, 48.9, 60.2)       # hide_render does not pass to children
+        # the cavalry rank, out in front of the foot column
+        hV, hF = [], []
+        for j in range(7):
+            hx = 3.0 + (j % 3) * 2.9 + rnd.uniform(-.5, .5)
+            hy = (-3.4 + (j // 3) * 2.6 + (1.3 if j % 2 else 0)) + rnd.uniform(-.5, .5)
+            horse_rider(hV, hF, hx, hy, rnd.uniform(-.13, .13), rnd.uniform(.88, 1.05), rnd)
+        hm = bpy.data.meshes.new(f'army{k}_cav'); hm.from_pydata(hV, [], hF); hm.validate(); hm.update()
+        ho = bpy.data.objects.new(f'army{k}_cav', hm); C.objects.link(ho)
+        ho.data.materials.append(M['dark_army']); ho.parent = ob
+        fps_ = bpy.context.scene.render.fps
+        for q in range(29):                 # a gallop bob, so the rank is not a sliding decal
+            tq = 49.0 + q * 0.25
+            ho.location = (0.0, 0.0, 0.085 * math.sin(q * 1.9 + k))
+            ho.keyframe_insert('location', frame=int(fps_ * tq))
+        if hide: hide(ho, 48.9, 60.2)
         out.append(ob)
     return out

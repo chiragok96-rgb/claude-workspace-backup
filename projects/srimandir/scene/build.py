@@ -2,7 +2,7 @@
 import bpy, sys, math, random, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *
-import mats as MATS, world as WD, temple as TP, people as PP, rath as RT, kitchen as KT
+import mats as MATS, world as WD, temple as TP, people as PP, rath as RT, kitchen as KT, shore as SH
 
 HERE = os.path.dirname(os.path.abspath(__file__)); STATIC = '--static' in sys.argv
 DUR = 84.4
@@ -22,15 +22,35 @@ CW = coll('world'); CT = coll('temple'); CX = coll('extras')
 WD.terrain(M, CW); WD.sea(M, CW)
 SUN_KEYS = [(0, 6, 100), (7, 9, 104), (20, 15, 112), (40, 22, 150), (52, 20, 205), (60, 16, 230), (72, 11, 245), (84.4, 6.5, 255)]   # golden morning → long afternoon shadows → evening glow
 sky, sun = WD.sky_and_sun(sc, SUN_KEYS); WD.sky_clouds(sc, sky, dur=DUR)
+# ———————— the cyclone's light (picture 3.4 → 7.0 s) ————————
+# The storm lid kills the sky's ambient but not an infinite sun lamp, so the sun is dimmed by hand.
+# Values are (t, sun energy, sky background strength); outside this window the film is untouched.
+_bg = sc.world.node_tree.nodes['Background'].inputs['Strength']
+for _t, _e, _b in ((3.35, 2.90, .080), (4.15, 1.75, .055), (4.90, 1.32, .044),
+                   (5.90, 1.55, .050), (6.85, 2.55, .070), (7.05, 3.12, .080)):
+    sun.data.energy = _e; sun.data.keyframe_insert('energy', frame=F(_t))
+    _bg.default_value = _b; _bg.keyframe_insert('default_value', frame=F(_t))
+_bg.default_value = .08
 WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW); WD.ship(M, CX, -52, -290, math.radians(-60)); bpy.data.objects['ship'].scale = (.55, .55, .55)   # a smaller boita, beside the temple, never in front of it
 
+# ———————— the opening: a house on the sand, and the cyclone that takes it ————————
+SHORE = SH.build(M, CX)
+
 # ———————— the inner terrace (the site): a low stone platform on the sand ————————
+# It used to exist from frame 0, which made nonsense of "build on a high stone platform" — and of a
+# house washed off bare sand right next to a finished stone terrace. Now it rises out of the sand on
+# the line that calls for it (picture 6.2 → 7.3 s).
 V, Fc = boxv(-38, -45, -1, 92, 45, TP.TER - .01); terr = mesh_obj('terrace', V, Fc, M['stone'], CT); bevel(terr, .08)
-V, Fc = boxv(-38.6, -45.6, -1, 92.6, 45.6, .5); mesh_obj('terrace_base', V, Fc, M['laterite'], CT)
-# paving of the outer compound
-V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc, M['steps'], CT)
+V, Fc = boxv(-38.6, -45.6, -1, 92.6, 45.6, .5); terrb = mesh_obj('terrace_base', V, Fc, M['laterite'], CT)
+for _o in (terr, terrb):
+    _o.location.z = -5.6; _o.keyframe_insert('location', frame=F(6.2))
+    _o.location.z = 0; _o.keyframe_insert('location', frame=F(7.3))
+    hide(_o, 6.2)
+# paving of the outer compound — laid with the outer wall, not at dawn
+V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc, M['steps'], CT); hide(pav, 57.0)
 
 BUILD = []    # (object, arrival time)
+BUILD += SHORE
 v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 7.6, 9.8, 14.05); BUILD += v_out
 # "otherwise it collapses": a translucent straight-walled extension appears on the narrowing tower, cracks and slides off
 M['ghostred'] = bpy.data.materials.new('ghostred'); M['ghostred'].use_nodes = True
@@ -150,7 +170,7 @@ for i, (x, y) in enumerate(TEAMS):
     tm.location = (x, y, 0); tm.keyframe_insert('location', frame=F(0)); tm.location = (x, y + 9.0, 0); tm.keyframe_insert('location', frame=F(21.0))
     for fc in fcurves(tm.animation_data.action):
         for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
-    for o in [tm] + list(tm.children): hide(o, -1, 21.0)
+    for o in [tm] + list(tm.children): hide(o, 6.3, 21.0)   # the beach belongs to the house until the surge has gone
 def _clear(x, y): return not ((20 < x < 32.8 and -61 < y < -53) or (-28.8 < x < -15.2 and -57 < y < -49))
 mas = [p for p in PP.scatter((17, -64, 36, -49), 34, 31, minsep=1.1) + PP.scatter((-31, -60, -12, -45), 30, 32, minsep=1.1) if _clear(p[0], p[1])]
 mc = PP.crowd('masons', mas, FIG_WALK, CP, bob=.02); hide(mc, -1, 21.0)   # only by the stone piles on the sand: nobody stands where the temple rises
@@ -166,7 +186,7 @@ if STATIC:
 else:
     for ob, t in BUILD:
         d_ = .32 if ob.name.startswith(('v_', 'jaga', 'bhoga', 'nata')) else .45
-        if ob.name.count('_') >= 2 and ob.name.startswith('v_') or ob.name.startswith(('wheel', 'step', 'ros_wall', 'kurma', 'megha', 'singhadwara', 'gateW', 'gateN', 'gateS', 'innerE')) or ob.parent is not None:
+        if ob.name.count('_') >= 2 and ob.name.startswith('v_') or ob.name.startswith(('wheel', 'step', 'ros_wall', 'kurma', 'megha', 'singhadwara', 'gateW', 'gateN', 'gateS', 'innerE', 'hut_')) or ob.parent is not None:
             appear(ob, t, d_, 2.0 if ob.name.startswith('v_') else 1.4)          # stone upon stone, close up
         else:   # each part slides in from a side and locks into place: the temple assembles itself
             rr = random.Random(ob.name); ax = rr.random() < .5; sgn = 1 if rr.random() < .5 else -1; mag = rr.uniform(3.5, 6.5)
@@ -174,8 +194,13 @@ else:
             ob.location = (loc.x + off[0], loc.y + off[1], loc.z + off[2]); ob.keyframe_insert('location', frame=F(t - d_ * 1.3) - 1)
             ob.location = loc; ob.keyframe_insert('location', frame=F(t)); hide(ob, t - d_ * 1.3)
         # a stone glows warm gold while it is laid, then settles to its own colour
-        ob.color = (.55, 1, 0, 1) if ob.name.startswith(('kurma', 'megha')) else (0, 1, 1, 1); ob.keyframe_insert('color', frame=F(t - d_) - 1); ob.keyframe_insert('color', frame=F(t))
+        # the owner's note: the walls were reading "light and fancy". The gold lay-glow is what did
+        # it, so the mud house and the two compound walls are laid plainly; only the temple stones glow.
+        if ob.name.startswith(('hut_', 'kurma', 'megha')): continue
+        ob.color = (0, 1, 1, 1); ob.keyframe_insert('color', frame=F(t - d_) - 1); ob.keyframe_insert('color', frame=F(t))
         ob.color = (1, 1, 1, 1); ob.keyframe_insert('color', frame=F(t + .75))
+SH.destroy(SHORE)     # the thatch lifts, the courses go inland with the water, the plinth is buried
+
 # ———————— white dust bursting out when the over-tall tower cracks (13.0 s) ————————
 dm = bpy.data.materials.new('dustcloud'); dm.use_nodes = True; nt = dm.node_tree; N_ = nt.nodes; nt.nodes.remove(N_['Principled BSDF'])
 pv = N_.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = (.92, .9, .86, 1)
@@ -203,7 +228,13 @@ sc.render.resolution_x, sc.render.resolution_y = 1080, 1920   # native delivery 
 sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Punchy'
 except Exception: pass
-sc.view_settings.exposure = -.25; sc.view_settings.keyframe_insert('exposure', frame=0); sc.view_settings.exposure = -.6; sc.view_settings.keyframe_insert('exposure', frame=F(7))
+sc.view_settings.exposure = .35; sc.view_settings.keyframe_insert('exposure', frame=0); sc.view_settings.exposure = -.6; sc.view_settings.keyframe_insert('exposure', frame=F(7))
+# under the cyclone the frame is lifted so it reads as weather and not as a black screen, and two
+# lightning strikes go through as short exposure spikes (cheaper and sharper than any light rig)
+for _t, _x in ((3.35, .32), (4.20, .62), (4.33, 1.38), (4.44, .62),
+               (5.08, .60), (5.17, 1.48), (5.28, .60), (5.95, .34), (7.0, -.6)):
+    sc.view_settings.exposure = _x; sc.view_settings.keyframe_insert('exposure', frame=F(_t))
+sc.view_settings.exposure = -.25
 # aerial perspective: depth haze over the geometry (not the sky), in the compositor
 vl = sc.view_layers[0]; vl.use_pass_mist = True; vl.use_pass_z = True
 ms = sc.world.mist_settings; ms.start = 80; ms.depth = 3200; ms.falloff = 'QUADRATIC'

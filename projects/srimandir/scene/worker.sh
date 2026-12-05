@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Distributed render worker.  usage: worker.sh <chunk> <f0> <f1>
-# Output is v2_NN.mp4: the first pass burnt the old English subtitles, so those chunk_NN.mp4 are
+# Output is v5_NN.mp4: the first pass burnt the old English subtitles, so those chunk_NN.mp4 are
 # dead and the corrected pass must not collide with them.
 # Builds the blend locally (so nothing binary has to travel), renders its frame range, burns the
 # subtitles, encodes one near-lossless chunk and pushes it to stage.
@@ -43,22 +43,22 @@ WANT=$((F1 - F0 + 1))
 [ "$N" -eq "$WANT" ] || { echo "have $N jpg, want $WANT"; exit 51; }
 ffmpeg -y -loglevel error -framerate 24 -start_number "$F0" -i /home/user/fin/f_%05d.jpg \
   -frames:v "$WANT" -c:v libx264 -crf 10 -preset medium -pix_fmt yuv420p \
-  "/home/user/v2_$NN.mp4" || exit 52
-[ -s "/home/user/v2_$NN.mp4" ] || exit 53
+  "/home/user/v5_$NN.mp4" || exit 52
+[ -s "/home/user/v5_$NN.mp4" ] || exit 53
 
 step push
 cd "$REPO" || exit 60
 git config user.email "chiragok180@gmail.com"; git config user.name "Chirag"
 mkdir -p render-chunks
-cp "/home/user/v2_$NN.mp4" "render-chunks/v2_$NN.mp4" || exit 62
-git add -f "render-chunks/v2_$NN.mp4" || exit 63
-git diff --cached --quiet && { echo "nothing staged for v2_$NN"; exit 64; }
+cp "/home/user/v5_$NN.mp4" "render-chunks/v5_$NN.mp4" || exit 62
+git add -f "render-chunks/v5_$NN.mp4" || exit 63
+git diff --cached --quiet && { echo "nothing staged for v5_$NN"; exit 64; }
 git commit -q -m "v2 chunk $NN (frames $F0-$F1)" || exit 65
 for i in $(seq 1 15); do
   if git pull --rebase -q origin stage && git push -q origin HEAD:stage; then
     # only a file actually on the remote counts as pushed
-    git fetch -q origin stage && git cat-file -e "FETCH_HEAD:render-chunks/v2_$NN.mp4" 2>/dev/null \
-      && { echo "PUSHED v2_$NN"; exit 0; }
+    git fetch -q origin stage && git cat-file -e "FETCH_HEAD:render-chunks/v5_$NN.mp4" 2>/dev/null \
+      && { echo "PUSHED v5_$NN"; exit 0; }
   fi
   git rebase --abort 2>/dev/null
   sleep $(( (RANDOM % 25) + 5 ))

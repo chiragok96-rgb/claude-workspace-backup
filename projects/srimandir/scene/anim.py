@@ -3,17 +3,29 @@ import bpy, math
 from geo import *
 
 KEYS = [
- # Hook, rebuilt 2026-12-05: the old opening was a slow 30 mm drift from 380 m out, which is a
- # scroll-past in the first second. Now it starts a metre off the water on a 20 mm lens — close,
- # wide and fast, so the surf tears past the frame — then climbs hard to reveal the bare sand.
- # The sun at t=0 sits at (0.98, -0.17, 0.11) — almost due +X, six degrees up. The old opening
- # looked away from it, so the first second was dark navy water under an empty sky. Now the film
- # opens INTO the sunrise with the glitter path running at the lens, then turns up the beach.
- (0.0,  (-70, -230, 2.2),  (224, -282, 20), 28, 8),     # a metre off the water, straight into the rising sun
- (1.7,  (-32, -222, 3.4),  (262, -276, 20), 28, 8),     # tracking right, the glitter path sweeping past
- (3.2,  (6, -196, 13),     (120, -120, 22), 30, 8),     # the turn toward the shore, climbing
- (4.4,  (30, -140, 28),    (4, -12, 7),     30, 8),     # over the beach: the site is bare sand
- (5.2,  (32, -105, 8),     (2, -4, 6),      32, 8),     # drop onto the site
+ # Hook, rebuilt again 2026-12-05 on the owner's note: the opening has to SHOW the line, not fly
+ # over water while the line is spoken. "ଯଦି ଆପଣ ପୁରୀ ସମୁଦ୍ରକୂଳରେ ... ଘର ତୋଳିବେ, ପ୍ରଥମ ବାତ୍ୟା ହିଁ ସବୁ
+ # ଭସାଇ ନେବ।" — so we sit down on the sand and watch a house actually go up, then the cyclone
+ # actually takes it. The house is at (16, -176); the sand there is at z = -0.70.
+ # Shot from the EAST of the house, looking south-west: the low sun (azimuth 100°, 6° up) is behind
+ # the lens, so the face we see is lit instead of in silhouette, and the sea sits behind the house —
+ # which is the point of ସମୁଦ୍ରକୂଳରେ. 24–26 mm from about 8 m, so a 4 m hut fills a 9:16 frame.
+ (0.0,  (23.2, -170.6, 1.15), (16.9, -175.4, 1.05), 26, 5.6),  # low on the sand: the plinth is set
+ (1.15, (23.6, -171.4, 1.55), (16.7, -175.6, 1.55), 26, 5.6),  # the first courses go on, block by block
+ (2.45, (24.4, -172.6, 2.20), (16.5, -175.8, 2.10), 25, 5.6),  # up to the lintel
+ (3.35, (25.4, -173.8, 2.80), (16.3, -176.0, 2.35), 24, 5.6),  # the thatch lands: it is a house
+ # From 4 s the camera swings round to the NORTH of the house and looks south: the house in the
+ # near ground, the sea behind it, and the surge rising up behind the house where both are in one
+ # frame. Shot from the beach side the wave is either a flat slab or it eats the lens.
+ (4.05, (21.5, -167.5, 3.10), (16.6, -178.5, 2.60), 24, 5.6),  # black water piling up out at sea
+ (4.85, (21.0, -167.0, 3.30), (16.6, -180.5, 4.40), 24, 5.6),  # the surge stands up behind the house
+ (5.35, (20.6, -166.6, 4.10), (16.4, -177.4, 2.60), 25, 5.6),  # it takes it
+ (6.20, (22.0, -163.5, 8.40), (16.4, -177.8, .35), 28, 5.6),   # the water drags back: bare wet sand
+ # the spray fills the frame — the carrier off the beach and onto the site. finish.py takes the
+ # curtain to full white across 6.45–6.72, which is where the long translate lives.
+ (6.45, (22.6, -158.0, 10.2), (15.0, -168.0, .80), 28, 6),
+ (6.72, (26.5, -74.0, 14.0),  (4.0, -26.0, 5.00), 32, 7),
+ (7.05, (24.6, -58.0, 9.50),  (2.5, -14.0, 4.50), 34, 5),      # out of the white: the platform has risen
  (7.4,  (24, -46, 6.5),    (2, -8, 4.0),    35, 4),     # the first stones are laid
  (9.8,  (30, -44, 15),     (0, 0, 13),      30, 5.6),
  (12.4, (40, -62, 36),     (0, 0, 34),      28, 8),     # higher, narrower
@@ -35,7 +47,12 @@ KEYS = [
  (47.6, (84.3, -79.5, 3.6),(84, -84.6, 3.3), 32, 3.5),  # the topmost pot steams
  (49.1, (84.2, -81.2, 4.3), (84, -84.6, 4.1), 30, 4),    # stay on the steaming top pot
  (50.4, (84.5, -80, 9),    (84, -84, 3),    24, 8),     # out through the roof
- (53.2, (130, -210, 175),  (25, 0, 10),     28, 11),    # high above: the armies come
+ # Owner, 2026-12-05: the raiders have to be SEEN. At 175 m up an eighteen-column army reads as
+ # smudges on the sand, so the camera comes down onto the plain and lets the cavalry ride at it.
+ (51.9, (178, -31, 9),     (430, -18, 9),   40, 11),   # down on the plain: the line appears, dust behind it
+ (54.0, (196, -27, 5.4),   (285, -12, 5),   46, 11),   # closing: banners, then the horses under them
+ (55.6, (214, -25, 3.3),   (237, -10, 3.4), 54, 11),   # 25 m off: small horses, raised swords, at us
+ (56.8, (178, -90, 46),    (120, -10, 10),  34, 11),   # lift away as they reach the wall line
  (57.4, (165, -235, 150),  (25, 0, 5),      30, 11),    # two walls
  (59.8, (205, -150, 62),   (128, 0, 8),     32, 11),
  (62.6, (150, -22, 13),    (240, 0, 8),     30, 8),     # out of Singhadwara onto Bada Danda
@@ -56,6 +73,11 @@ KEYS = [
  (84.4, (150, 165, 88),    (22, -12, 12),   30, 11),    # you built Puri's Srimandir: the whole complex, sea beyond
 ]
 
+# the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does
+# not bleed its velocity back into the frames before it through Bezier handles.
+LINEAR_AT = (6.45, 6.72)
+
+
 def camera(cam, tgt, sc):
     for t, loc, look, lens, fs in KEYS:
         f = F(t); cam.location = loc; tgt.location = look; cam.data.lens = lens; cam.data.dof.aperture_fstop = fs
@@ -64,4 +86,7 @@ def camera(cam, tgt, sc):
     for idb in (cam, tgt, cam.data):
         for fc in fcurves(idb.animation_data.action):
             for k in fc.keyframe_points: k.interpolation = 'BEZIER'; k.handle_left_type = 'AUTO_CLAMPED'; k.handle_right_type = 'AUTO_CLAMPED'
+            lf = {F(t) for t in LINEAR_AT}
+            for k in fc.keyframe_points:
+                if round(k.co[0]) in lf or round(k.co[0]) == F(6.20): k.interpolation = 'LINEAR'
             fc.update()
