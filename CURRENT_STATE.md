@@ -10,13 +10,49 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 ## Latest delivered films (repo ground truth)
 | Film | Deliverable | Status |
 |---|---|---|
-| **Srimandir 3D** | `Srimandir_3D_v3.mp4` + `Srimandir_3D_v3_no_text.mp4` | most recent delivery; v4 realism work in progress (see below) |
+| **Srimandir 3D** | `Srimandir_Odia_v5.mp4` | delivered 2026-12-05; v5 = Odia VO sync + rebalanced score. Open items in the v5 section below |
 | Plot · Right of Way | `Plot_RightOfWay_v2.mp4` | delivered 2026-11-25; open: channel name for end card, patta owner name to confirm |
 | Manabasa Gurubara | `Manabasa_Gurubara_final_v7.mp4` | done unless owner sends more notes |
 | Aa Ka Ma Bai / Danga | `AaKaMaBai_BoitaBandana_final_v2.mp4` | done |
 | Kartika Wind | `KartikaWind_BaliJatra_v3.mp4` | done (3rd most viewed) |
 | Bali Jatra VO | `BaliJatra_VO_final_v3.mp4` | done |
 | Bali Jatra rap | `bali-jatra-rap_share.mp4` | done (owner adds captions) |
+
+## Srimandir v5 — DELIVERED 2026-12-05 (`deliverables/Srimandir_Odia_v5.mp4`)
+91.440000 s · 1080×1920 · 24 fps · 2194 frames · −14.2 LUFS · true peak −1.3 dBFS · 88.1 MB.
+Built from 60 chunks (2026 picture frames on the 84.4 s clock) retimed ×1.083886 onto the Odia VO.
+
+**Fixed in v5**
+- **Overlay sync.** `LABELS`/`CAPS` were still on the old English cut's clock, so names came and went
+  *before* the line that said them (Rekha Deula overlapped its own line by nothing). Every timed
+  overlay is now written as (VO second ÷ `K_RETIME`), ground truth `spans.txt`. Verified on real
+  frames: ରେଖା ଦେଉଳ, ଜଗମୋହନ, ରୋଷଘର, ରଥଯାତ୍ରା + ନନ୍ଦିଘୋଷ and "White Pagoda" all land on the word.
+- **Label placement** now derives from each part's own per-frame anchor, so it is identical in every
+  render worker and the arrow stays short (no more 800 px leader on tall subjects).
+- **Score balance.** Music was 21.5 dB under the voice — present in the file, inaudible as a score.
+  Music bus +3.5 dB plus a build curve (−2 dB at the shoreline to +2 dB by Jai Jagannath). Foley
+  untouched so every stone still lands on its frame. Voice-to-bed +14.3 dB, bed breathes +4.2 dB
+  between lines.
+- **Loudness.** `assemble.sh` was single-pass `loudnorm` (dynamic, would have flattened that
+  breathe-up). Now two-pass `linear=true`.
+
+**Known flaws — honest list, all need a re-render to fix**
+1. **Nandighosa canopy is a bulbous onion/egg dome**; the real chariot canopy is a tapered cone.
+   Most cartoonish object in the film, on screen ~8 s.
+2. **The deity on the chariot has large googly cartoon eyes** — breaks "deities dignified".
+3. **Bada Danda town buildings are flat grey boxes** with black rectangle windows.
+4. **Subtitle crossfades double up**: the outgoing line and the incoming line overlap for ~0.1–0.2 s
+   and the second line is briefly illegible (clearest at t≈37.7 s). Needs the fade-out to finish
+   before the fade-in starts in `finish.py`.
+5. The Rosaghara doorway shot is dark and framed waist-up, so a press of bare chests (authentic for
+   sevayats) reads badly. Fix by lighting/framing — the garments ARE there, do not re-dress figures.
+6. Attacker swarm with horses: not attempted, owner said drop it if costly.
+
+**Render note.** Chunk 34 (frames 1148–1181, the kitchen-steam volumetrics) is the slowest range in
+the film at ~2.3 min/frame. Two full-chunk workers stalled on it. Splitting it across 10 Haiku
+helpers of 3–4 frames finished it in 14 min against ~85 min for one worker. Seam check on the
+reassembled chunk: seam-to-within frame-difference ratio 0.97× — no popping, the build is
+deterministic across containers.
 
 ## Srimandir v4 — work in progress (2026-12-05)
 **Goal:** realism + a stronger hook + readable, aesthetic subtitles. No new temple geometry.
