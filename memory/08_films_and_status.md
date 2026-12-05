@@ -51,3 +51,11 @@ VO phrase table: `projects/manabasa/ph.npy`; word onsets measured: "Jagannath" 0
 Owner's VO (70.6 s): the eldest's burden was trust, not a gift. Storyboard delivered (30 real-engine stills, captions burned in, `STORYBOARD*.jpg`);
 awaiting approval to render. Spine: pool of light + the bhara pole (ଭାର→ଭରସା). Decisions to confirm: son/daughter, shared-enduri ending, Aai = grandmother.
 Not built yet: `mix.py` score/SFX, full render, pop scan, gate, loop seam (floor tilts back up to the dawn window).
+
+## Sevayat character study — delivered 2026-12-05
+Standalone realistic character (not part of any film yet): a Puri Jagannath temple sevayat, built
+with MPFB2 + cloth sims. Six-view turnaround delivered. Source `projects/sevayat/`, turnaround in
+`deliverables/Sevayat_turnaround_2026-12-05.jpg`.
+Open: the dhoti reads smooth, the hair is an MPFB crop rather than a shaved head with a śikhā,
+and the sacred-thread run over the left collarbone kinks. The Srimandir film's own figurines,
+including the climbing sevayat, are untouched.

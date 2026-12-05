@@ -14,7 +14,7 @@ VIEWS   = argv[3].split(",") if len(argv) > 3 else ["front", "q34", "side", "bac
 HERE    = os.path.dirname(os.path.abspath(__file__))
 TEX     = os.path.join(os.path.dirname(HERE), "tex")
 os.makedirs(OUT, exist_ok=True)
-sys.path.insert(0, "/root/.claude/skills/zack-3d-short/scripts")
+sys.path.insert(0, HERE)            # doc_pose.py is vendored next to this script
 import doc_pose as D
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
