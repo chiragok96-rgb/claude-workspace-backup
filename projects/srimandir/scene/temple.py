@@ -133,7 +133,15 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
             cr = _khila(plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z + .55 - .012)
             if cr:
                 Vc, Fcc = merge(cr)
-                obc = mesh_obj(f'v_clamp_{i}', [(x + cx, y + cy, zc) for x, y, zc in Vc], Fcc, mats['iron'], C)
+                obc = mesh_obj(f'v_clamp_{i}', Vc, Fcc, mats['iron'], C)
+                obc.location = (cx, cy, 0)        # origin on the tower axis, so scaling drives them radially inward
+                # they stand proud in their sockets as they land, then are driven home flush and
+                # buried - which is where a real cramp lives, and is the act the line names
+                sf = max(.80, (w - .34) / max(w, .01))
+                F_ = lambda tt: int(round(bpy.context.scene.render.fps * tt))
+                obc.scale = (1, 1, 1); obc.keyframe_insert('scale', frame=F_(t + .30))
+                obc.scale = (sf, sf, 1); obc.keyframe_insert('scale', frame=F_(t + .95))
+                obc.scale = (1, 1, 1)             # leave it at rest so appear() keys 1.0, not sf
                 out.append((obc, t + .20))
         z += .55; i += 1
     # mastaka: beki (neck), amalaka (ribbed disc), khapuri (cap), kalasha, ayudha (the Nilachakra) and the flags
