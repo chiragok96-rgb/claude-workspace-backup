@@ -100,8 +100,10 @@ def crowd(name, pts, figs, C, bob=.04, face=None, spread=.5, lean=0.):
     ci = N.new('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value = figs; ci.inputs['Separate Children'].default_value = True; ci.inputs['Reset Children'].default_value = True
     iop = N.new('GeometryNodeInstanceOnPoints'); iop.inputs['Pick Instance'].default_value = True
     ri = N.new('FunctionNodeRandomValue'); ri.data_type = 'INT'; ri.inputs['Min'].default_value = 0; ri.inputs['Max'].default_value = 4
-    rr = N.new('FunctionNodeRandomValue'); rr.data_type = 'FLOAT_VECTOR'; rr.inputs['Min'].default_value = (lean * .8, 0, (face - spread) if face is not None else 0); rr.inputs['Max'].default_value = (lean * 1.2, 0, (face + spread) if face is not None else 6.28)
-    rs = N.new('FunctionNodeRandomValue'); rs.data_type = 'FLOAT'; rs.inputs['Min'].default_value = .93; rs.inputs['Max'].default_value = 1.07
+    # owner 2026-12-05: "why the fuck are they looking like dolls?" - a crowd of identical heights
+    # all standing perfectly plumb is the tell. Wider height spread and a small random lean.
+    rr = N.new('FunctionNodeRandomValue'); rr.data_type = 'FLOAT_VECTOR'; rr.inputs['Min'].default_value = (lean * .8 - .035, -.030, (face - spread) if face is not None else 0); rr.inputs['Max'].default_value = (lean * 1.2 + .035, .030, (face + spread) if face is not None else 6.28)
+    rs = N.new('FunctionNodeRandomValue'); rs.data_type = 'FLOAT'; rs.inputs['Min'].default_value = .875; rs.inputs['Max'].default_value = 1.095
     # sway: offset z by a small sine of (time + random phase)
     tm = N.new('GeometryNodeInputSceneTime'); ph = N.new('FunctionNodeRandomValue'); ph.data_type = 'FLOAT'; ph.inputs['Max'].default_value = 6.28
     ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = 4.0
