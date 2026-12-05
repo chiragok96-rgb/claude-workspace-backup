@@ -29,7 +29,14 @@ def sand(name):
     wet = N.new('ShaderNodeMapRange'); wet.inputs['From Min'].default_value = -224; wet.inputs['From Max'].default_value = -236; L.new(sep.outputs['Y'], wet.inputs['Value'])
     src = b.inputs['Base Color'].links[0].from_socket
     mixc = N.new('ShaderNodeMix'); mixc.data_type = 'RGBA'; mixc.blend_type = 'MULTIPLY'; L.new(wet.outputs['Result'], mixc.inputs['Factor']); L.new(src, mixc.inputs['A']); mixc.inputs['B'].default_value = (.55, .5, .44, 1)
-    L.new(mixc.outputs['Result'], b.inputs['Base Color'])
+    # Owner 2026-12-05: "puri temple is not on beach". It was, because one sand material covered
+    # the whole terrain. Inland of the dunes the ground is now Puri's red laterite earth, and the
+    # change is graded over 60 m so there is no visible seam.
+    land = N.new('ShaderNodeMapRange'); land.inputs['From Min'].default_value = -178; land.inputs['From Max'].default_value = -118
+    L.new(sep.outputs['Y'], land.inputs['Value'])
+    mixl = N.new('ShaderNodeMix'); mixl.data_type = 'RGBA'; L.new(land.outputs['Result'], mixl.inputs['Factor'])
+    L.new(mixc.outputs['Result'], mixl.inputs['A']); mixl.inputs['B'].default_value = (.355, .212, .137, 1)
+    L.new(mixl.outputs['Result'], b.inputs['Base Color'])
     # wind ripples
     wv = N.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 1.6; wv.inputs['Distortion'].default_value = 6; wv.inputs['Detail'].default_value = 3; L.new(pos.outputs['Position'], wv.inputs['Vector'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .12; bp.inputs['Distance'].default_value = .02; L.new(wv.outputs['Fac'], bp.inputs['Height'])
