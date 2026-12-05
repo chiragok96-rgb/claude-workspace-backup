@@ -345,6 +345,12 @@ def _sub_draw(dl, x, base, word, f, col, alpha):
     return x
 
 
+SUB_TRACK = 1.7          # letter-spacing: the single thing that separates editorial from default
+SUB_SZ = 46
+SUB_W = 880
+SUB_CREAM = (249, 243, 233)
+SUB_GOLD = (240, 198, 114)       # #f0c672, the house accent
+
 def subtitle(im, txt, a):
     """English line low in the frame: Cormorant roman, tracked, gold italic accent, no plate.
 
