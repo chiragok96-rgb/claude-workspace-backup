@@ -33,7 +33,9 @@ KEYS = [
  (16.8, (55, -262, 40),    (0, 0, 38),      34, 11),    # 214 ft, drifting out over the beach
  (19.2, (-60, -430, 4.5),  (6, 0, 38),      55, 8),     # out over the sea: the sailors' view, past a ship
  (21.4, (-56, -425, 5.0),  (6, 0, 40),      57, 8),     # "White Pagoda"
+ (22.2, (-34, -326, 25),   (9, 0, 27),      44, 8),     # the arc back: the sea drops away under us
  (23.0, (-4, -190, 55),    (12, 0, 10),     32, 8),     # a high arc back over the beach
+ (23.8, (15, -107, 29),    (14, 0, 7),      31, 6),     # and down toward the sanctum door
  (24.6, (36, -30, 7.5),    (15, 0, 5.5),    30, 5),     # devotees crowd the small sanctum door
  (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
@@ -49,6 +51,7 @@ KEYS = [
  (50.4, (84.5, -80, 9),    (84, -84, 3),    24, 8),     # out through the roof
  # Owner, 2026-12-05: the raiders have to be SEEN. At 175 m up an eighteen-column army reads as
  # smudges on the sand, so the camera comes down onto the plain and lets the cavalry ride at it.
+ (51.15, (130, -57, 16),   (262, -45, 12),  30, 10),   # over the roofs, turning east onto the plain
  (51.9, (178, -31, 9),     (430, -18, 9),   40, 11),   # down on the plain: the line appears, dust behind it
  (54.0, (196, -27, 5.4),   (285, -12, 5),   46, 11),   # closing: banners, then the horses under them
  (55.6, (214, -25, 3.3),   (237, -10, 3.4), 54, 11),   # 25 m off: small horses, raised swords, at us
@@ -83,9 +86,22 @@ def camera(cam, tgt, sc):
         f = F(t); cam.location = loc; tgt.location = look; cam.data.lens = lens; cam.data.dof.aperture_fstop = fs
         cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
         cam.data.keyframe_insert('lens', frame=f); cam.data.keyframe_insert('dof.aperture_fstop', frame=f)
+    # Owner, 2026-12-05: the move has to GLIDE. AUTO_CLAMPED flattens the curve at every key that
+    # is a local extremum, so a travelling camera stopped dead twice a second and started again -
+    # that was the "not smooth". Travelling keys now get continuous-velocity AUTO handles; only
+    # keys where the camera is genuinely slow or holding stay clamped, so they cannot overshoot.
+    import math as _m
+    slow = set()
+    for i, (t_, loc_, look_, _l, _f) in enumerate(KEYS):
+        seg = []
+        if i: seg.append((t_ - KEYS[i - 1][0], _m.dist(loc_, KEYS[i - 1][1])))
+        if i + 1 < len(KEYS): seg.append((KEYS[i + 1][0] - t_, _m.dist(loc_, KEYS[i + 1][1])))
+        if any(d / max(dt, 1e-3) < 12.0 for dt, d in seg): slow.add(F(t_))
     for idb in (cam, tgt, cam.data):
         for fc in fcurves(idb.animation_data.action):
-            for k in fc.keyframe_points: k.interpolation = 'BEZIER'; k.handle_left_type = 'AUTO_CLAMPED'; k.handle_right_type = 'AUTO_CLAMPED'
+            for k in fc.keyframe_points:
+                ht = 'AUTO_CLAMPED' if round(k.co[0]) in slow else 'AUTO'
+                k.interpolation = 'BEZIER'; k.handle_left_type = ht; k.handle_right_type = ht
             lf = {F(t) for t in LINEAR_AT}
             for k in fc.keyframe_points:
                 if round(k.co[0]) in lf or round(k.co[0]) == F(6.20): k.interpolation = 'LINEAR'

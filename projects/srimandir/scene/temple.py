@@ -56,7 +56,7 @@ def gandi_w(z, w0):
 
 def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.05, blocks=True):
     """returns the list of (object, arrival time) — the deula built stone upon stone"""
-    stone = mats['stone']; out = []
+    stone = mats['stone']; lime = mats['whitewash']; out = []
     def course(name, poly, za, zb, t, mat=stone, extra=None, bev=.05):
         V, Fc = prism(poly, za, zb)
         if extra: V, Fc = merge([(V, Fc)] + extra)
@@ -100,16 +100,19 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
                 for sy in (-1, 1):
                     r = w * .19; extra.append(lathe([(r * .55, 0), (r, .18), (r * 1.02, .3), (r, .42), (r * .55, .55)], 24, rib_amalaka(16, .14), sx * w * .86, sy * w * .86, z))
         t = t_bada + (t_top - t_bada) * (i / n_g) ** 1.15
-        course(f'v_gandi{i}', plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z, z + .55 - .012, t, extra=extra or None, bev=.045)   # bhumi bands
+        # the lime plaster of the mastaka runs a little way down the gandi, as it does on the real
+        # temple, so the white cap is not a hard join against the dark stone
+        rel_g = (zr - H_BADA) / (H_GANDI - H_BADA)
+        course(f'v_gandi{i}', plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z, z + .55 - .012, t, mat=lime if rel_g > .885 else stone, extra=extra or None, bev=.045)   # bhumi bands
         z += .55; i += 1
     # mastaka: beki (neck), amalaka (ribbed disc), khapuri (cap), kalasha, ayudha (the Nilachakra) and the flags
     zt = z0 + H_GANDI; wt = gandi_w(H_GANDI, w0)
     beki = lathe([(wt * .78, 0), (wt * .72, .6), (wt * .7, 1.7), (wt * .78, 2.2)], 32)
-    ob = mesh_obj('v_beki', [(x + cx, y + cy, z + zt) for x, y, z in beki[0]], beki[1], stone, C, smooth=True); out.append((ob, t_top + .1))
+    ob = mesh_obj('v_beki', [(x + cx, y + cy, z + zt) for x, y, z in beki[0]], beki[1], lime, C, smooth=True); out.append((ob, t_top + .1))
     am = lathe([(wt * .75, 0), (wt * .98, .35), (wt * 1.18, .95), (wt * 1.25, 1.55), (wt * 1.22, 2.1), (wt * 1.05, 2.7), (wt * .7, 3.2), (wt * .62, 3.5)], 192, rib_amalaka(72, .055))
-    ob = mesh_obj('v_amalaka', [(x + cx, y + cy, z + zt + 2.2) for x, y, z in am[0]], am[1], stone, C, smooth=True); out.append((ob, t_top + .3))
+    ob = mesh_obj('v_amalaka', [(x + cx, y + cy, z + zt + 2.2) for x, y, z in am[0]], am[1], lime, C, smooth=True); out.append((ob, t_top + .3))
     kh = lathe([(wt * .5, 0), (wt * .52, .35), (wt * .44, 1.0), (wt * .26, 1.6), (.2, 2.0)], 64)
-    ob = mesh_obj('v_khapuri', [(x + cx, y + cy, z + zt + 5.7) for x, y, z in kh[0]], kh[1], stone, C, smooth=True); out.append((ob, t_top + .5))
+    ob = mesh_obj('v_khapuri', [(x + cx, y + cy, z + zt + 5.7) for x, y, z in kh[0]], kh[1], lime, C, smooth=True); out.append((ob, t_top + .5))
     ka = lathe([(.25, 0), (.9, .3), (1.25, .9), (1.2, 1.4), (.7, 1.8), (.45, 2.0), (.6, 2.2), (.35, 2.5), (.08, 2.8)], 48)
     ob = mesh_obj('v_kalasha', [(x + cx, y + cy, z + zt + 7.8) for x, y, z in ka[0]], ka[1], mats['kalasha'], C, smooth=True); out.append((ob, t_top + .7))
     top = z0 + H_GANDI + 10.6
@@ -167,8 +170,8 @@ def flag(mats, C, name, x, y, z, L=7.0, Hh=2.6, mat='flag', segs=(28, 8)):
 
 # ———————————— pidha deula (jagamohana, bhogamandapa) ————————————
 def pidha_deul(mats, C, name, cx, cy, w0, h_bada, pots=(5, 4, 3), pidha_h=1.05, z0=TER, t0=0., t1=1., door=None):
-    stone = mats['stone']; out = []
-    def course(nm, poly, za, zb, t, extra=None, mat=stone, bev=.045):
+    stone = mats['stone']; lime = mats['whitewash']; out = []
+    def course(nm, poly, za, zb, t, extra=None, mat=lime, bev=.045):
         V, Fc = prism(poly, za, zb)
         if extra: V, Fc = merge([(V, Fc)] + extra)
         ob = mesh_obj(nm, [(x + cx, y + cy, z) for x, y, z in V], Fc, mat, C); bevel(ob, bev, 2); out.append((ob, t)); return ob
@@ -190,13 +193,19 @@ def pidha_deul(mats, C, name, cx, cy, w0, h_bada, pots=(5, 4, 3), pidha_h=1.05, 
     N = len(pieces)
     for i, (kind, w, za, zb, k) in enumerate(pieces):
         t = t0 + (t1 - t0 - .9) * (i / N) ** 1.1
-        course(f'{name}_{kind}{i}', plan(w, k), za, zb - .01, t, bev=.06 if kind.startswith('pidha') else .04, mat=mats['ochre'] if kind == 'kanthi' else (mats['sandstone'] if kind in ('pitha', 'bada') else stone))
+        # Owner, 2026-12-05: the Natamandapa and Bhogamandapa are WHITE halls. The only colour is
+        # the lining on the recessed kanthi courses between the roof tiers - red, and yellow on
+        # the one above it.
+        kmat = lime
+        if kind == 'kanthi':
+            kmat = mats['ochre'] if sum(1 for q in pieces[:i] if q[0] == 'kanthi') % 2 == 0 else mats['ochre_y']
+        course(f'{name}_{kind}{i}', plan(w, k), za, zb - .01, t, bev=.06 if kind.startswith('pidha') else .04, mat=kmat)
     # crown: the ghanta (bell), amalaka, khapuri, kalasha
     wt = w
     gh = lathe([(wt * 1.0, 0), (wt * .95, .6), (wt * .8, 1.6), (wt * .55, 2.4), (wt * .35, 2.8)], 64, rib_amalaka(32, .05))
-    ob = mesh_obj(f'{name}_ghanta', [(x + cx, y + cy, zz + z) for x, y, zz in gh[0]], gh[1], stone, C, smooth=True); out.append((ob, t1 - .7))
+    ob = mesh_obj(f'{name}_ghanta', [(x + cx, y + cy, zz + z) for x, y, zz in gh[0]], gh[1], lime, C, smooth=True); out.append((ob, t1 - .7))
     am = lathe([(wt * .3, 0), (wt * .5, .4), (wt * .56, .8), (wt * .5, 1.2), (wt * .28, 1.5)], 64, rib_amalaka(28, .12))
-    ob = mesh_obj(f'{name}_amalaka', [(x + cx, y + cy, zz + z + 2.8) for x, y, zz in am[0]], am[1], stone, C, smooth=True); out.append((ob, t1 - .45))
+    ob = mesh_obj(f'{name}_amalaka', [(x + cx, y + cy, zz + z + 2.8) for x, y, zz in am[0]], am[1], lime, C, smooth=True); out.append((ob, t1 - .45))
     ka = lathe([(.15, 0), (.5, .25), (.68, .6), (.6, .9), (.3, 1.1), (.4, 1.25), (.05, 1.6)], 32)
     ob = mesh_obj(f'{name}_kalasha', [(x + cx, y + cy, zz + z + 4.3) for x, y, zz in ka[0]], ka[1], mats['kalasha'], C, smooth=True); out.append((ob, t1 - .2))
     return out, z + 5.9
@@ -205,7 +214,10 @@ def natamandapa(mats, C, cx, cy, wx, wy, h, z0=TER, t0=0., t1=1.):
     """a flat-roofed hall with a moulded base, pilastered walls, a parapet cornice"""
     stone = mats['stone']; out = []; z = z0; i = 0
     def slab(nm, hx, hy, za, zb, t, bev=.04):
-        V, Fc = boxv(cx - hx, cy - hy, za, cx + hx, cy + hy, zb); ob = mesh_obj(nm, V, Fc, stone if 'cornice' in nm else mats['sandstone'], C); bevel(ob, bev, 2); out.append((ob, t)); return ob
+        m_ = mats['whitewash']
+        if nm.endswith('cornice1'): m_ = mats['ochre']        # the red line under the parapet
+        elif nm.endswith('cornice3'): m_ = mats['ochre_y']    # a thin yellow line on the top edge
+        V, Fc = boxv(cx - hx, cy - hy, za, cx + hx, cy + hy, zb); ob = mesh_obj(nm, V, Fc, m_, C); bevel(ob, bev, 2); out.append((ob, t)); return ob
     pieces = [(1.07, 1.0), (1.03, .6), (1.05, .5)]
     zz = z
     for f, hh in pieces: slab(f'nata_base{i}', wx * f, wy * f, zz, zz + hh - .01, t0 + i * .12); zz += hh; i += 1

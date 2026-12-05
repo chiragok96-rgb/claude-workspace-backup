@@ -70,8 +70,12 @@ def flag_mat():
 
 def make():
     M = {}
-    M['stone'] = mat_stone('khondalite', (.335, .300, .252), var=.13, rough=.86, scale=1.4, bump=.55, dirt=.52, joints=(99., 1.45))   # weathered khondalite: warm grey, brown-grey in the recesses
-    M['laterite'] = mat_stone('laterite', (.55, .26, .15), var=.16, rough=.92, scale=2.2, bump=.6, dirt=.18, joints=(.6, 1.15))
+    # Owner, 2026-12-05: the Srimandir's body is DARK BROWN-khaki weathered stone, not warm grey,
+    # and the boundary walls are the same stone as the body. Only the mastaka at the very top is
+    # white lime plaster. The old orange laterite is what made the film read as a cartoon.
+    M['stone'] = mat_stone('khondalite', (.228, .180, .133), var=.14, rough=.88, scale=1.4, bump=.58, dirt=.56, joints=(99., 1.45))   # dark khaki-brown khondalite
+    M['laterite'] = mat_stone('laterite', (.248, .193, .140), var=.17, rough=.93, scale=2.2, bump=.62, dirt=.34, joints=(.6, 1.15))   # the pacheri: the body's own stone
+    M['whitewash'] = mat_stone('whitewash', (.775, .758, .718), var=.055, rough=.80, scale=1.1, bump=.20, dirt=.30, joints=(99., 1.7))  # lime plaster: the mastaka and the two white halls
     M['steps'] = mat_stone('steps', (.295, .265, .228), var=.13, rough=.74, scale=2, bump=.32, dirt=.44, joints=(99., 2.2))
     M['kalasha'] = mat_basic('gilt', (.83, .62, .28), .28, 1.0)
     M['chakra'] = mat_basic('ashtadhatu', (.11, .09, .075), .3, .9)   # the eight-metal wheel reads near-black
@@ -81,7 +85,7 @@ def make():
     M['coconut'] = mat_basic('coconut', (.25, .3, .09), .5)
     M['sand'] = sand('sand'); M['water'] = water('sea')
     M['flag'] = cloth('flag_red', (.72, .05, .03)); M['flag2'] = cloth('flag_yellow', (.92, .62, .05))
-    M['ochre'] = mat_basic('ochre_band', (.62, .16, .06), .7); M['plaster_dark'] = mat_stone('bada_stone', (.262, .228, .188), var=.15, rough=.88, scale=1.4, bump=.55, dirt=.58, joints=(99., 1.45))
+    M['ochre'] = mat_basic('ochre_band', (.455, .108, .052), .72); M['ochre_y'] = mat_basic('ochre_yellow', (.575, .395, .075), .72); M['plaster_dark'] = mat_stone('bada_stone', (.262, .228, .188), var=.15, rough=.88, scale=1.4, bump=.55, dirt=.58, joints=(99., 1.45))
     for k, c in (('w1', (.86, .84, .79)), ('w2', (.84, .74, .58)), ('w3', (.76, .56, .36)), ('w4', (.80, .64, .56))):
         M['house_' + k] = mat_stone('house_' + k, c, var=.06, rough=.92, scale=.6, bump=.15, dirt=.3)
     M['window'] = mat_basic('window', (.05, .04, .035), .5)
@@ -91,6 +95,6 @@ def make():
     M['ghost'] = mat_basic('ghost', (.9, .88, .84), .6)
     M['sandstone'] = mat_stone('sandstone', (.300, .206, .140), var=.15, rough=.90, scale=1.6, bump=.52, dirt=.44, joints=(99., 1.45))   # the halls' bases and the side shrines: weathered brown stone
     M['flagcloth'] = flag_mat()
-    for k in ('stone', 'laterite', 'plaster_dark', 'clay', 'ochre', 'sandstone'): arrival_glow(M[k])
+    for k in ('stone', 'laterite', 'plaster_dark', 'clay', 'ochre', 'ochre_y', 'sandstone', 'whitewash'): arrival_glow(M[k])
     M['farland'] = mat_stone('farland', (.30, .32, .17), var=.25, rough=.95, scale=.004, bump=0, dirt=0)
     return M
