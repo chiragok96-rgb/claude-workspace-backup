@@ -36,16 +36,16 @@ KEYS = [
 # line 4 (8.48-11.43) "But a low shrine is invisible from the sea" — answer it from the NABIKA's
 # own eye: leave the shore, drop to sea level, and the low shrine simply is not on the horizon.
 (9.20, (6, -150, 12),     (0, -20, 3.0),   32, 6),      # breaking away southward over the surf
-(10.40, (-28, -310, 5.5), (2, 0, 3.2),     48, 8),      # low and fast, the shore flattening out
-(11.43, (-56, -424, 3.6), (4, 0, 3.0),     58, 8),      # sailors' eye: nothing stands on the skyline
+(10.40, (-44, -500, 3.4), (2, 0, 3.0),     38, 8),      # low and fast, the shore flattening out
+(11.43, (-72, -700, 2.2), (6, 0, 2.6),     34, 8),      # sailors' eye: the low shrine is under the horizon
 # line 5 (11.85-13.81) "So send the tower upward" — rush back in and climb with it.
 (12.60, (-30, -292, 11),  (0, 0, 18),      40, 8),
 (13.81, (46, -96, 40),    (0, 0, 40),      30, 8),
 # line 6 (14.25-17.53) "Every course steps inward, pinned with iron" — this line had NO visual at
 # all. Close on the shoulder, where each course actually steps in and the iron clamps bite.
-(14.60, (26, -40, 52),    (6, -2, 54),     48, 3.5),
-(16.00, (19, -27, 60),    (5.5, -1.5, 61), 55, 3.2),    # course by course, clamp by clamp
-(17.53, (24, -38, 66),    (4, 0, 64),      44, 4),
+(14.60, (31, -46, 29),    (7, -2, 25),     42, 4),
+(16.00, (27, -37, 39),    (6, -2, 35),     50, 3.5),    # course by course, clamp by clamp, on the shoulder
+(17.53, (35, -53, 49),    (5, 0, 42),      40, 5),
 # line 7 (18.04-20.51) "This is the Rekha Deula — two hundred and fourteen feet" — the WHOLE temple,
 # held clean and wide, so the height bracket measures the temple and not the sea.
 (18.60, (62, -118, 46),   (0, 0, 34),      30, 9),
@@ -60,6 +60,7 @@ KEYS = [
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  (33.0, (106, -88, 30),    (50, 0, 12),     30, 8),
  (35.2, (57, -21.5, 4.7),  (51, -13, 4.2),  28, 4),     # nacha: the dancers on the terrace, bhoga carried past
+(36.05, (86, -50, 20),   (60, -8, 11),    30, 6),    # line 13: both halls read as HALLS, not a wall
  (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
  (40.2, (118, -46, 24),    (86, -74, 3),    30, 8),     # Rosaghara
  (42.4, (84, -46, 4.5),    (84, -70, 2.5),  28, 6),

@@ -196,7 +196,7 @@ else:
         # a stone glows warm gold while it is laid, then settles to its own colour
         # the owner's note: the walls were reading "light and fancy". The gold lay-glow is what did
         # it, so the mud house and the two compound walls are laid plainly; only the temple stones glow.
-        if ob.name.startswith(('hut_', 'kurma', 'megha')): continue
+        if ob.name.startswith(('hut_', 'kurma', 'megha', 'devotees', 'spectators', 'rosei', 'bhoga_carriers', 'masons', 'haulers', 'figs_', 'figures')) or '_pullers' in ob.name: continue   # people are not laid stones; a glowing crowd looks absurd
         ob.color = (0, 1, 1, 1); ob.keyframe_insert('color', frame=F(t - d_) - 1); ob.keyframe_insert('color', frame=F(t))
         ob.color = (1, 1, 1, 1); ob.keyframe_insert('color', frame=F(t + .75))
 SH.destroy(SHORE)     # the thatch lifts, the courses go inland with the water, the plinth is buried

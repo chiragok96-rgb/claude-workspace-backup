@@ -265,7 +265,7 @@ def name_label(im, L, an, a, la):
     w1 = dl.textlength(odn, font=f1)
     # centre of the part, kept inside the frame and clear of the caption safe zone
     x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, an[0]))
-    y = max(330, min(1430, (an[1] + an[2]) / 2 + 18))
+    y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
     # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
     # paler sheen a pixel up so the letters catch a highlight along their top edge.
     ds.text((x, y + 3), odn, font=f1, fill=(6, 4, 2, int(A * .95)), anchor='ms')
