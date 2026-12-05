@@ -190,9 +190,20 @@ def skin_mat(M):
         tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = img
         uv = nt.nodes.new('ShaderNodeUVMap'); uv.uv_map = 'UVMap'
         nt.links.new(uv.outputs['UV'], tex.inputs['Vector'])
+        # Owner 2026-12-05: the crowds "look like dolls". The biggest single cause is that every one
+        # of ~1000 instances carried the IDENTICAL skin tone - a field of clones reads as plastic no
+        # matter how good the mesh is. Tint now varies per instance off Object Info > Random, the
+        # same trick the garment colour already uses, across a believable Odia range.
+        oi_s = nt.nodes.new('ShaderNodeObjectInfo')
+        ramp = nt.nodes.new('ShaderNodeValToRGB'); cr = ramp.color_ramp; cr.interpolation = 'LINEAR'
+        tones = [(.99, .93, .87), (.95, .87, .80), (.90, .80, .71), (.84, .73, .63),
+                 (.78, .66, .56), (.71, .59, .49), (.64, .52, .43)]
+        cr.elements[0].color = (*tones[0], 1); cr.elements[0].position = 0
+        for i_, c_ in enumerate(tones[1:], 1): e_ = cr.elements.new(i_ / (len(tones) - 1)); e_.color = (*c_, 1)
+        nt.links.new(oi_s.outputs['Random'], ramp.inputs['Fac'])
         tint = nt.nodes.new('ShaderNodeMixRGB'); tint.blend_type = 'MULTIPLY'
         tint.inputs['Fac'].default_value = 1.0
-        tint.inputs['Color2'].default_value = (.955, .885, .825, 1)
+        nt.links.new(ramp.outputs['Color'], tint.inputs['Color2'])
         nt.links.new(tex.outputs['Color'], tint.inputs['Color1'])
         # occlusion and cavity off the mesh, multiplied over the photo
         geo = nt.nodes.new('ShaderNodeNewGeometry')

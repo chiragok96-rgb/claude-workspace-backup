@@ -122,8 +122,8 @@ bh = [(60.5 + k * 1.15 + random.Random(k).uniform(-.2, .2), -14.0 - (k % 2) * .9
 bc = PP.crowd('bhoga_carriers', bh, FIG_BHOGA, CP, bob=.04, face=-math.pi / 2, spread=.12); hide(bc, 32.8, 40.2)
 bc.keyframe_insert('location', frame=F(33.0)); bc.location.x += 4.5; bc.keyframe_insert('location', frame=F(40.0))
 # ———————— thousands of devotees in the outer compound by the Rosaghara ————————
-ros_c = PP.scatter((58, -60, 126, -48), 520, 41, minsep=.7) + PP.scatter((114, -95, 126, -62), 120, 43, minsep=.7); rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 38.8, 45.5)
-ros_c2 = PP.scatter((58, -60, 126, -48), 380, 42, minsep=.7); rc2 = PP.crowd('rosei_crowd2', ros_c2, FIG_WALK, CP); hide(rc2, 38.8, 45.5)
+ros_c = PP.scatter((58, -60, 126, -48), 240, 41, minsep=1.05) + PP.scatter((114, -95, 126, -62), 60, 43, minsep=1.05)   # owner 2026-12-05: fewer, and spaced so they are people and not a press of flesh; rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 38.8, 45.5)
+ros_c2 = PP.scatter((58, -60, 126, -48), 170, 42, minsep=1.05); rc2 = PP.crowd('rosei_crowd2', ros_c2, FIG_WALK, CP); hide(rc2, 38.8, 45.5)
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
 for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):

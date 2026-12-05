@@ -97,9 +97,12 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     add('sanctum', *boxv(-2.2, -2.2, zd, 2.2, 2.2, zd + hp - .2), M['rathpaint'], t0 + .9)
     add('cornice', *merge([boxv(-L_ / 2 - .35, -Wd / 2 - .35, zd + hp, L_ / 2 + .35, Wd / 2 + .35, zd + hp + .25), boxv(-L_ / 2 - .2, -Wd / 2 - .2, zd + hp + .25, L_ / 2 + .2, Wd / 2 + .2, zd + hp + .4)]), M['kalasha'], t0 + 1.0)
     zc = zd + hp + .4
-    # the canopy: a tall bulbous rekha, swelling out over the deck, then tapering to the crown; red with accent corners
+    # the canopy. Owner 2026-12-05: it read as a bulbous onion/egg dome, the most cartoonish object in
+    # the film. The real rath canopy is a straight-sided tapered CONE of cloth - closer to a tent than
+    # a dome - so the profile no longer swells past its base radius; it falls away from the deck in one
+    # clean run to the crown, with only a slight concavity where the cloth is drawn in.
     Hc = 8.4; Rm = 4.05; prof = [(3.7, -.3), (3.9, 0.0)]
-    KN = [(0, .88), (.1, .98), (.22, 1.0), (.4, .93), (.58, .78), (.74, .57), (.86, .37), (.95, .17), (1, .05)]   # tall, pointed: swells, then a long taper
+    KN = [(0, 1.0), (.15, .90), (.30, .79), (.45, .67), (.60, .54), (.75, .40), (.88, .25), (1, .10)]
     for k in range(1, 25):
         u = k / 24; j = max(i for i in range(len(KN) - 1) if KN[i][0] <= u); (u0, r0), (u1, r1) = KN[j], KN[j + 1]
         r = Rm * (r0 + (r1 - r0) * ((u - u0) / (u1 - u0)) ** 1.0); prof.append((r, u * Hc))
@@ -149,9 +152,12 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     fc = {'nandighosa': (.02, .02, .025), 'taladhwaja': (.92, .9, .86), 'darpadalana': (.9, .66, .12)}[name]   # Jagannath dark, Balabhadra white, Subhadra yellow
     if f'face_{name}' not in M: M[f'face_{name}'] = mat_basic(f'face_{name}', fc, .4)
     add('deity_face', *_ball((fx, 0, fz), .62, 20), M[f'face_{name}'], t0 + 1.9, True)
+    # Owner 2026-12-05: the deity read as a toy. The large round eyes ARE the iconography and stay,
+    # but they were spheres standing .3 proud of the face, which is what made them googly. They now
+    # sit almost flush, like the painted discs they are on the real murti.
     for sy in (-1, 1):
-        add(f'deity_eye{sy}', *_ball((fx + .52, sy * .26, fz + .08), .2, 16), M['jag_eye'], t0 + 1.9, True)
-        add(f'deity_pupil{sy}', *_ball((fx + .69, sy * .26, fz + .08), .08, 12), M['jag_face'], t0 + 1.9, True)
+        add(f'deity_eye{sy}', *_ball((fx + .42, sy * .27, fz + .08), .26, 16), M['jag_eye'], t0 + 1.9, True)
+        add(f'deity_pupil{sy}', *_ball((fx + .56, sy * .27, fz + .08), .11, 12), M['jag_face'], t0 + 1.9, True)
     add('deity_mouth', *_limb((fx + .55, -.22, fz - .3), (fx + .55, .22, fz - .3), .05, .05, 8), M['jag_red'], t0 + 1.9, True)
     add('deity_body', *_limb((fx - .05, 0, zd), (fx - .05, 0, fz - .45), .55, .45, 16), M['jag_red'], t0 + 1.9, True)
     cv_, cf_ = lathe([(.0, 0), (.55, .05), (.5, .35), (.3, .7), (.06, .95)], 16); add('deity_crown', [(a + fx, b, c + fz + .45) for a, b, c in cv_], cf_, M['kalasha'], t0 + 1.9, True)
