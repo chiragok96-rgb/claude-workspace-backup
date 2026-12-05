@@ -1,5 +1,5 @@
 # CURRENT_STATE.md — project dashboard (update after every delivery or feedback round)
-_Last updated: 2026-11-27_
+_Last updated: 2026-12-05_
 
 ## Prathamashtami (in production, 2026-11-29)
 Owner's VO (70.6 s). v1 storyboard (flat-vector figures) rejected. v2 "the scale" in `/home/user/prathamashtami2` (backup `projects/prathamashtami2`):
@@ -18,24 +18,41 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 | Bali Jatra VO | `BaliJatra_VO_final_v3.mp4` | done |
 | Bali Jatra rap | `bali-jatra-rap_share.mp4` | done (owner adds captions) |
 
-## Srimandir v4 — work in progress
-**Goal:** realism improvements only; no new temple geometry.
+## Srimandir v4 — work in progress (2026-12-05)
+**Goal:** realism + a stronger hook + readable, aesthetic subtitles. No new temple geometry.
 
-**Pending fix (owner approved, not yet applied):**
-- `flag_small` z: change `z_pole + 6.75` → `z_pole + 8.1` in `build.py` so both flags cluster near the top of the pole with a clear gap above the Nilachakra wheel. `flag_big` stays at `z_pole + 9.7`.
-- File: `/home/user/srimandir/build.py` AND `projects/srimandir/build.py` (both must be updated)
-- After edit: rebuild `srimandir.blend`, re-render frame 403, send still for owner approval.
+**Done and in the blend:**
+- **Flag.** `flag_big` was parked inside the Nilachakra for the whole film. Cause was ordering, not
+  placement: `build.py` sets `fb.location.z = -9.1` for the hand-down beat and the BUILD loop then
+  reads `ob.location` as each part's resting home. Fixed by restoring `fb.location.z = 0` after the
+  keyframes. Verified numerically: `flag_big z 76.90..79.70`, `nilachakra z 66.09..69.81`.
+  (The older note here about moving `flag_small` was the wrong object and is superseded.)
+- **Temple colour.** The near-white lime plaster was wrong; the real Srimandir is khondalite. In
+  `mats.py`, `stone` / `plaster_dark` / `steps` / `sandstone` retoned to warm greys with more
+  variation and dirt. Values are LINEAR, so .33 is about #9f978c on screen.
+- **Opening hook.** The sun at t=0 sits at (0.98, -0.17, 0.11), six degrees up, and the camera was
+  looking away from it — the first second was dark water under an empty sky. `anim.py` now opens a
+  metre off the water looking INTO the sunrise, glitter path at the lens, then climbs to the site.
+- **Crowds.** `people2._bake` joined body + garment only, so every figure was bald. They now carry
+  a hair cap, a jura and, for the men, a beard.
+- **Raiders.** Iron-and-leather instead of near-black, and each carries a spear.
+- **Subtitles.** Were 38 px, all-italic, on a visible dark band. Now Cormorant Garamond roman with
+  real letter-tracking, a gold italic accent (#f0c672), balanced two-line breaking and a soft
+  glyph shadow instead of a plate. Baseline stays <= 1462.
+- **Determinism.** Crowd height seeding no longer uses `hash()` on a str — Python randomises that
+  per process, which would have desynced crowds across distributed render workers.
+- **Label positions** precomputed into `labelpos.json`, so render chunks can split anywhere.
 
-**Planned realism improvements (not yet started):**
-- Rain-streak weathering in stone material (`mat_stone()` in `geo.py`)
-- Brighter sky: increase `Background Strength` from 0.08 → ~0.12 in `world.py`
-- Sun energy cap: raise peak from ~4.8 to ~6.0
-- Singhadwara lion sculptures at the main gate
-- Better flag visibility at distance
+**Owner's call 2026-12-05 — leave the figures alone.** A base-mesh sevayat exists in
+`projects/srimandir/scene/hero.py` (rigged, climb cycle, hair/jura/beard/brows/eyes/tilak) but is
+NOT wired into `build.py`: the owner asked for the existing climber to stay. Its garments were the
+unsolved part — bone-heat weighting crushed the dhoti to a flat sheet; bone-parenting fixed the
+placement but the profile is still too narrow. Do not reopen this without being asked.
 
-**Test stills sent (approved frame quality):**
-- `still_test/f_00403.png` — full vimana from sea (t=16.8 s)
-- `still_test/f_02025.png` — final aerial (t=84.4 s)
+**Distributed render.** `projects/srimandir/scene/worker.sh` is the per-worker pipeline: build the
+blend locally, render a frame range, burn subtitles, encode one CRF-10 chunk, push to `stage` under
+`render-chunks/`. 60 chunks of 33-34 frames across the film's 2026 frames (84.4 s at 24 fps).
+Measured cost: ~70 s per 1080x1920 frame at 12 spp on 4 cores, so ~40 min per worker.
 
 ## context-mode
 - Cloned to `/home/user/context-mode` (ephemeral — will be lost on container restart)
