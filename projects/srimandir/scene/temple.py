@@ -230,6 +230,16 @@ def natamandapa(mats, C, cx, cy, wx, wy, h, z0=TER, t0=0., t1=1.):
         for k in range(9):
             x = cx - wx + (k + .5) * 2 * wx / 9; V, Fc = boxv(x - .35, cy + s * wy - .25, z0 + 2.1, x + .35, cy + s * wy + .25, zz - 1.4)
             ob = mesh_obj(f'nata_pil{s}{k}', V, Fc, mats['ochre'], C); bevel(ob, .03); out.append((ob, t0 + .6 + k * .07))
+    # Owner 2026-12-05, checked against the sources: the Natamandapa IS a pidha deula - 22 ft high,
+    # rectangular 35 x 18 ft - exactly the family as the Jagamohana (pidha, 35 ft) and the
+    # Bhogamandapa (pancharatha pidha). It was a flat-topped hall with a coloured slab, which is why
+    # it read as "just like a building". It now carries a real stepped pyramidal roof.
+    D = max(t1 - t0, .01); nr = 10
+    for k in range(nr):
+        f = 1.04 - .094 * k
+        slab(f'nata_pidha{k}', wx * f, wy * f, zz, zz + .50, t1 - D * .26 + D * .24 * k / nr, .05); zz += .52
+    slab('nata_beki', wx * .20, wy * .34, zz, zz + .34, t1 - D * .02, .04); zz += .34
+    slab('nata_kalasa', wx * .11, wy * .19, zz, zz + .30, t1 - D * .01, .05); zz += .30
     return out, zz
 
 def wall_ring(mats, C, name, x0, y0, x1, y1, z0, h, th, t0, t1, gates=(), mat='laterite', course_h=.6, merlons=False):
@@ -289,18 +299,27 @@ def steps22(mats, C, x_top, x_bot, cy, w, z_top, t0, t1):
 def shrine(mats, C, name, cx, cy, s, z0=TER, kind='rekha'):
     """a small subsidiary temple in the compound (scaled rekha or pidha), static"""
     parts = []
+    # Owner 2026-12-05: these read as minarets/obelisks and that is both wrong and offensive. A rekha
+    # deula is a SHORT cube bada carrying a strongly curvilinear gandi that draws sharply inward, then
+    # beki + ribbed amalaka + kalasha. The old profile gave a 3.5s vertical base and a shaft that only
+    # narrowed to .55 of its width, so at s=2.6 it stood ~21 m - taller than the 11 m Jagamohana.
+    # Researched against the Puri compound: Vimala (SW of the inner enclosure, a ~60 ft rekha deula)
+    # and the parsva devata shrines (Trivikrama N, Narasimha W, Varaha S) are miniature rekha deulas.
     if kind == 'rekha':
         z = z0
-        for k, f in enumerate([1.2, 1.1, 1.05, 1.0, 1.0, 1.03, 1.0]):
-            parts.append(prism(plan(s * f, .8), z, z + .5 * s)); z += .5 * s
-        for k in range(10):
-            u = k / 10; w = s * (1 - .45 * u ** 1.6); parts.append(prism(plan(w, .5), z, z + .45 * s)); z += .45 * s
-        parts.append(lathe([(s * .5, 0), (s * .66, .3 * s), (s * .7, .5 * s), (s * .6, .75 * s), (s * .3, .95 * s)], 32, rib_amalaka(24, .1)))
+        for k, f in enumerate([1.14, 1.0, 1.0, 1.06]):          # bada: a low cube with a plinth and a cornice
+            parts.append(prism(plan(s * f, .82), z, z + .22 * s)); z += .22 * s
+        for k in range(12):                                      # gandi: the curvilinear spire
+            u = (k + .5) / 12; w = s * (1 - .80 * u ** 1.75)
+            parts.append(prism(plan(w, .55), z, z + .16 * s)); z += .16 * s
+        parts.append(lathe([(s * .20, 0), (s * .30, .07 * s), (s * .34, .15 * s),
+                            (s * .26, .23 * s), (s * .10, .34 * s), (s * .05, .40 * s)], 28, rib_amalaka(22, .1)))
         parts[-1] = ([(x, y, zz + z) for x, y, zz in parts[-1][0]], parts[-1][1])
     else:
-        z = z0
-        for k in range(5): parts.append(prism(plan(s * (1.1 if k == 0 else 1), .6), z, z + .55 * s)); z += .55 * s
-        w = s * 1.08
-        for k in range(5): parts.append(prism(plan(w, .3), z, z + .4 * s)); z += .45 * s; w -= s * .12
-        parts.append(lathe([(w, 0), (w * .8, .4 * s), (w * .4, .7 * s)], 24)); parts[-1] = ([(x, y, zz + z) for x, y, zz in parts[-1][0]], parts[-1][1])
+        z = z0                                                   # pidha shrine: squat, stepped pyramid
+        for k, f in enumerate([1.12, 1.0, 1.0]): parts.append(prism(plan(s * f, .62), z, z + .26 * s)); z += .26 * s
+        w = s * 1.06
+        for k in range(7): parts.append(prism(plan(w, .3), z, z + .17 * s)); z += .17 * s; w -= s * .125
+        parts.append(lathe([(s * .20, 0), (s * .26, .08 * s), (s * .16, .18 * s), (s * .06, .26 * s)], 22))
+        parts[-1] = ([(x, y, zz + z) for x, y, zz in parts[-1][0]], parts[-1][1])
     V, Fc = merge(parts); ob = mesh_obj(name, [(x + cx, y + cy, z) for x, y, z in V], Fc, mats['sandstone'], C); bevel(ob, .03); return ob

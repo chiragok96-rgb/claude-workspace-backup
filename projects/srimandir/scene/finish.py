@@ -47,16 +47,16 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     # Retimed 2026-12-05 to the Odia voice: the three marked below came and went BEFORE the line
     # that names them (Rekha Deula overlapped it by nothing at all). Picture second = VO second /
     # K_RETIME, because assembly stretches the picture to meet the 91.44 s recording.
-    (17.90, 20.60, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),   # VO 19.55-22.23 "this is the Rekha Deula, two hundred and fourteen feet"
-    (30.60, 32.30, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # VO 33.51-34.95 "this is the Jagamohana"
-    (35.2, 36.65, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),
-    (36.55, 37.9, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),
-    (42.20, 44.20, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
-    (56.6, 59.9, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
-    (57.3, 59.9, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
-    (71.0, 72.9, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
-    (66.0, 69.2, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
-    (72.8, 75.0, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', ''),
+    (18.04, 20.51, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),   # VO 19.55-22.23 "this is the Rekha Deula, two hundred and fourteen feet"
+    (30.92, 32.25, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # VO 33.51-34.95 "this is the Jagamohana"
+    (35.01, 37.0, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),
+    (37.0, 39.07, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),
+    (42.48, 45.25, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
+    (55.13, 57.5, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
+    (57.5, 59.95, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
+    (69.51, 72.0, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
+    (63.27, 67.54, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
+    (72.0, 74.65, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', ''),
 ]
 HALO = (79.6, 81.9, (8,))   # a short, soft glow as the new flag rises   # the flag and the wheel glow in the evening light
 GOLD = (240, 198, 104)
@@ -71,14 +71,19 @@ def mask(fi, ids):
     _mcache[k] = m; return m
 def anchor(fi, ids):
     """the top-centre of the part, smoothed over ±4 frames so the tag glides"""
-    pts = []
+    pts = []; mw = [None]
     for g in range(fi - 4, fi + 5):
         m = mask(g, ids)
         if m is None or m.sum() < 30: continue
+        mw[0] = m.shape[1]
         ys, xs = np.nonzero(m); top = np.percentile(ys, 1.5); band = xs[ys <= top + (ys.max() - top) * .08]
         pts.append((float(np.median(band)), float(top), float(np.percentile(ys, 99.5)), float(np.percentile(xs, 99))))
     if not pts: return None
-    return tuple(float(np.mean([p[i] for p in pts])) * 1.5 for i in range(4))
+    # Scale the index pass into the 1080-wide finish canvas. This was a hard-coded 1.5 from the 720p
+    # era; build.py now renders 1080x1920 natively, so 1.5 put x past the right edge and the anchor
+    # point half a frame BELOW the structure - the arrow into the water, the 214 ft over the beach.
+    sc = 1080.0 / float(mw[0] or 1080)
+    return tuple(float(np.mean([p[i] for p in pts])) * sc for i in range(4))
 def outline(im, m, a, fill=.05, width=3, glow=9, col=GOLD):
     M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR)
     edge = Image.fromarray(np.clip(np.asarray(M_.filter(ImageFilter.MaxFilter(2 * width + 1)), np.int16) - np.asarray(M_, np.int16), 0, 255).astype(np.uint8))
@@ -247,59 +252,28 @@ def label_pos(L):
             if best is None or sc < best[0]: best = (sc, x, y, box)
     _lpos[L] = ((best[3]), t0_, t1_); return _lpos[L]
 def name_label(im, L, an, a, la):
-    """Odia name in gold foil with the English in fine spaced capitals beneath, no plate; a hairline leader to the part"""
-    pos = label_pos(L)
-    if not pos: return
+    """The Odia name in glossy gold foil, sitting ON the structure itself. No plate, no leader, no
+    arrowhead - the owner's note 2026-12-05: the arrow 'is looking pathetic', and the name reads
+    better placed over the thing it names. The named part is glow-outlined separately, which is what
+    actually points at it."""
+    if not an: return
     odn = L[3]
-    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
-    f1 = od(46, 600)
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
+    f1 = od(52, 700)
     A = int(255 * a)
     w1 = dl.textlength(odn, font=f1)
-    # Owner's note 2026-12-05 - a leader that crawls across the whole frame reads as an engineering
-    # diagram, not a caption. When the pre-chosen box is far from the part, or there is no
-    # precomputed box at all, the label sits in the part's own column so the arrow stays short.
-    def _hug():
-        # Sit just clear of the part's TOP edge, which is where the leader points. Hanging the tag
-        # off the part's bottom instead put an 800 px arrow across the frame on a tall subject like
-        # the deula, which is the very thing the note above is about.
-        ty_ = an[1] + .14 * (an[2] - an[1])
-        yy = an[1] - 40 if an[1] - 40 >= 318 else ty_ + 150
-        return (min(1080 - w1 / 2 - 46, max(w1 / 2 + 46, an[0])), max(318, min(1448, yy)))
-    if pos[0] is None:
-        if not an: return
-        x, y = _hug()
-    else:
-        (x0, y0, x1, y1) = pos[0]; x = (x0 + x1) / 2; y = y0 + 54
-        if an:
-            tx0, ty0 = an[0], an[1] + .14 * (an[2] - an[1])
-            if math.hypot(tx0 - x, ty0 - y) > 430: x, y = _hug()
-    # No plate and no English line: the structure's name in Odia, gold, next to the thing itself.
-    # Legibility over bright sky or pale stone comes from a soft shadow of the glyphs, nothing else.
-    ds.text((x, y + 2), odn, font=f1, fill=(6, 4, 2, int(A * .9)), anchor='ms')
+    # centre of the part, kept inside the frame and clear of the caption safe zone
+    x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, an[0]))
+    y = max(330, min(1430, (an[1] + an[2]) / 2 + 18))
+    # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
+    # paler sheen a pixel up so the letters catch a highlight along their top edge.
+    ds.text((x, y + 3), odn, font=f1, fill=(6, 4, 2, int(A * .95)), anchor='ms')
     dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms')
+    dl.text((x, y - 1.4), odn, font=f1, fill=(255, 244, 214, int(A * .42)), anchor='ms')
     for sx in (-1, 1):                                  # two hairline rules, the Bali Jatra setting
-        xa = x + sx * (w1 / 2 + 14); dl.line((xa, y - 15, xa + sx * 22, y - 15), fill=(*GOLD, int(170 * a)), width=1)
-    if an and la > 0:   # the leader and its arrowhead, drawn out as the label arrives
-        tx, ty = an[0], an[1] + .14 * (an[2] - an[1])   # just inside the part's top edge, not its finial
-        sy = y + 22 if ty > y else y - 62
-        ex, ey = x + (tx - x) * la, sy + (ty - sy) * la
-        ds.line((x, sy + 2, ex, ey + 2), fill=(6, 4, 2, int(A * .7)), width=4)
-        dl.line((x, sy, ex, ey), fill=(*GOLD, int(225 * a)), width=2)
-        if la > .35:                                    # a real arrowhead on the part
-            vx, vy = ex - x, ey - sy; n_ = math.hypot(vx, vy) or 1.0; ux, uy = vx / n_, vy / n_
-            hl, hw = 22.0, 8.5
-            tip = [(ex, ey), (ex - ux * hl - uy * hw, ey - uy * hl + ux * hw),
-                   (ex - ux * hl + uy * hw, ey - uy * hl - ux * hw)]
-            ds.polygon([(px + 2, py + 2) for px, py in tip], fill=(6, 4, 2, int(A * .7)))
-            dl.polygon(tip, fill=(*GOLD, A))
-    sh = sh.filter(ImageFilter.GaussianBlur(14)); im.alpha_composite(sh); im.alpha_composite(sh); im.alpha_composite(layer)
-SUB_TRACK = 1.7          # letter-spacing: the single thing that separates editorial from default
-SUB_SZ = 46
-SUB_W = 880
-SUB_CREAM = (249, 243, 233)
-SUB_GOLD = (240, 198, 114)       # #f0c672, the house accent
-
-
+        xa = x + sx * (w1 / 2 + 16); dl.line((xa, y - 17, xa + sx * 24, y - 17), fill=(*GOLD, int(165 * a)), width=1)
+    sh = sh.filter(ImageFilter.GaussianBlur(16)); im.alpha_composite(sh); im.alpha_composite(sh); im.alpha_composite(layer)
 def _sub_words(txt):
     """[(word, is_gold, is_latin)] — gold runs survive the split so an accent can be mid-sentence"""
     out = []

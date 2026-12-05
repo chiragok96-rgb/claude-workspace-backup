@@ -26,17 +26,36 @@ KEYS = [
  (6.45, (22.6, -158.0, 10.2), (15.0, -168.0, .80), 28, 6),
  (6.72, (26.5, -74.0, 14.0),  (4.0, -26.0, 5.00), 32, 7),
  (7.05, (24.6, -58.0, 9.50),  (2.5, -14.0, 4.50), 34, 5),      # out of the white: the platform has risen
- (7.4,  (24, -46, 6.5),    (2, -8, 4.0),    35, 4),     # the first stones are laid
- (9.8,  (30, -44, 15),     (0, 0, 13),      30, 5.6),
- (12.4, (40, -62, 36),     (0, 0, 34),      28, 8),     # higher, narrower
- (14.3, (62, -112, 50),    (0, 0, 42),      28, 8),     # the crown
- (16.8, (55, -262, 40),    (0, 0, 38),      34, 11),    # 214 ft, drifting out over the beach
- (19.2, (-60, -430, 4.5),  (6, 0, 38),      55, 8),     # out over the sea: the sailors' view, past a ship
- (21.4, (-56, -425, 5.0),  (6, 0, 40),      57, 8),     # "White Pagoda"
- (22.2, (-34, -326, 25),   (9, 0, 27),      44, 8),     # the arc back: the sea drops away under us
- (23.0, (-4, -190, 55),    (12, 0, 10),     32, 8),     # a high arc back over the beach
- (23.8, (15, -107, 29),    (14, 0, 7),      31, 6),     # and down toward the sanctum door
- (24.6, (36, -30, 7.5),    (15, 0, 5.5),    30, 5),     # devotees crowd the small sanctum door
+# ——— Re-cut 2026-12-05 on the owner's notes. Every line must SHOW what it says; before this the
+# sailors' POV played on the Rekha Deula line and the Rekha Deula reveal played out at sea, which is
+# why the 214 ft measure ended up over water. Picture second = VO second / 1.083886.
+# line 3 (6.09-8.09) "So raise it on a high stone platform" — off the sand and onto the platform.
+# Puri's Srimandir does not stand on the beach.
+(7.60, (30, -44, 5.0),    (4, -6, 2.2),    30, 5),
+(8.10, (26, -34, 3.2),    (2, -3, 2.6),    28, 5),      # skimming the finished stone platform
+# line 4 (8.48-11.43) "But a low shrine is invisible from the sea" — answer it from the NABIKA's
+# own eye: leave the shore, drop to sea level, and the low shrine simply is not on the horizon.
+(9.20, (6, -150, 12),     (0, -20, 3.0),   32, 6),      # breaking away southward over the surf
+(10.40, (-28, -310, 5.5), (2, 0, 3.2),     48, 8),      # low and fast, the shore flattening out
+(11.43, (-56, -424, 3.6), (4, 0, 3.0),     58, 8),      # sailors' eye: nothing stands on the skyline
+# line 5 (11.85-13.81) "So send the tower upward" — rush back in and climb with it.
+(12.60, (-30, -292, 11),  (0, 0, 18),      40, 8),
+(13.81, (46, -96, 40),    (0, 0, 40),      30, 8),
+# line 6 (14.25-17.53) "Every course steps inward, pinned with iron" — this line had NO visual at
+# all. Close on the shoulder, where each course actually steps in and the iron clamps bite.
+(14.60, (26, -40, 52),    (6, -2, 54),     48, 3.5),
+(16.00, (19, -27, 60),    (5.5, -1.5, 61), 55, 3.2),    # course by course, clamp by clamp
+(17.53, (24, -38, 66),    (4, 0, 64),      44, 4),
+# line 7 (18.04-20.51) "This is the Rekha Deula — two hundred and fourteen feet" — the WHOLE temple,
+# held clean and wide, so the height bracket measures the temple and not the sea.
+(18.60, (62, -118, 46),   (0, 0, 34),      30, 9),
+(20.51, (80, -154, 40),   (0, 0, 32),      32, 10),     # base to kalasha in frame
+# line 8 (20.89-24.64) "Sailors steered by it, and called it the White Pagoda" — NOW go to sea, and
+# this time the white spire IS on the horizon. Then arc home for the small door.
+(22.30, (-56, -425, 5.0), (6, 0, 40),      57, 8),
+(23.30, (-30, -320, 22),  (9, 0, 27),      44, 8),
+(24.10, (-2, -186, 50),   (12, 0, 12),     32, 8),
+(25.01, (36, -30, 7.5),   (15, 0, 5.5),    30, 5),      # line 9: devotees crowd the small door
  (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  (33.0, (106, -88, 30),    (50, 0, 12),     30, 8),
