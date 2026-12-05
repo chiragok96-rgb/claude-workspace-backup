@@ -32,7 +32,7 @@ for _t, _e, _b in ((3.35, 2.90, .080), (4.15, 1.75, .055), (4.90, 1.32, .044),
     _bg.default_value = _b; _bg.keyframe_insert('default_value', frame=F(_t))
 _bg.default_value = .08
 WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW); WD.ship(M, CX, -52, -290, math.radians(-60)); bpy.data.objects['ship'].scale = (.55, .55, .55)
-_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, -71, -4131, math.radians(-108))
+_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, -71, -4131, math.radians(-14))
 for _n in sorted(set(bpy.data.objects.keys()) - _pre):
     _o = bpy.data.objects[_n]; _o.name = 'shipfar_' + _n; _o.scale = (1.05, 1.05, 1.05)   # the boita whose deck line 4 looks from, 4.1 km out   # a smaller boita, beside the temple, never in front of it
 
