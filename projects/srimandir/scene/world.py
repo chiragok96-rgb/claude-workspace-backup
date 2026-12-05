@@ -165,7 +165,7 @@ def town(mats, C, seed=9):
             yf = 36. * side                     # the street face
             k = rnd.choice(list(parts)); P = parts[k]
             P.append(boxv(x, ya, 0, x + wd, yb, h))
-            pitched = rnd.random() < .72 and h < 10
+            pitched = rnd.random() < .90 and h < 10
             if pitched:
                 P.append(boxv(x - .22, ya - .22, h, x + wd + .22, yb + .22, h + .34))      # the eaves course
                 roofs.append(_hiproof(x, ya, x + wd, yb, h + .34, rnd.uniform(1.7, 2.6)))
@@ -189,8 +189,10 @@ def town(mats, C, seed=9):
                     xx = x + 1.25 + wx * 3.4
                     if xx + 1.25 > x + wd - .5: break
                     wins.append(boxv(xx, yf + .02 * side, zb, xx + 1.25, yf + .20 * side, zb + 1.5))
-                    P.append(boxv(xx - .28, yf - .18 * side, zb + 1.5, xx + 1.53, yf + .08 * side, zb + 1.74))
-                    P.append(boxv(xx - .20, yf - .22 * side, zb - .18, xx + 1.45, yf + .08 * side, zb))
+                    # lintel and sill stand only slightly proud: at 200 m a deep one reads as a
+                    # row of tabs stuck on a box, which is exactly how it looked.
+                    P.append(boxv(xx - .22, yf - .06 * side, zb + 1.5, xx + 1.47, yf + .08 * side, zb + 1.70))
+                    P.append(boxv(xx - .16, yf - .07 * side, zb - .15, xx + 1.41, yf + .08 * side, zb))
             x += wd + rnd.uniform(.4, 3.0)
     out = []
     for k, segs in parts.items():

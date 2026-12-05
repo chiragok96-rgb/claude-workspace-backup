@@ -31,8 +31,8 @@ KEYS = [
 # why the 214 ft measure ended up over water. Picture second = VO second / 1.083886.
 # line 3 (6.09-8.09) "So raise it on a high stone platform" — off the sand and onto the platform.
 # Puri's Srimandir does not stand on the beach.
-(7.60, (30, -44, 5.0),    (4, -6, 2.2),    30, 5),
-(8.10, (26, -34, 3.2),    (2, -3, 2.6),    28, 5),      # skimming the finished stone platform
+(7.60, (54, -76, 14.0),   (6, -8, 4.0),    30, 6),
+(8.10, (41, -59, 9.5),    (4, -5, 3.4),    30, 6),      # the plinth's edge against the ground: it is high, and it is stone
 # line 4 (8.48-11.43) "But a low shrine is invisible from the sea" — answer it from the NABIKA's
 # own eye: leave the shore, drop to sea level, and the low shrine simply is not on the horizon.
 (9.20, (6, -150, 12),     (0, -20, 3.0),   32, 6),      # breaking away southward over the surf
