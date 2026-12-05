@@ -112,10 +112,27 @@ def tag(im, x, y_top, odia, eng, a, rise):
 
 WHITE = (255, 246, 226)
 _lpos = {}
+# Label positions are precomputed once (scripts/labelpos.json) and shipped with the scene.
+# Without this, label_pos scans a label's whole time span, so a distributed render had to keep
+# every span inside one worker — which forced 98-frame chunks and set the wall-clock floor.
+import json as _json
+_LPFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'labelpos.json')
+_LPFIX = {}
+if os.path.exists(_LPFILE):
+    try:
+        _LPFIX = {k: tuple(v) for k, v in _json.load(open(_LPFILE)).items()}
+    except Exception as _e:
+        print('labelpos.json unreadable:', _e)
+
+
 def label_pos(L):
     """one still place per label, chosen once: the clean sky or ground band where the text covers least of the part (and of other labels)"""
     t0_, t1_, ids, odn, eng = L[:5]
     if L in _lpos: return _lpos[L]
+    key = f'{t0_}|{t1_}|{eng}'
+    if key in _LPFIX:
+        b = _LPFIX[key]
+        _lpos[L] = (tuple(b), t0_, t1_); return _lpos[L]
     f0, f1 = int(t0_ * FPS), int(t1_ * FPS); U = None; ax = []
     for g in range(f0, f1 + 1, 3):
         m = mask(g, ids)
@@ -131,7 +148,7 @@ def label_pos(L):
         for dx in (0, -160, 160, -300, 300):
             x = min(1080 - w / 2 - 40, max(w / 2 + 40, xc + dx)); box = (x - w / 2, y - 58, x + w / 2, y + 40)
             cov = U[int(box[1]):int(box[3]), int(box[0]):int(box[2])].mean()
-            clash = any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) and not (t1_ < bt0 or t0_ > bt1) for (b, bt0, bt1) in _lpos.values() if b)
+            clash = any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) and not (t1_ < bt0 or t0_ > bt1) for (b, bt0, bt1) in (v for v in _lpos.values() if v) if b)
             sc = cov * 10 + clash * 50 + abs(dx) / 600 + (0 if y < 900 else 1.2)
             if best is None or sc < best[0]: best = (sc, x, y, box)
     _lpos[L] = ((best[3]), t0_, t1_); return _lpos[L]
