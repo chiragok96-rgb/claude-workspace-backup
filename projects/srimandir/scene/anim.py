@@ -67,8 +67,9 @@ KEYS = [
 (36.05, (86, -50, 20),   (60, -8, 11),    30, 6),    # line 13: both halls read as HALLS, not a wall
  (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
  (40.2, (118, -46, 24),    (86, -74, 3),    30, 8),     # Rosaghara
- (42.4, (84, -46, 4.5),    (84, -70, 2.5),  28, 6),
- (43.7, (84, -61, 2.2),    (84, -76, 1.6),  24, 5),     # through the kitchen door
+ (42.4, (84, -44, 7.0),    (84, -66, 3.0),  30, 6),     # over the heads, not through them
+ (43.0, (84, -54, 5.6),    (84, -70, 2.4),  28, 5),
+ (43.7, (84, -63, 3.0),    (84, -78, 1.8),  24, 5),     # down to the door only once the crowd is behind
  (45.7, (84, -72.5, 2.0),  (84, -84, 1.8),  28, 4),     # pots stacked on the chulha
  (47.6, (84.3, -79.5, 3.6),(84, -84.6, 3.3), 32, 3.5),  # the topmost pot steams
  (49.1, (84.2, -81.2, 4.3), (84, -84.6, 4.1), 30, 4),    # stay on the steaming top pot

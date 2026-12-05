@@ -554,8 +554,8 @@ for fn in files:
         if k <= 0: continue
         m = mask(fi, ids)
         if m is None or m.sum() < 30: continue
-        ko = ss((t - t0_) / .2) * (1 - ss((t - t0_ - .45) / .6))   # the outline only flashes as the name arrives
-        if ko > 0: outline(im, m, ko * .75, col=WHITE if set(ids) & {1, 6, 7} else GOLD)
+        # (no outline flash: it traced the silhouette of anything standing in front of the
+        #  structure, people included. Owner 2026-12-05: "looking pathetic". The glossy name carries it.)
         an = anchor(fi, ids); name_label(im, (t0_, t1_, ids, odn, eng, ex), an, k, ss((t - t0_ - .15) / .5))
         if an and ex == 'height': height_line(im, an, ss((t - t0_ - .2) / 1.2) * (1 - ss((t - t1_ + .35) / .35)))
     k = 0 if CLEAN else .6 * ss((t - HALO[0]) / .5) * (1 - ss((t - HALO[1] + .8) / .8))
