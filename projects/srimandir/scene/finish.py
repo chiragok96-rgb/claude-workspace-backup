@@ -224,15 +224,18 @@ def label_pos(L):
     # Set LABELPOS_SCAN=1 on a machine holding every frame to regenerate labelpos.json.
     if not os.environ.get('LABELPOS_SCAN'):
         _lpos[L] = (None, t0_, t1_); return _lpos[L]
-    f0, f1 = int(t0_ * FPS), int(t1_ * FPS); U = None; ax = []
+    f0, f1 = int(t0_ * FPS), int(t1_ * FPS); U = None; ax = []; mw = 1080
     for g in range(f0, f1 + 1, 3):
         m = mask(g, ids)
         if m is None: continue
+        mw = m.shape[1]
         U = m if U is None else (U | m)
         if m.sum() > 30: ys, xs = np.nonzero(m); ax.append(np.median(xs))
     if U is None: _lpos[L] = None; return None
     U = np.asarray(Image.fromarray((U * 255).astype(np.uint8)).resize((1080, 1920)).filter(ImageFilter.MaxFilter(31))) > 0
-    xc = float(np.median(ax)) * 1.5 if ax else 540.
+    # index pass is at the render size; scale into the 1080-wide finish canvas (it was a fixed
+    # 1.5 from the 720p era, which now throws every x off by half a frame)
+    xc = float(np.median(ax)) * (1080.0 / mw) if ax else 540.
     d0 = ImageDraw.Draw(Image.new('L', (8, 8))); w = max(d0.textlength(odn, font=od(54, 700)), d0.textlength('  '.join(eng.split()), font=cgr(22)) * 1.25) + 40
     best = None
     for y in list(range(300, 620, 30)) + list(range(1170, 1300, 30)):
