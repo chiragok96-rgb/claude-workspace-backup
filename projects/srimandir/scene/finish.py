@@ -14,13 +14,16 @@ def cgn(sz, w=500):
     try: f.set_variation_by_axes([w])
     except Exception: pass
     return f
-CAPS = [  # start, end, text (*gold*), place — the Odia key word in the picture; English lives in the subtitles
-    (20.55, 22.2, '“*White Pagoda*”', 'top'),
-    (46.0, 48.9, 'ନିଆଁ ତଳେ, ସିଝେ *ଉପର ହାଣ୍ଡି*', 'top'),
-    (49.4, 53.2, '*୧୮* ଥର ଆକ୍ରମଣ', 'top'),
-    (69.4, 70.9, '*ରଥଯାତ୍ରା*', 'top'),
-    (75.4, 79.6, 'ପ୍ରତିଦିନ *ବାନା* ବଦଳ', 'top'),
-    (80.2, 81.55, '*ଜୟ ଜଗନ୍ନାଥ*', 'top'),
+CAPS = [  # start, end, text (*gold*), place, size — the Odia key word in the picture; English lives in the subtitles
+    # Retimed 2026-12-05 to the Odia voice. The picture runs on the 84.4 s build timeline and
+    # assembly stretches it by K_RETIME, so a caption has to sit at (its VO second / K) to land on
+    # the word; these were still on the old English cut's clock.
+    (20.90, 24.60, '“*White Pagoda*”', 'top', 82),   # VO 22.65-26.66, the sailors' line. Bigger, as the owner asked.
+    (46.0, 48.9, 'ନିଆଁ ତଳେ, ସିଝେ *ଉପର ହାଣ୍ଡି*', 'top', 60),
+    (49.4, 53.2, '*୧୮* ଥର ଆକ୍ରମଣ', 'top', 60),
+    (67.90, 69.20, '*ରଥଯାତ୍ରା*', 'top', 60),   # VO 73.64-74.95; was 69.4-70.9, i.e. 1.9 s LATE
+    (75.4, 79.6, 'ପ୍ରତିଦିନ *ବାନା* ବଦଳ', 'top', 60),
+    (80.2, 81.55, '*ଜଯ ଜଗନ୍ନାଥ*', 'top', 60),
 ]
 SUBS = [  # concise English subtitles, one per voice line (start, end)
     (0.15, 5.5, 'Imagine building the Lord a house of stone in Puri'), (5.55, 7.5, 'one that can be seen from the sea.'),
@@ -41,11 +44,14 @@ CLEAN = len(sys.argv) > 5 and sys.argv[5] == 'clean'
 import numpy as np, math
 # premium labels: the named part is traced in a glowing gold line (from the render's object-index mask) and a name tag hangs above it
 LABELS = [  # start, end, mask indices, Odia name, English, extras
-    (14.4, 17.0, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),
-    (28.5, 30.4, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),
+    # Retimed 2026-12-05 to the Odia voice: the three marked below came and went BEFORE the line
+    # that names them (Rekha Deula overlapped it by nothing at all). Picture second = VO second /
+    # K_RETIME, because assembly stretches the picture to meet the 91.44 s recording.
+    (17.90, 20.60, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),   # VO 19.55-22.23 "this is the Rekha Deula, two hundred and fourteen feet"
+    (30.60, 32.30, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # VO 33.51-34.95 "this is the Jagamohana"
     (35.2, 36.65, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),
     (36.55, 37.9, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),
-    (40.7, 42.6, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),
+    (42.20, 44.20, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
     (56.6, 59.9, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
     (57.3, 59.9, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
     (71.0, 72.9, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
@@ -210,6 +216,14 @@ def label_pos(L):
     if key in _LPFIX:
         b = _LPFIX[key]
         _lpos[L] = (tuple(b), t0_, t1_); return _lpos[L]
+    # A worker holds only its own chunk of frames, so scanning the span here picks a DIFFERENT
+    # band in every chunk and the label jumps at the seams - which is why the boxes above are
+    # precomputed. A label with no precomputed box is placed from the part's own per-frame anchor
+    # instead (see name_label): identical in every worker, and it puts the name right beside the
+    # structure with a short arrow, which is what the owner asked for anyway.
+    # Set LABELPOS_SCAN=1 on a machine holding every frame to regenerate labelpos.json.
+    if not os.environ.get('LABELPOS_SCAN'):
+        _lpos[L] = (None, t0_, t1_); return _lpos[L]
     f0, f1 = int(t0_ * FPS), int(t1_ * FPS); U = None; ax = []
     for g in range(f0, f1 + 1, 3):
         m = mask(g, ids)
@@ -233,19 +247,29 @@ def name_label(im, L, an, a, la):
     """Odia name in gold foil with the English in fine spaced capitals beneath, no plate; a hairline leader to the part"""
     pos = label_pos(L)
     if not pos: return
-    (x0, y0, x1, y1) = pos[0]; x = (x0 + x1) / 2; y = y0 + 54; odn = L[3]
+    odn = L[3]
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
     f1 = od(46, 600)
     A = int(255 * a)
     w1 = dl.textlength(odn, font=f1)
-    # Owner's note 2026-12-05 - a leader that crawls across the whole frame reads as an
-    # engineering diagram, not a caption. When the pre-chosen box is far from the part, the
-    # label is pulled into the part's own column so the arrow stays short and obvious.
-    if an:
-        tx0, ty0 = an[0], an[1] + .14 * (an[2] - an[1])
-        if math.hypot(tx0 - x, ty0 - y) > 430:
-            x = min(1080 - w1 / 2 - 46, max(w1 / 2 + 46, an[0]))
-            y = max(318, an[1] - 40) if an[1] > 430 else min(1448, an[2] + 104)
+    # Owner's note 2026-12-05 - a leader that crawls across the whole frame reads as an engineering
+    # diagram, not a caption. When the pre-chosen box is far from the part, or there is no
+    # precomputed box at all, the label sits in the part's own column so the arrow stays short.
+    def _hug():
+        # Sit just clear of the part's TOP edge, which is where the leader points. Hanging the tag
+        # off the part's bottom instead put an 800 px arrow across the frame on a tall subject like
+        # the deula, which is the very thing the note above is about.
+        ty_ = an[1] + .14 * (an[2] - an[1])
+        yy = an[1] - 40 if an[1] - 40 >= 318 else ty_ + 150
+        return (min(1080 - w1 / 2 - 46, max(w1 / 2 + 46, an[0])), max(318, min(1448, yy)))
+    if pos[0] is None:
+        if not an: return
+        x, y = _hug()
+    else:
+        (x0, y0, x1, y1) = pos[0]; x = (x0 + x1) / 2; y = y0 + 54
+        if an:
+            tx0, ty0 = an[0], an[1] + .14 * (an[2] - an[1])
+            if math.hypot(tx0 - x, ty0 - y) > 430: x, y = _hug()
     # No plate and no English line: the structure's name in Odia, gold, next to the thing itself.
     # Legibility over bright sky or pale stone comes from a soft shadow of the glyphs, nothing else.
     ds.text((x, y + 2), odn, font=f1, fill=(6, 4, 2, int(A * .9)), anchor='ms')
@@ -555,9 +579,9 @@ for fn in files:
     if k > 0:
         m = mask(fi, HALO[2])
         if m is not None and m.sum() > 10: halo(im, m, k)
-    for a_, b_, txt, pl in ([] if CLEAN else CAPS):
+    for a_, b_, txt, pl, sz_ in ([] if CLEAN else CAPS):
         k = ss((t - a_ + .05) / .35) * (1 - ss((t - b_ + .3) / .32))
-        if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k)
+        if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k, sz=sz_)
     for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
         k = ss((t - a_ + OD_FADE) / OD_FADE) * (1 - ss((t - b_) / OD_FADE))
         if k > 0 and i_ in ENG: subtitle(im, ENG[i_], k)
