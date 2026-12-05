@@ -55,9 +55,11 @@ KEYS = [
  # nothing but the temple in it - not a ground-level charge past the town. So the high framing
  # comes back, and the camera descends through the beat until the mass reads as bodies and the
  # cavalry reads as shapes at the front of each column.
- (53.2, (130, -210, 175),  (25, 0, 10),     28, 11),   # high above: the armies come
- (55.0, (116, -176, 118),  (28, -4, 9),     30, 11),   # dropping toward them, the ring closing
- (56.2, (104, -148, 76),   (32, -8, 7),     34, 11),   # low enough to see horses in the swarm
+ # The ring of columns is ~500 m across, so a 28 mm lens from 175 m framed the temple and left
+ # the army outside the picture entirely. Wide enough to hold the whole swarm, then in.
+ (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
+ (55.0, (120, -192, 142),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
+ (56.2, (110, -172, 112),  (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses
  (56.8, (142, -180, 110), (60, -6, 8),     32, 11),   # lift away as they reach the wall line
  (57.4, (165, -235, 150),  (25, 0, 5),      30, 11),    # two walls
  (59.8, (205, -150, 62),   (128, 0, 8),     32, 11),
