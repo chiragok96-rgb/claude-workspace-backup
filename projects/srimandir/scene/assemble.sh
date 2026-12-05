@@ -6,8 +6,8 @@ export PATH=/home/user/tools/ffmpeg/bin:$PATH
 REPO=/home/user/claude-workspace-backup
 CH=$REPO/render-chunks
 WORK=/home/user/srimandir/assembly
-VO=/home/user/srimandir/audio/odia_vo_91s.wav
-OUT=$REPO/deliverables/Srimandir_Odia_v4.mp4
+VO=/home/user/srimandir/out/mix.wav          # voice + foley + bed, built by mix.py
+OUT=$REPO/deliverables/Srimandir_Odia_v5.mp4
 mkdir -p "$WORK"
 
 echo "=== chunk inventory ==="
@@ -16,7 +16,7 @@ TOT=0
 : > "$WORK/list.txt"
 while read -r i a b; do
   NN=$(printf '%02d' "$i")
-  f="$CH/v5_$NN.mp4"
+  f="$CH/v2_$NN.mp4"
   if [ ! -s "$f" ]; then MISS="$MISS $NN"; continue; fi
   n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$f")
   want=$((b - a + 1))
@@ -37,6 +37,10 @@ echo "=== retime ==="
 ffmpeg -y -loglevel error -i "$WORK/clean.mp4" \
   -vf 'setpts=1.083886*PTS,fps=24' \
   -an -c:v libx264 -crf 12 -preset medium -pix_fmt yuv420p "$WORK/picture.mp4"
+
+echo "=== score ==="
+[ -s "$VO" ] || /home/user/lemomo-ai/lemo-opuscar/.venv/bin/python /home/user/srimandir/mix.py || exit 70
+[ -s "$VO" ] || { echo "mix.py produced no $VO"; exit 71; }
 
 echo "=== audio at -14 LUFS ==="
 ffmpeg -y -loglevel error -i "$VO" -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -ac 2 "$WORK/mix.wav"

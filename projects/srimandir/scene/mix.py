@@ -19,11 +19,15 @@ def note(inst, p, t, d, v, g=.6, pan=0., att=.01, rel=.8): X.add(music, S.note(i
 def hit(inst, var, t, v, g=.6, pan=0.): X.add(music, S.hit(inst, var, v), t, g, pan)
 def fade(x, a=.4, b=.6): n = len(x); e = np.ones(n); ia, ib = min(n, int(a * SR)), min(n, int(b * SR)); e[:ia] = np.linspace(0, 1, ia); e[n - ib:] = np.linspace(1, 0, ib); return (x * e).astype(np.float32)
 def env_seg(d, pts): xs, ys = zip(*pts); return np.interp(tt(d), xs, ys)
-wav = subprocess.run(['/home/user/tools/ffmpeg/bin/ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'audio/vo.wav'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-vo = np.frombuffer(wav, np.float32).copy()[:N]; vo = np.pad(vo, (0, NT - len(vo)))
+# The picture is authored on an 84.4 s clock and stretched to the 91.44 s Odia recording at
+# assembly, so the score and the foley are authored on the SAME 84.4 s clock and stretched with
+# it at the end of this file - every stone is still heard on the frame where it lands.
+DUR_OUT = 91.44; NOUT = int(DUR_OUT * SR); K = DUR_OUT / DUR
+wav = subprocess.run(['/home/user/tools/ffmpeg/bin/ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'audio/odia_vo_91s.wav'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+vo = np.frombuffer(wav, np.float32).copy()[:NOUT]; vo = np.pad(vo, (0, max(0, NOUT - len(vo))))
 vo = X.hp(vo, 70); vo = vo + .18 * X.bp(vo, 2600, 6000); vo = X.compress(X.norm(vo, .9), thr=.2, ratio=3.0); vo = X.norm(vo, .9)
 k = int(.08 * SR); env = np.sqrt(np.convolve(vo ** 2, np.ones(k) / k, 'same')); env /= env.max()
-duck = 1 - .5 * np.clip(env * 4, 0, 1); sm = int(.2 * SR); duck = np.convolve(duck, np.ones(sm) / sm, 'same')
+duck = 1 - .62 * np.clip(env * 4, 0, 1); sm = int(.2 * SR); duck = np.convolve(duck, np.ones(sm) / sm, 'same')   # the voice is the film; the bed goes under it
 
 # ———————— foley ————————
 def stone(t, v=1., pan=0., f=70, grit=1.):      # a dressed stone block set down on stone: a deep thump, a short grind of grit
@@ -160,12 +164,17 @@ for k, t_ in enumerate(np.arange(7.4, 14.3, .652)): hit('frame_drum', 'small', t
 for k, t_ in enumerate(np.arange(64.6, 72.0, .33)): hit('frame_drum', 'small' if k % 2 else None, t_, .16 if k % 4 == 0 else .09, .3, .15)
 
 # ———————— mix ————————
+def stretch(buf):
+    """84.4 s of score onto the 91.44 s cut, so every cue stays on its frame"""
+    src = np.arange(buf.shape[0], dtype=np.float64); dst = np.arange(NOUT) / K
+    return np.stack([np.interp(dst, src, buf[:, c]) for c in range(2)], 1).astype(np.float32)
+music, fx, amb = stretch(music), stretch(fx), stretch(amb)
 E = np.clip(env * 4, 0, 1)
-bus = music * .9 * duck[:, None] + fx * 1.1 * (1 - .3 * E)[:, None] + amb * 1.2 * (1 - .4 * E)[:, None]
+bus = music * .72 * duck[:, None] + fx * 1.25 * (1 - .3 * E)[:, None] + amb * 1.05 * (1 - .4 * E)[:, None]
 bus = S.room(bus, size=.55, mix=.18)
-out = (bus + np.stack([vo, vo], 1) * .82)[:N]
-sp = env[:N] > .15; rms = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
-print('voice %.1f dB | bed under speech %.1f dB | bed in gaps %.1f dB' % (rms(vo[:N][sp] * .82), rms(bus[:N][sp].mean(1)), rms(bus[:N][~sp].mean(1))))
+out = (bus + np.stack([vo, vo], 1) * .92)[:NOUT]
+sp = env[:NOUT] > .15; rms = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+print('voice %.1f dB | bed under speech %.1f dB | bed in gaps %.1f dB' % (rms(vo[:NOUT][sp] * .92), rms(bus[:NOUT][sp].mean(1)), rms(bus[:NOUT][~sp].mean(1))))
 out = np.stack([X.limit(out[:, 0], .95), X.limit(out[:, 1], .95)], 1).astype(np.float32)
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 import soundfile as sf; sf.write(os.path.join(HERE, 'out/mix.wav'), out, SR)
