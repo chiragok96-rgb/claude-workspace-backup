@@ -54,6 +54,30 @@ H_PITHA, H_BADA, H_GANDI = 2.4, 17.0, 52.0
 def gandi_w(z, w0):
     u = (z - H_BADA) / (H_GANDI - H_BADA); return w0 * (1 - .50 * u ** 2.3)   # convex: straight low, rounding into the shoulder
 
+def _khila(poly, z, scl=1.3, minlen=1.7):
+    """Iron cramps straddling a course joint - the lohakila of the line "ଲୁହା ଖିଲରେ ଜାକନ୍ତୁ".
+
+    A staple: a bar across the joint and two legs biting into the course above and below, set
+    into its socket so half the thickness stands proud and catches the light. The saptaratha
+    plan is rectilinear, so each edge is axis-aligned and the cramp needs no arbitrary rotation.
+    """
+    out = []; n = len(poly)
+    for i in range(n):
+        x0, y0 = poly[i][0], poly[i][1]; x1, y1 = poly[(i + 1) % n][0], poly[(i + 1) % n][1]
+        dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy)
+        if L < minlen: continue
+        hw, th, lz, lw, bz = .30 * scl, .075 * scl, .26 * scl, .105 * scl, .055 * scl
+        for c in range(max(1, int(L / 3.0))):
+            u = (c + .5) / max(1, int(L / 3.0)); mx, my = x0 + dx * u, y0 + dy * u
+            if abs(dx) > abs(dy):
+                out.append(boxv(mx - hw, my - th, z - bz, mx + hw, my + th, z + bz))
+                for s in (-1, 1): out.append(boxv(mx + s * hw - lw, my - th, z - lz, mx + s * hw + lw, my + th, z + lz))
+            else:
+                out.append(boxv(mx - th, my - hw, z - bz, mx + th, my + hw, z + bz))
+                for s in (-1, 1): out.append(boxv(mx - th, my + s * hw - lw, z - lz, mx + th, my + s * hw + lw, z + lz))
+    return out
+
+
 def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.05, blocks=True):
     """returns the list of (object, arrival time) — the deula built stone upon stone"""
     stone = mats['stone']; lime = mats['whitewash']; out = []
@@ -104,6 +128,13 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
         # temple, so the white cap is not a hard join against the dark stone
         rel_g = (zr - H_BADA) / (H_GANDI - H_BADA)
         course(f'v_gandi{i}', plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z, z + .55 - .012, t, mat=lime if rel_g > .885 else stone, extra=extra or None, bev=.045)   # bhumi bands
+        # the iron goes in just after the stone lands, course by course, which is what the line says
+        if rel_g < .88:
+            cr = _khila(plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z + .55 - .012)
+            if cr:
+                Vc, Fcc = merge(cr)
+                obc = mesh_obj(f'v_clamp_{i}', [(x + cx, y + cy, zc) for x, y, zc in Vc], Fcc, mats['iron'], C)
+                out.append((obc, t + .20))
         z += .55; i += 1
     # mastaka: beki (neck), amalaka (ribbed disc), khapuri (cap), kalasha, ayudha (the Nilachakra) and the flags
     zt = z0 + H_GANDI; wt = gandi_w(H_GANDI, w0)

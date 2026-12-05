@@ -36,16 +36,16 @@ KEYS = [
 # line 4 (8.48-11.43) "But a low shrine is invisible from the sea" — answer it from the NABIKA's
 # own eye: leave the shore, drop to sea level, and the low shrine simply is not on the horizon.
 (9.20, (6, -150, 12),     (0, -20, 3.0),   32, 6),      # breaking away southward over the surf
-(10.40, (-44, -500, 3.4), (2, 0, 3.0),     38, 8),      # low and fast, the shore flattening out
-(11.43, (-72, -700, 2.2), (6, 0, 2.6),     34, 8),      # sailors' eye: the low shrine is under the horizon
+(10.40, (-58, -2400, 2.6), (4, 0, 9),       40, 8),     # standing out to sea
+(11.43, (-95, -4300, 1.8), (6, 0, 7),       34, 8),     # the sailors' own eye: empty horizon, their boita in the foreground
 # line 5 (11.85-13.81) "So send the tower upward" — rush back in and climb with it.
-(12.60, (-30, -292, 11),  (0, 0, 18),      40, 8),
-(13.81, (46, -96, 40),    (0, 0, 40),      30, 8),
+(12.60, (-30, -292, 18),  (0, 0, 26),      40, 8),
+(13.81, (44, -92, 30),    (0, 0, 33),      30, 8),
 # line 6 (14.25-17.53) "Every course steps inward, pinned with iron" — this line had NO visual at
 # all. Close on the shoulder, where each course actually steps in and the iron clamps bite.
-(14.60, (31, -46, 29),    (7, -2, 25),     42, 4),
-(16.00, (27, -37, 39),    (6, -2, 35),     50, 3.5),    # course by course, clamp by clamp, on the shoulder
-(17.53, (35, -53, 49),    (5, 0, 42),      40, 5),
+(14.60, (26, -38, 34),    (6, -2, 37.5),   46, 4),
+(16.00, (19, -26, 43),    (5, -1, 45.5),   55, 3.5),   # a clamp is ~47 px wide here
+(17.53, (30, -46, 50),    (4, 0, 52.5),    42, 5),
 # line 7 (18.04-20.51) "This is the Rekha Deula — two hundred and fourteen feet" — the WHOLE temple,
 # held clean and wide, so the height bracket measures the temple and not the sea.
 (18.60, (62, -118, 46),   (0, 0, 34),      30, 9),

@@ -31,7 +31,9 @@ for _t, _e, _b in ((3.35, 2.90, .080), (4.15, 1.75, .055), (4.90, 1.32, .044),
     sun.data.energy = _e; sun.data.keyframe_insert('energy', frame=F(_t))
     _bg.default_value = _b; _bg.keyframe_insert('default_value', frame=F(_t))
 _bg.default_value = .08
-WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW); WD.ship(M, CX, -52, -290, math.radians(-60)); bpy.data.objects['ship'].scale = (.55, .55, .55)   # a smaller boita, beside the temple, never in front of it
+WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW); WD.ship(M, CX, -52, -290, math.radians(-60)); bpy.data.objects['ship'].scale = (.55, .55, .55)
+_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, 34, -4120, math.radians(-104))
+for _n in sorted(set(bpy.data.objects.keys()) - _pre): bpy.data.objects[_n].name = 'shipfar_' + _n   # the boita whose deck line 4 looks from, 4.1 km out   # a smaller boita, beside the temple, never in front of it
 
 # ———————— the opening: a house on the sand, and the cyclone that takes it ————————
 SHORE = SH.build(M, CX)
@@ -51,7 +53,7 @@ V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc,
 
 BUILD = []    # (object, arrival time)
 BUILD += SHORE
-v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 7.6, 9.8, 14.05); BUILD += v_out
+v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 7.6, 11.6, 17.6)   # the gandi now rises across 'send the tower upward' (11.85-13.81) and is still being pinned through 'every course steps inward, pinned with iron' (14.25-17.53); the kalasha lands at 18.3, as 'This is the Rekha Deula' arrives; BUILD += v_out
 # "otherwise it collapses": a translucent straight-walled extension appears on the narrowing tower, cracks and slides off
 M['ghostred'] = bpy.data.materials.new('ghostred'); M['ghostred'].use_nodes = True
 _gb = M['ghostred'].node_tree.nodes['Principled BSDF']; _gb.inputs['Base Color'].default_value = (.85, .55, .45, 1); _gb.inputs['Alpha'].default_value = .38; _gb.inputs['Roughness'].default_value = .6
@@ -201,18 +203,8 @@ else:
         ob.color = (1, 1, 1, 1); ob.keyframe_insert('color', frame=F(t + .75))
 SH.destroy(SHORE)     # the thatch lifts, the courses go inland with the water, the plinth is buried
 
-# ———————— white dust bursting out when the over-tall tower cracks (13.0 s) ————————
-dm = bpy.data.materials.new('dustcloud'); dm.use_nodes = True; nt = dm.node_tree; N_ = nt.nodes; nt.nodes.remove(N_['Principled BSDF'])
-pv = N_.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = (.92, .9, .86, 1)
-gr = N_.new('ShaderNodeTexGradient'); gr.gradient_type = 'SPHERICAL'; tc_ = N_.new('ShaderNodeTexCoord'); nt.links.new(tc_.outputs['Object'], gr.inputs['Vector'])
-nz = N_.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.5; nz.inputs['Detail'].default_value = 3; nt.links.new(tc_.outputs['Object'], nz.inputs['Vector'])
-mu_ = N_.new('ShaderNodeMath'); mu_.operation = 'MULTIPLY'; nt.links.new(gr.outputs['Fac'], mu_.inputs[0]); nt.links.new(nz.outputs['Fac'], mu_.inputs[1])
-dk = N_.new('ShaderNodeMath'); dk.operation = 'MULTIPLY'; nt.links.new(mu_.outputs[0], dk.inputs[0]); nt.links.new(dk.outputs[0], pv.inputs['Density']); nt.links.new(pv.outputs[0], N_['Material Output'].inputs['Volume'])
-dk.inputs[1].default_value = 0; dk.inputs[1].keyframe_insert('default_value', frame=F(12.95)); dk.inputs[1].default_value = 1.6; dk.inputs[1].keyframe_insert('default_value', frame=F(13.25)); dk.inputs[1].default_value = 0; dk.inputs[1].keyframe_insert('default_value', frame=F(14.5))
-for k_, (dx, dy) in enumerate(((-9, -6), (9, -5), (0, -10), (-6, 8), (7, 7))):
-    sv, sf = lathe([(0, -1), (.7, -.7), (1, 0), (.7, .7), (0, 1)], 16); ob = mesh_obj(f'dust{k_}', sv, sf, dm, CX, True); ob.location = (dx, dy, TP.TER + 45.5 - k_ * .8)
-    ob.scale = (1.5, 1.5, 1.2); ob.keyframe_insert('scale', frame=F(12.95)); ob.scale = (7, 7, 5); ob.keyframe_insert('scale', frame=F(14.4))
-    ob.keyframe_insert('location', frame=F(12.95)); ob.location.z -= 9; ob.location.x += dx * .5; ob.keyframe_insert('location', frame=F(14.4)); hide(ob, 12.95, 14.5)
+# (the over-tall tower cracking and shedding masonry at 13.0 s was an element of the PREVIOUS
+# script. Owner, 2026-12-05: it has no line to belong to and it is gone.)
 
 # ———————— label masks: pass index per named part ————————
 IDX = [(('v_',), 1), (('jaga',), 2), (('nata',), 3), (('bhoga',), 4), (('ros_', 'chulha', 'handi'), 5), (('megha', 'singhadwara', 'gateW', 'gateN', 'gateS'), 6), (('kurma', 'innerE'), 7), (('nilachakra', 'chakra_staff', 'flag_pole', 'flag_big', 'flag_small', 'flag_new'), 8), (('nandighosa_',), 9), (('step',), 10)]
