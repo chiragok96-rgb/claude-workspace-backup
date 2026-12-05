@@ -87,3 +87,20 @@ Measured cost: ~70 s per 1080x1920 frame at 12 spp on 4 cores, so ~40 min per wo
 - Open: 50–70 s calmer than the first half (gate: yellow, blue-violet night 16%); owner has not yet reviewed v4.
 
 - v2 delivered 2026-11-29 (`deliverables/Prathamashtami_TheBhara_v2.mp4`): elder + younger girl as soft shadows on the doorway wall; peeking face is the same girl (round head, marigold); Aai + girl chest-up in the window; calmer Mahaprabhu (lotus halo, crown, garland). Look is selected with `&prop=1` (now the default look for renders). Pop scan: no isolated pops.
+
+## 2026-12-05 — MPFB2 realistic characters are now available in this container
+- Installed **MPFB2 2.0.18** (MakeHuman for Blender) into bpy 5.0.1 plus both CC0 asset packs
+  (skins, hair, clothes, eyebrows, eyes, teeth, tongue, and the 52 ARKit face units).
+  The `zack-3d-short` skill asked for Blender 5.2 + the extension store; neither is available here.
+  Install recipe and the `bl_ext.user_default.mpfb` module-name gotcha: `REPO_INDEX.md`.
+- First character built and delivered: **the sevayat** (`projects/sevayat/`), a standalone
+  turnaround — front, three-quarter, side, back, shoulders, face close-up.
+  Nothing in the Srimandir film was touched; the climbing sevayat figurine is unchanged.
+- Open on this character: the dhoti still reads smoother than real cotton, and the hair is a
+  short MPFB crop rather than a shaved head with a śikhā.
+
+### Still pending on Srimandir (unchanged by this session)
+- The surge in the opening beat still reads as a dark ridge rather than water.
+- The music: `mix.py` is not yet retimed to the 91.44 s Odia VO, and `assemble.sh` still muxes
+  the bare VO, so the delivered film has no score.
+- `worker.sh` has never completed a full end-to-end pass; chunk prefix still `v2_`.

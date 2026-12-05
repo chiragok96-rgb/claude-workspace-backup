@@ -75,3 +75,17 @@ _Read before rendering, before any error handling, or when something fails._
 | Frames look soft even at high sample counts | The scene was set to 720×1280 and `finish.py` upscaled to 1080×1920. | `build.py` now sets 1080×1920 natively. Cost: ~4× render time, so sample count has to be retuned. |
 | `Action.fcurves` raises AttributeError on bpy 5.x | Blender 5 uses slotted actions. | Walk `action.layers[].strips[].channelbag(animation_data.action_slot).fcurves`. |
 | Tools missing after a container rebuild (`/home/user/tools/ffmpeg`, `lemomo-ai`, skills) | The container was rebuilt and `bootstrap.sh` had not been run. | Nothing is lost — run `scripts/bootstrap.sh --instruments --asr`, then `verify.sh --render` to `ALL GOOD`. Do this before concluding anything is gone. |
+
+## MPFB2 realistic humans in this container — added 2026-12-05
+
+| Symptom | Cause | Verified fix |
+|---|---|---|
+| The `zack-3d-short` skill says it needs Blender 5.2 with the MPFB extension; this container has bpy 5.0.1 and no `blender` binary | The skill was written on a desktop Blender install | MPFB2 2.0.18 declares `blender_version_min = "4.2.0"` and loads fine on 5.0.1. Install it by hand (recipe in `REPO_INDEX.md`); every skill script's `bl_ext.blender_org.mpfb` must become `bl_ext.user_default.mpfb` |
+| `extensions.blender.org` is unreachable, `github.com`/`api.github.com` return 403 | This session's network allowlist and GitHub scoping | Download from the project's own mirror: `https://files.makehumancommunity.org/plugins/mpfb2-latest.zip` (43 MB) |
+| A character built with `race: asian` looks East Asian, not Indian | MPFB's race sliders are **face shape**, not skin colour, and the `*_asian_male.mhmat` still loads a *light-skinned* diffuse map | Shape from caucasian ≈0.62 / african ≈0.28 / asian ≈0.10; colour from a blended diffuse map (`projects/sevayat/scripts/paint_skin.py`) |
+| Clothing, sacred thread or beads sit way out from the body, around the arms | Raycasting the whole body hits the hanging hands and forearms first | Measure the silhouette from the posed vertices of named vertex groups only (`Sil` class in `projects/sevayat/scripts/sevayat.py`) |
+| Procedurally folded cloth reads as a stiff bucket or a lampshade | Sine-modulated radii are not folds | Pinned Blender cloth sim against a `COLLISION` modifier on the body; start the mesh already pleated so the sim has folds to relax into. ~20 s for 150 frames |
+| A thigh pokes through a hand-built garment even with clearance | The silhouette grid was box-smoothed, which eats the peaks, and negative fold terms cut inward | Keep an unsmoothed `rawmax` for clearance; make every fold term non-negative |
+| A forehead tilak or any painted mark looks like glued macaroni | A curve bevel is a round tube | Re-centre the curve on its centroid and squash the depth axis (`ob.scale = (1, 0.34, 1)`) |
+| An object parented to a bone jumps to the world origin | `ob.matrix_world` was read before the depsgraph saw the new `ob.location` | `bpy.context.view_layer.update()` **before** capturing `matrix_world` |
+| Everything renders pale and chalky | AgX lifts and desaturates | `view_settings.look = "AgX - Medium High Contrast"`, exposure −0.25, and start cloth albedo around 0.68, not 0.79 |
