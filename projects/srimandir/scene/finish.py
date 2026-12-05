@@ -111,6 +111,41 @@ def tag(im, x, y_top, odia, eng, a, rise):
         dl.line((x, y1, x, yb), fill=(*GOLD, int(230 * a)), width=2); dl.regular_polygon((x, yb, 7), 4, fill=(*GOLD, A))
 
 WHITE = (255, 246, 226)
+
+# ———————— Odia subtitles ————————
+# The English SUBS belonged to the old 84.4 s English cut. The film's voice is a 91.44 s Odia
+# recording, and assembly stretches the picture by K to meet it — so each Odia line is burnt at
+# its VO time divided by K, and lands on the word once the stretch is applied.
+K_RETIME = 1.083886
+OD_FADE = 0.26
+OD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'subs_v2')
+_odc = {}
+
+
+def _od_spans():
+    import re
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spans.txt')
+    sp = [(float(a), float(b)) for a, b in
+          re.findall(r"between\(t,([\d.]+),([\d.]+)\)", open(src).read())]
+    return [(i, a / K_RETIME, b / K_RETIME) for i, (a, b) in enumerate(sp, 1)]
+
+
+OD_SPANS = [] if CLEAN else _od_spans()
+
+
+def odia_sub(im, i, a):
+    ov = _odc.get(i)
+    if ov is None:
+        ov = Image.open(os.path.join(OD_DIR, 's%02d.png' % i)).convert('RGBA')
+        if len(_odc) > 3:
+            _odc.pop(next(iter(_odc)))
+        _odc[i] = ov
+    if a >= .999:
+        im.alpha_composite(ov)
+        return
+    al = ov.getchannel('A').point(lambda v, a=a: int(v * a))
+    t = ov.copy(); t.putalpha(al)
+    im.alpha_composite(t)
 _lpos = {}
 # Label positions are precomputed once (scripts/labelpos.json) and shipped with the scene.
 # Without this, label_pos scans a label's whole time span, so a distributed render had to keep
@@ -378,9 +413,9 @@ for fn in files:
     for a_, b_, txt, pl in ([] if CLEAN else CAPS):
         k = ss((t - a_ + .05) / .35) * (1 - ss((t - b_ + .3) / .32))
         if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k)
-    for a_, b_, txt in ([] if CLEAN else SUBS):
-        k = ss((t - a_ + .1) / .25) * (1 - ss((t - b_) / .2))
-        if k > 0: subtitle(im, txt, k)
+    for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
+        k = ss((t - a_ + OD_FADE) / OD_FADE) * (1 - ss((t - b_) / OD_FADE))
+        if k > 0: odia_sub(im, i_, k)
     if not CLEAN: end_title(im, t)
     im.convert('RGB').save(dst, quality=95)
 print('finished')
