@@ -566,7 +566,7 @@ for fn in files:
         k = ss((t - a_ + .05) / .35) * (1 - ss((t - b_ + .3) / .32))
         if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k, sz=sz_)
     for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
-        k = ss((t - a_ + OD_FADE) / OD_FADE) * (1 - ss((t - b_) / OD_FADE))
+        k = ss((t - a_) / OD_FADE) * (1 - ss((t - b_ + OD_FADE) / OD_FADE))   # wholly inside the span: two lines can never double up at the same baseline
         if k > 0 and i_ in ENG: subtitle(im, ENG[i_], k)
     if not CLEAN: end_title(im, t)
     im.convert('RGB').save(dst, quality=95)

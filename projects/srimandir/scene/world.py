@@ -136,27 +136,66 @@ def palm_spots(seed=5):
     return out
 
 # ———————————— the town along Bada Danda ————————————
+def _hiproof(x0, y0, x1, y1, z, h, ov=.45, ix=None):
+    """A hipped terracotta roof: eaves rectangle, ridge along the street. Four verts at the eaves,
+    two at the ridge - the single cheapest thing that stops a box reading as a box."""
+    x0, x1 = min(x0, x1) - ov, max(x0, x1) + ov
+    y0, y1 = min(y0, y1) - ov, max(y0, y1) + ov
+    ym = (y0 + y1) / 2; ix = (x1 - x0) * .22 if ix is None else ix
+    V = [(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), (x0 + ix, ym, z + h), (x1 - ix, ym, z + h)]
+    Fc = [(0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5), (3, 2, 1, 0)]
+    return V, Fc
+
+
 def town(mats, C, seed=9):
-    rnd = random.Random(seed); parts = {k: [] for k in ('w1', 'w2', 'w3', 'w4')}; wins = []
+    """Bada Danda as it actually is: low lime-washed houses and mathas, most under pitched pantile
+    roofs, pillared verandahs onto the road, windows set back behind a lintel and a sill.
+
+    Owner's note 2026-12-05 - the old version was flat grey boxes with black rectangles for windows.
+    Nothing about that was Odia, or even a building. Roofs, verandahs and window reveals now do the work.
+    """
+    rnd = random.Random(seed); parts = {k: [] for k in ('w1', 'w2', 'w3', 'w4')}
+    wins, roofs = [], []
     for side in (-1, 1):
         x = 150
         while x < 1400:
-            wd = rnd.uniform(8, 16); dp = rnd.uniform(10, 18); h = rnd.choice([4.5, 7.5, 7.5, 10.5]); y0 = side * 36; y1 = side * (36 + dp)
+            wd = rnd.uniform(8, 16); dp = rnd.uniform(10, 18); h = rnd.choice([4.2, 4.2, 7.0, 7.0, 10.2])
+            y0 = side * 36; y1 = side * (36 + dp)
             ya, yb = min(y0, y1), max(y0, y1)
-            k = rnd.choice(list(parts)); parts[k].append(boxv(x, ya, 0, x + wd, yb, h))
-            parts[k].append(boxv(x, ya, h, x + wd, yb, h + .9) if False else boxv(x - .1, ya - .1, h, x + wd + .1, yb + .1, h + .25))
-            # parapet
-            for (a, b, c, d) in ((x, ya, x + wd, ya + .25), (x, yb - .25, x + wd, yb), (x, ya, x + .25, yb), (x + wd - .25, ya, x + wd, yb)):
-                parts[k].append(boxv(a, b, h + .25, c, d, h + 1.1))
-            # windows on the street face
-            yf = (36 if side > 0 else -36); fl = int(h / 3)
+            yf = 36. * side                     # the street face
+            k = rnd.choice(list(parts)); P = parts[k]
+            P.append(boxv(x, ya, 0, x + wd, yb, h))
+            pitched = rnd.random() < .72 and h < 10
+            if pitched:
+                P.append(boxv(x - .22, ya - .22, h, x + wd + .22, yb + .22, h + .34))      # the eaves course
+                roofs.append(_hiproof(x, ya, x + wd, yb, h + .34, rnd.uniform(1.7, 2.6)))
+            else:
+                P.append(boxv(x - .1, ya - .1, h, x + wd + .1, yb + .1, h + .25))
+                for (a, b, c, d) in ((x, ya, x + wd, ya + .25), (x, yb - .25, x + wd, yb),
+                                     (x, ya, x + .25, yb), (x + wd - .25, ya, x + wd, yb)):
+                    P.append(boxv(a, b, h + .25, c, d, h + 1.1))
+            # a pillared verandah onto the road, the way the mathas and shopfronts carry it
+            if rnd.random() < .62:
+                vo = rnd.uniform(1.5, 2.3); zt = 2.75
+                for pz in range(max(2, int(wd / 3.4)) + 1):
+                    px = x + .35 + pz * (wd - .7) / max(1, int(wd / 3.4))
+                    P.append(boxv(px - .17, yf - vo * side, 0, px + .17, yf - (vo - .34) * side, zt))
+                P.append(boxv(x - .15, yf - (vo + .25) * side, zt, x + wd + .15, yf, zt + .42))
+            # windows: set back behind their own lintel and sill, not a black rectangle on the face
+            fl = max(1, int(h / 3.2))
             for f in range(fl):
-                for wx in range(int(wd / 3.2)):
-                    xx = x + 1.2 + wx * 3.2; wins.append(boxv(xx, yf - .05 * side - .05, f * 3 + 1, xx + 1.2, yf + .05, f * 3 + 2.4))
-            x += wd + rnd.uniform(.3, 2.5)
+                zb = f * 3.2 + 1.35
+                for wx in range(max(1, int(wd / 3.4))):
+                    xx = x + 1.25 + wx * 3.4
+                    if xx + 1.25 > x + wd - .5: break
+                    wins.append(boxv(xx, yf + .02 * side, zb, xx + 1.25, yf + .20 * side, zb + 1.5))
+                    P.append(boxv(xx - .28, yf - .18 * side, zb + 1.5, xx + 1.53, yf + .08 * side, zb + 1.74))
+                    P.append(boxv(xx - .20, yf - .22 * side, zb - .18, xx + 1.45, yf + .08 * side, zb))
+            x += wd + rnd.uniform(.4, 3.0)
     out = []
     for k, segs in parts.items():
         if segs: V, Fc = merge(segs); ob = mesh_obj(f'town_{k}', V, Fc, mats['house_' + k], C); bevel(ob, .03); out.append(ob)
+    V, Fc = merge(roofs); ob = mesh_obj('town_roofs', V, Fc, mats['clay'], C); bevel(ob, .025); out.append(ob)
     V, Fc = merge(wins); out.append(mesh_obj('town_windows', V, Fc, mats['window'], C))
     return out
 

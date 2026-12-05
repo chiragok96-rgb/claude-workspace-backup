@@ -143,7 +143,7 @@ path = [(74.9 + i * .3, east_x(T_ + 44 + i * 1.6), .3, T_ + 44 + i * 1.6, math.p
 path += [(77.2, wt * .78 + .45, .3, T_ + 52.4, math.pi / 2), (77.8, wt * .75 + .35, .3, T_ + 54.4, math.pi / 2),           # the beki
          (78.3, wt * 1.25 + .4, .3, T_ + 56.0, math.pi / 2), (78.7, wt * .52 + .35, .3, T_ + 58.0, math.pi / 2),          # over the amalaka, the khapuri
          (79.0, 1.6, .3, T_ + 60.5, math.pi / 2), (79.25, .2, -.5, z_pole - 2.2, 0.), (82.0, .2, -.5, z_pole - 2.2, 0.)]     # past the kalasha to the wheel
-PP.climber(M, CX, path, 74.9, 82.0, 79.3)   # owner's call 2026-12-05: leave the sevayat as he is; hero.py holds the base-mesh version if we ever revisit
+import sevayat_hero as SV; SV.climber(M, CX, path, 74.9, 82.0, 79.3)   # owner's call 2026-12-05 (reversed): the real MPFB sevayat from the skill run, not the tube figure
 fb = bpy.data.objects['flag_big']   # the old flag comes down the pole into his hands...
 fb.keyframe_insert('location', frame=F(79.35)); fb.location.z = -9.1; fb.keyframe_insert('location', frame=F(79.95)); fb.hide_render = True; fb.keyframe_insert('hide_render', frame=F(80.0))
 fb.location.z = 0   # restore the resting height: the BUILD loop reads ob.location as each part's home, and would otherwise park the flag 9.1 down inside the Nilachakra for the whole film
