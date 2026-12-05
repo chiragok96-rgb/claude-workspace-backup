@@ -42,8 +42,16 @@ echo "=== score ==="
 [ -s "$VO" ] || /home/user/lemomo-ai/lemo-opuscar/.venv/bin/python /home/user/srimandir/mix.py || exit 70
 [ -s "$VO" ] || { echo "mix.py produced no $VO"; exit 71; }
 
-echo "=== audio at -14 LUFS ==="
-ffmpeg -y -loglevel error -i "$VO" -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -ac 2 "$WORK/mix.wav"
+echo "=== audio at -14 LUFS (two-pass, linear) ==="
+# Pass 1 measures, pass 2 applies ONE constant gain (linear=true). Single-pass loudnorm is dynamic:
+# it rides the level, lifting the quiet gaps between the Odia lines, which flattens the +4.2 dB
+# breathe-up of the score that mix.py deliberately tunes and can pump on the long rests. Linear mode
+# moves the whole file by a fixed amount, so the mix lands in the film exactly as it was built.
+MEAS=$(ffmpeg -hide_banner -nostdin -i "$VO" -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 \
+  | python3 -c 'import sys,json,re; t=sys.stdin.read(); m=re.search(r"\{[^{}]*\"input_i\".*?\}", t, re.S); d=json.loads(m.group(0)); print("measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s" % (d["input_i"], d["input_tp"], d["input_lra"], d["input_thresh"]))')
+[ -n "$MEAS" ] || { echo "loudnorm pass 1 gave no measurement"; exit 72; }
+echo "    $MEAS"
+ffmpeg -y -loglevel error -i "$VO" -af "loudnorm=I=-14:TP=-1.5:LRA=11:${MEAS}:linear=true" -ar 48000 -ac 2 "$WORK/mix.wav"
 
 echo "=== two-pass encode ==="
 ffmpeg -y -loglevel error -i "$WORK/picture.mp4" -i "$WORK/mix.wav" \

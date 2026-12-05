@@ -170,11 +170,35 @@ def stretch(buf):
     return np.stack([np.interp(dst, src, buf[:, c]) for c in range(2)], 1).astype(np.float32)
 music, fx, amb = stretch(music), stretch(fx), stretch(amb)
 E = np.clip(env * 4, 0, 1)
-bus = music * .72 * duck[:, None] + fx * 1.25 * (1 - .3 * E)[:, None] + amb * 1.05 * (1 - .4 * E)[:, None]
+# Owner's note 2026-12-05 - "a subtle background score must be there ... things are building, so
+# that sound". Measured, the score was 21.5 dB under the voice (music -40.1 dB against voice -18.6),
+# i.e. present in the file but below the threshold where it reads as a score at all; the bed the ear
+# actually heard was the foley. Music comes up 3.5 dB, and ONLY music - the foley stays exactly where
+# it is, because every stone has to still be heard on the frame it lands. That leaves the voice
+# ~12.5 dB over the bed, still comfortably "clearly audible".
+_MG, _FG, _AG = 1.08, 1.25, 1.05
+# ... and it rises as the temple rises instead of droning flat: ~-2 dB at the shoreline to ~+2 dB by
+# Jai Jagannath. Gentle on purpose - a crescendo you notice is a crescendo that distracts.
+_build = .80 + .45 * (np.arange(NOUT) / SR / DUR_OUT) ** 1.25
+_fduck, _aduck = 1 - .3 * E, 1 - .4 * E
+bus = _MG * music * (duck * _build)[:, None] + _FG * fx * _fduck[:, None] + _AG * amb * _aduck[:, None]
 bus = S.room(bus, size=.55, mix=.18)
 out = (bus + np.stack([vo, vo], 1) * .92)[:NOUT]
-sp = env[:NOUT] > .15; rms = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
-print('voice %.1f dB | bed under speech %.1f dB | bed in gaps %.1f dB' % (rms(vo[:NOUT][sp] * .92), rms(bus[:NOUT][sp].mean(1)), rms(bus[:NOUT][~sp].mean(1))))
+sp = env[:NOUT] > .15
+def rms(x):
+    x = np.asarray(x); return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+# Per-bus balance report. The owner's note is that the voice must be clearly audible over a subtle
+# score, so the number that matters is VOICE-TO-BED under speech: aim +12..+14 dB. The gap-minus-
+# speech figure must be POSITIVE - the bed is meant to breathe up between lines, not fight them.
+_bm = _MG * music * (duck * _build)[:, None]; _bf = _FG * fx * _fduck[:, None]; _ba = _AG * amb * _aduck[:, None]
+_v = vo[:NOUT] * .92
+_bs, _bg = rms(bus[:NOUT][sp]), rms(bus[:NOUT][~sp])
+print('voice             %6.1f dB' % rms(_v[sp]))
+print('bed speech/gap    %6.1f / %6.1f dB   gap-speech %+.1f dB' % (_bs, _bg, _bg - _bs))
+print('   music          %6.1f / %6.1f dB' % (rms(_bm[:NOUT][sp]), rms(_bm[:NOUT][~sp])))
+print('   fx             %6.1f / %6.1f dB' % (rms(_bf[:NOUT][sp]), rms(_bf[:NOUT][~sp])))
+print('   amb            %6.1f / %6.1f dB' % (rms(_ba[:NOUT][sp]), rms(_ba[:NOUT][~sp])))
+print('VOICE-TO-BED under speech %+.1f dB   (target +12..+14)' % (rms(_v[sp]) - _bs))
 out = np.stack([X.limit(out[:, 0], .95), X.limit(out[:, 1], .95)], 1).astype(np.float32)
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 import soundfile as sf; sf.write(os.path.join(HERE, 'out/mix.wav'), out, SR)
