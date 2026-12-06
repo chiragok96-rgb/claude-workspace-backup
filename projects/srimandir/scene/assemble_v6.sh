@@ -9,15 +9,69 @@ WORK=/home/user/srimandir/assembly
 VO=/home/user/srimandir/out/mix.wav          # voice + foley + bed, built by mix.py
 OUT=$REPO/deliverables/Srimandir_Odia_v6.mp4
 mkdir -p "$WORK"
-# Chunk table for the lime pass. Frames 1122-1223 are the close-up on the steaming Rosaghara
-# pots - a volumetric plume filling the frame at f/3.5 - where two 51-frame workers were killed at
-# the 2 h wall while every other chunk finished in ~25 min. So that stretch goes 6 frames to a
-# worker (e*) and the rest run 100-102 (c*, d*): 36 workers instead of 72, all well inside the wall.
-: > "$WORK/chunks_v6.txt"
-for i in $(seq 0 10); do printf 'c%02d %d %d\n' "$i" "$((102*i))" "$((102*i+101))" >> "$WORK/chunks_v6.txt"; done
-for i in $(seq 0 16); do printf 'e%02d %d %d\n' "$i" "$((1122+6*i))" "$((1127+6*i))" >> "$WORK/chunks_v6.txt"; done
-for i in $(seq 0 6);  do printf 'd%02d %d %d\n' "$i" "$((1224+100*i))" "$((1323+100*i))" >> "$WORK/chunks_v6.txt"; done
-echo "d07 1924 2025" >> "$WORK/chunks_v6.txt"
+# Chunk table for the lime pass, as actually rendered. Two stretches needed splitting rather than
+# resizing by guess: the Rosaghara steam close-up (volumetric plume at f/3.5, 6 frames a worker),
+# and seven 100-102 frame chunks that ran past the 2 h wall while their same-sized siblings
+# finished in under an hour - split four ways each. Verified gap-free: 57 chunks, 2026 frames.
+cat > "$WORK/chunks_v6.txt" <<'EOT'
+c00 0 101
+c01 102 203
+c02 204 305
+f00 306 331
+f01 332 357
+f02 358 383
+f03 384 407
+c04 408 509
+c05 510 611
+c06 612 713
+c07 714 815
+c08 816 917
+f04 918 943
+f05 944 969
+f06 970 995
+f07 996 1019
+f08 1020 1045
+f09 1046 1071
+f10 1072 1097
+f11 1098 1121
+e00 1122 1127
+e01 1128 1133
+e02 1134 1139
+e03 1140 1145
+e04 1146 1151
+e05 1152 1157
+e06 1158 1163
+e07 1164 1169
+e08 1170 1175
+e09 1176 1181
+e10 1182 1187
+e11 1188 1193
+e12 1194 1199
+e13 1200 1205
+e14 1206 1211
+e15 1212 1217
+e16 1218 1223
+f12 1224 1248
+f13 1249 1273
+f14 1274 1298
+f15 1299 1323
+d01 1324 1423
+d02 1424 1523
+d03 1524 1623
+f16 1624 1648
+f17 1649 1673
+f18 1674 1698
+f19 1699 1723
+f20 1724 1748
+f21 1749 1773
+f22 1774 1798
+f23 1799 1823
+d06 1824 1923
+f24 1924 1949
+f25 1950 1975
+f26 1976 2001
+f27 2002 2025
+EOT
 
 echo "=== chunk inventory ==="
 MISS=""
