@@ -1,7 +1,8 @@
 """Video 5 ("one land, four measures") - Blender/Cycles on the real land from film2/land.py.
   /home/user/bpyenv/bin/python anim6.py <outdir> <frames "a-b,c"> [scale=1] [spp=28]
-One continuous camera over one plot: the four ways of measuring it, the conversions as slabs of earth,
-then the same five decimal built as 33x66 and as 22x99 with real walls."""
+One continuous camera that arcs across the front of one plot: the four ways of measuring it, the
+conversions as lit bands of earth, then the same five decimal built as a 33x66 house and a 22x99 house.
+Writes f_NNNNN.png and f_NNNNN.json (projected anchor points, so ov6.py can paste the figures on top)."""
 import os, sys, json, math
 os.environ.setdefault("GATE_OPEN", "1"); os.environ.setdefault("HOUSE", "0"); os.environ.setdefault("HAZE", "1")
 os.environ.setdefault("SUNROT", "243"); os.environ.setdefault("ELEV", "13")
@@ -13,6 +14,7 @@ sys.argv = [sys.argv[0], "anim", "/dev/null"]
 exec(open(LAND).read())
 import bpy, bmesh
 from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
 FPS = 30.0
 def frames(spec):
     out = []
@@ -25,25 +27,25 @@ def ss(a, b, t): x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x)
 def sm5(a, b, t): x = cl((t - a) / (b - a)); return x ** 3 * (x * (6 * x - 15) + 10)
 def lerp(a, b, k): return a + (b - a) * k
 
-# ---------------------------------------------------------------- the plot, in metres (33 x 66 ft)
+# ------------------------------------------------- the plot, set off the road so the road never owns the frame
 FT = 0.3048
 PW, PD = 33 * FT, 66 * FT                      # 10.06 x 20.12 m
-PW2, PD2 = 22 * FT, 99 * FT                    # the same area, long and narrow
-CY = 49.0                                      # the plot sits in the middle of the land asset
+PW2, PD2 = 22 * FT, 99 * FT                    # the same five decimal, long and narrow
+PX, CY = 10.5, 49.0                            # the plot centre; the laterite road runs at x ~ 0
 _tm = bpy.data.objects["terrain"].data
 for v in _tm.vertices:
-    if abs(v.co.x) < 18 and CY - 32 < v.co.y < CY + 32: v.co.z = min(v.co.z, 0.02)
-_rm = [o for o in PALMS if abs(o.location.x) < 13 and 24 < o.location.y < 74]
+    if -6 < v.co.x < 22 and CY - 36 < v.co.y < CY + 36: v.co.z = min(v.co.z, 0.02)
+_rm = [o for o in PALMS if -13 < o.location.x < 20 and 18 < o.location.y < 80]
 PALMS = [o for o in PALMS if o not in _rm]
 for o in _rm: bpy.data.objects.remove(o)
 for o in HOUSE_OBJS + LOCK + BOARD:
     try: o.hide_render = True
     except Exception: pass
 
-def boxb(sc, base, m, name="b"):
+def boxb(sc, base, m, name="b", bev=0.012):
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=sc, verts=bm.verts)
     bmesh.ops.translate(bm, vec=(0, 0, sc[2] / 2), verts=bm.verts)
-    bmesh.ops.bevel(bm, geom=list(bm.edges) + list(bm.verts), offset=0.012, segments=2, affect='EDGES')
+    if bev: bmesh.ops.bevel(bm, geom=list(bm.edges) + list(bm.verts), offset=bev, segments=2, affect='EDGES')
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
     o = bpy.data.objects.new(name, me); B.link(o); o.location = base; return o
 def cyl(r, h, base, m, v=14, name="c"):
@@ -53,14 +55,20 @@ def cyl(r, h, base, m, v=14, name="c"):
     o = bpy.data.objects.new(name, me); B.link(o); o.location = base; return o
 
 M_WOOD = B.mat("post6", (0.20, 0.13, 0.07), rough=0.86)
-M_ROPE = B.mat("rope6", (0.52, 0.40, 0.22), rough=0.92)
-M_STEEL = B.mat("steel6", (0.44, 0.46, 0.49), rough=0.36, metal=0.9)
-M_WALL = B.mat("wall6", (0.46, 0.38, 0.29), rough=0.93)
-M_PLINTH = B.mat("plinth6", (0.33, 0.27, 0.20), rough=0.94)
-M_SOILUP = B.mat("soilup", (0.30, 0.20, 0.12), rough=0.95)
+M_ROPE = B.mat("rope6", (0.56, 0.44, 0.25), rough=0.92)
+M_PLAS = B.mat("plaster6", (0.63, 0.57, 0.47), rough=0.90)       # cream plaster
+M_PLAS2 = B.mat("plaster6b", (0.55, 0.47, 0.38), rough=0.92)     # a second coat, for the narrow house
+M_RCC = B.mat("rcc6", (0.26, 0.25, 0.23), rough=0.88)            # the roof slab
+M_PLINTH = B.mat("plinth6", (0.34, 0.26, 0.19), rough=0.94)
+M_TEAK = B.mat("teak6", (0.13, 0.07, 0.03), rough=0.52)
+M_GLASS = B.mat("glass6", (0.04, 0.05, 0.06), rough=0.16)
+M_BAND = B.mat("band6", (0.52, 0.38, 0.16), rough=0.55)
+M_SOILUP = B.mat("soilup", (0.48, 0.33, 0.19), rough=0.94)       # a lit band of earth, not a grey lid
+M_GOLD = B.mat("gold6", (0.86, 0.66, 0.30), rough=0.35, metal=0.75)
+try: M_GOLD.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.76, 0.34, 1.0)
+except Exception: pass
 TEX = os.path.join(HERE6, "tex")
-def m_img(name, fn, w, h, emit=0.0, alpha=True):
-    """image mapped by object coordinates onto a flat plane of size w x h, with alpha"""
+def m_img(name, fn, w, h, emit=0.0, alpha=True, shadow=True):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
     tc = N(nt, "ShaderNodeTexCoord"); mp = N(nt, "ShaderNodeMapping")
     mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / h, 1.0)
@@ -69,7 +77,7 @@ def m_img(name, fn, w, h, emit=0.0, alpha=True):
     L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
     L.new(im.outputs["Color"], bs.inputs["Base Color"])
     if alpha: L.new(im.outputs["Alpha"], bs.inputs["Alpha"])
-    bs.inputs["Roughness"].default_value = 0.85
+    bs.inputs["Roughness"].default_value = 0.88
     if emit:
         bs.inputs["Emission Color"].default_value = (1.0, 0.72, 0.28, 1.0)
         bs.inputs["Emission Strength"].default_value = emit
@@ -82,18 +90,16 @@ def plane(w, d, loc, m, name="pl", up=True):
     if not up: o.rotation_euler = (math.radians(90), 0, 0)
     return o
 
-# ---------------------------------------------------------------- boundary: posts and a strung rope
+# ------------------------------------------------- boundary: timber posts and a strung rope
 POSTS, ROPES = [], []
-def edge_points(w, d, n=5):
+def edge_points(w, d, n=4):
     pts = []
     for i in range(n + 1):
-        u = i / n
-        pts += [(-w / 2 + w * u, CY - d / 2), (-w / 2 + w * u, CY + d / 2)]
+        u = i / n; pts += [(PX - w / 2 + w * u, CY - d / 2), (PX - w / 2 + w * u, CY + d / 2)]
     for i in range(1, n):
-        u = i / n
-        pts += [(-w / 2, CY - d / 2 + d * u), (w / 2, CY - d / 2 + d * u)]
+        u = i / n; pts += [(PX - w / 2, CY - d / 2 + d * u), (PX + w / 2, CY - d / 2 + d * u)]
     return pts
-for (x, y) in edge_points(PW, PD, 4):
+for (x, y) in edge_points(PW, PD):
     POSTS.append(cyl(0.055, 1.05, (x, y, 0.0), M_WOOD, name="post"))
 def rope_seg(a, b):
     L = math.dist(a, b)
@@ -103,54 +109,117 @@ def rope_seg(a, b):
     o.location = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0.88)
     o.rotation_euler = (math.radians(90), 0, math.atan2(b[1] - a[1], b[0] - a[0]) + math.radians(90))
     return o
-C4 = [(-PW / 2, CY - PD / 2), (PW / 2, CY - PD / 2), (PW / 2, CY + PD / 2), (-PW / 2, CY + PD / 2)]
+C4 = [(PX - PW / 2, CY - PD / 2), (PX + PW / 2, CY - PD / 2), (PX + PW / 2, CY + PD / 2), (PX - PW / 2, CY + PD / 2)]
 for i in range(4): ROPES.append(rope_seg(C4[i], C4[(i + 1) % 4]))
 
-# ---------------------------------------------------------------- five decimal: slabs of earth that lift
-SLABS = []
+# ------------------------------------------------- five decimal: lit bands of earth with a gold rim
+SLABS, RIMS = [], []
 for i in range(5):
-    z0 = CY - PD / 2 + PD / 5 * (i + 0.5)
-    SLABS.append(boxb((PW - 0.10, PD / 5 - 0.10, 0.22), (0.0, z0, 0.0), M_SOILUP, "slab%d" % i))
+    y0 = CY - PD / 2 + PD / 5 * (i + 0.5)
+    SLABS.append(boxb((PW - 0.10, PD / 5 - 0.12, 0.20), (PX, y0, 0.0), M_SOILUP, "slab%d" % i))
+    g = []
+    for (sx, sy, dx, dy) in ((PW - 0.10, 0.05, 0, (PD / 5 - 0.12) / 2), (PW - 0.10, 0.05, 0, -(PD / 5 - 0.12) / 2),
+                             (0.05, PD / 5 - 0.12, (PW - 0.10) / 2, 0), (0.05, PD / 5 - 0.12, -(PW - 0.10) / 2, 0)):
+        g.append(boxb((sx, sy, 0.035), (PX + dx, y0 + dy, 0.0), M_GOLD, "rim", bev=0))
+    RIMS.append(g)
 
-GRID = plane(PW, PD, (0, CY, 0.035), m_img("gridm", "grid.png", PW, PD, 1.1), "grid")
-MESH = plane(PW, PD, (0, CY, 0.050), m_img("meshm", "mesh.png", PW, PD, 0.5), "mesh")
-PATTA = plane(1.30, 1.85, (-0.55, CY - 6.4, 0.030), m_img("pattam", "patta.png", 1.30, 1.85), "patta")
-PATTA.rotation_euler = (0, 0, math.radians(-7))
-SIGNS = {}
-for key, (w, h) in {"s435": (2.3, .97), "sgun": (2.3, .97), "smaa": (2.3, .97), "s2g": (2.3, .97),
-                    "s2178": (2.5, 1.06), "s3366": (2.5, 1.06), "s2299": (2.5, 1.06), "sq": (2.3, .97)}.items():
-    o = plane(w, h, (0, CY - 11.5, 1.55), m_img("m_" + key, key + ".png", w, h), key, up=False)
-    legs = [cyl(0.035, 1.1, (dx, CY - 11.5, 0.0), M_WOOD, name="leg") for dx in (-w * .35, w * .35)]
-    SIGNS[key] = (o, legs)
+GRID = plane(PW, PD, (PX, CY, 0.035), m_img("gridm", "grid.png", PW, PD, 1.1), "grid")
+MESH = plane(PW, PD, (PX, CY, 0.050), m_img("meshm", "mesh.png", PW, PD, 0.5), "mesh")
 
-# ---------------------------------------------------------------- the two houses, as real walls on a plinth
-def house(spec, w, d, tag):
-    objs = [boxb((w, d, 0.09), (0.0, CY, 0.0), M_PLINTH, tag + "pl")]
-    for (x, y, sx, sy) in spec:
-        objs.append(boxb((sx * FT, sy * FT, 2.05), (x * FT, CY + y * FT, 0.09), M_WALL, tag + "w"))
-    return objs
-WIDE = [(-12, -26, 10, .7), (2, -26, 12, .7), (-16, -20, .7, 13), (16, -20, .7, 13), (-16, -2, .7, 14),
-        (16, -2, .7, 14), (-16, 26, .7, 13), (16, 26, .7, 13), (-6, 32, 20, .7), (-12, 6, 9, .7),
-        (6, 6, 9, .7), (-2, -13, .7, 9), (-2, 13, .7, 9)]
-NARROW = [(-10, -44, .7, 100), (10, -44, .7, 100), (-1, -46, 18, .7), (-1, -28, 18, .7), (-1, -10, 18, .7),
-          (-1, 8, 18, .7), (-1, 26, 18, .7), (-1, 44, 18, .7)]
-HW = house(WIDE, PW, PD, "hw")
-HN = house(NARROW, PW2, PD2, "hn")
+# ------------------------------------------------- the two houses: plaster walls, openings, a roof
+HT, TH = 10 * FT, 0.70 * FT
+SILL, HEAD, DOORH = 2.6 * FT, 6.4 * FT, 7.0 * FT
+def wseg(a, b, z0, z1, m, objs):
+    if z1 - z0 < 1e-3: return
+    cx, cy = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    if abs(b[0] - a[0]) >= abs(b[1] - a[1]): sx, sy = abs(b[0] - a[0]) + TH, TH
+    else: sx, sy = TH, abs(b[1] - a[1]) + TH
+    objs.append(boxb((sx, sy, z1 - z0), (cx, cy, z0), m, "w", bev=0.006))
+def run(a, b, gaps, m, objs):
+    """a wall from a to b with openings; gaps are (u0, u1, 'w'|'d') fractions along the run"""
+    L = lambda u: (lerp(a[0], b[0], u), lerp(a[1], b[1], u))
+    cuts = [0.0]
+    for (u0, u1, k) in gaps: cuts += [u0, u1]
+    cuts.append(1.0)
+    for i in range(0, len(cuts) - 1, 2):
+        if cuts[i + 1] - cuts[i] > 1e-3: wseg(L(cuts[i]), L(cuts[i + 1]), 0, HT, m, objs)
+    for (u0, u1, k) in gaps:
+        p, q = L(u0), L(u1)
+        if k == 'w':
+            wseg(p, q, 0, SILL, m, objs); wseg(p, q, HEAD, HT, m, objs)
+            cx, cy = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+            if abs(q[0] - p[0]) >= abs(q[1] - p[1]): sx, sy = abs(q[0] - p[0]), TH * .3
+            else: sx, sy = TH * .3, abs(q[1] - p[1])
+            objs.append(boxb((sx, sy, HEAD - SILL), (cx, cy, SILL), M_GLASS, "gl", bev=0))
+        else:
+            wseg(p, q, DOORH, HT, m, objs)
+            cx, cy = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+            if abs(q[0] - p[0]) >= abs(q[1] - p[1]): sx, sy = abs(q[0] - p[0]), TH * .35
+            else: sx, sy = TH * .35, abs(q[1] - p[1])
+            objs.append(boxb((sx, sy, DOORH), (cx, cy, 0), M_TEAK, "dr", bev=0))
+def blk(x0, y0, x1, y1, open_sides, m, objs, roof=True):
+    """a room block in plot-local feet; open_sides maps 'S','N','E','W' to a list of gaps"""
+    A = lambda fx, fy: (PX + fx * FT, CY + fy * FT)
+    S, N = (A(x0, y0), A(x1, y0)), (A(x0, y1), A(x1, y1))
+    Wv, Ev = (A(x0, y0), A(x0, y1)), (A(x1, y0), A(x1, y1))
+    for k, (p, q) in (("S", S), ("N", N), ("W", Wv), ("E", Ev)):
+        run(p, q, open_sides.get(k, []), m, objs)
+    if roof:
+        cx, cy = A((x0 + x1) / 2, (y0 + y1) / 2)
+        w, d = (x1 - x0) * FT + 1.4 * FT, (y1 - y0) * FT + 1.4 * FT
+        objs.append(boxb((w, d, 0.42 * FT), (cx, cy, HT), M_RCC, "roof", bev=0.01))
+        objs.append(boxb((w + .1 * FT, d + .1 * FT, 1.5 * FT), (cx, cy, HT + 0.42 * FT), M_PLAS, "par", bev=0.01))
+        objs.append(boxb((w - 1.2 * FT, d - 1.2 * FT, 1.7 * FT), (cx, cy, HT + 0.42 * FT), M_RCC, "pin", bev=0))
+def plinth(w, d, objs, m=M_PLINTH):
+    objs.append(boxb((w + 0.5 * FT, d + 0.5 * FT, 1.1 * FT), (PX, CY, 0.0), m, "pl", bev=0.01))
 
-# ---------------------------------------------------------------- camera: one low continuous move
-K = [(0.00, (0.0, CY - 30.0, 7.4), (0.0, CY + 2.0, 1.1), 34),
-     (6.00, (0.0, CY - 27.0, 6.4), (0.0, CY + 1.0, 1.1), 34),
-     (10.30, (0.0, CY - 24.0, 5.6), (0.0, CY + 0.5, 1.2), 34),
-     (14.50, (0.0, CY - 24.0, 6.6), (0.0, CY + 0.0, 1.2), 36),
-     (21.00, (0.0, CY - 23.0, 6.3), (0.0, CY + 0.5, 1.1), 36),
-     (28.20, (0.0, CY - 24.5, 7.0), (0.0, CY + 1.0, 1.1), 36),
-     (36.20, (0.0, CY - 23.0, 6.4), (0.0, CY + 1.0, 1.3), 36),
-     (40.30, (0.0, CY - 24.0, 7.2), (0.0, CY + 1.5, 1.4), 36),
-     (44.00, (0.0, CY - 36.0, 15.0), (0.0, CY + 11.0, 1.4), 36),
-     (47.40, (0.0, CY - 33.0, 13.0), (0.0, CY + 6.0, 1.4), 36),
-     (52.90, (0.0, CY - 21.0, 5.4), (0.0, CY + 0.5, 1.2), 34),
-     (62.10, (0.0, CY - 24.0, 6.2), (0.0, CY + 0.5, 1.2), 34),
-     (73.60, (0.0, CY - 31.0, 8.2), (0.0, CY + 1.0, 1.1), 34)]
+# 33 x 66: two roofed blocks around an open courtyard - it breathes
+HW = []
+plinth(PW, PD, HW)
+blk(-14, -27, 14, -3, {"S": [(.40, .60, 'd'), (.10, .26, 'w'), (.74, .90, 'w')],
+                       "W": [(.22, .40, 'w'), (.62, .80, 'w')], "E": [(.22, .40, 'w'), (.62, .80, 'w')]}, M_PLAS, HW)
+blk(-14, 9, 14, 27, {"S": [(.30, .46, 'd'), (.62, .82, 'w')],
+                     "W": [(.30, .62, 'w')], "E": [(.30, .62, 'w')]}, M_PLAS, HW)
+for (fx0, fy0, fx1, fy1) in ((-14, -3, -14, 9), (14, -3, 14, 9)):     # the courtyard's low side walls
+    a = (PX + fx0 * FT, CY + fy0 * FT); b = (PX + fx1 * FT, CY + fy1 * FT)
+    wseg(a, b, 0, 5.2 * FT, M_PLAS, HW)
+HW.append(boxb((PW - 1.2 * FT, 11.4 * FT, 0.12 * FT), (PX, CY + 3 * FT, 1.1 * FT), M_BAND, "court", bev=0))
+
+# 22 x 99: one long roofed strip chopped into a row of small rooms - it runs away from you
+HN = []
+plinth(PW2, PD2, HN)
+for i in range(6):
+    y0 = -45 + i * 15
+    blk(-8, y0, 8, y0 + 14, {"S": [(.42, .58, 'd')] if i else [(.42, .58, 'd'), (.10, .28, 'w')],
+                             "W": [(.34, .62, 'w')], "E": [(.34, .62, 'w')]}, M_PLAS2, HN)
+
+# ------------------------------------------------- the people, as upright silhouettes that cast real sun
+def figure(fn, h, x, y, rot=0.0, name="fig"):
+    im = bpy.data.images.load(os.path.join(TEX, fn)); w = h * im.size[0] / im.size[1]
+    bpy.data.images.remove(im)
+    m = m_img("m_" + name, fn, w, h)
+    o = plane(w, h, (x, y, h / 2), m, name, up=False); o.rotation_euler = (math.radians(90), 0, rot)
+    return o
+FIG = {"grand": figure("fig_grand.png", 1.62, PX - 2.2, CY - 7.2, math.radians(-16), "grand"),
+       "father": figure("fig_father.png", 1.74, PX + 1.4, CY - 6.4, math.radians(10), "father"),
+       "broker": figure("fig_broker.png", 1.76, PX + 3.1, CY - 4.4, math.radians(24), "broker"),
+       "arch": figure("fig_arch.png", 1.78, PX - 1.0, CY + 2.2, math.radians(-8), "arch"),
+       "amin": figure("fig_amin.png", 1.75, PX + 2.4, CY - 1.8, math.radians(14), "amin")}
+
+# ------------------------------------------------- camera: one continuous arc across the front of the plot
+K = [(0.00, (PX + 17.0, CY - 20.0, 6.6), (PX + 1.0, CY + 1.0, 1.3), 34),
+     (6.00, (PX + 14.0, CY - 21.0, 5.9), (PX + 0.5, CY + 0.5, 1.3), 34),
+     (10.30, (PX + 11.0, CY - 22.0, 5.3), (PX + 0.0, CY + 0.0, 1.3), 34),
+     (14.50, (PX + 8.0, CY - 23.0, 5.7), (PX + 0.0, CY + 0.0, 1.2), 36),
+     (21.00, (PX + 4.0, CY - 23.5, 5.5), (PX - 0.5, CY + 0.5, 1.2), 36),
+     (28.20, (PX + 0.0, CY - 24.0, 6.1), (PX - 1.0, CY + 1.0, 1.2), 36),
+     (36.20, (PX - 4.0, CY - 23.0, 5.7), (PX - 1.0, CY + 1.0, 1.3), 36),
+     (40.30, (PX - 6.5, CY - 24.0, 6.5), (PX - 1.0, CY + 1.5, 1.4), 36),
+     (44.00, (PX - 11.0, CY - 32.0, 13.5), (PX - 1.0, CY + 8.0, 1.4), 36),
+     (47.40, (PX - 9.0, CY - 30.0, 11.5), (PX - 1.0, CY + 4.0, 1.4), 36),
+     (52.90, (PX - 5.0, CY - 20.0, 5.1), (PX - 0.5, CY + 0.0, 1.2), 34),
+     (62.10, (PX - 1.0, CY - 22.0, 5.7), (PX + 0.0, CY + 0.0, 1.2), 34),
+     (73.60, (PX + 5.0, CY - 28.0, 7.8), (PX + 0.0, CY + 1.0, 1.1), 34)]
 def camera_at(t):
     if t <= K[0][0]: k = K[0]; return Vector(k[1]), Vector(k[2]), k[3]
     if t >= K[-1][0]: k = K[-1]; return Vector(k[1]), Vector(k[2]), k[3]
@@ -166,19 +235,9 @@ cd = bpy.data.cameras.new("cam"); cd.sensor_fit = 'VERTICAL'; cd.sensor_height =
 CAM = bpy.data.objects.new("cam", cd); B.link(CAM); SCN.camera = CAM
 TGT = bpy.data.objects.new("tgt", None); B.link(TGT)
 _c = CAM.constraints.new('TRACK_TO'); _c.target = TGT; _c.track_axis = 'TRACK_NEGATIVE_Z'; _c.up_axis = 'UP_Y'
-cd.dof.use_dof = True; cd.dof.aperture_fstop = 3.2; cd.dof.focus_object = TGT
+cd.dof.use_dof = True; cd.dof.aperture_fstop = 3.6; cd.dof.focus_object = TGT
 
-def show(o, v):
-    o.hide_render = not v
-def sign_at(key, on, y=None):
-    o, legs = SIGNS[key]; show(o, on)
-    for l in legs: show(l, on)
-    if y is not None:
-        o.location = (o.location[0], y, o.location[2])
-        for i, l in enumerate(legs): l.location = (l.location[0], y, 0.0)
 def state(t):
-    for k in SIGNS: sign_at(k, False)
-    rk = sm5(0.15, 1.75, t)
     for i, p in enumerate(POSTS):
         k = sm5(0.15 + i * 0.045, 0.55 + i * 0.045, t)
         p.hide_render = k < 0.02; p.scale = (1, 1, max(k, 1e-3))
@@ -186,31 +245,48 @@ def state(t):
         k = sm5(0.5 + i * 0.28, 1.2 + i * 0.28, t); r.hide_render = k < 0.02; r.scale = (1, max(k, 1e-3), 1)
     five = ss(28.3, 29.4, t) * (1 - ss(39.0, 39.8, t))
     one = ss(14.6, 15.4, t) * (1 - ss(18.4, 18.9, t))
+    two = ss(24.5, 25.4, t) * (1 - ss(28.3, 28.6, t))
     for i, s in enumerate(SLABS):
-        k = max(one if i == 2 else 0.0, five * ss(28.4 + i * .42, 29.0 + i * .42, t))
-        s.hide_render = k < 0.02; s.location = (0.0, s.location[1], 0.02 + 0.30 * k)
+        k = max(one if i == 2 else 0.0, two if i in (1, 3) else 0.0, five * ss(28.4 + i * .42, 29.0 + i * .42, t))
+        s.hide_render = k < 0.02; s.location = (PX, s.location[1], 0.02 + 0.26 * k)
+        for g in RIMS[i]:
+            g.hide_render = k < 0.02; g.location = (g.location[0], g.location[1], 0.22 + 0.26 * k)
     GRID.hide_render = not (4.35 < t < 13.9)
     MESH.hide_render = not (6.7 < t < 13.9)
-    PATTA.hide_render = not (55.1 < t < 60.0)
-    if 14.6 < t < 18.6: sign_at("s435", True, CY - 11.5)
-    elif 18.7 < t < 21.0: sign_at("sgun", True, CY - 11.5)
-    elif 21.2 < t < 24.0: sign_at("smaa", True, CY - 11.5)
-    elif 24.4 < t < 28.3: sign_at("s2g", True, CY - 11.5)
-    elif 28.4 < t < 33.5: sign_at("s2178", True, CY - 11.5)
-    elif 40.4 < t < 43.7: sign_at("s3366", True, CY - 12.5)
-    elif 44.3 < t < 47.6: sign_at("s2299", True, CY - 17.0)
-    elif 64.6 < t < 68.2: sign_at("sq", True, CY - 11.5)
     hw = ss(40.4, 41.6, t) * (1 - ss(43.6, 44.3, t)) + ss(48.8, 49.8, t) * (1 - ss(50.7, 51.3, t)) + ss(62.2, 63.0, t) * (1 - ss(64.2, 64.9, t))
     hn = ss(44.3, 45.5, t) * (1 - ss(47.6, 48.2, t)) + ss(50.8, 51.8, t) * (1 - ss(52.5, 53.2, t))
     for o in HW: o.hide_render = hw < 0.03
     for o in HN: o.hide_render = hn < 0.03
-    for o in HW[1:]: o.scale = (1, 1, max(min(1.0, hw * 1.3), 1e-3))
-    for o in HN[1:]: o.scale = (1, 1, max(min(1.0, hn * 1.3), 1e-3))
+    for o in HW[1:]: o.scale = (1, 1, max(min(1.0, hw * 1.25), 1e-3))
+    for o in HN[1:]: o.scale = (1, 1, max(min(1.0, hn * 1.25), 1e-3))
+    vis = {"grand": ss(0.4, 1.4, t) * (1 - ss(12.6, 13.4, t)) + ss(21.1, 22.0, t) * (1 - ss(24.2, 24.9, t)),
+           "father": ss(1.6, 2.6, t) * (1 - ss(12.6, 13.4, t)) + ss(24.4, 25.3, t) * (1 - ss(33.4, 34.1, t)),
+           "broker": ss(4.2, 5.2, t) * (1 - ss(12.6, 13.4, t)),
+           "arch": ss(33.7, 34.8, t) * (1 - ss(40.2, 40.9, t)) + ss(61.9, 62.8, t) * (1 - ss(68.6, 69.3, t)),
+           "amin": ss(56.6, 57.6, t) * (1 - ss(61.2, 61.9, t))}
+    for k, o in FIG.items():
+        v = min(1.0, vis[k]); o.hide_render = v < 0.03
+        o.scale = (1, max(v, 1e-3), 1)
+
+ANCH = {}
+def anchors():
+    sc = bpy.context.evaluated_depsgraph_get()
+    out = {}
+    pts = {"plot": (PX, CY, 1.3), "front": (PX, CY - PD / 2 + 1.0, 1.2), "band": (PX, CY, 1.0),
+           "house": (PX, CY, 3.6), "long": (PX, CY, 3.2), "deep": (PX, CY + 12.0, 2.4),
+           "lo": (PX, CY - PD / 2 - 1.5, 0.6)}
+    for k, p in pts.items():
+        v = world_to_camera_view(SCN, CAM, Vector(p)); out[k] = [round(v.x, 5), round(1.0 - v.y, 5)]
+    for k, o in FIG.items():
+        if o.hide_render: continue
+        v = world_to_camera_view(SCN, CAM, Vector((o.location[0], o.location[1], o.location[2] * 2 + 0.25)))
+        out["f_" + k] = [round(v.x, 5), round(1.0 - v.y, 5)]
+    return out
 
 SCN.cycles.samples = SPP; SCN.cycles.use_adaptive_sampling = True; SCN.cycles.adaptive_threshold = 0.03
 SCN.cycles.use_denoising = True
 SCN.cycles.max_bounces = 4; SCN.cycles.diffuse_bounces = 2; SCN.cycles.glossy_bounces = 2
-SCN.cycles.transparent_max_bounces = 4; SCN.cycles.seed = 5
+SCN.cycles.transparent_max_bounces = 6; SCN.cycles.seed = 5
 SCN.render.use_persistent_data = True
 SCN.render.resolution_x = int(1080 * SCALE); SCN.render.resolution_y = int(1920 * SCALE)
 SCN.render.image_settings.file_format = 'PNG'
@@ -218,7 +294,7 @@ SCN.view_settings.view_transform = 'AgX'
 for lk in ('AgX - Punchy', 'Punchy'):
     try: SCN.view_settings.look = lk; break
     except Exception: pass
-SCN.view_settings.exposure = float(os.environ.get("EXPO", "-0.35"))
+SCN.view_settings.exposure = float(os.environ.get("EXPO", "-0.25"))
 SCN.render.use_motion_blur = True; SCN.render.motion_blur_shutter = 0.5
 
 import time
@@ -230,6 +306,7 @@ for f in frames(SPEC):
     loc, tgt, lens = camera_at(t)
     CAM.location = loc; TGT.location = tgt; cd.lens = lens
     state(t); bpy.context.view_layer.update()
+    json.dump(anchors(), open(os.path.join(OUT, "f_%05d.json" % f), "w"))
     SCN.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("FRAME", f, "%.1fs" % (time.time() - T0), flush=True); T0 = time.time()
