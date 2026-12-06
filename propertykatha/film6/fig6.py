@@ -2,6 +2,7 @@
 capsules, each person given their own stance so they do not read as the same mannequin.
 Writes tex/fig_*.png - soft black alpha masks used as upright, sun-shadowing planes in the Blender land."""
 import os, math
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(HERE, "tex")
 os.makedirs(TEX, exist_ok=True)
@@ -28,8 +29,10 @@ BASE = {"head": (.000, .064), "neck": (.000, .148), "shL": (.086, .190), "shR": 
         "chest": (.000, .280), "hip": (.000, .470), "hipL": (.044, .472), "hipR": (-.044, .470),
         "kneeL": (.048, .720), "ankL": (.054, .955), "kneeR": (-.044, .722), "ankR": (-.052, .957),
         "elL": (.112, .395), "haL": (.116, .530), "elR": (-.112, .397), "haR": (-.116, .532)}
-R = {"head_x": .047, "head_y": .062, "neck": .024, "chest": .063, "waist": .044, "yoke": .028,
-     "uarm": .026, "farm": .019, "hand": .022, "thigh": .039, "calf": .028}
+# these read as a cast shadow seen from above, so the limbs carry real mass: wire-thin arms and legs
+# were what made the first pass look like a stick figure.
+R = {"head_x": .053, "head_y": .068, "neck": .032, "chest": .076, "waist": .058, "yoke": .036,
+     "uarm": .034, "farm": .026, "hand": .026, "thigh": .052, "calf": .037}
 
 def draw(d, over=None, lean=0.0, b=1.0, hair=None, prop=None):
     S = dict(BASE)
@@ -123,8 +126,21 @@ for name, fn in FIGS.items():
     if bb: im = im.crop(bb)
     rgba = Image.new("RGBA", im.size, (7, 6, 5, 0)); rgba.putalpha(im)
     rgba.save(os.path.join(TEX, name + ".png")); print(name, rgba.size)
-    # the cast-shadow decal: the same mask, softened, so the penumbra reads on soil
-    sh = im.filter(ImageFilter.GaussianBlur(9.0)).point(lambda v: int(min(255, v * 1.12)))
-    pad = Image.new("L", (sh.width + 60, sh.height + 60), 0); pad.paste(sh, (30, 30))
-    out = Image.new("RGBA", pad.size, (3, 2, 2, 0)); out.putalpha(pad)
+    # The cast-shadow decal. A real shadow is sharp where the body touches the ground and softens and
+    # weakens the further it is thrown, so the penumbra is graded along the length instead of one flat
+    # blur: the feet stay crisp and the head end melts into the soil.
+    pad = Image.new("L", (im.width + 150, im.height + 150), 0); pad.paste(im, (75, 75))
+    hgt = pad.height
+    ramp = np.linspace(1.0, 0.0, hgt, dtype=np.float32)[:, None]      # 1 at the head end, 0 at the feet
+    acc = np.zeros((hgt, pad.width), np.float32)
+    wsum = np.zeros((hgt, 1), np.float32)
+    for lo, hi, rad in ((0.00, 0.30, 2.5), (0.22, 0.58, 7.0), (0.50, 0.84, 15.0), (0.76, 1.01, 26.0)):
+        w = np.clip((ramp - lo) / (hi - lo), 0, 1) * np.clip((hi - ramp) / (hi - lo) + 1, 0, 1)
+        w = np.clip(np.minimum(w, 1.0), 0, 1)
+        acc += np.asarray(pad.filter(ImageFilter.GaussianBlur(rad)), np.float32) * w
+        wsum += w
+    sh = acc / np.maximum(wsum, 1e-3)
+    sh *= (1.0 - 0.42 * ramp ** 1.6)                                   # and it fades as it is thrown
+    out = Image.new("RGBA", pad.size, (3, 2, 2, 0))
+    out.putalpha(Image.fromarray(np.clip(sh, 0, 255).astype(np.uint8), "L"))
     out.save(os.path.join(TEX, name + "_sh.png"))

@@ -45,7 +45,7 @@ _keep = []
 for o in TUFTS:
     x, y = o.location[0], o.location[1]
     d = math.hypot(x - PX, y - CY)
-    if y < 20 or y > 104 or x < -24 or x > 46 or (d > 26 and _rng6.random() < 0.62):
+    if y < 20 or y > 104 or x < -24 or x > 46 or (d > 30 and _rng6.random() < 0.22):
         bpy.data.objects.remove(o)
     else: _keep.append(o)
 TUFTS = _keep
@@ -162,7 +162,16 @@ def bars(nx, ny, wdt, hgt, m, tag):
         out.append(boxb((PW, wdt, hgt), (PX, y, 0.0), m, tag, bev=0))
     return out
 GRID = bars(1, 5, 0.075, 0.030, M_LINEG, "grid")
-MESH = bars(11, 22, 0.030, 0.018, M_LINEB, "mesh")
+def patch(n, cell, wdt, hgt, m, tag):
+    """a small block of squares at the near corner - 'we are counting square feet' without tiling the whole
+    plot, which reads as a sports court rather than land"""
+    x0, y0 = PX - PW / 2, CY - PD / 2
+    out, span = [], n * cell
+    for i in range(n + 1):
+        out.append(boxb((wdt, span, hgt), (x0 + i * cell, y0 + span / 2, 0.0), m, tag, bev=0))
+        out.append(boxb((span, wdt, hgt), (x0 + span / 2, y0 + i * cell, 0.0), m, tag, bev=0))
+    return out
+MESH = patch(6, 3 * FT, 0.022, 0.014, M_LINEG, "mesh")
 
 # ------------------------------------------------- the two houses: plaster walls, openings, a roof
 HT, TH = 10 * FT, 0.70 * FT
@@ -271,42 +280,30 @@ def spot(ref, dist, lat):
     d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
     p = Vector((loc.x, loc.y)) + d * dist + Vector((d.y, -d.x)) * lat
     return (min(max(p.x, PX - PW / 2 + .5), PX + PW / 2 - .5), min(max(p.y, CY - PD / 2 + .5), CY + PD / 2 - .5))
-def person(fn, h, name):
-    """the standing silhouette: a shadow of a person, not a cut-out - it never blocks the lens with solid black"""
-    im = bpy.data.images.load(os.path.join(TEX, fn)); asp = im.size[0] / im.size[1]
-    bpy.data.images.remove(im)
-    w = h * asp
-    m, mp = m_shadow("pe_" + name, fn)
-    mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / h, 1.0)
-    mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
-    m.node_tree.nodes["Math"].inputs[1].default_value = 0.94
-    o = plane(w, h, (PX, CY, h / 2), m, "pe" + name, up=False)
-    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
-    PERH[name] = h; return o
-PERH = {}
+# ground shadows only: nobody stands in frame. The people are present the way they are on real land at
+# low sun - a shape lying on the soil - which keeps the land, the markings and the captions unobstructed.
 FIG = {"grand": shadow("fig_grand_sh.png", 1.62, "grand"),
        "father": shadow("fig_father_sh.png", 1.74, "father"),
        "broker": shadow("fig_broker_sh.png", 1.76, "broker"),
        "arch": shadow("fig_arch_sh.png", 1.78, "arch"),
        "amin": shadow("fig_amin_sh.png", 1.75, "amin")}
-PER = {"grand": person("fig_grand.png", 1.62, "grand"), "father": person("fig_father.png", 1.74, "father"),
-       "broker": person("fig_broker.png", 1.76, "broker"), "arch": person("fig_arch.png", 1.78, "arch"),
-       "amin": person("fig_amin.png", 1.75, "amin")}
 
 # ------------------------------------------------- camera: one continuous arc across the front of the plot
-K = [(0.00, (PX + 8.0, CY - 11.0, 3.1), (PX + 0.0, CY + 1.5, 1.7), 32),
-     (6.00, (PX + 7.0, CY - 10.5, 2.9), (PX + 0.0, CY + 1.0, 1.7), 32),
-     (10.30, (PX + 5.5, CY - 10.0, 2.7), (PX + 0.0, CY + 0.5, 1.7), 32),
-     (14.50, (PX + 4.0, CY - 10.5, 3.0), (PX + 0.0, CY + 0.0, 1.6), 34),
-     (21.00, (PX + 2.0, CY - 11.0, 3.0), (PX - 0.5, CY + 0.5, 1.6), 34),
-     (28.20, (PX + 0.0, CY - 12.5, 4.4), (PX - 0.5, CY + 1.0, 1.4), 34),
-     (36.20, (PX - 2.0, CY - 11.5, 3.4), (PX - 0.5, CY + 1.0, 1.6), 34),
-     (40.30, (PX - 3.5, CY - 12.0, 4.0), (PX - 0.5, CY + 1.5, 1.7), 34),
-     (44.00, (PX - 8.0, CY - 21.0, 9.0), (PX - 0.5, CY + 7.0, 1.6), 34),
-     (47.40, (PX - 6.5, CY - 19.0, 7.6), (PX - 0.5, CY + 4.0, 1.6), 34),
-     (52.90, (PX - 3.5, CY - 10.0, 2.7), (PX - 0.5, CY + 0.0, 1.7), 32),
-     (62.10, (PX - 1.5, CY - 10.5, 2.9), (PX + 0.0, CY + 0.0, 1.7), 32),
-     (73.60, (PX + 2.5, CY - 13.5, 3.8), (PX + 0.0, CY + 1.0, 1.7), 32)]
+# the arc rides high and looks down: a shadow lying on soil only reads from above, and from here the whole
+# plot, every marking and the caption band stay inside frame at every key.
+K = [(0.00, (PX + 9.5, CY - 13.0, 7.4), (PX + 0.5, CY + 1.5, 0.25), 32),
+     (6.00, (PX + 8.0, CY - 12.2, 7.0), (PX + 0.3, CY + 1.0, 0.25), 32),
+     (10.30, (PX + 6.3, CY - 11.4, 6.6), (PX + 0.0, CY + 0.5, 0.25), 32),
+     (14.50, (PX + 4.4, CY - 11.8, 6.9), (PX + 0.0, CY + 0.0, 0.25), 34),
+     (21.00, (PX + 2.2, CY - 12.4, 7.1), (PX - 0.5, CY + 0.5, 0.25), 34),
+     (28.20, (PX + 0.0, CY - 14.0, 8.6), (PX - 0.5, CY + 1.0, 0.25), 34),
+     (36.20, (PX - 2.2, CY - 13.0, 7.5), (PX - 0.5, CY + 1.0, 0.25), 34),
+     (40.30, (PX - 3.8, CY - 13.6, 8.1), (PX - 0.5, CY + 1.5, 0.25), 34),
+     (44.00, (PX - 8.0, CY - 21.0, 12.4), (PX - 0.5, CY + 6.0, 0.25), 34),
+     (47.40, (PX - 6.5, CY - 19.0, 10.8), (PX - 0.5, CY + 3.5, 0.25), 34),
+     (52.90, (PX - 3.6, CY - 12.0, 6.6), (PX - 0.5, CY + 0.0, 0.80), 32),
+     (62.10, (PX - 1.6, CY - 12.4, 6.8), (PX + 0.0, CY + 0.0, 0.80), 32),
+     (73.60, (PX + 2.6, CY - 15.0, 7.8), (PX + 0.0, CY + 1.0, 0.80), 32)]
 def camera_at(t):
     if t <= K[0][0]: k = K[0]; return Vector(k[1]), Vector(k[2]), k[3]
     if t >= K[-1][0]: k = K[-1]; return Vector(k[1]), Vector(k[2]), k[3]
@@ -359,10 +356,6 @@ def state(t):
             if a - .3 <= t <= b + .3: xy = spot(ref, dist, lat); break
         L = FIGL[k] * max(v, 1e-3) / 2.0
         o.location = (xy[0] + SDIR[0] * L, xy[1] + SDIR[1] * L, 0.055)
-        p = PER[k]; p.hide_render = v < 0.03
-        p.scale = (1, max(v, 1e-3), 1)
-        p.location = (xy[0], xy[1], PERH[k] * max(v, 1e-3) / 2)
-        p.rotation_euler = (math.radians(90), 0, math.radians(-14 if k in ("grand", "arch") else 12))
 
 ANCH = {}
 def anchors():
