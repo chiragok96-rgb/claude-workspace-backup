@@ -9,14 +9,15 @@ WORK=/home/user/srimandir/assembly
 VO=/home/user/srimandir/out/mix.wav          # voice + foley + bed, built by mix.py
 OUT=$REPO/deliverables/Srimandir_Odia_v6.mp4
 mkdir -p "$WORK"
-# Chunk table. Frames 1122-1223 are the close-up on the steaming Rosaghara pots: a volumetric
-# plume filling the frame at f/3.5. Two 51-frame workers were killed at the 2 h wall there, so
-# that stretch alone is split 3 frames to a worker (b00-b33) while the rest stay at 51 (a*).
+# Chunk table for the lime pass. Frames 1122-1223 are the close-up on the steaming Rosaghara
+# pots - a volumetric plume filling the frame at f/3.5 - where two 51-frame workers were killed at
+# the 2 h wall while every other chunk finished in ~25 min. So that stretch goes 6 frames to a
+# worker (e*) and the rest run 100-102 (c*, d*): 36 workers instead of 72, all well inside the wall.
 : > "$WORK/chunks_v6.txt"
-for i in $(seq 0 21); do printf 'a%02d %d %d\n' "$i" "$((i*51))" "$((i*51+50))" >> "$WORK/chunks_v6.txt"; done
-for i in $(seq 0 33); do printf 'b%02d %d %d\n' "$i" "$((1122+i*3))" "$((1124+i*3))" >> "$WORK/chunks_v6.txt"; done
-for i in $(seq 24 38); do printf 'a%02d %d %d\n' "$i" "$((i*51))" "$((i*51+50))" >> "$WORK/chunks_v6.txt"; done
-echo "a39 1989 2025" >> "$WORK/chunks_v6.txt"
+for i in $(seq 0 10); do printf 'c%02d %d %d\n' "$i" "$((102*i))" "$((102*i+101))" >> "$WORK/chunks_v6.txt"; done
+for i in $(seq 0 16); do printf 'e%02d %d %d\n' "$i" "$((1122+6*i))" "$((1127+6*i))" >> "$WORK/chunks_v6.txt"; done
+for i in $(seq 0 6);  do printf 'd%02d %d %d\n' "$i" "$((1224+100*i))" "$((1323+100*i))" >> "$WORK/chunks_v6.txt"; done
+echo "d07 1924 2025" >> "$WORK/chunks_v6.txt"
 
 echo "=== chunk inventory ==="
 MISS=""
