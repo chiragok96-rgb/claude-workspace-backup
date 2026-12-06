@@ -58,6 +58,29 @@ M_STEEL = B.mat("steel6", (0.44, 0.46, 0.49), rough=0.36, metal=0.9)
 M_WALL = B.mat("wall6", (0.46, 0.38, 0.29), rough=0.93)
 M_PLINTH = B.mat("plinth6", (0.33, 0.27, 0.20), rough=0.94)
 M_SOILUP = B.mat("soilup", (0.30, 0.20, 0.12), rough=0.95)
+TEX = os.path.join(HERE6, "tex")
+def m_img(name, fn, w, h, emit=0.0, alpha=True):
+    """image mapped by object coordinates onto a flat plane of size w x h, with alpha"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
+    tc = N(nt, "ShaderNodeTexCoord"); mp = N(nt, "ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / h, 1.0)
+    mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
+    im = N(nt, "ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(TEX, fn)); im.extension = 'CLIP'
+    L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
+    L.new(im.outputs["Color"], bs.inputs["Base Color"])
+    if alpha: L.new(im.outputs["Alpha"], bs.inputs["Alpha"])
+    bs.inputs["Roughness"].default_value = 0.85
+    if emit:
+        bs.inputs["Emission Color"].default_value = (1.0, 0.72, 0.28, 1.0)
+        bs.inputs["Emission Strength"].default_value = emit
+    return m
+def plane(w, d, loc, m, name="pl", up=True):
+    bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5)
+    bmesh.ops.scale(bm, vec=(w, d, 1), verts=bm.verts)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
+    o = bpy.data.objects.new(name, me); B.link(o); o.location = loc
+    if not up: o.rotation_euler = (math.radians(90), 0, 0)
+    return o
 
 # ---------------------------------------------------------------- boundary: posts and a strung rope
 POSTS, ROPES = [], []
@@ -89,6 +112,17 @@ for i in range(5):
     z0 = CY - PD / 2 + PD / 5 * (i + 0.5)
     SLABS.append(boxb((PW - 0.10, PD / 5 - 0.10, 0.22), (0.0, z0, 0.0), M_SOILUP, "slab%d" % i))
 
+GRID = plane(PW, PD, (0, CY, 0.035), m_img("gridm", "grid.png", PW, PD, 1.1), "grid")
+MESH = plane(PW, PD, (0, CY, 0.050), m_img("meshm", "mesh.png", PW, PD, 0.5), "mesh")
+PATTA = plane(1.30, 1.85, (-0.55, CY - 6.4, 0.030), m_img("pattam", "patta.png", 1.30, 1.85), "patta")
+PATTA.rotation_euler = (0, 0, math.radians(-7))
+SIGNS = {}
+for key, (w, h) in {"s435": (2.3, .97), "sgun": (2.3, .97), "smaa": (2.3, .97), "s2g": (2.3, .97),
+                    "s2178": (2.5, 1.06), "s3366": (2.5, 1.06), "s2299": (2.5, 1.06), "sq": (2.3, .97)}.items():
+    o = plane(w, h, (0, CY - 11.5, 1.55), m_img("m_" + key, key + ".png", w, h), key, up=False)
+    legs = [cyl(0.035, 1.1, (dx, CY - 11.5, 0.0), M_WOOD, name="leg") for dx in (-w * .35, w * .35)]
+    SIGNS[key] = (o, legs)
+
 # ---------------------------------------------------------------- the two houses, as real walls on a plinth
 def house(spec, w, d, tag):
     objs = [boxb((w, d, 0.09), (0.0, CY, 0.0), M_PLINTH, tag + "pl")]
@@ -107,13 +141,13 @@ HN = house(NARROW, PW2, PD2, "hn")
 K = [(0.00, (0.0, CY - 30.0, 7.4), (0.0, CY + 2.0, 1.1), 34),
      (6.00, (0.0, CY - 27.0, 6.4), (0.0, CY + 1.0, 1.1), 34),
      (10.30, (0.0, CY - 24.0, 5.6), (0.0, CY + 0.5, 1.2), 34),
-     (14.50, (0.0, CY - 20.0, 4.6), (0.0, CY + 0.0, 1.2), 36),
-     (21.00, (0.0, CY - 17.0, 4.0), (0.0, CY + 0.5, 1.1), 36),
-     (28.20, (0.0, CY - 15.0, 3.6), (0.0, CY + 1.0, 1.1), 36),
-     (36.20, (0.0, CY - 19.0, 5.2), (0.0, CY + 1.0, 1.3), 36),
-     (40.30, (0.0, CY - 22.0, 6.0), (0.0, CY + 1.5, 1.4), 36),
-     (44.00, (0.0, CY - 30.0, 9.0), (0.0, CY + 6.0, 1.4), 36),
-     (47.40, (0.0, CY - 27.0, 8.0), (0.0, CY + 3.0, 1.4), 36),
+     (14.50, (0.0, CY - 24.0, 6.6), (0.0, CY + 0.0, 1.2), 36),
+     (21.00, (0.0, CY - 23.0, 6.3), (0.0, CY + 0.5, 1.1), 36),
+     (28.20, (0.0, CY - 24.5, 7.0), (0.0, CY + 1.0, 1.1), 36),
+     (36.20, (0.0, CY - 23.0, 6.4), (0.0, CY + 1.0, 1.3), 36),
+     (40.30, (0.0, CY - 24.0, 7.2), (0.0, CY + 1.5, 1.4), 36),
+     (44.00, (0.0, CY - 36.0, 15.0), (0.0, CY + 11.0, 1.4), 36),
+     (47.40, (0.0, CY - 33.0, 13.0), (0.0, CY + 6.0, 1.4), 36),
      (52.90, (0.0, CY - 21.0, 5.4), (0.0, CY + 0.5, 1.2), 34),
      (62.10, (0.0, CY - 24.0, 6.2), (0.0, CY + 0.5, 1.2), 34),
      (73.60, (0.0, CY - 31.0, 8.2), (0.0, CY + 1.0, 1.1), 34)]
@@ -134,7 +168,16 @@ TGT = bpy.data.objects.new("tgt", None); B.link(TGT)
 _c = CAM.constraints.new('TRACK_TO'); _c.target = TGT; _c.track_axis = 'TRACK_NEGATIVE_Z'; _c.up_axis = 'UP_Y'
 cd.dof.use_dof = True; cd.dof.aperture_fstop = 3.2; cd.dof.focus_object = TGT
 
+def show(o, v):
+    o.hide_render = not v
+def sign_at(key, on, y=None):
+    o, legs = SIGNS[key]; show(o, on)
+    for l in legs: show(l, on)
+    if y is not None:
+        o.location = (o.location[0], y, o.location[2])
+        for i, l in enumerate(legs): l.location = (l.location[0], y, 0.0)
 def state(t):
+    for k in SIGNS: sign_at(k, False)
     rk = sm5(0.15, 1.75, t)
     for i, p in enumerate(POSTS):
         k = sm5(0.15 + i * 0.045, 0.55 + i * 0.045, t)
@@ -146,6 +189,17 @@ def state(t):
     for i, s in enumerate(SLABS):
         k = max(one if i == 2 else 0.0, five * ss(28.4 + i * .42, 29.0 + i * .42, t))
         s.hide_render = k < 0.02; s.location = (0.0, s.location[1], 0.02 + 0.30 * k)
+    GRID.hide_render = not (4.35 < t < 13.9)
+    MESH.hide_render = not (6.7 < t < 13.9)
+    PATTA.hide_render = not (55.1 < t < 60.0)
+    if 14.6 < t < 18.6: sign_at("s435", True, CY - 11.5)
+    elif 18.7 < t < 21.0: sign_at("sgun", True, CY - 11.5)
+    elif 21.2 < t < 24.0: sign_at("smaa", True, CY - 11.5)
+    elif 24.4 < t < 28.3: sign_at("s2g", True, CY - 11.5)
+    elif 28.4 < t < 33.5: sign_at("s2178", True, CY - 11.5)
+    elif 40.4 < t < 43.7: sign_at("s3366", True, CY - 12.5)
+    elif 44.3 < t < 47.6: sign_at("s2299", True, CY - 17.0)
+    elif 64.6 < t < 68.2: sign_at("sq", True, CY - 11.5)
     hw = ss(40.4, 41.6, t) * (1 - ss(43.6, 44.3, t)) + ss(48.8, 49.8, t) * (1 - ss(50.7, 51.3, t)) + ss(62.2, 63.0, t) * (1 - ss(64.2, 64.9, t))
     hn = ss(44.3, 45.5, t) * (1 - ss(47.6, 48.2, t)) + ss(50.8, 51.8, t) * (1 - ss(52.5, 53.2, t))
     for o in HW: o.hide_render = hw < 0.03
