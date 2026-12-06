@@ -26,8 +26,9 @@ const KEYS=[[0.0,[0,0],139,34],[6.0,[0,0],123,34],[10.3,[0,0],110,34],[13.3,[0,-
 function camAt(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1];
   const u=sm(0,1,(t-a[0])/(b[0]-a[0]));const tg=[lerp(a[1][0],b[1][0],u),lerp(a[1][1],b[1][1],u)];
   const h=lerp(a[2],b[2],u),fov=lerp(a[3],b[3],u);
-  const d=[Math.sin(t*.21)*.5,0,Math.cos(t*.17)*.4];
-  return {pos:[tg[0]+d[0],h,tg[1]+h*.56+d[2]],tgt:[tg[0]+d[0],0,tg[1]-h*.10+d[2]],fov}}
+  const d=[Math.sin(t*.21)*.6,0,Math.cos(t*.17)*.5];
+  const ht=h*.42, dz=h*.90;                       // low eye line: the land runs away to a horizon
+  return {pos:[tg[0]+d[0],ht,tg[1]+dz+d[2]],tgt:[tg[0]+d[0],2.4,tg[1]-h*.04+d[2]],fov}}
 
 // ---------------------------------------------------------------- ground
 function soilTex(){const n=makeNoise(7),f=fbmOf(n),n2=makeNoise(19);
@@ -82,28 +83,52 @@ function pattaTex(g,w,h,hot){g.fillStyle='#efe6d0';g.fillRect(0,0,w,h);const r=r
     g.font='500 26px IT';g.fillStyle=on?'#7a5208':'#6b5a44';spaced(g,e,330,y+74,4,'left');
     g.textAlign='right';g.font='600 50px CG';g.fillStyle=on?'#7a5208':INK;g.fillText(v,w-110,y+80)})}
 
-function figTex(g,w,h,kind){g.clearRect(0,0,w,h);g.fillStyle='#000';
-  const cx=w*.5,gy=h*.97,U=h/10;                       // U = one tenth of body height
-  const limb=(x0,y0,x1,y1,t)=>{g.lineWidth=t;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
-  g.strokeStyle='#000';
-  const lean=kind==='old'?U*.5:0, hy=gy-U*8.2+ (kind==='old'?U*.5:0);
-  g.beginPath();g.arc(cx+lean,hy,U*.62,0,7);g.fill();                                   // head
-  g.beginPath();g.moveTo(cx-U*.75,gy-U*7.4);g.lineTo(cx+U*.75+lean,gy-U*7.4);
-  g.lineTo(cx+U*.62+lean*1.2,gy-U*4.0);g.lineTo(cx-U*.62,gy-U*4.0);g.closePath();g.fill();  // torso
-  limb(cx-U*.35,gy-U*4.0,cx-U*.55,gy,U*.52);limb(cx+U*.35,gy-U*4.0,cx+U*.55,gy,U*.52);      // legs
-  if(kind==='old'){limb(cx-U*.7,gy-U*6.9,cx-U*1.5,gy-U*2.2,U*.40);limb(cx+U*.9,gy-U*6.9,cx+U*1.5,gy,U*.26);}
-  else if(kind==='broker'){limb(cx-U*.7,gy-U*6.9,cx-U*1.1,gy-U*3.4,U*.40);limb(cx+U*.7,gy-U*6.9,cx+U*2.0,gy-U*6.2,U*.40);}
-  else if(kind==='arch'){limb(cx-U*.7,gy-U*6.9,cx-U*1.0,gy-U*3.4,U*.40);limb(cx+U*.7,gy-U*6.9,cx+U*1.3,gy-U*5.0,U*.40);
-    g.save();g.translate(cx+U*1.5,gy-U*5.2);g.rotate(-.5);g.fillRect(-U*.18,-U*1.9,U*.36,U*3.8);g.restore();}
-  else{limb(cx-U*.7,gy-U*6.9,cx-U*.95,gy-U*3.2,U*.40);limb(cx+U*.7,gy-U*6.9,cx+U*.95,gy-U*3.2,U*.40);}}
+function figTex(g,w,h,kind){g.clearRect(0,0,w,h);g.fillStyle='#000';g.strokeStyle='#000';
+  const cx=w*.5,gy=h*.985,U=h/10.4;
+  const limb=(x0,y0,x1,y1,x2,y2,t)=>{g.lineWidth=t;g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);if(x2!==undefined)g.lineTo(x2,y2);g.stroke()};
+  if(kind==='old'){                                   // jeje: stooped, dhoti, walking stick
+    const lean=U*1.15, hy=gy-U*7.5;
+    g.beginPath();g.arc(cx+lean,hy,U*.60,0,7);g.fill();
+    g.beginPath();g.moveTo(cx+lean-U*.5,hy+U*.5);g.quadraticCurveTo(cx+U*.1,gy-U*5.4,cx-U*.55,gy-U*4.2);
+    g.lineTo(cx+U*.75,gy-U*4.0);g.quadraticCurveTo(cx+lean+U*.8,gy-U*5.6,cx+lean+U*.55,hy+U*.4);g.closePath();g.fill();
+    g.beginPath();g.moveTo(cx-U*1.25,gy);g.lineTo(cx+U*1.25,gy);g.lineTo(cx+U*.85,gy-U*4.0);g.lineTo(cx-U*.65,gy-U*4.1);g.closePath();g.fill();
+    limb(cx+lean+U*.3,gy-U*6.4,cx+U*2.0,gy-U*3.4,cx+U*2.05,gy,U*.34);
+    limb(cx-U*.5,gy-U*6.2,cx-U*1.1,gy-U*3.0,undefined,undefined,U*.34);
+  }else if(kind==='man'){                             // bapa: upright, gamcha over the shoulder
+    const hy=gy-U*8.5;
+    g.beginPath();g.arc(cx,hy,U*.62,0,7);g.fill();
+    g.beginPath();g.moveTo(cx-U*1.0,gy-U*7.7);g.lineTo(cx+U*1.0,gy-U*7.7);g.lineTo(cx+U*.78,gy-U*4.1);g.lineTo(cx-U*.78,gy-U*4.1);g.closePath();g.fill();
+    g.beginPath();g.moveTo(cx+U*.55,gy-U*7.8);g.lineTo(cx+U*1.35,gy-U*7.4);g.lineTo(cx+U*1.15,gy-U*3.6);g.lineTo(cx+U*.80,gy-U*3.9);g.closePath();g.fill();
+    limb(cx-U*.85,gy-U*7.2,cx-U*1.15,gy-U*4.6,cx-U*.55,gy-U*4.1,U*.36);
+    limb(cx+U*.85,gy-U*7.2,cx+U*1.05,gy-U*4.6,undefined,undefined,U*.36);
+    limb(cx-U*.38,gy-U*4.1,cx-U*.52,gy,undefined,undefined,U*.50);limb(cx+U*.38,gy-U*4.1,cx+U*.52,gy,undefined,undefined,U*.50);
+  }else if(kind==='broker'){                          // broker: phone to the ear, case in hand
+    const hy=gy-U*8.5;
+    g.beginPath();g.arc(cx,hy,U*.60,0,7);g.fill();
+    g.beginPath();g.moveTo(cx-U*.95,gy-U*7.7);g.lineTo(cx+U*.95,gy-U*7.7);g.lineTo(cx+U*.72,gy-U*4.1);g.lineTo(cx-U*.72,gy-U*4.1);g.closePath();g.fill();
+    limb(cx-U*.80,gy-U*7.3,cx-U*1.25,gy-U*8.1,cx-U*.55,gy-U*8.5,U*.34);
+    limb(cx+U*.80,gy-U*7.3,cx+U*1.15,gy-U*4.8,cx+U*1.20,gy-U*3.3,U*.34);
+    g.fillRect(cx+U*.80,gy-U*3.3,U*.95,U*.75);
+    limb(cx-U*.36,gy-U*4.1,cx-U*.50,gy,undefined,undefined,U*.48);limb(cx+U*.36,gy-U*4.1,cx+U*.50,gy,undefined,undefined,U*.48);
+  }else{                                              // architect: hard hat, rolled drawing under the arm
+    const hy=gy-U*8.5;
+    g.beginPath();g.arc(cx,hy,U*.58,0,7);g.fill();
+    g.beginPath();g.ellipse(cx,hy-U*.34,U*.96,U*.34,0,0,7);g.fill();
+    g.beginPath();g.moveTo(cx-U*.92,gy-U*7.7);g.lineTo(cx+U*.92,gy-U*7.7);g.lineTo(cx+U*.70,gy-U*4.1);g.lineTo(cx-U*.70,gy-U*4.1);g.closePath();g.fill();
+    limb(cx-U*.78,gy-U*7.3,cx-U*1.30,gy-U*6.0,cx-U*.70,gy-U*5.2,U*.34);
+    g.save();g.translate(cx-U*1.05,gy-U*5.6);g.rotate(-.35);g.fillRect(-U*.22,-U*1.9,U*.44,U*3.8);g.restore();
+    limb(cx+U*.78,gy-U*7.3,cx+U*1.05,gy-U*4.8,undefined,undefined,U*.34);
+    limb(cx-U*.34,gy-U*4.1,cx-U*.48,gy,undefined,undefined,U*.48);limb(cx+U*.34,gy-U*4.1,cx+U*.48,gy,undefined,undefined,U*.48);
+  }}
 
 // ---------------------------------------------------------------- objects
 const flat=(w,d,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;scene.add(o);return o};
 const glowM=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
 function barMat(c){return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.55,roughness:.4,metalness:.3})}
-function bar(m){const o=new THREE.Mesh(new THREE.BoxGeometry(1,.22,.55),m);o.castShadow=true;scene.add(o);return o}
+function bar(m){const o=new THREE.Mesh(new THREE.BoxGeometry(1,.42,.42),m);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 function setBar(o,x0,z0,x1,z1,k=1){const dx=x1-x0,dz=z1-z0,L0=Math.hypot(dx,dz)||1e-6,L=L0*clamp(k);
-  o.visible=L>.05;if(!o.visible)return;o.scale.x=L;o.position.set(x0+dx/L0*L/2,.14,z0+dz/L0*L/2);o.rotation.y=-Math.atan2(dz,dx)}
+  o.visible=L>.05;if(!o.visible)return;o.scale.x=L;o.position.set(x0+dx/L0*L/2,2.05,z0+dz/L0*L/2);o.rotation.y=-Math.atan2(dz,dx)}
 function ringBars(m,n=4){return [...Array(n)].map(()=>bar(m))}
 function setRing(bars,w,d,k,cx=0,cz=0){const hw=w/2,hd=d/2;
   const c=[[cx-hw,cz-hd],[cx+hw,cz-hd],[cx+hw,cz+hd],[cx-hw,cz+hd]];
@@ -113,12 +138,27 @@ async function init(){await fonts();
   gl=cnv(W,H);R=new THREE.WebGLRenderer({canvas:gl,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(W,H,false);
   R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.82;
   R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-  scene=new THREE.Scene();scene.background=new THREE.Color('#120b06');
-  scene.fog=new THREE.Fog('#2a1b10',200,620);
+  scene=new THREE.Scene();
+  scene.fog=new THREE.Fog('#c99a66',300,1500);
+  const skyT=tex(pix(32,512,(x,y)=>{const k=y/511;
+    const a=[112,150,196],b=[232,186,140],c=[248,214,158];
+    const m=k<.62?[lerp(a[0],b[0],k/.62)|0,lerp(a[1],b[1],k/.62)|0,lerp(a[2],b[2],k/.62)|0]
+                 :[lerp(b[0],c[0],(k-.62)/.38)|0,lerp(b[1],c[1],(k-.62)/.38)|0,lerp(b[2],c[2],(k-.62)/.38)|0];
+    return m}));
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(2600,32,20),new THREE.MeshBasicMaterial({map:skyT,side:THREE.BackSide,fog:false}));
+  scene.add(sky);
+  const treeT=canvasT(2048,256,(g,w,h)=>{g.clearRect(0,0,w,h);const r=rng(11);
+    for(let i=0;i<420;i++){const x=r()*w,bh=h*(.14+r()*.26),bw=h*(.05+r()*.09);
+      g.fillStyle=`rgba(${56+r()*20|0},${62+r()*22|0},${44+r()*16|0},${.72+r()*.24})`;
+      g.beginPath();g.ellipse(x,h-bh*.40,bw,bh*.52,0,0,7);g.fill()}
+    g.fillStyle='rgba(62,60,42,.92)';g.fillRect(0,h-7,w,7)});
+  const trees=new THREE.Mesh(new THREE.CylinderGeometry(760,760,58,64,1,true),
+    new THREE.MeshBasicMaterial({map:treeT.t,transparent:true,side:THREE.BackSide,depthWrite:false}));
+  trees.position.y=16;scene.add(trees);
   const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.05).texture;
-  cam=new THREE.PerspectiveCamera(34,W/H,.5,900);
+  cam=new THREE.PerspectiveCamera(34,W/H,.5,4200);
   hemi=new THREE.HemisphereLight('#f6dcb8','#241608',.34);scene.add(hemi);
-  sun=new THREE.DirectionalLight('#ffd3a0',2.0);sun.position.set(-150,58,-78);sun.castShadow=true;
+  sun=new THREE.DirectionalLight('#ffd3a0',2.0);sun.position.set(-146,54,62);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-140;sun.shadow.camera.right=140;
   sun.shadow.camera.top=140;sun.shadow.camera.bottom=-140;sun.shadow.camera.near=1;sun.shadow.camera.far=420;sun.shadow.normalBias=0.02;sun.shadow.bias=-.0009;scene.add(sun);
   const gm=new THREE.MeshStandardMaterial({map:soilTex(),bumpMap:bumpTex(),bumpScale:2.2,roughness:.96,metalness:0});
@@ -139,13 +179,17 @@ async function init(){await fonts();
     for(let i=0;i<=66;i++){const y=i*h/66;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});
   st.mesh=flat(A,B,new THREE.MeshBasicMaterial({map:st.meshT.t,transparent:true,opacity:0,depthWrite:false}));st.mesh.position.y=.14;
   // the gold area: five decimal tiles that re-stack
-  st.tiles=[...Array(5)].map(()=>{const o=flat(1,1,glowM('#f0c46e',0));o.position.y=.07;return o});
+  st.tiles=[...Array(5)].map(()=>{const o=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),
+    new THREE.MeshStandardMaterial({color:'#caa263',emissive:'#6d4d14',emissiveIntensity:.35,roughness:.85,transparent:true,opacity:0}));
+    o.castShadow=o.receiveShadow=true;scene.add(o);return o});
   st.area=flat(1,1,glowM('#e2b866',0));st.area.position.y=.06;
   st.edge=ringBars(barMat('#f0c870'));
   st.ghost=ringBars(barMat('#9fb6cf'));
   // plaques that sit on the ground
   const mk=(w,h)=>{const T=canvasT(w,h,(g,a,b)=>plaqueTex(g,a,b,'','',false));
-    const o=flat(1,1,new THREE.MeshBasicMaterial({map:T.t,transparent:true,opacity:0,depthWrite:false}));o.position.y=.30;return {T,o}};
+    const o=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+      new THREE.MeshStandardMaterial({map:T.t,transparent:true,opacity:0,roughness:.8,side:THREE.DoubleSide}));
+    o.castShadow=true;scene.add(o);return {T,o}};
   st.p1=mk(760,300);st.p2=mk(760,300);st.p3=mk(900,320);
   // house plans
   st.planT=canvasT(760,1200,(g,w,h)=>planTex(g,w,h,'wide',true));
@@ -155,22 +199,35 @@ async function init(){await fonts();
   st.patta=flat(26,37,new THREE.MeshBasicMaterial({map:st.pattaT.t,transparent:true,opacity:0,depthWrite:false}));st.patta.position.y=.22;
   st.figs=['old','man','broker','arch'].map((k,i)=>{
     const T=canvasT(256,512,(g,w,h)=>figTex(g,w,h,k));
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(6.0,12.0),
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(7.0,14.0),
       new THREE.MeshStandardMaterial({map:T.t,transparent:true,alphaTest:.45,color:'#1d1308',roughness:1,side:THREE.DoubleSide}));
     m.castShadow=true;m.receiveShadow=false;
     m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:T.t,alphaTest:.45});
-    m.position.set(-17+i*11.4,6.0,-B/2-9);scene.add(m);return m});
+    m.position.set(-15+i*10.0,7.0,B/2-4);scene.add(m);return m});
+  const wmat=new THREE.MeshStandardMaterial({color:'#cdbb98',roughness:.9});
+  st.walls=[...Array(26)].map(()=>{const o=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),wmat);
+    o.castShadow=o.receiveShadow=true;o.visible=false;scene.add(o);return o});
   window.READY=true}
+const WIDE=[[-12,-26,10,.8],[2,-26,12,.8],[-16,-20,.8,13],[16,-20,.8,13],[-16,-2,.8,14],[16,-2,.8,14],
+  [-16,26,.8,13],[16,26,.8,13],[-6,32,20,.8],[-12,6,9,.8],[6,6,9,.8],[-2,-13,.8,9],[-2,13,.8,9]];
+const NARROW=[[-10,-44,.8,100],[10,-44,.8,100],[-1,-46,18,.8],[-1,-28,18,.8],[-1,-10,18,.8],
+  [-1,8,18,.8],[-1,26,18,.8],[-1,44,18,.8],[2,0,.8,96]];
+function walls(spec,k,sy){let n=0;
+  st.walls.forEach(o=>o.visible=false);
+  spec.forEach((q,i)=>{const o=st.walls[n++];if(!o)return;
+    const kk=clamp(k*spec.length-i*.55);if(kk<=.02)return;o.visible=true;
+    o.scale.set(q[2],sy*kk,q[3]);o.position.set(q[0],sy*kk/2,q[1])})}
 
 // ---------------------------------------------------------------- per-frame
 function fade(o,v){o.material.opacity=v;o.visible=v>.004}
 function plaque(p,big,small,hot,x,z,a,w,d){redraw(p.T,big+'|'+small+'|'+hot,(g,ww,hh)=>plaqueTex(g,ww,hh,big,small,hot));
-  p.o.scale.set(w,d,1);p.o.position.set(x,.30,z);fade(p.o,a)}
+  p.o.scale.set(w,d,1);p.o.position.set(x,d*.62+1.2,z);
+  p.o.lookAt(cam.position.x,d*.62+1.2,cam.position.z);fade(p.o,a)}
 function update(t){
   const c=camAt(t);cam.position.set(...c.pos);cam.lookAt(...c.tgt);cam.fov=c.fov;cam.updateProjectionMatrix();
   // the sun climbs a little as the film opens up, then warms again for the house beats
   const k1=ss(12,22,t),k2=ss(46,54,t);
-  sun.position.set(lerp(lerp(-150,-132,k1),-158,k2),lerp(lerp(58,72,k1),52,k2),lerp(lerp(-78,-66,k1),-88,k2));
+  sun.position.set(lerp(lerp(-146,-128,k1),-156,k2),lerp(lerp(54,66,k1),50,k2),lerp(lerp(62,52,k1),70,k2));
   sun.intensity=lerp(lerp(2.0,2.3,k1),1.9,k2);hemi.intensity=lerp(.34,.42,k1);
   // --- act 1: rope, chain, grid, mesh over the same ground
   const rk=sm(0.15,1.70,t)*(1-ss(2.3,3.0,t)*(1-ss(10.3,10.8,t)));
@@ -192,7 +249,7 @@ function update(t){
   st.figs.forEach((m,i)=>{const [a,b]=FW[i];
     const on=ss(a,a+.55,t)*(1-ss(b,b+.5,t))+ss(10.30,10.80,t)*(1-ss(12.4,13.2,t));
     const k=clamp(on);m.visible=k>.03;m.material.opacity=k;
-    m.position.set(-17+i*11.4,6.0-(1-k)*2.0,-B/2-9);m.lookAt(cam.position.x,6.0,cam.position.z)});
+    m.position.set(-15+i*10.0,7.0-(1-k)*2.2,B/2-4);m.lookAt(cam.position.x,7.0,cam.position.z)});
 
   // --- act 2: the ladder
   const one=ss(14.6,15.4,t)*(1-ss(18.4,18.9,t));           // one decimal
@@ -207,7 +264,7 @@ function update(t){
     if(gun>0&&i<3){a=Math.max(a,.30*gun*(i<2?1:1));if(i===2){d=tile/2;z=-B/2+tile*2+tile/4}}
     if(two>0) a=Math.max(a,.20*two);
     if(five>0) a=Math.max(a,.34*five*ss(28.4+i*.42,29.0+i*.42,t));
-    o.scale.set(w,d,1);o.position.set(x,.07,z);fade(o,a)});
+    o.scale.set(w,1.1,d);o.position.set(x,.55+1.4*a,z);fade(o,Math.min(1,a*2.6))});
   // the area and its edge
   const ar=Math.max(two,five,ss(36.2,37.2,t)*(1-ss(64.5,65.4,t)));
   // --- act 4: the same five decimal, two shapes
@@ -222,10 +279,9 @@ function update(t){
   // --- the house plans
   const pw=ss(40.4,41.4,t)*(1-ss(43.6,44.2,t))+ss(48.8,49.6,t)*(1-ss(50.7,51.2,t));
   const pn=ss(44.3,45.3,t)*(1-ss(47.4,48.0,t))+ss(50.8,51.6,t)*(1-ss(52.5,53.1,t));
-  const kind=pn>pw?'narrow':'wide',lit=pn>pw?false:true;
-  redraw(st.planT,kind+(lit?'1':'0'),(g,ww,hh)=>planTex(g,ww,hh,kind,lit));
-  st.plan.scale.set(pn>pw?A2:A,pn>pw?B2:B,1);st.plan.position.y=.18;
-  fade(st.plan,.96*Math.max(pw,pn));
+  const pk=Math.max(pw,pn);
+  if(pk>.02) walls(pn>pw?NARROW:WIDE,pk,6.5); else st.walls.forEach(o=>o.visible=false);
+  fade(st.plan,0);
   // --- the record of rights
   const pa=ss(55.2,56.1,t)*(1-ss(59.6,60.3,t));
   st.patta.position.set(-1,.22,-16);fade(st.patta,pa);
@@ -250,8 +306,7 @@ function update(t){
   const th1=ss(59.9,60.8,t)*(1-ss(62.0,62.5,t)), th2=ss(62.2,63.0,t)*(1-ss(64.2,64.8,t));
   if(th1>.02){st.area.scale.set(A,B,1);st.area.position.set(0,.06,0);fade(st.area,.26*th1*(.75+.25*Math.sin(t*7)));
     setRing(st.edge,A,B,1);plaque(st.p3,'ରକବା','HOW MUCH LAND',true,0,-B/2-12,th1*.95,24,9);}
-  if(th2>.02){setRing(st.edge,A,B,1);fade(st.plan,.80*th2);st.plan.scale.set(A,B,1);
-    redraw(st.planT,'wide1',(g,ww,hh)=>planTex(g,ww,hh,'wide',true));
+  if(th2>.02){setRing(st.edge,A,B,1);walls(WIDE,th2,6.5);
     plaque(st.p3,'ଲମ୍ବ \u00d7 ଓସାର','WHAT HOUSE',true,0,-B/2-12,th2*.95,24,9);}
   if(ss(65.6,66.4,t)*(1-ss(68.0,68.6,t))>.3) plaque(st.p1,'?','ONE MAANA = HOW MANY GUNTHA',true,0,-4,1,26,10);
   return c}
