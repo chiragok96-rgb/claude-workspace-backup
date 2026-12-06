@@ -82,6 +82,21 @@ function pattaTex(g,w,h,hot){g.fillStyle='#efe6d0';g.fillRect(0,0,w,h);const r=r
     g.font='500 26px IT';g.fillStyle=on?'#7a5208':'#6b5a44';spaced(g,e,330,y+74,4,'left');
     g.textAlign='right';g.font='600 50px CG';g.fillStyle=on?'#7a5208':INK;g.fillText(v,w-110,y+80)})}
 
+function figTex(g,w,h,kind){g.clearRect(0,0,w,h);g.fillStyle='#000';
+  const cx=w*.5,gy=h*.97,U=h/10;                       // U = one tenth of body height
+  const limb=(x0,y0,x1,y1,t)=>{g.lineWidth=t;g.lineCap='round';g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke()};
+  g.strokeStyle='#000';
+  const lean=kind==='old'?U*.5:0, hy=gy-U*8.2+ (kind==='old'?U*.5:0);
+  g.beginPath();g.arc(cx+lean,hy,U*.62,0,7);g.fill();                                   // head
+  g.beginPath();g.moveTo(cx-U*.75,gy-U*7.4);g.lineTo(cx+U*.75+lean,gy-U*7.4);
+  g.lineTo(cx+U*.62+lean*1.2,gy-U*4.0);g.lineTo(cx-U*.62,gy-U*4.0);g.closePath();g.fill();  // torso
+  limb(cx-U*.35,gy-U*4.0,cx-U*.55,gy,U*.52);limb(cx+U*.35,gy-U*4.0,cx+U*.55,gy,U*.52);      // legs
+  if(kind==='old'){limb(cx-U*.7,gy-U*6.9,cx-U*1.5,gy-U*2.2,U*.40);limb(cx+U*.9,gy-U*6.9,cx+U*1.5,gy,U*.26);}
+  else if(kind==='broker'){limb(cx-U*.7,gy-U*6.9,cx-U*1.1,gy-U*3.4,U*.40);limb(cx+U*.7,gy-U*6.9,cx+U*2.0,gy-U*6.2,U*.40);}
+  else if(kind==='arch'){limb(cx-U*.7,gy-U*6.9,cx-U*1.0,gy-U*3.4,U*.40);limb(cx+U*.7,gy-U*6.9,cx+U*1.3,gy-U*5.0,U*.40);
+    g.save();g.translate(cx+U*1.5,gy-U*5.2);g.rotate(-.5);g.fillRect(-U*.18,-U*1.9,U*.36,U*3.8);g.restore();}
+  else{limb(cx-U*.7,gy-U*6.9,cx-U*.95,gy-U*3.2,U*.40);limb(cx+U*.7,gy-U*6.9,cx+U*.95,gy-U*3.2,U*.40);}}
+
 // ---------------------------------------------------------------- objects
 const flat=(w,d,m)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),m);o.rotation.x=-Math.PI/2;scene.add(o);return o};
 const glowM=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
@@ -103,9 +118,9 @@ async function init(){await fonts();
   const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.05).texture;
   cam=new THREE.PerspectiveCamera(34,W/H,.5,900);
   hemi=new THREE.HemisphereLight('#f6dcb8','#241608',.34);scene.add(hemi);
-  sun=new THREE.DirectionalLight('#ffd3a0',2.0);sun.position.set(-90,70,-40);sun.castShadow=true;
+  sun=new THREE.DirectionalLight('#ffd3a0',2.0);sun.position.set(-150,58,-78);sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-140;sun.shadow.camera.right=140;
-  sun.shadow.camera.top=140;sun.shadow.camera.bottom=-140;sun.shadow.camera.far=400;sun.shadow.bias=-.0012;scene.add(sun);
+  sun.shadow.camera.top=140;sun.shadow.camera.bottom=-140;sun.shadow.camera.near=1;sun.shadow.camera.far=420;sun.shadow.normalBias=0.02;sun.shadow.bias=-.0009;scene.add(sun);
   const gm=new THREE.MeshStandardMaterial({map:soilTex(),bumpMap:bumpTex(),bumpScale:2.2,roughness:.96,metalness:0});
   const ground=flat(900,900,gm);ground.receiveShadow=true;ground.position.y=0;
   // act 1: four ways of measuring the same plot
@@ -138,6 +153,13 @@ async function init(){await fonts();
   // the record of rights
   st.pattaT=canvasT(900,1280,(g,w,h)=>pattaTex(g,w,h,0));
   st.patta=flat(26,37,new THREE.MeshBasicMaterial({map:st.pattaT.t,transparent:true,opacity:0,depthWrite:false}));st.patta.position.y=.22;
+  st.figs=['old','man','broker','arch'].map((k,i)=>{
+    const T=canvasT(256,512,(g,w,h)=>figTex(g,w,h,k));
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(6.0,12.0),
+      new THREE.MeshStandardMaterial({map:T.t,transparent:true,alphaTest:.45,color:'#1d1308',roughness:1,side:THREE.DoubleSide}));
+    m.castShadow=true;m.receiveShadow=false;
+    m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:T.t,alphaTest:.45});
+    m.position.set(-17+i*11.4,6.0,-B/2-9);scene.add(m);return m});
   window.READY=true}
 
 // ---------------------------------------------------------------- per-frame
@@ -148,7 +170,7 @@ function update(t){
   const c=camAt(t);cam.position.set(...c.pos);cam.lookAt(...c.tgt);cam.fov=c.fov;cam.updateProjectionMatrix();
   // the sun climbs a little as the film opens up, then warms again for the house beats
   const k1=ss(12,22,t),k2=ss(46,54,t);
-  sun.position.set(lerp(lerp(-92,-70,k1),-104,k2),lerp(lerp(52,86,k1),46,k2),lerp(lerp(-36,-28,k1),-58,k2));
+  sun.position.set(lerp(lerp(-150,-132,k1),-158,k2),lerp(lerp(58,72,k1),52,k2),lerp(lerp(-78,-66,k1),-88,k2));
   sun.intensity=lerp(lerp(2.0,2.3,k1),1.9,k2);hemi.intensity=lerp(.34,.42,k1);
   // --- act 1: rope, chain, grid, mesh over the same ground
   const rk=sm(0.15,1.70,t)*(1-ss(2.3,3.0,t)*(1-ss(10.3,10.8,t)));
@@ -165,6 +187,13 @@ function update(t){
   fade(st.grid,.95*gk);
   const mk2=sm(6.70,9.60,t)*(1-ss(13.3,14.2,t));
   fade(st.mesh,.85*mk2);
+  // the four voices: each stands at the far edge as the line is spoken, shadow reaching over the plot
+  const FW=[[0.10,2.30],[2.30,4.30],[4.30,6.65],[6.65,10.30]];
+  st.figs.forEach((m,i)=>{const [a,b]=FW[i];
+    const on=ss(a,a+.55,t)*(1-ss(b,b+.5,t))+ss(10.30,10.80,t)*(1-ss(12.4,13.2,t));
+    const k=clamp(on);m.visible=k>.03;m.material.opacity=k;
+    m.position.set(-17+i*11.4,6.0-(1-k)*2.0,-B/2-9);m.lookAt(cam.position.x,6.0,cam.position.z)});
+
   // --- act 2: the ladder
   const one=ss(14.6,15.4,t)*(1-ss(18.4,18.9,t));           // one decimal
   const gun=ss(18.7,19.6,t)*(1-ss(20.9,21.5,t));           // two and a half
@@ -176,7 +205,8 @@ function update(t){
     let a=0,w=A,d=tile,x=0,z=-B/2+tile*(i+.5);
     if(one>0&&i===2) a=.30*one;
     if(gun>0&&i<3){a=Math.max(a,.30*gun*(i<2?1:1));if(i===2){d=tile/2;z=-B/2+tile*2+tile/4}}
-    if(two>0||five>0) a=Math.max(a,.30*Math.max(two,five)*(i<5?1:1));
+    if(two>0) a=Math.max(a,.20*two);
+    if(five>0) a=Math.max(a,.34*five*ss(28.4+i*.42,29.0+i*.42,t));
     o.scale.set(w,d,1);o.position.set(x,.07,z);fade(o,a)});
   // the area and its edge
   const ar=Math.max(two,five,ss(36.2,37.2,t)*(1-ss(64.5,65.4,t)));
@@ -209,6 +239,21 @@ function update(t){
   const dw=ss(40.5,41.3,t)*(1-ss(43.6,44.2,t)),dn=ss(44.4,45.2,t)*(1-ss(47.5,48.1,t));
   if(dw>.01) plaque(st.p1,'33 \u00d7 66 ft','FIVE DECIMAL',true,0,-B/2-11,dw*.98,24,9);
   else if(dn>.01) plaque(st.p1,'22 \u00d7 99 ft','FIVE DECIMAL',true,0,-B2/2-13,dn*.98,24,9);
+  // maana has no single size: the outline breathes between three, each named
+  const mv=maa>0?maa:(ss(64.6,65.6,t)*(1-ss(68.0,68.8,t)));
+  if(mv>.02){const ph=(t*0.55)%3, idx=Math.floor(ph), fr2=sm(0,1,clamp((ph-idx)*2.2));
+    const SZ=[[26,52],[33,66],[40,80]], NM=['CUTTACK','PURI','BALASORE'];
+    const w1=lerp(SZ[idx][0],SZ[(idx+1)%3][0],fr2), d1=lerp(SZ[idx][1],SZ[(idx+1)%3][1],fr2);
+    setRing(st.ghost,w1,d1,1);
+    plaque(st.p2,'ଏକ ମାଣ', NM[idx]+'  \u00b7  VARIES BY REGION',true,0,-B2/2-10,mv*.95,24,9);}
+  // the thesis: area tells you how much, shape tells you what house
+  const th1=ss(59.9,60.8,t)*(1-ss(62.0,62.5,t)), th2=ss(62.2,63.0,t)*(1-ss(64.2,64.8,t));
+  if(th1>.02){st.area.scale.set(A,B,1);st.area.position.set(0,.06,0);fade(st.area,.26*th1*(.75+.25*Math.sin(t*7)));
+    setRing(st.edge,A,B,1);plaque(st.p3,'ରକବା','HOW MUCH LAND',true,0,-B/2-12,th1*.95,24,9);}
+  if(th2>.02){setRing(st.edge,A,B,1);fade(st.plan,.80*th2);st.plan.scale.set(A,B,1);
+    redraw(st.planT,'wide1',(g,ww,hh)=>planTex(g,ww,hh,'wide',true));
+    plaque(st.p3,'ଲମ୍ବ \u00d7 ଓସାର','WHAT HOUSE',true,0,-B/2-12,th2*.95,24,9);}
+  if(ss(65.6,66.4,t)*(1-ss(68.0,68.6,t))>.3) plaque(st.p1,'?','ONE MAANA = HOW MANY GUNTHA',true,0,-4,1,26,10);
   return c}
 
 function post(t){O.save();const g=O.createRadialGradient(540,980,460,540,980,1320);
