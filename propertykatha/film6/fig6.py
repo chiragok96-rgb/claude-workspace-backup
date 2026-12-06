@@ -140,7 +140,7 @@ for name, fn in FIGS.items():
         acc += np.asarray(pad.filter(ImageFilter.GaussianBlur(rad)), np.float32) * w
         wsum += w
     sh = acc / np.maximum(wsum, 1e-3)
-    sh *= (1.0 - 0.42 * ramp ** 1.6)                                   # and it fades as it is thrown
+    sh *= (1.0 - 0.26 * ramp ** 1.6)                                   # and it fades as it is thrown
     out = Image.new("RGBA", pad.size, (3, 2, 2, 0))
     out.putalpha(Image.fromarray(np.clip(sh, 0, 255).astype(np.uint8), "L"))
     out.save(os.path.join(TEX, name + "_sh.png"))

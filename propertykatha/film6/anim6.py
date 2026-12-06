@@ -5,7 +5,7 @@ conversions as lit bands of earth, then the same five decimal built as a 33x66 h
 Writes f_NNNNN.png and f_NNNNN.json (projected anchor points, so ov6.py can paste the figures on top)."""
 import os, sys, json, math
 os.environ.setdefault("GATE_OPEN", "1"); os.environ.setdefault("HOUSE", "0"); os.environ.setdefault("HAZE", "1")
-os.environ.setdefault("SUNROT", "100"); os.environ.setdefault("ELEV", "20")
+os.environ.setdefault("SUNROT", "118"); os.environ.setdefault("ELEV", "37")   # mid-morning: a shadow about 1.3x body length, which reads as a person rather than a streak
 os.environ.setdefault("CARD", "0"); os.environ.setdefault("FILL", "0.18")
 OUT = sys.argv[1]; SPEC = sys.argv[2]
 SCALE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 28
@@ -270,11 +270,13 @@ def shadow(fn, h, name):
     FIGL[name] = d; return o
 # dist/lat are chosen so that, measured across the sun line, no two people stand within 1.8 m:
 # their shadows run parallel and never touch
-PLACE = {"grand": [(0.30, 13.3, 6.5, 9.7, 1.2), (20.9, 24.1, 22.4, 10.2, 1.5)],
-         "father": [(1.45, 13.3, 7.0, 12.3, 1.6), (24.3, 34.0, 29.0, 11.5, 1.7)],
-         "broker": [(3.95, 13.3, 8.0, 15.5, 1.0)],
-         "arch": [(33.5, 40.7, 37.0, 11.5, 1.9), (61.8, 69.2, 65.0, 11.0, 2.0)],
-         "amin": [(56.5, 61.8, 58.5, 10.5, 1.9)]}
+# closer to the lens than the first pass: from a high camera a shadow far up the plot is only a mark, and
+# the lateral offsets keep each one clear of the next across the sun line
+PLACE = {"grand": [(0.30, 13.3, 6.5, 6.6, 1.5), (20.9, 24.1, 22.4, 7.0, 1.8)],
+         "father": [(1.45, 13.3, 7.0, 8.4, 2.3), (24.3, 34.0, 29.0, 7.8, 2.1)],
+         "broker": [(3.95, 13.3, 8.0, 10.4, 1.1)],
+         "arch": [(33.5, 40.7, 37.0, 7.8, 2.4), (61.8, 69.2, 65.0, 7.4, 2.5)],
+         "amin": [(56.5, 61.8, 58.5, 7.1, 2.3)]}
 def spot(ref, dist, lat):
     loc, tgt, _ = camera_at(ref)
     d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
@@ -383,7 +385,7 @@ SCN.view_settings.view_transform = 'AgX'
 for lk in ('AgX - Punchy', 'Punchy'):
     try: SCN.view_settings.look = lk; break
     except Exception: pass
-SCN.view_settings.exposure = float(os.environ.get("EXPO", "-0.25"))
+SCN.view_settings.exposure = float(os.environ.get("EXPO", "0.10"))
 SCN.render.use_motion_blur = False
 
 import time
