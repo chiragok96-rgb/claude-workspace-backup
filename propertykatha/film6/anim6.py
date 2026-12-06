@@ -282,8 +282,25 @@ def spot(ref, dist, lat):
     d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
     p = Vector((loc.x, loc.y)) + d * dist + Vector((d.y, -d.x)) * lat
     return (min(max(p.x, PX - PW / 2 + .5), PX + PW / 2 - .5), min(max(p.y, CY - PD / 2 + .5), CY + PD / 2 - .5))
-# ground shadows only: nobody stands in frame. The people are present the way they are on real land at
-# low sun - a shape lying on the soil - which keeps the land, the markings and the captions unobstructed.
+STAND = os.environ.get("STAND", "0") == "1"
+PERH = {}
+def person(fn, h, name):
+    """an upright silhouette, used only when STAND=1: the figure itself stands on the plot and casts its
+    own matching ground shadow, so the people are visible rather than implied"""
+    im = bpy.data.images.load(os.path.join(TEX, fn)); asp = im.size[0] / im.size[1]
+    bpy.data.images.remove(im)
+    w = h * asp
+    m, mp = m_shadow("pe_" + name, fn)
+    mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / h, 1.0)
+    mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
+    m.node_tree.nodes["Math"].inputs[1].default_value = 0.96
+    o = plane(w, h, (PX, CY, h / 2), m, "pe" + name, up=False)
+    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
+    PERH[name] = h; return o
+HGT = {"grand": 1.62, "father": 1.74, "broker": 1.76, "arch": 1.78, "amin": 1.75}
+PER = {k: person("fig_%s.png" % k, h, k) for k, h in HGT.items()} if STAND else {}
+# the people are present the way they are on real land in the sun - a shape lying on the soil - which
+# keeps the land, the markings and the captions unobstructed.
 FIG = {"grand": shadow("fig_grand_sh.png", 1.62, "grand"),
        "father": shadow("fig_father_sh.png", 1.74, "father"),
        "broker": shadow("fig_broker_sh.png", 1.76, "broker"),
@@ -358,6 +375,11 @@ def state(t):
             if a - .3 <= t <= b + .3: xy = spot(ref, dist, lat); break
         L = FIGL[k] * max(v, 1e-3) / 2.0
         o.location = (xy[0] + SDIR[0] * L, xy[1] + SDIR[1] * L, 0.055)
+        if STAND:
+            p = PER[k]; p.hide_render = v < 0.03
+            p.scale = (1, max(v, 1e-3), 1)
+            p.location = (xy[0], xy[1], PERH[k] * max(v, 1e-3) / 2)
+            p.rotation_euler = (math.radians(90), 0, math.radians(-14 if k in ("grand", "arch") else 12))
 
 ANCH = {}
 def anchors():
