@@ -29,11 +29,11 @@ def paste(fr, im, cx, cy, a=1.0):
         reg[:] = reg * (1 - al) + crop[:, :, :3] * al
 
 # (in, hold-out, art, width, centre y) - never two at once
-CW, CYc = 820, 1290                     # one size, one place - every card lands in exactly the same spot
+CW, CYc = 820, 715                      # one size, one place: upper third, clear of the figures on the ground
 CARDS = [(14.70, 18.30, "s435.png"), (18.62, 20.80, "sgun.png"), (21.10, 23.80, "smaa.png"),
          (24.30, 28.05, "s2g.png"), (28.35, 33.25, "s2178.png"), (40.35, 43.55, "s3366.png"),
          (44.05, 47.20, "s2299.png"), (47.42, 48.55, "sboth.png"), (64.50, 68.00, "sq.png")]
-DOCS = [(55.15, 56.60, "patta.png", 460, 1150)]
+DOCS = [(55.15, 56.60, "patta.png", 400, 760)]
 RISE = 22.0
 
 def ov(fr, t, pts):

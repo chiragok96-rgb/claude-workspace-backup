@@ -5,7 +5,7 @@ conversions as lit bands of earth, then the same five decimal built as a 33x66 h
 Writes f_NNNNN.png and f_NNNNN.json (projected anchor points, so ov6.py can paste the figures on top)."""
 import os, sys, json, math
 os.environ.setdefault("GATE_OPEN", "1"); os.environ.setdefault("HOUSE", "0"); os.environ.setdefault("HAZE", "1")
-os.environ.setdefault("SUNROT", "243"); os.environ.setdefault("ELEV", "13")
+os.environ.setdefault("SUNROT", "100"); os.environ.setdefault("ELEV", "20")
 os.environ.setdefault("CARD", "0"); os.environ.setdefault("FILL", "0.18")
 OUT = sys.argv[1]; SPEC = sys.argv[2]
 SCALE = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0; SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 28
@@ -235,13 +235,13 @@ for i in range(6):
 SUNAZ = math.radians(float(os.environ.get("SUNROT", "243")))
 SUNEL = math.radians(float(os.environ.get("ELEV", "13")))
 SDIR = (math.sin(SUNAZ + math.pi), math.cos(SUNAZ + math.pi))      # the way a shadow falls
-STRETCH = 3.0                                                      # the decal, kept a touch shorter than the true 4.3 so it never runs out of frame
+STRETCH = 1.0 / math.tan(SUNEL)                                    # the true length, so it matches every other shadow on the land
 def m_shadow(name, fn):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
     tc = N(nt, "ShaderNodeTexCoord"); mp = N(nt, "ShaderNodeMapping")
     im = N(nt, "ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(TEX, fn)); im.extension = 'CLIP'
     L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
-    mx = N(nt, "ShaderNodeMath", operation="MULTIPLY"); mx.inputs[1].default_value = 0.80
+    mx = N(nt, "ShaderNodeMath", operation="MULTIPLY"); mx.inputs[1].default_value = 0.92
     L.new(im.outputs["Alpha"], mx.inputs[0]); L.new(mx.outputs[0], bs.inputs["Alpha"])
     bs.inputs["Base Color"].default_value = (0.012, 0.009, 0.007, 1.0)
     bs.inputs["Roughness"].default_value = 1.0; bs.inputs["Specular IOR Level"].default_value = 0.0
@@ -255,25 +255,41 @@ def shadow(fn, h, name):
     m, mp = m_shadow("sh_" + name, fn)
     mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / d, 1.0)
     mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
-    o = plane(w, d, (PX, CY, 0.028), m, "sh" + name)
+    o = plane(w, d, (PX, CY, 0.055), m, "sh" + name)
     o.rotation_euler = (0, 0, math.atan2(SDIR[1], SDIR[0]) - math.pi / 2)
     o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
     FIGL[name] = d; return o
-PLACE = {"grand": [(0.30, 13.3, 5.0, 20.0, -2.6), (20.9, 24.8, 22.5, 20.0, -2.6)],
-         "father": [(1.45, 13.3, 5.0, 23.0, -1.8), (24.2, 34.0, 29.0, 22.0, -2.0)],
-         "broker": [(3.95, 13.3, 5.0, 21.0, -3.2)],
-         "arch": [(33.5, 40.7, 37.0, 22.0, -2.2), (61.8, 69.2, 65.0, 21.0, -2.6)],
-         "amin": [(56.5, 61.8, 58.5, 20.0, -2.4)]}
+PLACE = {"grand": [(0.30, 13.3, 6.5, 12.5, 1.9), (20.9, 24.8, 22.5, 12.5, 1.6)],
+         "father": [(1.45, 13.3, 7.0, 14.0, 2.2), (24.2, 34.0, 29.0, 13.5, 1.8)],
+         "broker": [(3.95, 13.3, 8.0, 13.0, 1.2)],
+         "arch": [(33.5, 40.7, 37.0, 13.5, 1.9), (61.8, 69.2, 65.0, 13.0, 1.8)],
+         "amin": [(56.5, 61.8, 58.5, 12.5, 1.7)]}
 def spot(ref, dist, lat):
     loc, tgt, _ = camera_at(ref)
     d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
     p = Vector((loc.x, loc.y)) + d * dist + Vector((d.y, -d.x)) * lat
     return (min(max(p.x, PX - PW / 2 + .5), PX + PW / 2 - .5), min(max(p.y, CY - PD / 2 + .5), CY + PD / 2 - .5))
+def person(fn, h, name):
+    """the standing silhouette: a shadow of a person, not a cut-out - it never blocks the lens with solid black"""
+    im = bpy.data.images.load(os.path.join(TEX, fn)); asp = im.size[0] / im.size[1]
+    bpy.data.images.remove(im)
+    w = h * asp
+    m, mp = m_shadow("pe_" + name, fn)
+    mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / h, 1.0)
+    mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
+    m.node_tree.nodes["Math"].inputs[1].default_value = 0.94
+    o = plane(w, h, (PX, CY, h / 2), m, "pe" + name, up=False)
+    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
+    PERH[name] = h; return o
+PERH = {}
 FIG = {"grand": shadow("fig_grand_sh.png", 1.62, "grand"),
        "father": shadow("fig_father_sh.png", 1.74, "father"),
        "broker": shadow("fig_broker_sh.png", 1.76, "broker"),
        "arch": shadow("fig_arch_sh.png", 1.78, "arch"),
        "amin": shadow("fig_amin_sh.png", 1.75, "amin")}
+PER = {"grand": person("fig_grand.png", 1.62, "grand"), "father": person("fig_father.png", 1.74, "father"),
+       "broker": person("fig_broker.png", 1.76, "broker"), "arch": person("fig_arch.png", 1.78, "arch"),
+       "amin": person("fig_amin.png", 1.75, "amin")}
 
 # ------------------------------------------------- camera: one continuous arc across the front of the plot
 K = [(0.00, (PX + 8.0, CY - 11.0, 3.1), (PX + 0.0, CY + 1.5, 1.7), 32),
@@ -340,7 +356,11 @@ def state(t):
         for (a, b, ref, dist, lat) in PLACE[k]:
             if a - .3 <= t <= b + .3: xy = spot(ref, dist, lat); break
         L = FIGL[k] * max(v, 1e-3) / 2.0
-        o.location = (xy[0] + SDIR[0] * L, xy[1] + SDIR[1] * L, 0.028)
+        o.location = (xy[0] + SDIR[0] * L, xy[1] + SDIR[1] * L, 0.055)
+        p = PER[k]; p.hide_render = v < 0.03
+        p.scale = (1, max(v, 1e-3), 1)
+        p.location = (xy[0], xy[1], PERH[k] * max(v, 1e-3) / 2)
+        p.rotation_euler = (math.radians(90), 0, math.radians(-14 if k in ("grand", "arch") else 12))
 
 ANCH = {}
 def anchors():
