@@ -90,7 +90,9 @@ def captions(fr, t):
 
 CYC = os.path.join(HERE, "cycles")
 def base(f):
-    fr = C.grade(Image.open(os.path.join(CYC, "f_%05d.png" % f)), f).astype(np.float32)
+    im = Image.open(os.path.join(CYC, "f_%05d.png" % f)).convert("RGB")
+    if im.size != (W, H): im = im.resize((W, H), Image.LANCZOS)   # frames render at 0.62 scale
+    fr = C.grade(im, f).astype(np.float32)
     jp = os.path.join(CYC, "f_%05d.json" % f)
     ov6.ov(fr, f / FPS, json.load(open(jp)) if os.path.exists(jp) else {})
     return fr
