@@ -45,6 +45,40 @@ def ov(fr, t, pts):
         a = ss(t0, t0 + 0.40, t) * (1 - ss(t1 - 0.22, t1 + 0.16, t))
         if a <= 0.004: continue
         paste(fr, art(fn, w), 540.0, cy + RISE * (1.0 - ss(t0, t0 + 0.55, t)), a)
+    if MARK: marks(fr, pts)
+
+# ---- placement markers -------------------------------------------------------------------------
+# MARK=1 draws a tiny tag at each character's standing point so artwork can be dropped in afterwards.
+# Purely 2D, drawn here on the finished pixels - nothing is added to the 3D scene. The dot sits exactly
+# on the feet; the faint tick above it is that person's height at this camera distance, so pasted art
+# can be scaled to match. Off by default, so the delivered film carries no marks.
+MARK = os.environ.get("MARK", "0") == "1"
+TAG = {"grand": "GF", "father": "F", "broker": "B", "arch": "AR", "amin": "AM"}
+_F = {}
+def _font(px):
+    if px in _F: return _F[px]
+    from PIL import ImageFont
+    for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+              os.path.join(HERE, "..", "film2", "fonts", "InterTight-SemiBold.ttf")):
+        try:
+            _F[px] = ImageFont.truetype(p, px); return _F[px]
+        except Exception: pass
+    _F[px] = ImageFont.load_default(); return _F[px]
+
+def marks(fr, pts):
+    from PIL import ImageDraw
+    im = Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA")
+    for k, tag in TAG.items():
+        f, h = pts.get("f_" + k), pts.get("h_" + k)
+        if not f: continue
+        fx, fy = f[0] * W, f[1] * H
+        d.ellipse([fx - 4, fy - 4, fx + 4, fy + 4], fill=(255, 214, 92, 235))
+        if h:
+            hx, hy = h[0] * W, h[1] * H
+            d.line([(fx, fy), (hx, hy)], fill=(255, 214, 92, 90), width=1)
+            d.line([(hx - 7, hy), (hx + 7, hy)], fill=(255, 214, 92, 140), width=1)
+        d.text((fx + 9, fy - 7), tag, font=_font(17), fill=(255, 214, 92, 240))
+    fr[:] = np.asarray(im).astype(np.float32)
 
 if __name__ == "__main__":
     import glob, json

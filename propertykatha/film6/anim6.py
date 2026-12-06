@@ -298,6 +298,7 @@ def person(fn, h, name):
     o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
     PERH[name] = h; return o
 HGT = {"grand": 1.62, "father": 1.74, "broker": 1.76, "arch": 1.78, "amin": 1.75}
+FEET = {}
 PER = {k: person("fig_%s.png" % k, h, k) for k, h in HGT.items()} if STAND else {}
 # the people are present the way they are on real land in the sun - a shape lying on the soil - which
 # keeps the land, the markings and the captions unobstructed.
@@ -375,6 +376,7 @@ def state(t):
             if a - .3 <= t <= b + .3: xy = spot(ref, dist, lat); break
         L = FIGL[k] * max(v, 1e-3) / 2.0
         o.location = (xy[0] + SDIR[0] * L, xy[1] + SDIR[1] * L, 0.055)
+        FEET[k] = xy
         if STAND:
             p = PER[k]; p.hide_render = v < 0.03
             p.scale = (1, max(v, 1e-3), 1)
@@ -390,10 +392,14 @@ def anchors():
            "lo": (PX, CY - PD / 2 - 1.5, 0.6)}
     for k, p in pts.items():
         v = world_to_camera_view(SCN, CAM, Vector(p)); out[k] = [round(v.x, 5), round(1.0 - v.y, 5)]
-    for k, o in FIG.items():
-        if o.hide_render: continue
-        v = world_to_camera_view(SCN, CAM, Vector((o.location[0], o.location[1], 0.1)))
-        out["f_" + k] = [round(v.x, 5), round(1.0 - v.y, 5)]
+    # where each character stands, for artwork pasted in afterwards: the feet point and the point directly
+    # above it at that person's height, so both the position and the on-screen scale are known
+    for k, xy in FEET.items():
+        if FIG[k].hide_render: continue
+        f = world_to_camera_view(SCN, CAM, Vector((xy[0], xy[1], 0.0)))
+        hd = world_to_camera_view(SCN, CAM, Vector((xy[0], xy[1], HGT[k])))
+        out["f_" + k] = [round(f.x, 5), round(1.0 - f.y, 5)]
+        out["h_" + k] = [round(hd.x, 5), round(1.0 - hd.y, 5)]
     return out
 
 SCN.cycles.samples = SPP; SCN.cycles.use_adaptive_sampling = True; SCN.cycles.adaptive_threshold = 0.055
