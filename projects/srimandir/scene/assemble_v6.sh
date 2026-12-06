@@ -9,21 +9,25 @@ WORK=/home/user/srimandir/assembly
 VO=/home/user/srimandir/out/mix.wav          # voice + foley + bed, built by mix.py
 OUT=$REPO/deliverables/Srimandir_Odia_v6.mp4
 mkdir -p "$WORK"
+# Chunk table. Frames 1122-1223 are the close-up on the steaming Rosaghara pots: a volumetric
+# plume filling the frame at f/3.5. Two 51-frame workers were killed at the 2 h wall there, so
+# that stretch alone is split 3 frames to a worker (b00-b33) while the rest stay at 51 (a*).
 : > "$WORK/chunks_v6.txt"
-for i in $(seq 0 38); do echo "$i $((i*51)) $((i*51+50))" >> "$WORK/chunks_v6.txt"; done
-echo "39 1989 2025" >> "$WORK/chunks_v6.txt"
+for i in $(seq 0 21); do printf 'a%02d %d %d\n' "$i" "$((i*51))" "$((i*51+50))" >> "$WORK/chunks_v6.txt"; done
+for i in $(seq 0 33); do printf 'b%02d %d %d\n' "$i" "$((1122+i*3))" "$((1124+i*3))" >> "$WORK/chunks_v6.txt"; done
+for i in $(seq 24 38); do printf 'a%02d %d %d\n' "$i" "$((i*51))" "$((i*51+50))" >> "$WORK/chunks_v6.txt"; done
+echo "a39 1989 2025" >> "$WORK/chunks_v6.txt"
 
 echo "=== chunk inventory ==="
 MISS=""
 TOT=0
 : > "$WORK/list.txt"
-while read -r i a b; do
-  NN=$(printf '%02d' "$i")
-  f="$CH/part_a$NN.mp4"
-  if [ ! -s "$f" ]; then MISS="$MISS $NN"; continue; fi
+while read -r tag a b; do
+  f="$CH/part_$tag.mp4"
+  if [ ! -s "$f" ]; then MISS="$MISS $tag"; continue; fi
   n=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$f")
   want=$((b - a + 1))
-  if [ "$n" != "$want" ]; then echo "chunk $NN has $n frames, want $want"; MISS="$MISS $NN"; continue; fi
+  if [ "$n" != "$want" ]; then echo "chunk $tag has $n frames, want $want"; MISS="$MISS $tag"; continue; fi
   TOT=$((TOT + n))
   echo "file '$f'" >> "$WORK/list.txt"
 done < "$WORK/chunks_v6.txt"
