@@ -81,8 +81,12 @@ def _khila(poly, z, scl=.9, minlen=2.6, ph=0.):
 
 def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.05, blocks=True):
     """returns the list of (object, arrival time) — the deula built stone upon stone"""
+    # Owner 2026-12-06: the Rekha Deula was the WHITE Pagoda. Successive rulers coated the stone in
+    # thick lime plaster against the salt air, and that white tower - not bare khondalite - is what
+    # sailors steered by; the ASI only stripped it back to stone between 1975 and 1990. So the whole
+    # deula is limed, bada and gandi both, and the carving stays buried under it as it was.
     stone = mats['stone']; lime = mats['whitewash']; out = []
-    def course(name, poly, za, zb, t, mat=stone, extra=None, bev=.05):
+    def course(name, poly, za, zb, t, mat=lime, extra=None, bev=.05):
         V, Fc = prism(poly, za, zb)
         if extra: V, Fc = merge([(V, Fc)] + extra)
         ob = mesh_obj(name, [(x + cx, y + cy, z) for x, y, z in V], Fc, mat, C); bevel(ob, bev, 2); out.append((ob, t)); return ob
@@ -128,7 +132,7 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
         # the lime plaster of the mastaka runs a little way down the gandi, as it does on the real
         # temple, so the white cap is not a hard join against the dark stone
         rel_g = (zr - H_BADA) / (H_GANDI - H_BADA)
-        course(f'v_gandi{i}', plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z, z + .55 - .012, t, mat=lime if rel_g > .885 else stone, extra=extra or None, bev=.045)   # bhumi bands
+        course(f'v_gandi{i}', plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z, z + .55 - .012, t, mat=lime, extra=extra or None, bev=.045)   # bhumi bands
         # the iron goes in just after the stone lands, course by course, which is what the line says
         # Clamps ONLY on the courses that land while the iron line is being spoken. A clamp on
         # every course stacked them into continuous iron ladders up the corners, which read as

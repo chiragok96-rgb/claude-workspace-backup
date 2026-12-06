@@ -82,7 +82,7 @@ def make():
     # white lime plaster. The old orange laterite is what made the film read as a cartoon.
     M['stone'] = mat_stone('khondalite', (.228, .180, .133), var=.14, rough=.88, scale=1.4, bump=.58, dirt=.56, joints=(99., 1.45))   # dark khaki-brown khondalite
     M['laterite'] = mat_stone('laterite', (.248, .193, .140), var=.17, rough=.93, scale=2.2, bump=.62, dirt=.34, joints=(.6, 1.15))   # the pacheri: the body's own stone
-    M['whitewash'] = mat_stone('whitewash', (.775, .758, .718), var=.055, rough=.80, scale=1.1, bump=.20, dirt=.30, joints=(99., 1.7))  # lime plaster: the mastaka and the two white halls
+    M['whitewash'] = mat_stone('whitewash', (.858, .843, .812), var=.050, rough=.82, scale=1.1, bump=.13, dirt=.26, joints=(99., 1.7))  # thick lime plaster: the whole Rekha Deula, the mastaka, the two white halls. Warm white, never pure - lime is chalky and AgX blows out a 1.0 wall. Low bump, no joints: the plaster buried the courses and the carving.
     M['steps'] = mat_stone('steps', (.295, .265, .228), var=.13, rough=.74, scale=2, bump=.32, dirt=.44, joints=(99., 2.2))
     M['kalasha'] = mat_basic('gilt', (.83, .62, .28), .28, 1.0)
     M['chakra'] = mat_basic('ashtadhatu', (.11, .09, .075), .3, .9)   # the eight-metal wheel reads near-black
