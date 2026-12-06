@@ -268,9 +268,12 @@ def name_label(im, L, an, a, la):
     y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
     # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
     # paler sheen a pixel up so the letters catch a highlight along their top edge.
+    # The deula is limed white now, so gold-on-pale has almost no contrast where it used to sit on
+    # dark khondalite. A thin dark stroke carries the letters over white plaster and over sky alike,
+    # and the sheen is eased back because on a bright ground it only washed the gold out.
     ds.text((x, y + 3), odn, font=f1, fill=(6, 4, 2, int(A * .95)), anchor='ms')
-    dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms')
-    dl.text((x, y - 1.4), odn, font=f1, fill=(255, 244, 214, int(A * .42)), anchor='ms')
+    dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms', stroke_width=2, stroke_fill=(30, 18, 6, int(A * .94)))
+    dl.text((x, y - 1.4), odn, font=f1, fill=(255, 244, 214, int(A * .18)), anchor='ms')
     for sx in (-1, 1):                                  # two hairline rules, the Bali Jatra setting
         xa = x + sx * (w1 / 2 + 16); dl.line((xa, y - 17, xa + sx * 24, y - 17), fill=(*GOLD, int(165 * a)), width=1)
     sh = sh.filter(ImageFilter.GaussianBlur(16)); im.alpha_composite(sh); im.alpha_composite(sh); im.alpha_composite(layer)
@@ -404,7 +407,7 @@ def height_line(im, an, a):
     if a > .97: dl.line((x - 12, top, x + 12, top), fill=(*GOLD, 235), width=2)
     f = od(40, 600); ym = (top + bot) // 2
     if a > .5:
-        al = int(255 * ss((a - .5) / .4)); dl.text((x - 14, ym), '୨୧୪ ଫୁଟ', font=f, fill=(*GOLD, al), anchor='rm'); ds.text((x - 14, ym + 2), '୨୧୪ ଫୁଟ', font=f, fill=(6, 4, 2, int(al * .8)), anchor='rm')
+        al = int(255 * ss((a - .5) / .4)); dl.text((x - 14, ym), '୨୧୪ ଫୁଟ', font=f, fill=(*GOLD, al), anchor='rm', stroke_width=2, stroke_fill=(30, 18, 6, int(al * .94))); ds.text((x - 14, ym + 2), '୨୧୪ ଫୁଟ', font=f, fill=(6, 4, 2, int(al * .8)), anchor='rm')
     sh = sh.filter(ImageFilter.GaussianBlur(7)); im.alpha_composite(sh); im.alpha_composite(layer)
 def halo(im, m, a):
     M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR).filter(ImageFilter.MaxFilter(5))
