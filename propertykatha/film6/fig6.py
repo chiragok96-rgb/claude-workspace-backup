@@ -123,3 +123,8 @@ for name, fn in FIGS.items():
     if bb: im = im.crop(bb)
     rgba = Image.new("RGBA", im.size, (7, 6, 5, 0)); rgba.putalpha(im)
     rgba.save(os.path.join(TEX, name + ".png")); print(name, rgba.size)
+    # the cast-shadow decal: the same mask, softened, so the penumbra reads on soil
+    sh = im.filter(ImageFilter.GaussianBlur(9.0)).point(lambda v: int(min(255, v * 1.12)))
+    pad = Image.new("L", (sh.width + 60, sh.height + 60), 0); pad.paste(sh, (30, 30))
+    out = Image.new("RGBA", pad.size, (3, 2, 2, 0)); out.putalpha(pad)
+    out.save(os.path.join(TEX, name + "_sh.png"))

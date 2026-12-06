@@ -23,6 +23,7 @@ CAPS = []
 def cap(t0, t1, y, mode="sweep", glint=False, din=0.45, dout=0.3, **kw):
     if "hero" in kw: kw["size"] = fit(kw["hero"], kw.get("size", 88))
     if kw.get("label"): kw["labsize"] = fitlab(kw["label"])
+    kw.setdefault("backing", 0.0)
     CAPS.append((t0, t1, Block(**kw), y, dict(mode=mode, glint=glint, din=din, dout=dout)))
 
 cap(0.07, 1.90, 360, hero="ଜେଜେ କହୁଥିଲେ ମାଣରେ", size=78, label="GRANDFATHER SAID IT IN MAANA", dout=.14)
@@ -71,7 +72,7 @@ def scrim(fr, a=1.0):
     if _SCRIM is None:
         y = np.arange(H, dtype=np.float32)
         k = np.clip((620.0 - y) / 620.0, 0, 1) ** 1.5
-        _SCRIM = (k * 0.46)[:, None, None]
+        _SCRIM = (k * 0.52)[:, None, None]
     fr *= (1.0 - _SCRIM * a)
 
 def captions(fr, t):

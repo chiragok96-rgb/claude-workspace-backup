@@ -38,6 +38,17 @@ for v in _tm.vertices:
 _rm = [o for o in PALMS if -13 < o.location.x < 20 and 18 < o.location.y < 80]
 PALMS = [o for o in PALMS if o not in _rm]
 for o in _rm: bpy.data.objects.remove(o)
+# the land ships ~22k grass and paddy tufts spread over 300 m; this camera never leaves one plot,
+# so everything outside its working volume is deleted and the far field thinned - it is most of the render cost
+_rng6 = random.Random(7)
+_keep = []
+for o in TUFTS:
+    x, y = o.location[0], o.location[1]
+    d = math.hypot(x - PX, y - CY)
+    if y < 20 or y > 104 or x < -24 or x > 46 or (d > 26 and _rng6.random() < 0.62):
+        bpy.data.objects.remove(o)
+    else: _keep.append(o)
+TUFTS = _keep
 for o in HOUSE_OBJS + LOCK + BOARD:
     try: o.hide_render = True
     except Exception: pass
@@ -137,8 +148,21 @@ for i in range(5):
         g.append(boxb((sx, sy, 0.022), (PX + dx, y0 + dy, 0.0), M_GOLD, "rim", bev=0))
     RIMS.append(g)
 
-GRID = plane(PW, PD, (PX, CY, 0.035), m_img("gridm", "grid.png", PW, PD, 0.0), "grid")
-MESH = plane(PW, PD, (PX, CY, 0.050), m_img("meshm", "mesh.png", PW, PD, 0.0), "mesh")
+# the survey grid and the blueprint mesh are thin bars of real geometry, not alpha planes:
+# a transparent plane this size costs minutes a frame in shadow rays, and bars read crisper anyway
+M_LINEG = B.mat("lineg", (0.78, 0.57, 0.22), rough=0.34, metal=0.70)
+M_LINEB = B.mat("lineb", (0.74, 0.80, 0.86), rough=0.42)
+def bars(nx, ny, wdt, hgt, m, tag):
+    out = []
+    for i in range(nx + 1):
+        x = PX - PW / 2 + PW * i / nx
+        out.append(boxb((wdt, PD, hgt), (x, CY, 0.0), m, tag, bev=0))
+    for j in range(ny + 1):
+        y = CY - PD / 2 + PD * j / ny
+        out.append(boxb((PW, wdt, hgt), (PX, y, 0.0), m, tag, bev=0))
+    return out
+GRID = bars(1, 5, 0.075, 0.030, M_LINEG, "grid")
+MESH = bars(11, 22, 0.030, 0.018, M_LINEB, "mesh")
 
 # ------------------------------------------------- the two houses: plaster walls, openings, a roof
 HT, TH = 10 * FT, 0.70 * FT
@@ -207,31 +231,49 @@ for i in range(6):
     blk(-8, y0, 8, y0 + 14, {"S": [(.42, .58, 'd')] if i else [(.42, .58, 'd'), (.10, .28, 'w')],
                              "W": [(.34, .62, 'w')], "E": [(.34, .62, 'w')]}, M_PLAS2, HN)
 
-# ------------------------------------------------- the people, as upright silhouettes that cast real sun
-FIGH = {}
-def figure(fn, h, x, y, rot=0.0, name="fig"):
-    im = bpy.data.images.load(os.path.join(TEX, fn)); w = h * im.size[0] / im.size[1]
+# ------------------------------------------------- the people, as the shadows they cast on the land
+SUNAZ = math.radians(float(os.environ.get("SUNROT", "243")))
+SUNEL = math.radians(float(os.environ.get("ELEV", "13")))
+SDIR = (math.sin(SUNAZ + math.pi), math.cos(SUNAZ + math.pi))      # the way a shadow falls
+STRETCH = 3.0                                                      # the decal, kept a touch shorter than the true 4.3 so it never runs out of frame
+def m_shadow(name, fn):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
+    tc = N(nt, "ShaderNodeTexCoord"); mp = N(nt, "ShaderNodeMapping")
+    im = N(nt, "ShaderNodeTexImage"); im.image = bpy.data.images.load(os.path.join(TEX, fn)); im.extension = 'CLIP'
+    L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs["Vector"], im.inputs["Vector"])
+    mx = N(nt, "ShaderNodeMath", operation="MULTIPLY"); mx.inputs[1].default_value = 0.80
+    L.new(im.outputs["Alpha"], mx.inputs[0]); L.new(mx.outputs[0], bs.inputs["Alpha"])
+    bs.inputs["Base Color"].default_value = (0.012, 0.009, 0.007, 1.0)
+    bs.inputs["Roughness"].default_value = 1.0; bs.inputs["Specular IOR Level"].default_value = 0.0
+    return m, mp
+FIGL = {}
+def shadow(fn, h, name):
+    """a soft silhouette lying on the soil, stretched away from the low sun - the person is only their shadow"""
+    im = bpy.data.images.load(os.path.join(TEX, fn)); asp = im.size[0] / im.size[1]
     bpy.data.images.remove(im)
-    m = m_img("m_" + name, fn, w, h)
-    o = plane(w, h, (x, y, h / 2), m, name, up=False); o.rotation_euler = (math.radians(90), 0, rot)
-    o.visible_camera = False; o.visible_diffuse = False; o.visible_glossy = False
-    o.visible_transmission = False; o.visible_volume_scatter = False
-    FIGH[name] = h; return o
-PLACE = {"grand": [(0.30, 13.3, 5.0, 9.5, -1.7), (20.9, 24.8, 22.5, 10.5, -1.7)],
-         "father": [(1.45, 13.3, 5.0, 12.2, 1.7), (24.2, 34.0, 29.0, 11.0, 1.9)],
-         "broker": [(3.95, 13.3, 5.0, 15.0, -0.5)],
-         "arch": [(33.5, 40.7, 37.0, 10.0, 1.9), (61.8, 69.2, 65.0, 10.0, -1.8)],
-         "amin": [(56.5, 61.8, 58.5, 9.5, 1.7)]}
+    w, d = h * asp, h * STRETCH
+    m, mp = m_shadow("sh_" + name, fn)
+    mp.inputs["Scale"].default_value = (1.0 / w, 1.0 / d, 1.0)
+    mp.inputs["Location"].default_value = (0.5, 0.5, 0.0)
+    o = plane(w, d, (PX, CY, 0.028), m, "sh" + name)
+    o.rotation_euler = (0, 0, math.atan2(SDIR[1], SDIR[0]) - math.pi / 2)
+    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
+    FIGL[name] = d; return o
+PLACE = {"grand": [(0.30, 13.3, 5.0, 20.0, -2.6), (20.9, 24.8, 22.5, 20.0, -2.6)],
+         "father": [(1.45, 13.3, 5.0, 23.0, -1.8), (24.2, 34.0, 29.0, 22.0, -2.0)],
+         "broker": [(3.95, 13.3, 5.0, 21.0, -3.2)],
+         "arch": [(33.5, 40.7, 37.0, 22.0, -2.2), (61.8, 69.2, 65.0, 21.0, -2.6)],
+         "amin": [(56.5, 61.8, 58.5, 20.0, -2.4)]}
 def spot(ref, dist, lat):
     loc, tgt, _ = camera_at(ref)
     d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
     p = Vector((loc.x, loc.y)) + d * dist + Vector((d.y, -d.x)) * lat
     return (min(max(p.x, PX - PW / 2 + .5), PX + PW / 2 - .5), min(max(p.y, CY - PD / 2 + .5), CY + PD / 2 - .5))
-FIG = {"grand": figure("fig_grand.png", 1.62, PX + 1.3, CY - 5.8, math.radians(-16), "grand"),
-       "father": figure("fig_father.png", 1.74, PX + 3.1, CY - 4.4, math.radians(10), "father"),
-       "broker": figure("fig_broker.png", 1.76, PX + 4.6, CY - 2.4, math.radians(24), "broker"),
-       "arch": figure("fig_arch.png", 1.78, PX - 0.9, CY - 4.0, math.radians(-8), "arch"),
-       "amin": figure("fig_amin.png", 1.75, PX - 1.5, CY - 5.0, math.radians(14), "amin")}
+FIG = {"grand": shadow("fig_grand_sh.png", 1.62, "grand"),
+       "father": shadow("fig_father_sh.png", 1.74, "father"),
+       "broker": shadow("fig_broker_sh.png", 1.76, "broker"),
+       "arch": shadow("fig_arch_sh.png", 1.78, "arch"),
+       "amin": shadow("fig_amin_sh.png", 1.75, "amin")}
 
 # ------------------------------------------------- camera: one continuous arc across the front of the plot
 K = [(0.00, (PX + 8.0, CY - 11.0, 3.1), (PX + 0.0, CY + 1.5, 1.7), 32),
@@ -278,8 +320,8 @@ def state(t):
         s.hide_render = k < 0.02; s.location = (PX, s.location[1], 0.02 + 0.22 * k)
         for g in RIMS[i]:
             g.hide_render = k < 0.02; g.location = (g.location[0], g.location[1], 0.24 + 0.22 * k)
-    GRID.hide_render = not (4.35 < t < 13.9)
-    MESH.hide_render = not (6.7 < t < 13.9)
+    for o in GRID: o.hide_render = not (4.30 < t < 13.85)
+    for o in MESH: o.hide_render = not (6.65 < t < 13.85)
     hw = ss(40.4, 41.6, t) * (1 - ss(43.6, 44.3, t)) + ss(48.8, 49.8, t) * (1 - ss(50.7, 51.3, t)) + ss(62.2, 63.0, t) * (1 - ss(64.2, 64.9, t))
     hn = ss(44.3, 45.5, t) * (1 - ss(47.6, 48.2, t)) + ss(50.8, 51.8, t) * (1 - ss(52.5, 53.2, t))
     for o in HW: o.hide_render = hw < 0.03
@@ -293,11 +335,12 @@ def state(t):
            "amin": ss(56.6, 57.1, t) * (1 - ss(61.3, 61.8, t))}
     for k, o in FIG.items():
         v = min(1.0, vis[k]); o.hide_render = v < 0.03
-        o.scale = (1, max(v, 1e-3), 1)
+        o.scale = (1, max(v, 1e-3), 1)                     # the shadow grows out of the feet
         xy = (o.location[0], o.location[1])
         for (a, b, ref, dist, lat) in PLACE[k]:
             if a - .3 <= t <= b + .3: xy = spot(ref, dist, lat); break
-        o.location = (xy[0], xy[1], FIGH[k] * max(v, 1e-3) / 2)
+        L = FIGL[k] * max(v, 1e-3) / 2.0
+        o.location = (xy[0] + SDIR[0] * L, xy[1] + SDIR[1] * L, 0.028)
 
 ANCH = {}
 def anchors():
@@ -310,14 +353,14 @@ def anchors():
         v = world_to_camera_view(SCN, CAM, Vector(p)); out[k] = [round(v.x, 5), round(1.0 - v.y, 5)]
     for k, o in FIG.items():
         if o.hide_render: continue
-        v = world_to_camera_view(SCN, CAM, Vector((o.location[0], o.location[1], o.location[2] * 2 + 0.25)))
+        v = world_to_camera_view(SCN, CAM, Vector((o.location[0], o.location[1], 0.1)))
         out["f_" + k] = [round(v.x, 5), round(1.0 - v.y, 5)]
     return out
 
 SCN.cycles.samples = SPP; SCN.cycles.use_adaptive_sampling = True; SCN.cycles.adaptive_threshold = 0.055
 SCN.cycles.use_denoising = True
 SCN.cycles.max_bounces = 4; SCN.cycles.diffuse_bounces = 2; SCN.cycles.glossy_bounces = 2
-SCN.cycles.transparent_max_bounces = 6; SCN.cycles.seed = 5
+SCN.cycles.transparent_max_bounces = 2; SCN.cycles.seed = 5
 SCN.render.use_persistent_data = True
 SCN.render.resolution_x = int(1080 * SCALE); SCN.render.resolution_y = int(1920 * SCALE)
 SCN.render.image_settings.file_format = 'PNG'
