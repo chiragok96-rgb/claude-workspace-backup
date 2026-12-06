@@ -259,11 +259,13 @@ def shadow(fn, h, name):
     o.rotation_euler = (0, 0, math.atan2(SDIR[1], SDIR[0]) - math.pi / 2)
     o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
     FIGL[name] = d; return o
-PLACE = {"grand": [(0.30, 13.3, 6.5, 12.5, 1.9), (20.9, 24.8, 22.5, 12.5, 1.6)],
-         "father": [(1.45, 13.3, 7.0, 14.0, 2.2), (24.2, 34.0, 29.0, 13.5, 1.8)],
-         "broker": [(3.95, 13.3, 8.0, 13.0, 1.2)],
-         "arch": [(33.5, 40.7, 37.0, 13.5, 1.9), (61.8, 69.2, 65.0, 13.0, 1.8)],
-         "amin": [(56.5, 61.8, 58.5, 12.5, 1.7)]}
+# dist/lat are chosen so that, measured across the sun line, no two people stand within 1.8 m:
+# their shadows run parallel and never touch
+PLACE = {"grand": [(0.30, 13.3, 6.5, 9.7, 1.2), (20.9, 24.1, 22.4, 10.2, 1.5)],
+         "father": [(1.45, 13.3, 7.0, 12.3, 1.6), (24.3, 34.0, 29.0, 11.5, 1.7)],
+         "broker": [(3.95, 13.3, 8.0, 15.5, 1.0)],
+         "arch": [(33.5, 40.7, 37.0, 11.5, 1.9), (61.8, 69.2, 65.0, 11.0, 2.0)],
+         "amin": [(56.5, 61.8, 58.5, 10.5, 1.9)]}
 def spot(ref, dist, lat):
     loc, tgt, _ = camera_at(ref)
     d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
@@ -344,8 +346,8 @@ def state(t):
     for o in HN: o.hide_render = hn < 0.03
     for o in HW[1:]: o.scale = (1, 1, max(min(1.0, hw * 1.25), 1e-3))
     for o in HN[1:]: o.scale = (1, 1, max(min(1.0, hn * 1.25), 1e-3))
-    vis = {"grand": ss(0.35, 0.85, t) * (1 - ss(12.8, 13.3, t)) + ss(21.0, 21.5, t) * (1 - ss(24.3, 24.8, t)),
-           "father": ss(1.50, 2.00, t) * (1 - ss(12.8, 13.3, t)) + ss(24.3, 24.8, t) * (1 - ss(33.5, 34.0, t)),
+    vis = {"grand": ss(0.35, 0.85, t) * (1 - ss(12.8, 13.3, t)) + ss(21.0, 21.5, t) * (1 - ss(23.7, 24.1, t)),
+           "father": ss(1.50, 2.00, t) * (1 - ss(12.8, 13.3, t)) + ss(24.4, 24.9, t) * (1 - ss(33.5, 34.0, t)),
            "broker": ss(4.00, 4.50, t) * (1 - ss(12.8, 13.3, t)),
            "arch": ss(33.6, 34.2, t) * (1 - ss(40.2, 40.7, t)) + ss(61.9, 62.4, t) * (1 - ss(68.7, 69.2, t)),
            "amin": ss(56.6, 57.1, t) * (1 - ss(61.3, 61.8, t))}
