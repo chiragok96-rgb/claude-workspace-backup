@@ -36,18 +36,16 @@ def card(od, en, fn, w=1400, h=560, big=None):
     line(d, en, w // 2, int(h * .745), 38, GOLD, ls=8)
     im.save(os.path.join(TEX, fn + ".png")); print(fn, im.size)
 
-card("୧ ଡିସିମିଲ୍ = ୪୩୫ ବର୍ଗଫୁଟ", "1 DECIMAL = 435 SQ FT", "s435")
-card("୧ ଗୁଣ୍ଠ = ଅଢ଼େଇ ଡିସିମିଲ୍", "1 GUNTHA = 2.5 DECIMAL", "sgun")
-card("ମାଣ ଅଞ୍ଚଳ ଅନୁସାରେ ବଦଳେ", "MAANA VARIES BY REGION", "smaa")
-card("ବାପାଙ୍କ ୨ ଗୁଣ୍ଠ", "THE FATHER'S 2 GUNTHA", "s2g")
-card("୫ ଡିସିମିଲ୍ = ୨,୧୭୮ ବର୍ଗଫୁଟ", "2 GUNTHA = 5 DECIMAL", "s2178")
-card("୩୩ × ୬୬ ଫୁଟ", "33 x 66 FT - OPEN COURTYARD", "s3366", big=118)
-card("୨୨ × ୯୯ ଫୁଟ", "22 x 99 FT - A LONG CORRIDOR", "s2299", big=118)
-card("ଉଭୟ ହେଉଛି ୫ ଡିସିମିଲ୍", "SAME AREA, DIFFERENT HOUSE", "sboth")
-card("ଏକ ମାଣ = କେତେ ଗୁଣ୍ଠ ?", "COMMENT YOUR DISTRICT", "sq", big=100)
-card("ପଟ୍ଟାରେ ରକବା ଦେଖନ୍ତୁ", "CHECK THE AREA ON YOUR PATTA", "spatta")
-card("ଅମିନ ଡାକି ମାପି ନିଅନ୍ତୁ", "HAVE AN AMIN MEASURE IT", "samin")
-card("କ୍ଷେତ୍ରଫଳ = କେତେ · ଆକାର = କେଉଁ ଘର", "AREA IS HOW MUCH, SHAPE IS WHAT", "sshape", big=66)
+# the cards carry only the figure - the captions carry the sentence, so nothing is said twice
+card("୪୩୫", "SQUARE FEET = 1 DECIMAL", "s435", big=168)
+card("ଅଢ଼େଇ ଡିସିମିଲ୍", "= 1 GUNTHA", "sgun", big=124)
+card("ମାଣ", "VARIES FROM REGION TO REGION", "smaa", big=150)
+card("୨ ଗୁଣ୍ଠ", "THE FATHER'S PLOT", "s2g", big=144)
+card("୨,୧୭୮", "SQUARE FEET = 5 DECIMAL", "s2178", big=160)
+card("୩୩ × ୬୬", "FEET", "s3366", big=150)
+card("୨୨ × ୯୯", "FEET", "s2299", big=150)
+card("୫ ଡିସିମିଲ୍", "BOTH - THE SAME AREA", "sboth", big=140)
+card("ଏକ ମାଣ = ?", "COMMENT YOUR DISTRICT", "sq", big=138)
 
 # ---- the survey grid: five decimal bands across the plot, gold on transparent -------------------
 def grid(fn="grid.png", w=1024, h=2048, rows=5, cols=1):

@@ -63,10 +63,24 @@ M_PLINTH = B.mat("plinth6", (0.34, 0.26, 0.19), rough=0.94)
 M_TEAK = B.mat("teak6", (0.13, 0.07, 0.03), rough=0.52)
 M_GLASS = B.mat("glass6", (0.04, 0.05, 0.06), rough=0.16)
 M_BAND = B.mat("band6", (0.52, 0.38, 0.16), rough=0.55)
-M_SOILUP = B.mat("soilup", (0.48, 0.33, 0.19), rough=0.94)       # a lit band of earth, not a grey lid
-M_GOLD = B.mat("gold6", (0.86, 0.66, 0.30), rough=0.35, metal=0.75)
-try: M_GOLD.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.76, 0.34, 1.0)
-except Exception: pass
+M_GOLD = B.mat("gold6", (0.74, 0.54, 0.20), rough=0.30, metal=0.90)
+def m_soil():
+    """a band of lifted earth: laterite, broken up by noise so the top never flattens into a grey lid"""
+    m = bpy.data.materials.new("soilup"); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
+    tc = N(nt, "ShaderNodeTexCoord")
+    nz = N(nt, "ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 20.0
+    nz.inputs["Detail"].default_value = 5.0; nz.inputs["Roughness"].default_value = 0.65
+    rp = N(nt, "ShaderNodeValToRGB")
+    rp.color_ramp.elements[0].color = (0.168, 0.078, 0.034, 1.0)
+    rp.color_ramp.elements[1].color = (0.355, 0.182, 0.086, 1.0)
+    rp.color_ramp.elements[0].position = 0.30; rp.color_ramp.elements[1].position = 0.72
+    bp = N(nt, "ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.30
+    L.new(tc.outputs["Object"], nz.inputs["Vector"]); L.new(nz.outputs["Fac"], rp.inputs["Fac"])
+    L.new(rp.outputs["Color"], bs.inputs["Base Color"])
+    L.new(nz.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], bs.inputs["Normal"])
+    bs.inputs["Roughness"].default_value = 0.97
+    return m
+M_SOILUP = m_soil()
 TEX = os.path.join(HERE6, "tex")
 def m_img(name, fn, w, h, emit=0.0, alpha=True, shadow=True):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
@@ -116,15 +130,15 @@ for i in range(4): ROPES.append(rope_seg(C4[i], C4[(i + 1) % 4]))
 SLABS, RIMS = [], []
 for i in range(5):
     y0 = CY - PD / 2 + PD / 5 * (i + 0.5)
-    SLABS.append(boxb((PW - 0.10, PD / 5 - 0.12, 0.20), (PX, y0, 0.0), M_SOILUP, "slab%d" % i))
+    SLABS.append(boxb((PW - 0.10, PD / 5 - 0.12, 0.22), (PX, y0, 0.0), M_SOILUP, "slab%d" % i, bev=0.02))
     g = []
-    for (sx, sy, dx, dy) in ((PW - 0.10, 0.05, 0, (PD / 5 - 0.12) / 2), (PW - 0.10, 0.05, 0, -(PD / 5 - 0.12) / 2),
-                             (0.05, PD / 5 - 0.12, (PW - 0.10) / 2, 0), (0.05, PD / 5 - 0.12, -(PW - 0.10) / 2, 0)):
-        g.append(boxb((sx, sy, 0.035), (PX + dx, y0 + dy, 0.0), M_GOLD, "rim", bev=0))
+    for (sx, sy, dx, dy) in ((PW - 0.10, 0.035, 0, (PD / 5 - 0.12) / 2), (PW - 0.10, 0.035, 0, -(PD / 5 - 0.12) / 2),
+                             (0.035, PD / 5 - 0.12, (PW - 0.10) / 2, 0), (0.035, PD / 5 - 0.12, -(PW - 0.10) / 2, 0)):
+        g.append(boxb((sx, sy, 0.022), (PX + dx, y0 + dy, 0.0), M_GOLD, "rim", bev=0))
     RIMS.append(g)
 
-GRID = plane(PW, PD, (PX, CY, 0.035), m_img("gridm", "grid.png", PW, PD, 1.1), "grid")
-MESH = plane(PW, PD, (PX, CY, 0.050), m_img("meshm", "mesh.png", PW, PD, 0.5), "mesh")
+GRID = plane(PW, PD, (PX, CY, 0.035), m_img("gridm", "grid.png", PW, PD, 0.0), "grid")
+MESH = plane(PW, PD, (PX, CY, 0.050), m_img("meshm", "mesh.png", PW, PD, 0.0), "mesh")
 
 # ------------------------------------------------- the two houses: plaster walls, openings, a roof
 HT, TH = 10 * FT, 0.70 * FT
@@ -194,32 +208,45 @@ for i in range(6):
                              "W": [(.34, .62, 'w')], "E": [(.34, .62, 'w')]}, M_PLAS2, HN)
 
 # ------------------------------------------------- the people, as upright silhouettes that cast real sun
+FIGH = {}
 def figure(fn, h, x, y, rot=0.0, name="fig"):
     im = bpy.data.images.load(os.path.join(TEX, fn)); w = h * im.size[0] / im.size[1]
     bpy.data.images.remove(im)
     m = m_img("m_" + name, fn, w, h)
     o = plane(w, h, (x, y, h / 2), m, name, up=False); o.rotation_euler = (math.radians(90), 0, rot)
-    return o
-FIG = {"grand": figure("fig_grand.png", 1.62, PX - 2.2, CY - 7.2, math.radians(-16), "grand"),
-       "father": figure("fig_father.png", 1.74, PX + 1.4, CY - 6.4, math.radians(10), "father"),
-       "broker": figure("fig_broker.png", 1.76, PX + 3.1, CY - 4.4, math.radians(24), "broker"),
-       "arch": figure("fig_arch.png", 1.78, PX - 1.0, CY + 2.2, math.radians(-8), "arch"),
-       "amin": figure("fig_amin.png", 1.75, PX + 2.4, CY - 1.8, math.radians(14), "amin")}
+    o.visible_camera = False; o.visible_diffuse = False; o.visible_glossy = False
+    o.visible_transmission = False; o.visible_volume_scatter = False
+    FIGH[name] = h; return o
+PLACE = {"grand": [(0.30, 13.3, 5.0, 9.5, -1.7), (20.9, 24.8, 22.5, 10.5, -1.7)],
+         "father": [(1.45, 13.3, 5.0, 12.2, 1.7), (24.2, 34.0, 29.0, 11.0, 1.9)],
+         "broker": [(3.95, 13.3, 5.0, 15.0, -0.5)],
+         "arch": [(33.5, 40.7, 37.0, 10.0, 1.9), (61.8, 69.2, 65.0, 10.0, -1.8)],
+         "amin": [(56.5, 61.8, 58.5, 9.5, 1.7)]}
+def spot(ref, dist, lat):
+    loc, tgt, _ = camera_at(ref)
+    d = (Vector((tgt.x - loc.x, tgt.y - loc.y))).normalized()
+    p = Vector((loc.x, loc.y)) + d * dist + Vector((d.y, -d.x)) * lat
+    return (min(max(p.x, PX - PW / 2 + .5), PX + PW / 2 - .5), min(max(p.y, CY - PD / 2 + .5), CY + PD / 2 - .5))
+FIG = {"grand": figure("fig_grand.png", 1.62, PX + 1.3, CY - 5.8, math.radians(-16), "grand"),
+       "father": figure("fig_father.png", 1.74, PX + 3.1, CY - 4.4, math.radians(10), "father"),
+       "broker": figure("fig_broker.png", 1.76, PX + 4.6, CY - 2.4, math.radians(24), "broker"),
+       "arch": figure("fig_arch.png", 1.78, PX - 0.9, CY - 4.0, math.radians(-8), "arch"),
+       "amin": figure("fig_amin.png", 1.75, PX - 1.5, CY - 5.0, math.radians(14), "amin")}
 
 # ------------------------------------------------- camera: one continuous arc across the front of the plot
-K = [(0.00, (PX + 17.0, CY - 20.0, 6.6), (PX + 1.0, CY + 1.0, 1.3), 34),
-     (6.00, (PX + 14.0, CY - 21.0, 5.9), (PX + 0.5, CY + 0.5, 1.3), 34),
-     (10.30, (PX + 11.0, CY - 22.0, 5.3), (PX + 0.0, CY + 0.0, 1.3), 34),
-     (14.50, (PX + 8.0, CY - 23.0, 5.7), (PX + 0.0, CY + 0.0, 1.2), 36),
-     (21.00, (PX + 4.0, CY - 23.5, 5.5), (PX - 0.5, CY + 0.5, 1.2), 36),
-     (28.20, (PX + 0.0, CY - 24.0, 6.1), (PX - 1.0, CY + 1.0, 1.2), 36),
-     (36.20, (PX - 4.0, CY - 23.0, 5.7), (PX - 1.0, CY + 1.0, 1.3), 36),
-     (40.30, (PX - 6.5, CY - 24.0, 6.5), (PX - 1.0, CY + 1.5, 1.4), 36),
-     (44.00, (PX - 11.0, CY - 32.0, 13.5), (PX - 1.0, CY + 8.0, 1.4), 36),
-     (47.40, (PX - 9.0, CY - 30.0, 11.5), (PX - 1.0, CY + 4.0, 1.4), 36),
-     (52.90, (PX - 5.0, CY - 20.0, 5.1), (PX - 0.5, CY + 0.0, 1.2), 34),
-     (62.10, (PX - 1.0, CY - 22.0, 5.7), (PX + 0.0, CY + 0.0, 1.2), 34),
-     (73.60, (PX + 5.0, CY - 28.0, 7.8), (PX + 0.0, CY + 1.0, 1.1), 34)]
+K = [(0.00, (PX + 8.0, CY - 11.0, 3.1), (PX + 0.0, CY + 1.5, 1.7), 32),
+     (6.00, (PX + 7.0, CY - 10.5, 2.9), (PX + 0.0, CY + 1.0, 1.7), 32),
+     (10.30, (PX + 5.5, CY - 10.0, 2.7), (PX + 0.0, CY + 0.5, 1.7), 32),
+     (14.50, (PX + 4.0, CY - 10.5, 3.0), (PX + 0.0, CY + 0.0, 1.6), 34),
+     (21.00, (PX + 2.0, CY - 11.0, 3.0), (PX - 0.5, CY + 0.5, 1.6), 34),
+     (28.20, (PX + 0.0, CY - 12.5, 4.4), (PX - 0.5, CY + 1.0, 1.4), 34),
+     (36.20, (PX - 2.0, CY - 11.5, 3.4), (PX - 0.5, CY + 1.0, 1.6), 34),
+     (40.30, (PX - 3.5, CY - 12.0, 4.0), (PX - 0.5, CY + 1.5, 1.7), 34),
+     (44.00, (PX - 8.0, CY - 21.0, 9.0), (PX - 0.5, CY + 7.0, 1.6), 34),
+     (47.40, (PX - 6.5, CY - 19.0, 7.6), (PX - 0.5, CY + 4.0, 1.6), 34),
+     (52.90, (PX - 3.5, CY - 10.0, 2.7), (PX - 0.5, CY + 0.0, 1.7), 32),
+     (62.10, (PX - 1.5, CY - 10.5, 2.9), (PX + 0.0, CY + 0.0, 1.7), 32),
+     (73.60, (PX + 2.5, CY - 13.5, 3.8), (PX + 0.0, CY + 1.0, 1.7), 32)]
 def camera_at(t):
     if t <= K[0][0]: k = K[0]; return Vector(k[1]), Vector(k[2]), k[3]
     if t >= K[-1][0]: k = K[-1]; return Vector(k[1]), Vector(k[2]), k[3]
@@ -248,9 +275,9 @@ def state(t):
     two = ss(24.5, 25.4, t) * (1 - ss(28.3, 28.6, t))
     for i, s in enumerate(SLABS):
         k = max(one if i == 2 else 0.0, two if i in (1, 3) else 0.0, five * ss(28.4 + i * .42, 29.0 + i * .42, t))
-        s.hide_render = k < 0.02; s.location = (PX, s.location[1], 0.02 + 0.26 * k)
+        s.hide_render = k < 0.02; s.location = (PX, s.location[1], 0.02 + 0.22 * k)
         for g in RIMS[i]:
-            g.hide_render = k < 0.02; g.location = (g.location[0], g.location[1], 0.22 + 0.26 * k)
+            g.hide_render = k < 0.02; g.location = (g.location[0], g.location[1], 0.24 + 0.22 * k)
     GRID.hide_render = not (4.35 < t < 13.9)
     MESH.hide_render = not (6.7 < t < 13.9)
     hw = ss(40.4, 41.6, t) * (1 - ss(43.6, 44.3, t)) + ss(48.8, 49.8, t) * (1 - ss(50.7, 51.3, t)) + ss(62.2, 63.0, t) * (1 - ss(64.2, 64.9, t))
@@ -259,14 +286,18 @@ def state(t):
     for o in HN: o.hide_render = hn < 0.03
     for o in HW[1:]: o.scale = (1, 1, max(min(1.0, hw * 1.25), 1e-3))
     for o in HN[1:]: o.scale = (1, 1, max(min(1.0, hn * 1.25), 1e-3))
-    vis = {"grand": ss(0.4, 1.4, t) * (1 - ss(12.6, 13.4, t)) + ss(21.1, 22.0, t) * (1 - ss(24.2, 24.9, t)),
-           "father": ss(1.6, 2.6, t) * (1 - ss(12.6, 13.4, t)) + ss(24.4, 25.3, t) * (1 - ss(33.4, 34.1, t)),
-           "broker": ss(4.2, 5.2, t) * (1 - ss(12.6, 13.4, t)),
-           "arch": ss(33.7, 34.8, t) * (1 - ss(40.2, 40.9, t)) + ss(61.9, 62.8, t) * (1 - ss(68.6, 69.3, t)),
-           "amin": ss(56.6, 57.6, t) * (1 - ss(61.2, 61.9, t))}
+    vis = {"grand": ss(0.35, 0.85, t) * (1 - ss(12.8, 13.3, t)) + ss(21.0, 21.5, t) * (1 - ss(24.3, 24.8, t)),
+           "father": ss(1.50, 2.00, t) * (1 - ss(12.8, 13.3, t)) + ss(24.3, 24.8, t) * (1 - ss(33.5, 34.0, t)),
+           "broker": ss(4.00, 4.50, t) * (1 - ss(12.8, 13.3, t)),
+           "arch": ss(33.6, 34.2, t) * (1 - ss(40.2, 40.7, t)) + ss(61.9, 62.4, t) * (1 - ss(68.7, 69.2, t)),
+           "amin": ss(56.6, 57.1, t) * (1 - ss(61.3, 61.8, t))}
     for k, o in FIG.items():
         v = min(1.0, vis[k]); o.hide_render = v < 0.03
         o.scale = (1, max(v, 1e-3), 1)
+        xy = (o.location[0], o.location[1])
+        for (a, b, ref, dist, lat) in PLACE[k]:
+            if a - .3 <= t <= b + .3: xy = spot(ref, dist, lat); break
+        o.location = (xy[0], xy[1], FIGH[k] * max(v, 1e-3) / 2)
 
 ANCH = {}
 def anchors():
@@ -283,7 +314,7 @@ def anchors():
         out["f_" + k] = [round(v.x, 5), round(1.0 - v.y, 5)]
     return out
 
-SCN.cycles.samples = SPP; SCN.cycles.use_adaptive_sampling = True; SCN.cycles.adaptive_threshold = 0.03
+SCN.cycles.samples = SPP; SCN.cycles.use_adaptive_sampling = True; SCN.cycles.adaptive_threshold = 0.055
 SCN.cycles.use_denoising = True
 SCN.cycles.max_bounces = 4; SCN.cycles.diffuse_bounces = 2; SCN.cycles.glossy_bounces = 2
 SCN.cycles.transparent_max_bounces = 6; SCN.cycles.seed = 5
@@ -295,7 +326,7 @@ for lk in ('AgX - Punchy', 'Punchy'):
     try: SCN.view_settings.look = lk; break
     except Exception: pass
 SCN.view_settings.exposure = float(os.environ.get("EXPO", "-0.25"))
-SCN.render.use_motion_blur = True; SCN.render.motion_blur_shutter = 0.5
+SCN.render.use_motion_blur = False
 
 import time
 T0 = time.time(); os.makedirs(OUT, exist_ok=True)

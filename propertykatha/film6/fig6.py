@@ -63,12 +63,12 @@ def _(d):
     def prop(d, P, r):
         hx, hy = P("hip")
         d.polygon([(hx - 70, hy - 20), (hx + 66, hy - 26), (hx + 86, hy + 210), (hx - 92, hy + 214)], fill=255)
-        sx, sy = P("haL"); d.line([(sx + 4, sy - 26), (sx + 34, sy + 430)], fill=255, width=17)
+        sx, sy = P("haL"); d.line([(sx + 4, sy - 26), (sx + 38, sy + 430)], fill=255, width=26)
     draw(d, {"head": (.052, .074), "neck": (.034, .156), "shL": (.100, .204), "shR": (-.058, .196),
              "chest": (.022, .280), "hip": (-.016, .474), "hipL": (.028, .476), "hipR": (-.058, .474),
              "kneeL": (.040, .724), "ankL": (.050, .957), "kneeR": (-.070, .726), "ankR": (-.082, .958),
              "elL": (.132, .386), "haL": (.132, .522), "elR": (-.084, .404), "haR": (-.070, .536)},
-         lean=.085, b=.88, hair=hair, prop=prop)
+         lean=.115, b=.88, hair=hair, prop=prop)
 
 @F("fig_father")             # upright, weight on one leg, a gamcha over the shoulder, one hand out
 def _(d):

@@ -29,22 +29,22 @@ def paste(fr, im, cx, cy, a=1.0):
         reg[:] = reg * (1 - al) + crop[:, :, :3] * al
 
 # (in, hold-out, art, width, centre y) - never two at once
-CARDS = [(14.70, 18.45, "s435.png", 880, 1150), (18.70, 20.85, "sgun.png", 880, 1150),
-         (21.15, 23.85, "smaa.png", 880, 1150), (24.45, 28.10, "s2g.png", 860, 1140),
-         (28.40, 33.30, "s2178.png", 900, 1160), (40.45, 43.55, "s3366.png", 840, 1180),
-         (44.15, 47.20, "s2299.png", 840, 1180), (47.50, 48.60, "sboth.png", 900, 1170),
-         (55.25, 56.62, "patta.png", 560, 1050), (56.95, 59.60, "samin.png", 880, 1150),
-         (62.15, 64.15, "sshape.png", 920, 1160), (64.55, 68.05, "sq.png", 880, 1140)]
+CW, CYc = 820, 1185                     # one size, one place - every card lands in exactly the same spot
+CARDS = [(14.70, 18.30, "s435.png"), (18.62, 20.80, "sgun.png"), (21.10, 23.80, "smaa.png"),
+         (24.30, 28.05, "s2g.png"), (28.35, 33.25, "s2178.png"), (40.35, 43.55, "s3366.png"),
+         (44.05, 47.20, "s2299.png"), (47.42, 48.55, "sboth.png"), (64.50, 68.00, "sq.png")]
+DOCS = [(55.15, 56.60, "patta.png", 520, 1040)]
 RISE = 22.0
 
 def ov(fr, t, pts):
-    px = pts.get("front", [0.5, 0.8])[0]
-    for (t0, t1, fn, w, cy) in CARDS:
-        a = ss(t0, t0 + 0.42, t) * (1 - ss(t1 - 0.22, t1 + 0.16, t))
+    for (t0, t1, fn) in CARDS:
+        a = ss(t0, t0 + 0.40, t) * (1 - ss(t1 - 0.22, t1 + 0.16, t))
         if a <= 0.004: continue
-        y = cy + RISE * (1.0 - ss(t0, t0 + 0.55, t))
-        x = cl(540 + (px - 0.5) * W * 0.30, 320, 760)
-        paste(fr, art(fn, w), x, y, a)
+        paste(fr, art(fn, CW), 540.0, CYc + RISE * (1.0 - ss(t0, t0 + 0.55, t)), a)
+    for (t0, t1, fn, w, cy) in DOCS:
+        a = ss(t0, t0 + 0.40, t) * (1 - ss(t1 - 0.22, t1 + 0.16, t))
+        if a <= 0.004: continue
+        paste(fr, art(fn, w), 540.0, cy + RISE * (1.0 - ss(t0, t0 + 0.55, t)), a)
 
 if __name__ == "__main__":
     import glob, json
