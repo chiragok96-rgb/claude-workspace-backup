@@ -283,6 +283,8 @@ def spot(ref, dist, lat):
     p = Vector((loc.x, loc.y)) + d * dist + Vector((d.y, -d.x)) * lat
     return (min(max(p.x, PX - PW / 2 + .5), PX + PW / 2 - .5), min(max(p.y, CY - PD / 2 + .5), CY + PD / 2 - .5))
 STAND = os.environ.get("STAND", "0") == "1"
+SHADOW = os.environ.get("SHADOW", "0") == "1"   # the people are pasted in afterwards; the plot renders bare
+VIS = {}
 PERH = {}
 def person(fn, h, name):
     """an upright silhouette, used only when STAND=1: the figure itself stands on the plot and casts its
@@ -369,7 +371,8 @@ def state(t):
            "arch": ss(33.6, 34.2, t) * (1 - ss(40.2, 40.7, t)) + ss(61.9, 62.4, t) * (1 - ss(68.7, 69.2, t)),
            "amin": ss(56.6, 57.1, t) * (1 - ss(61.3, 61.8, t))}
     for k, o in FIG.items():
-        v = min(1.0, vis[k]); o.hide_render = v < 0.03
+        v = min(1.0, vis[k]); VIS[k] = v
+        o.hide_render = v < 0.03 or not SHADOW            # SHADOW=0: the land stays clean for pasted art
         o.scale = (1, max(v, 1e-3), 1)                     # the shadow grows out of the feet
         xy = (o.location[0], o.location[1])
         for (a, b, ref, dist, lat) in PLACE[k]:
@@ -395,7 +398,7 @@ def anchors():
     # where each character stands, for artwork pasted in afterwards: the feet point and the point directly
     # above it at that person's height, so both the position and the on-screen scale are known
     for k, xy in FEET.items():
-        if FIG[k].hide_render: continue
+        if VIS.get(k, 0.0) < 0.03: continue
         f = world_to_camera_view(SCN, CAM, Vector((xy[0], xy[1], 0.0)))
         hd = world_to_camera_view(SCN, CAM, Vector((xy[0], xy[1], HGT[k])))
         out["f_" + k] = [round(f.x, 5), round(1.0 - f.y, 5)]
