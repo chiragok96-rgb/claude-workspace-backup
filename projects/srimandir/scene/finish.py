@@ -18,7 +18,12 @@ CAPS = [  # start, end, text (*gold*), place, size — the Odia key word in the 
     # Retimed 2026-12-05 to the Odia voice. The picture runs on the 84.4 s build timeline and
     # assembly stretches it by K_RETIME, so a caption has to sit at (its VO second / K) to land on
     # the word; these were still on the old English cut's clock.
-    (20.90, 24.60, '“*White Pagoda*”', 'top', 82),   # VO 22.65-26.66, the sailors' line. Bigger, as the owner asked.
+    # Owner 2026-12-06: "when the narrator says white pagoda, at that time only... not before or
+    # after that. It kills all the surprise element." In v6 this card opened at 20.90, the START of
+    # the line, so the name was on screen for four seconds before it was spoken. Measured off
+    # audio/odia_vo_91s.wav: line 8 breaks into two Odia phrases with pauses at 24.74-25.02 and
+    # 25.64-25.88, so the English words run VO 25.88-26.71 - picture 23.88-24.64 after /K.
+    (23.88, 24.98, '“*White Pagoda*”', 'top', 82),   # VO 22.65-26.66, the sailors' line. Bigger, as the owner asked.
     (46.0, 48.9, 'ନିଆଁ ତଳେ, ସିଝେ *ଉପର ହାଣ୍ଡି*', 'top', 60),
     (49.4, 53.2, '*୧୮* ଥର ଆକ୍ରମଣ', 'top', 60),
     (67.90, 69.20, '*ରଥଯାତ୍ରା*', 'top', 60),   # VO 73.64-74.95; was 69.4-70.9, i.e. 1.9 s LATE
@@ -137,6 +142,7 @@ WHITE = (255, 246, 226)
 # recording, and assembly stretches the picture by K to meet it — so each Odia line is burnt at
 # its VO time divided by K, and lands on the word once the stretch is applied.
 K_RETIME = 1.083886
+GATE_8 = 25.88 / K_RETIME       # 23.88: the picture second the word "White" is spoken
 OD_FADE = 0.26
 OD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'subs_v2')
 _odc = {}
@@ -179,7 +185,11 @@ ENG = {
  5:  "So send the tower *upward*.",
  6:  "Every course steps *inward*, pinned with iron.",
  7:  "This is the *Rekha Deula* — two hundred and fourteen feet.",
- 8:  "Sailors steered by it, and called it the *White Pagoda*.",
+ 8:  "Sailors steered by it, and knew their way.",
+ # Owner 2026-12-06: the English name is the surprise, so it is a line of its own that appears only
+ # on the spoken words. Measured off audio/odia_vo_91s.wav: "White Pagoda" runs VO 25.88-26.71,
+ # i.e. picture 23.88-24.64. GATE_8 swaps the gloss at that second; the gold card above does the same.
+ 108: "They called it the *White Pagoda*.",
  9:  "But crowds gathered at the *small door*.",
  10: "So add a hall of *tiered roofs* in front.",
  11: "This is the *Jagamohana*.",
@@ -469,7 +479,12 @@ def end_title(im, t):
 # streak is seeded from the frame number, so two workers meeting at a chunk seam draw the same rain.
 import random as _rnd
 RAIN_T0, RAIN_T1 = 3.50, 7.25
-WIPE_A, WIPE_B = 6.40, 6.78
+# Two spray veils now, not one. The first is the inland carry out of the drowned shore and onto the
+# stone platform; in v6 it sat at 6.40-6.78, which buried the whole bada stacking behind white. It
+# now lives in the GAP between line 2 and line 3. The second carries the lens the 4.1 km back from
+# the sailors' boita to the small door, in the gap between line 8 and line 9.
+WIPES = ((5.58, 6.02), (24.68, 25.14))
+WIPE_A, WIPE_B = WIPES[0]
 LIGHTNING = (4.33, 5.17)
 
 
@@ -501,7 +516,7 @@ def storm(im, fi, t):
         fl = max(0., 1 - abs(t - lt) / .085)
         if fl > 0: im.alpha_composite(Image.new('RGBA', im.size, (234, 240, 255, int(115 * fl))))
     # the spray curtain: the physical carrier off the beach and onto the temple site
-    w_ = ss((t - WIPE_A) / .17) * (1 - ss((t - WIPE_B) / .15))
+    w_ = max(ss((t - wa) / .17) * (1 - ss((t - wb) / .15)) for wa, wb in WIPES)
     if w_ > 0:
         veil = Image.new('RGBA', im.size, (224, 231, 237, 0))
         g = Image.new('L', im.size, 0); dg = ImageDraw.Draw(g)
@@ -570,6 +585,8 @@ for fn in files:
         if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k, sz=sz_)
     for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
         k = ss((t - a_) / OD_FADE) * (1 - ss((t - b_ + OD_FADE) / OD_FADE))   # wholly inside the span: two lines can never double up at the same baseline
+        if i_ == 8 and t >= GATE_8:          # the name itself, only once it is spoken
+            i_ = 108
         if k > 0 and i_ in ENG: subtitle(im, ENG[i_], k)
     if not CLEAN: end_title(im, t)
     im.convert('RGB').save(dst, quality=95)

@@ -14,52 +14,68 @@ KEYS = [
  (1.15, (23.6, -171.4, 1.55), (16.7, -175.6, 1.55), 26, 5.6),  # the first courses go on, block by block
  (2.45, (24.4, -172.6, 2.20), (16.5, -175.8, 2.10), 25, 5.6),  # up to the lintel
  (3.35, (25.4, -173.8, 2.80), (16.3, -176.0, 2.35), 24, 5.6),  # the thatch lands: it is a house
- # From 4 s the camera swings round to the NORTH of the house and looks south: the house in the
- # near ground, the sea behind it, and the surge rising up behind the house where both are in one
- # frame. Shot from the beach side the wave is either a flat slab or it eats the lens.
+ # line 2 (3.79-5.51) "the first cyclone will carry it all away". From 4 s the camera swings round to
+ # the NORTH of the house and looks south: the house near, the sea behind it, the surge rising up
+ # behind both in one frame. Shot from the beach side the wave is either a flat slab or it eats the lens.
  (4.05, (21.5, -167.5, 3.10), (16.6, -178.5, 2.60), 24, 5.6),  # black water piling up out at sea
  (4.85, (21.0, -167.0, 3.30), (16.6, -180.5, 4.40), 24, 5.6),  # the surge stands up behind the house
  (5.35, (20.6, -166.6, 4.10), (16.4, -177.4, 2.60), 25, 5.6),  # it takes it
- (6.20, (22.0, -163.5, 8.40), (16.4, -177.8, .35), 28, 5.6),   # the water drags back: bare wet sand
- # the spray fills the frame — the carrier off the beach and onto the site. finish.py takes the
- # curtain to full white across 6.45–6.72, which is where the long translate lives.
- (6.45, (22.6, -158.0, 10.2), (15.0, -168.0, .80), 28, 6),
- (6.72, (26.5, -74.0, 14.0),  (4.0, -26.0, 5.00), 32, 7),
- (7.05, (24.6, -58.0, 9.50),  (2.5, -14.0, 4.50), 34, 5),      # out of the white: the platform has risen
-# ——— Re-cut 2026-12-05 on the owner's notes. Every line must SHOW what it says; before this the
-# sailors' POV played on the Rekha Deula line and the Rekha Deula reveal played out at sea, which is
-# why the 214 ft measure ended up over water. Picture second = VO second / 1.083886.
-# line 3 (6.09-8.09) "So raise it on a high stone platform" — off the sand and onto the platform.
-# Puri's Srimandir does not stand on the beach.
-(7.60, (54, -76, 14.0),   (6, -8, 4.0),    30, 6),
-(8.10, (41, -59, 9.5),    (4, -5, 3.4),    30, 6),      # the plinth's edge against the ground: it is high, and it is stone
-# line 4 (8.48-11.43) "But a low shrine is invisible from the sea" — answer it from the NABIKA's
-# own eye: leave the shore, drop to sea level, and the low shrine simply is not on the horizon.
-(9.20, (6, -150, 12),     (0, -20, 3.0),   32, 6),      # breaking away southward over the surf
-(10.40, (-58, -2400, 2.6), (4, 0, 9),       40, 8),     # standing out to sea
-(11.43, (-95, -4300, 1.8), (6, 0, 7),       34, 8),     # the sailors' own eye: empty horizon, their boita in the foreground
-# line 5 (11.85-13.81) "So send the tower upward" — rush back in and climb with it.
-(11.664, (-82, -2514, 5.0),  (4.8, 0, 10.8),  35, 8),
-(11.898, (-69, -1470, 8.2),  (3.6, 0, 14.6),  36, 8),
-(12.132, (-56, -859, 11.5),  (2.4, 0, 18.4),  38, 8),
-(12.366, (-43, -502, 14.7),  (1.2, 0, 22.2),  39, 8),
-(12.60, (-30, -292, 18),  (0, 0, 26),      40, 8),
-(13.81, (44, -92, 30),    (0, 0, 33),      30, 8),
-# line 6 (14.25-17.53) "Every course steps inward, pinned with iron" — this line had NO visual at
-# all. Close on the shoulder, where each course actually steps in and the iron clamps bite.
-(14.60, (26, -38, 34),    (6, -2, 37.5),   46, 4),
-(16.00, (19, -26, 43),    (5, -1, 45.5),   55, 3.5),   # a clamp is ~47 px wide here
-(17.53, (30, -46, 50),    (4, 0, 52.5),    42, 5),
-# line 7 (18.04-20.51) "This is the Rekha Deula — two hundred and fourteen feet" — the WHOLE temple,
-# held clean and wide, so the height bracket measures the temple and not the sea.
-(18.60, (62, -118, 46),   (0, 0, 34),      30, 9),
-(20.51, (80, -154, 40),   (0, 0, 32),      32, 10),     # base to kalasha in frame
-# line 8 (20.89-24.64) "Sailors steered by it, and called it the White Pagoda" — NOW go to sea, and
-# this time the white spire IS on the horizon. Then arc home for the small door.
-(22.30, (-56, -425, 5.0), (6, 0, 40),      57, 8),
-(23.30, (-30, -320, 22),  (9, 0, 27),      44, 8),
-(24.10, (-2, -186, 50),   (12, 0, 12),     32, 8),
-(25.01, (36, -30, 7.5),   (15, 0, 5.5),    30, 5),      # line 9: devotees crowd the small door
+ (5.51, (20.9, -165.4, 4.70), (16.4, -177.6, 1.60), 25, 5.6),  # bare wet sand where the house stood
+ # ——— Rebuilt 2026-12-07. In v6 the inland carry sat at 6.45-6.72 and the camera only reached the
+ # site at 7.05, but the bada starts stacking at 6.15 - so about two thirds of the courses, the four
+ # individual-block courses among them, landed while the frame was still full white. That is the
+ # owner's "why the fuck there is no building up". The carry now runs in the GAP between line 2 and
+ # line 3 (5.51-6.09), and the camera is standing on the site before the first block lands.
+ # The move is continuously northward (inland) on both sides of the veil, so it reads as a journey
+ # away from the sea and not as a cut.
+ (5.62, (21.6, -161.0, 6.60), (15.6, -172.0, 1.20), 26, 6),    # already turning inland, the spray coming up
+ (5.98, (30.0, -96.0, 13.0),  (5.0, -40.0, 5.00),  30, 7),     # inside the white: the long carry inland
+ # line 3 (6.09-8.09) "So build it on the high stone platform". The ucca pathara mancha is ALREADY
+ # standing - it is what the line sends us inland to find - and the white stone stacks on top of it.
+ (6.09, (36.0, -74.0, 12.0),  (3.0, -18.0, 5.20),  30, 6),     # out of the white: the platform, already there
+ (6.60, (17.5, -31.0, 8.00),  (0.5, -5.0, 7.00),   30, 6),     # in close: single white blocks landing, course by course
+ (7.25, (24.0, -43.0, 12.0),  (0.5, -5.0, 13.0),   28, 6),     # the bada stands: 17 m of stacked courses
+ (7.80, (34.0, -60.0, 19.0),  (0.0, -3.0, 22.0),   28, 6),     # the short gandi rises above it
+ (8.09, (44.0, -78.0, 26.0),  (0.0, -2.0, 24.0),   26, 7),     # a COMPLETE small deula, whole in frame
+ # line 4 (8.48-11.43) "but the small deula cannot be seen from the far sea by the sailors" - answer
+ # it from the NABIKA's own eye. v6 flew on past the boita, which is the owner's "the POV dived past
+ # the sailors"; the travel now ARRIVES at the boita and stops dead alongside her, and the hold runs
+ # further south, never forward. The camera sits east of the hull so the sails (z to 23.7 m) do not
+ # block the horizon and the boita reads as foreground at frame left.
+ (8.60, (12.0, -220.0, 15.0), (0.0, -60.0, 18.0),  30, 7),     # breaking away southward over the surf
+ (9.00, (-30.0, -1150.0, 9.0),(0.0, -20.0, 16.0),  32, 8),     # out over open water
+ (9.60, (-50.0, -4150.0, 9.0),(0.0, 0.0, 26.0),    34, 8),     # arrives ON the boita and STOPS
+ (11.43, (-50.0, -4172.0, 9.0),(0.0, 0.0, 24.0),   34, 8),     # held at deck height: nothing on the horizon
+ # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
+ (11.85, (-48.0, -3980.0, 9.5),(0.0, 0.0, 28.0),   34, 8),
+ (12.20, (-40.0, -2250.0, 12.0),(0.0, 0.0, 30.0),  36, 8),
+ (12.60, (-30.0, -900.0, 18.0),(0.0, 0.0, 34.0),   38, 8),
+ (13.10, (-14.0, -300.0, 26.0),(0.0, 0.0, 40.0),   38, 8),
+ (13.81, (40.0, -96.0, 34.0), (0.0, 0.0, 46.0),    30, 8),     # back at the tower as the courses begin to go in
+ # line 6 (14.25-17.53) "every course stepped a little inward, pinned with iron khila". Close on the
+ # shoulder, where the courses actually go in UNDER the crown. The look-at heights are not picked by
+ # eye: they are the insertion height of temple.py's own schedule at that second, z = 17 + rg*35 with
+ # rg = .22 + .78*((t-11.9)/5.5)^(1/1.12) - so the lens is on the course that is landing.
+ (14.60, (26.0, -38.0, 36.0), (6.0, -2.0, 39.2),   46, 4),
+ (16.00, (19.0, -26.0, 43.5), (5.0, -1.0, 45.7),   55, 3.5),   # a clamp is ~47 px wide here
+ (17.30, (28.0, -43.0, 49.5), (4.0, 0.0, 51.6),    44, 5),
+ (17.53, (33.0, -52.0, 51.0), (3.0, 0.0, 53.0),    40, 5),
+ # line 7 (18.04-20.51) "This is the Rekha Deula, two hundred and fourteen feet" - the WHOLE temple,
+ # held clean and wide, so the height bracket measures the temple and not the sea.
+ (18.60, (62.0, -118.0, 46.0),(0.0, 0.0, 34.0),    30, 9),
+ (20.51, (80.0, -154.0, 40.0),(0.0, 0.0, 32.0),    32, 10),    # base to kalasha in frame
+ # line 8 (20.89-24.64) "the sailors saw it and knew their way, and called it White Pagoda" - back to
+ # the SAME deck, at the SAME 34 mm, so the before/after is an honest comparison and not a new frame:
+ # at 11.43 the horizon was empty, here the white spire is standing on it.
+ (21.40, (30.0, -500.0, 22.0),(0.0, 0.0, 40.0),    34, 9),     # out to sea again
+ (22.40, (-20.0, -2200.0, 12.0),(0.0, 0.0, 34.0),  34, 8),
+ (23.30, (-50.0, -4150.0, 9.0),(0.0, 0.0, 30.0),   34, 8),     # the same deck, the same lens: now the spire IS there
+ (24.10, (-50.0, -4172.0, 9.0),(0.0, 0.0, 30.0),   34, 8),     # held while they name it
+ (24.64, (-50.0, -4178.0, 9.2),(0.0, 0.0, 30.0),   34, 8),     # still held: the gold name lands here, not before
+ # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
+ # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
+ (25.10, (-30.0, -1500.0, 20.0),(2.0, 0.0, 26.0),  32, 8),
+ (25.40, (36.0, -30.0, 7.50), (15.0, 0.0, 5.50),   30, 5),     # line 9: devotees crowd the small door
  (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  (33.0, (106, -88, 30),    (50, 0, 12),     30, 8),
@@ -108,7 +124,10 @@ KEYS = [
 
 # the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does
 # not bleed its velocity back into the frames before it through Bezier handles.
-LINEAR_AT = (6.45, 6.72)
+# the keys that bracket the two spray veils - the inland carry at 5.62-5.98 and the way home at
+# 24.64-25.40 - held LINEAR so the kilometres of translate inside the white do not bleed their
+# velocity back into the frames either side through Bezier handles.
+LINEAR_AT = (5.62, 5.98, 24.64, 25.10)
 
 
 def camera(cam, tgt, sc):
@@ -134,5 +153,5 @@ def camera(cam, tgt, sc):
                 k.interpolation = 'BEZIER'; k.handle_left_type = ht; k.handle_right_type = ht
             lf = {F(t) for t in LINEAR_AT}
             for k in fc.keyframe_points:
-                if round(k.co[0]) in lf or round(k.co[0]) == F(6.20): k.interpolation = 'LINEAR'
+                if round(k.co[0]) in lf or round(k.co[0]) == F(5.51): k.interpolation = 'LINEAR'
             fc.update()

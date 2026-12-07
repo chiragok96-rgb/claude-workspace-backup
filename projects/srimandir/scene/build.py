@@ -54,7 +54,16 @@ V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc,
 
 BUILD = []    # (object, arrival time)
 BUILD += SHORE
-v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 7.6, 11.6, 17.3)   # the gandi now rises across 'send the tower upward' (11.85-13.81) and is still being pinned through 'every course steps inward, pinned with iron' (14.25-17.53); the kalasha lands at 18.3, as 'This is the Rekha Deula' arrives; BUILD += v_out
+v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 6.28, 7.2, 17.4, t_small=8.0, t_rise0=11.9, t_rise1=17.4)
+BUILD += v_out   # MUST stay on its own line: in v6 this sat after a '#' and the whole tower stood from frame 0
+# t0 is 6.28, not 6.15: blocks inside a course are staggered by (j - strips/2)*.055, so the
+# EARLIEST block of the first course lands at 6.28-.19 = 6.09 - the very first frame of its own
+# line, and clear of the spray veil that ends at 6.02. At 6.15 four blocks landed under white.
+# Picture clock (VO/1.083886). L3 'build on the high stone platform' 6.09-8.09: the pitha is already
+# there, the bada stacks 6.15-7.2, the short gandi to 7.75, the crown lands 8.0 - a COMPLETE small
+# deula before L4 'the small deula cannot be seen from the far sea' (8.48-11.43). L5 'raise the deula'
+# (11.85-13.81) starts the insertion at 11.9, and L6 'each course stepped inward, pinned with iron'
+# (14.25-17.53) carries it to full height at 17.4, in time to be named at 18.04.
 # "otherwise it collapses": a translucent straight-walled extension appears on the narrowing tower, cracks and slides off
 M['ghostred'] = bpy.data.materials.new('ghostred'); M['ghostred'].use_nodes = True
 _gb = M['ghostred'].node_tree.nodes['Principled BSDF']; _gb.inputs['Base Color'].default_value = (.85, .55, .45, 1); _gb.inputs['Alpha'].default_value = .38; _gb.inputs['Roughness'].default_value = .6
@@ -114,21 +123,21 @@ for _i in range(0, 22, 3):
 
 # ———————— people ————————
 CP = coll('people')
-door = PP.scatter((15.8, -6.5, 22.5, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
-for _sg in (1, -1):   # they crowd the small door, then part to both sides and walk clear before the hall rises
-    _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]; dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 21.4, 30.4)
-    dc.keyframe_insert('location', frame=F(24.2)); dc.location.y += _sg * 16.5; dc.location.x -= 3.0; dc.keyframe_insert('location', frame=F(26.2))
+# removed (owner 2026-12-06: no close figures anywhere) -- door = PP.scatter((15.8, -6.5, 22.5, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
+# removed with its crowd (owner 2026-12-06) -- for _sg in (1, -1):   # they crowd the small door, then part to both sides and w
+# removed (owner 2026-12-06: no close figures anywhere) -- _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]; dc = PP.crowd(f'devotees_door{_sg}',
+# removed with its crowd (owner 2026-12-06) -- dc.keyframe_insert('location', frame=F(24.2)); dc.location.y += _sg * 16.5; dc.l
 spect = PP.scatter((140, 17, 480, 34), 1500, 2, minsep=.75) + PP.scatter((140, -34, 480, -17), 1500, 3, minsep=.75); sc_ = PP.crowd('spectators', spect, FIG_NAM, CP); hide(sc_, 60.0)
 # ———————— nacha and bhoga at the Natamandapa: Odissi dancers on the terrace, servitors carrying pots of mahaprasad ————————
 PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) * .45 + math.pi * .15) for i in range(8)], 32.8, 38.6)
-bh = [(60.5 + k * 1.15 + random.Random(k).uniform(-.2, .2), -14.0 - (k % 2) * .9, TP.TER) for k in range(12)]
-bc = PP.crowd('bhoga_carriers', bh, FIG_BHOGA, CP, bob=.04, face=-math.pi / 2, spread=.12); hide(bc, 32.8, 40.2)
-bc.keyframe_insert('location', frame=F(33.0)); bc.location.x += 4.5; bc.keyframe_insert('location', frame=F(40.0))
+# removed (owner 2026-12-06: no close figures anywhere) -- bh = [(60.5 + k * 1.15 + random.Random(k).uniform(-.2, .2), -14.0 - (k % 2) * .9, TP.TER) 
+# removed (owner 2026-12-06: no close figures anywhere) -- bc = PP.crowd('bhoga_carriers', bh, FIG_BHOGA, CP, bob=.04, face=-math.pi / 2, spread=.12)
+# removed with its crowd (owner 2026-12-06) -- bc.keyframe_insert('location', frame=F(33.0)); bc.location.x += 4.5; bc.keyframe
 # ———————— thousands of devotees in the outer compound by the Rosaghara ————————
 # owner 2026-12-05: fewer, and spaced, so they read as people and not a press of flesh
-ros_c = PP.scatter((58, -60, 126, -48), 150, 41, minsep=1.25) + PP.scatter((114, -95, 126, -62), 40, 43, minsep=1.25)
-rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 38.8, 45.5)
-ros_c2 = PP.scatter((58, -60, 126, -48), 95, 42, minsep=1.35); rc2 = PP.crowd('rosei_crowd2', ros_c2, FIG_WALK, CP); hide(rc2, 38.8, 45.5)
+# removed (owner 2026-12-06: no close figures anywhere) -- ros_c = PP.scatter((58, -60, 126, -48), 150, 41, minsep=1.25) + PP.scatter((114, -95, 126,
+# removed (owner 2026-12-06: no close figures anywhere) -- rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 38.8, 45.5)
+# removed (owner 2026-12-06: no close figures anywhere) -- ros_c2 = PP.scatter((58, -60, 126, -48), 95, 42, minsep=1.35); rc2 = PP.crowd('rosei_crowd
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
 for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
@@ -200,14 +209,14 @@ for i, (x, y) in enumerate(TEAMS):
             rings.append([(rx + .03 * math.cos(2 * math.pi * j / 6), yy, zz + .03 * math.sin(2 * math.pi * j / 6)) for j in range(6)])
         V, Fc = loft(rings); rp = mesh_obj(f'haulrope{i}{rx}', V, Fc, M['rope'], CP, True); rp.parent = tm
     men = [(sx * .62 + random.Random(i * 50 + k).uniform(-.08, .08), 3.2 + k * 1.15, 0) for k in range(9) for sx in (-1, 1)]
-    cw = PP.crowd(f'haulers{i}', men, FIG_PULL, CP, bob=.035, face=0., spread=.12, lean=-.30); cw.parent = tm
+# removed (owner 2026-12-06: no close figures anywhere) -- cw = PP.crowd(f'haulers{i}', men, FIG_PULL, CP, bob=.035, face=0., spread=.12, lean=-.30);
     tm.location = (x, y, 0); tm.keyframe_insert('location', frame=F(0)); tm.location = (x, y + 9.0, 0); tm.keyframe_insert('location', frame=F(21.0))
     for fc in fcurves(tm.animation_data.action):
         for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
     for o in [tm] + list(tm.children): hide(o, 6.3, 21.0)   # the beach belongs to the house until the surge has gone
 def _clear(x, y): return not ((20 < x < 32.8 and -61 < y < -53) or (-28.8 < x < -15.2 and -57 < y < -49))
-mas = [p for p in PP.scatter((17, -64, 36, -49), 34, 31, minsep=1.1) + PP.scatter((-31, -60, -12, -45), 30, 32, minsep=1.1) if _clear(p[0], p[1])]
-mc = PP.crowd('masons', mas, FIG_WALK, CP, bob=.02); hide(mc, -1, 21.0)   # only by the stone piles on the sand: nobody stands where the temple rises
+# removed (owner 2026-12-06: no close figures anywhere) -- mas = [p for p in PP.scatter((17, -64, 36, -49), 34, 31, minsep=1.1) + PP.scatter((-31, -6
+# removed (owner 2026-12-06: no close figures anywhere) -- mc = PP.crowd('masons', mas, FIG_WALK, CP, bob=.02); hide(mc, -1, 21.0)   # only by the st
 _ga = _gb.inputs['Alpha']
 for _t, _v in ((12.2, 0), (12.7, .38), (13.6, .38), (14.3, 0)): _ga.default_value = _v; _ga.keyframe_insert('default_value', frame=F(_t))
 # the ship rolls gently

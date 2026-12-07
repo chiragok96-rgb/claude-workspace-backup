@@ -169,6 +169,30 @@ def main():
         out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
         out.alpha_composite(im)
         out.save(f'{S}/s{i:02d}.png')
+        if key and any(ch.isascii() and ch.isalpha() for ch in key):
+            # Owner 2026-12-06: "when the narrator says white pagoda, at that time only the white
+            # pagoda English yellow writing should come - not before or after. It kills all the
+            # surprise element." Line 8 names the temple in English at its very end, so the burnt
+            # subtitle must not carry those gold words for the four seconds before they are spoken.
+            # This is the SAME layout with the gold run simply not drawn - x still advances by its
+            # width - so the words fade in at their own word without the Odia shifting a pixel.
+            im2 = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            sh2 = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            dl2, ds2 = ImageDraw.Draw(im2), ImageDraw.Draw(sh2)
+            for j, ln in enumerate(ls):
+                y = base0 + j * LEAD
+                x = (W - line_w(ln, key)) / 2
+                for seg, gold in parts(ln, key):
+                    for m, s_ in runs(seg):
+                        w, f = run_w(m, s_, gold)
+                        if not gold:
+                            draw_seg(ds2, x, y + 2, m, s_, f, (5, 3, 2), 200)
+                            draw_seg(dl2, x, y, m, s_, f, CREAM, 255)
+                        x += w
+            o2 = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+            for r in (16, 16, 5): o2.alpha_composite(sh2.filter(ImageFilter.GaussianBlur(r)))
+            o2.alpha_composite(im2)
+            o2.save(f'{S}/s{i:02d}h.png')
     print('subs', len(LINES), '->', S)
 
 

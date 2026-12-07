@@ -107,21 +107,29 @@ for name, t in EV['ghost']: stone(t, .3, R.uniform(-.5, .5), 60, 1.5)
 rumble(12.98, 1.0, 1.2); rumble(13.3, .7, .8, 80, 900)
 
 # ———————— ambience by place ————————
-surf(0, 7.5, 1.0); wind(0, 84.4, .7)
-surf(16.6, 23.2, 1.1)
+surf(0, 6.0, 1.0); wind(0, 84.4, .7)
+wind(3.70, 5.70, 2.2, 220, 2600)        # line 2: the cyclone itself, the only place the wind rises
+surf(8.50, 11.50, 1.1); surf(21.30, 24.80, 1.1)   # the two shots from the sailors' boita; in v6 this surf played over the tower reveal, on dry land
 # the hook: teams haul stones on sledges up the sand (scrape in heaving pulls, rope creaks), masons' chisels at the site
 def scrape(t0, t1, v=1., period=1.45):
     d = t1 - t0; tm = tt(d); ph = (tm % period) / period; e = np.clip(ph / .25, 0, 1) * np.exp(-np.clip(ph - .25, 0, None) * 4.5)
     y = X.bp(nz(d), 180, 1400) * e * .05 * v + X.lp(nz(d), 160) * e * .03 * v; stereo(fx, fade(y, .8, 1.0), t0, 1, .15)
-scrape(2.4, 9.0, .9)
-for t in (3.1, 4.6, 6.0, 7.5): creak(t, .35, .25)
-crowd(3.8, 12.5, .3)
-for k, t in enumerate(np.arange(5.6, 12.4, .37)):
+# Owner 2026-12-06: "why the fuck is stacking up sound always coming?" These times are PICTURE
+# seconds (mix.py is written on the 84.4 s build clock and resampled by K to meet the voice), and
+# in v6 the sledges and chisels ran 2.4-12.4 straight through the cyclone AND through the shots
+# four kilometres out at sea. Stone now sounds only while stone is actually moving: the house going
+# up (0.6-3.4), the bada and the short gandi stacking (6.1-8.1), and the raising (11.9-17.4).
+scrape(0.6, 3.4, .55)
+scrape(6.1, 8.1, .95)
+scrape(11.9, 17.4, 1.0)
+for t in (6.4, 7.0, 7.6): creak(t, .35, .25)
+# removed (owner 2026-12-06: no figures anywhere in phase 1, so no crowd to hear) -- crowd(3.8, 12.5, .3)
+for k, t in enumerate(list(np.arange(6.1, 8.1, .37)) + list(np.arange(11.9, 17.4, .37))):
     if R.uniform() < .7:
         tm = tt(.12); y = np.sin(2 * np.pi * R.uniform(1900, 2600) * tm) * np.exp(-tm * 60) * .03 + X.bp(nz(.12), 2000, 7000) * np.exp(-tm * 90) * .02
         stereo(fx, y * R.uniform(.4, .8), t, 1, R.uniform(-.5, .5))
-for t in (17.6, 19.0, 20.6, 22.0): creak(t, .6, -.5)
-flap(18.2, 2.5, .5, -.5); flap(20.4, 2.2, .5, -.5)
+for t in (9.7, 10.6, 22.6, 23.8): creak(t, .6, -.5)            # the boita's rigging, at the deck shots
+flap(9.3, 2.2, .5, -.5); flap(22.4, 2.4, .5, -.5)
 surf(81.0, 84.4, .35)
 crowd(23.6, 27.6, .7)
 hiss(42.4, .9, .5); stereo(amb, fade(X.lp(nz(7.5), 200) * .018, .8, 1), 43.0, 1, 0)   # into the kitchen: room tone
@@ -148,8 +156,8 @@ while t0 < DUR - 1:
     if g:
         for f, dt, pan in ((A2, 0, -.3), (D3, .7, .2), (D3, 1.4, .25), (D2, 2.1, -.1)): stereo(music, tanpura_pluck(f, v=.06, seed=i), t0 + dt, 1, pan); i += 1
     t0 += 2.8
-ghanta(14.4, .9); note('harp', 'D4', 14.45, 3, .2, .3, -.2); note('harp', 'A4', 14.6, 3, .2, .3, .2)   # Rekha Deula, 214 ft
-note('glass', 'A5', 20.65, 2.4, .16, .28, .2)                                                       # "White Pagoda"
+ghanta(18.10, .9); note('harp', 'D4', 18.15, 3, .2, .3, -.2); note('harp', 'A4', 18.30, 3, .2, .3, .2)   # 'This is the Rekha Deula, 214 feet' is picture 18.04-20.51; in v6 this chimed at 14.4, on the wrong line
+note('glass', 'A5', 23.90, 2.4, .16, .28, .2)                                                       # "White Pagoda": the words are picture 23.88-24.64, not 20.65
 ghanta(28.55, .7, -.2)                                                                              # Jagamohana
 for k in range(6): hit('frame_drum', 'small', 30.4 + k * .3, .15, .25, .2)                         # nacha: a mardala's patter
 ghanta(35.25, .5, .3); ghanta(40.75, .45, -.2)
@@ -160,7 +168,7 @@ X.add(music, S.note('cellos', 'D2', 3.0, .25, attack=1.0, release=1.6), 81.4, .4
 # a quiet string bed under the whole film (cellos and violins drone on D), a mardala-like pulse while the tower rises and at Rath Yatra
 for t_ in np.arange(1.5, DUR - 3, 7.5):
     X.add(music, S.note('cellos', 'D2', 8.4, .11, attack=2.2, release=2.5), t_, .35, -.15); X.add(music, S.note('violins', 'A3' if int(t_ / 7.5) % 2 else 'F#4', 8.4, .06, attack=2.6, release=2.5), t_ + .4, .25, .2)
-for k, t_ in enumerate(np.arange(7.4, 14.3, .652)): hit('frame_drum', 'small', t_, .08 + .1 * k / 11, .3, -.1)
+for k, t_ in enumerate(np.arange(11.9, 17.4, .55)): hit('frame_drum', 'small', t_, .08 + .1 * k / 10, .3, -.1)   # the raising, 11.9-17.4
 for k, t_ in enumerate(np.arange(64.6, 72.0, .33)): hit('frame_drum', 'small' if k % 2 else None, t_, .16 if k % 4 == 0 else .09, .3, .15)
 
 # ———————— mix ————————

@@ -79,7 +79,8 @@ def _khila(poly, z, scl=.9, minlen=2.6, ph=0.):
     return out
 
 
-def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.05, blocks=True):
+def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.05, blocks=True,
+           t_small=8.0, t_rise0=11.9, t_rise1=17.4, small_frac=.22):
     """returns the list of (object, arrival time) — the deula built stone upon stone"""
     # Owner 2026-12-06: the Rekha Deula was the WHITE Pagoda. Successive rulers coated the stone in
     # thick lime plaster against the salt air, and that white tower - not bare khondalite - is what
@@ -106,15 +107,19 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
         f = mould[i % len(mould)] if rel < .18 else (1.0 if rel < .78 else [1.035, .99, 1.05][i % 3])
         bada_prof.append(('bada', w0 * f, z, z + .6, 1.0)); z += .6
     nb = len(bada_prof)
+    n_p = len(prof_p)
     for i, (kind, w, za, zb_, k) in enumerate(bada_prof):
-        t = t0 + (t_bada - t0) * (i / nb) ** 1.35
+        # Owner 2026-12-06: "only a ucca pathara mancha is already there, and on top of that you
+        # stack up these white tiles". So the pitha is NOT built on camera - it is the platform the
+        # line sends us inland to find. The stone that stacks is the bada above it.
+        t = 0. if kind == 'pitha' else t0 + (t_bada - t0) * ((i - n_p) / max(1, nb - n_p)) ** 1.35
         poly = plan(w, k)
-        if blocks and i < 5:          # individual blocks, alternating bond
+        if blocks and n_p <= i < n_p + 4:   # individual blocks, alternating bond
             ax = i % 2; strips = 7; lo = -w * 1.3; step = 2 * w * 1.3 / strips
             for j in range(strips):
                 part = clip(poly, ax, lo + j * step + .02, lo + (j + 1) * step - .02)
                 if len(part) < 3: continue
-                tj = t + (j - strips / 2) * .055 if i > 0 else t0 + j * .14
+                tj = t + (j - strips / 2) * .055
                 course(f'v_{kind}{i}_{j}', part, za, zb_ - .015, tj, bev=.04)
         else:
             course(f'v_{kind}{i}', poly, za, zb_ - .012, t)
@@ -128,7 +133,15 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     r = w * .19; extra.append(lathe([(r * .55, 0), (r, .18), (r * 1.02, .3), (r, .42), (r * .55, .55)], 24, rib_amalaka(16, .14), sx * w * .86, sy * w * .86, z))
-        t = t_bada + (t_top - t_bada) * (i / n_g) ** 1.15
+        # Owner 2026-12-06: the small deula must STAND COMPLETE before the sailors cannot see it,
+        # and then be raised - "inserting it all around the temple step by step and inserting the
+        # tile step by step so that it becomes this big". So the gandi is in two acts: a short
+        # tower finished by t_small, then courses inserted below a crown that rides upward.
+        _rg = (z - z0 - H_BADA) / (H_GANDI - H_BADA)
+        if _rg <= small_frac:
+            t = t_bada + (t_small - .25 - t_bada) * (_rg / small_frac) ** 1.10
+        else:
+            t = t_rise0 + (t_rise1 - t_rise0) * ((_rg - small_frac) / (1 - small_frac)) ** 1.12
         # the lime plaster of the mastaka runs a little way down the gandi, as it does on the real
         # temple, so the white cap is not a hard join against the dark stone
         rel_g = (zr - H_BADA) / (H_GANDI - H_BADA)
@@ -137,9 +150,9 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
         # Clamps ONLY on the courses that land while the iron line is being spoken. A clamp on
         # every course stacked them into continuous iron ladders up the corners, which read as
         # scaffolding, not masonry. They are also staggered course to course so nothing lines up.
-        if rel_g < .88 and 13.8 <= t <= 17.6:
+        if rel_g > small_frac:          # every course that is inserted during the raising is pinned
             cr = _khila(plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z + .55 - .012,
-                        ph=.47 * (i % 3))
+                        scl=1.30, minlen=2.0, ph=.47 * (i % 3))
             if cr:
                 Vc, Fcc = merge(cr)
                 obc = mesh_obj(f'v_clamp_{i}', Vc, Fcc, mats['iron'], C)
@@ -151,7 +164,7 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
                 obc.scale = (1, 1, 1); obc.keyframe_insert('scale', frame=F_(t + .30))
                 obc.scale = (sf, sf, 1); obc.keyframe_insert('scale', frame=F_(t + 1.0))
                 obc.scale = (1, 1, 1)             # leave it at rest so appear() keys 1.0, not sf
-                hide(obc, t + .02, t + 1.7)       # and gone once it is home, so the finished tower is clean
+                hide(obc, t + .02, t_rise1 + .45)   # the iron is the act of the raising: it stays visible through it, and is buried by the time the tower is named
                 out.append((obc, t + .20))
         z += .55; i += 1
     # mastaka: beki (neck), amalaka (ribbed disc), khapuri (cap), kalasha, ayudha (the Nilachakra) and the flags
@@ -164,6 +177,26 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
     ob = mesh_obj('v_khapuri', [(x + cx, y + cy, z + zt + 5.7) for x, y, z in kh[0]], kh[1], lime, C, smooth=True); out.append((ob, t_top + .5))
     ka = lathe([(.25, 0), (.9, .3), (1.25, .9), (1.2, 1.4), (.7, 1.8), (.45, 2.0), (.6, 2.2), (.35, 2.5), (.08, 2.8)], 48)
     ob = mesh_obj('v_kalasha', [(x + cx, y + cy, z + zt + 7.8) for x, y, z in ka[0]], ka[1], mats['kalasha'], C, smooth=True); out.append((ob, t_top + .7))
+
+    # The crown belongs to the SMALL deula first: it is carried up as courses go in beneath it, so
+    # the same temple is raised rather than a second, bigger one built. The lift rides a parent
+    # empty, NOT the objects themselves - appear() keys their own location as they land, and the two
+    # animations would fight on the same channel.
+    _lift = bpy.data.objects.new('v_mast_lift', None); C.objects.link(_lift)
+    _dz = (H_GANDI - H_BADA) * (1. - small_frac)
+    _F = lambda tt: int(round(bpy.context.scene.render.fps * tt))
+    for _n in ('v_beki', 'v_amalaka', 'v_khapuri', 'v_kalasha'):
+        _o = bpy.data.objects[_n]; _o.parent = _lift
+    _lift.location = (0, 0, -_dz)
+    _lift.keyframe_insert('location', frame=_F(t_small - .6))
+    _lift.keyframe_insert('location', frame=_F(t_rise0))        # sits on the short tower until the raising begins
+    for _k in range(1, 11):
+        _u = _k / 10.
+        _lift.location = (0, 0, -_dz * (1. - _u))
+        _lift.keyframe_insert('location', frame=_F(t_rise0 + (t_rise1 - t_rise0) * _u ** 1.12))
+    _lift.location = (0, 0, 0)
+    # the crown arrives with the small deula, not at the top of the finished tower
+    out = [(o, (t_small if o.name in ('v_beki', 'v_amalaka', 'v_khapuri', 'v_kalasha') else ta)) for o, ta in out]
     top = z0 + H_GANDI + 10.6
     return out, top, wt
 
