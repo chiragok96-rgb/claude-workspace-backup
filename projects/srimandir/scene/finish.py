@@ -484,6 +484,44 @@ RAIN_T0, RAIN_T1 = 3.50, 7.25
 # now lives in the GAP between line 2 and line 3. The second carries the lens the 4.1 km back from
 # the sailors' boita to the small door, in the gap between line 8 and line 9.
 WIPES = ((5.58, 6.02), (24.68, 25.14))
+
+# ———————— the navigator's compass, only while we are aboard the boita ————————
+# Owner 2026-12-07: "keep it as it is, and you can add a small compass at the right side."
+# It is an instrument, not an assertion: it says where the lens is pointing and nothing else. The
+# boita lies at (-50, -4150) and the temple at the origin, a bearing of 0.7 degrees - due north -
+# so the needle points N truthfully. No distance, no horizon geometry, no claim about what can or
+# cannot be seen; the shot itself carries that. Right edge, inside the safe zone (top 250 px and
+# bottom 450 px stay clear), small enough to read as a margin mark rather than a HUD.
+COMPASS_SPANS = ((9.60, 11.43), (23.10, 24.64))
+
+
+def compass(im, a, bearing=0.7):
+    cx, cy, R = 944, 1170, 52
+    lay = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d, dsh = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
+    A = int(214 * a)
+    for dd, w_, col in ((dsh, 3, (6, 4, 2, int(170 * a))), (d, 2, (*GOLD, A))):
+        dd.ellipse((cx - R, cy - R, cx + R, cy + R), outline=col, width=w_)
+    for k in range(32):                                  # the rose: a fine ring of ticks
+        th = math.radians(k * 11.25 - bearing)
+        ln = R - (9 if k % 8 == 0 else 4 if k % 2 == 0 else 2)
+        p0 = (cx + math.sin(th) * ln, cy - math.cos(th) * ln)
+        p1 = (cx + math.sin(th) * (R - 1), cy - math.cos(th) * (R - 1))
+        d.line([p0, p1], fill=(*GOLD, int(A * (.95 if k % 8 == 0 else .5))), width=2 if k % 8 == 0 else 1)
+    th = math.radians(-bearing)                          # the needle: north, which is where she is headed
+    tip = (cx + math.sin(th) * (R - 13), cy - math.cos(th) * (R - 13))
+    tail = (cx - math.sin(th) * (R - 26), cy + math.cos(th) * (R - 26))
+    sd = (cx + math.cos(th) * 7, cy + math.sin(th) * 7)
+    se = (cx - math.cos(th) * 7, cy - math.sin(th) * 7)
+    dsh.polygon([tip, sd, tail, se], fill=(6, 4, 2, int(150 * a)))
+    d.polygon([tip, sd, tail, se], fill=(*GOLD, int(A * .96)))
+    d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=(252, 244, 226, A))
+    f = cgn(26, 600)
+    for dd, dy_, col in ((dsh, 1, (6, 4, 2, int(160 * a))), (d, 0, (*GOLD, A))):
+        dd.text((cx, cy - R - 12 + dy_), 'N', font=f, fill=col, anchor='ms')
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
+    im.alpha_composite(lay)
 WIPE_A, WIPE_B = WIPES[0]
 LIGHTNING = (4.33, 5.17)
 
@@ -583,6 +621,9 @@ for fn in files:
     for a_, b_, txt, pl, sz_ in ([] if CLEAN else CAPS):
         k = ss((t - a_ + .05) / .35) * (1 - ss((t - b_ + .3) / .32))
         if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k, sz=sz_)
+    for a_, b_ in ([] if CLEAN else COMPASS_SPANS):
+        k = ss((t - a_) / .40) * (1 - ss((t - b_ + .34) / .30))
+        if k > 0: compass(im, k)
     for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
         k = ss((t - a_) / OD_FADE) * (1 - ss((t - b_ + OD_FADE) / OD_FADE))   # wholly inside the span: two lines can never double up at the same baseline
         if i_ == 8 and t >= GATE_8:          # the name itself, only once it is spoken
