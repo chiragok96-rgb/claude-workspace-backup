@@ -19,6 +19,45 @@ def fit(text, size, maxw=MAXW):
 def fitlab(text, size=25):
     while size > 14 and C.label_mask(text, size)[0].width > MAXL: size -= 1
     return size
+# ---- end card -----------------------------------------------------------------------------------
+# film6's own, larger than the shared one in film2/compose.py, which films 1-4 still use untouched.
+# The owner wanted the sign-off to land properly: a wider cream glow, a logo half as big again, the
+# name and the follow pill scaled with it, and the whole block sitting on the centre line with the
+# screen empty around it.
+from PIL import ImageDraw as _ID
+_EC_NAME = Block(hero="PropertyKatha", size=104, latin=C.CG6, lscale=1.0, color=(59, 36, 22), dark=True, backing=0)
+_EC_SUB = Block(label="ODISHA PROPERTY, EXPLAINED", labcol=(122, 82, 38), labsize=30, dark=True, backing=0)
+_EC_FOLLOW = Block(label="FOLLOW", labcol=(240, 217, 160), labsize=33, dark=True, backing=0)
+_EC_GY, _EC_GH = 300, 980
+_eyy, _exx = np.mgrid[0:_EC_GH, 0:W].astype(np.float32)
+_EC_GLOW = np.clip((1 - np.sqrt(((_exx - W / 2) / 760) ** 2 + ((_eyy - _EC_GH * 0.46) / 500) ** 2)) * 1.75, 0, 1) ** 0.85
+
+def end_card6(fr, a):
+    if a <= 0: return
+    y0 = _EC_GY + (1 - a) * 14
+    gl = (_EC_GLOW * 0.985 * a)[..., None]
+    sl = fr[int(y0) - 150:int(y0) - 150 + _EC_GH]; n = sl.shape[0]
+    sl[...] = sl * (1 - gl[:n]) + np.array([248, 238, 218], np.float32) * gl[:n]
+    LS = 290
+    lg = Image.open(C.LOGO).convert("RGBA").resize((LS, LS), Image.LANCZOS)
+    la = np.asarray(lg).astype(np.float32); lx, ly = W // 2 - LS // 2, int(y0) + 8
+    F = fr[ly:ly + LS, lx:lx + LS]; al = la[..., 3:4] / 255 * a
+    F[...] = F * (1 - al) + la[..., :3] * al
+    ring = Image.new("L", (LS + 16, LS + 16), 0)
+    _ID.Draw(ring).ellipse((3, 3, LS + 12, LS + 12), outline=255, width=4)
+    ra = np.asarray(ring).astype(np.float32)[..., None] / 255 * a * 0.9
+    F2 = fr[ly - 8:ly - 8 + LS + 16, lx - 8:lx - 8 + LS + 16]
+    F2[...] = F2 * (1 - ra) + np.array([231, 196, 126], np.float32) * ra
+    for blk, by in ((_EC_NAME, int(y0) + 402), (_EC_SUB, int(y0) + 450)):
+        blit(fr, blk, W / 2, by, alpha=a)
+    pw, ph, py = 300, 82, int(y0) + 486
+    pill = Image.new("L", (pw, ph), 0)
+    _ID.Draw(pill).rounded_rectangle((0, 0, pw - 1, ph - 1), radius=41, fill=255)
+    pa = np.asarray(pill).astype(np.float32)[..., None] / 255 * a
+    F3 = fr[py:py + ph, W // 2 - pw // 2:W // 2 + pw // 2]
+    F3[...] = F3 * (1 - pa) + np.array([59, 36, 22], np.float32) * pa
+    blit(fr, _EC_FOLLOW, W / 2, py + ph / 2, alpha=a)
+
 CAPS = []
 def cap(t0, t1, y, mode="sweep", glint=False, din=0.45, dout=0.3, **kw):
     if "hero" in kw: kw["size"] = fit(kw["hero"], kw.get("size", 88))
@@ -87,7 +126,7 @@ def captions(fr, t):
             blit(fr, blk, W / 2, y, alpha=min(1, k * 1.4) * aout, sweep=k,
                  dy=12 * (1 - k) - 6 * (1 - aout), glint=g if 0 <= g < 1 else -1)
     # the card waits for the last caption to clear: the two never share the screen
-    C.end_card(fr, ss(71.50, 72.10, t) * (1 - ss(73.52, 73.60, t)))
+    end_card6(fr, ss(71.50, 72.10, t) * (1 - ss(73.52, 73.60, t)))
 
 CYC = os.path.join(HERE, "cycles")
 def base(f):

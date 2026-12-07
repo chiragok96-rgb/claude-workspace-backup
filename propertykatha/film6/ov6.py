@@ -1,7 +1,7 @@
 """Video 5 overlays: the number cards and the patta, composited onto the Cycles frames and
 anchored to the plot with the projected points Blender wrote beside each PNG. One element at a time."""
 import os, sys, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 1080, 1920
 def cl(x, a=0.0, b=1.0): return max(a, min(b, x))
@@ -60,16 +60,22 @@ DIMS = [(41.70, 43.60, "w", (0, 3), (1, 2), "33 FT", False, 0.50),
         (58.10, 62.00, "w", (0, 3), (1, 2), "OSARA", True, 0.50),
         (58.10, 62.00, "w", 1, 2, "LAMBA", True, 0.27)]
 
-def _pill(d, cx, cy, text, font, a):
-    tw = d.textlength(text, font=font); th = font.size
+def _label(im, d, cx, cy, text, font, a, ang=0.0):
+    """A dimension figure. A length runs down the side of the plot, so its figure is turned to run with
+    it, reading top to bottom, the way a draughtsman writes it; a width stays level."""
+    tw = int(d.textlength(text, font=font)); th = font.size
     pw, ph = tw + 34, th + 20
-    cx = min(max(cx, 60 + pw / 2), 1020 - pw / 2)        # a label never leaves the frame
-    cy = min(max(cy, 300 + ph / 2), 1430 - ph / 2)       # nor drops into the bottom 450 px
-    d.rounded_rectangle([cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2], radius=ph / 2,
-                        fill=(18, 13, 8, int(195 * a)), outline=GOLD + (int(125 * a),), width=1)
-    d.text((cx - tw / 2, cy - th / 2 - 2), text, font=font, fill=GOLD + (int(252 * a),))
+    lab = Image.new("RGBA", (pw, ph), (0, 0, 0, 0)); ld = ImageDraw.Draw(lab)
+    ld.rounded_rectangle([0, 0, pw - 1, ph - 1], radius=ph / 2,
+                         fill=(18, 13, 8, int(195 * a)), outline=GOLD + (int(125 * a),), width=1)
+    ld.text((pw / 2 - tw / 2, ph / 2 - th / 2 - 2), text, font=font, fill=GOLD + (int(252 * a),))
+    if abs(ang) > 1.0: lab = lab.rotate(ang, expand=True, resample=Image.BICUBIC)
+    w, h = lab.size
+    x = min(max(cx, 60 + w / 2), 1020 - w / 2) - w / 2      # a figure never leaves the frame
+    y = min(max(cy, 300 + h / 2), 1430 - h / 2) - h / 2     # nor drops into the bottom 450 px
+    im.paste(lab, (int(x), int(y)), lab)
 
-def _dim(d, a, b, cen, label, dotted, al, font, off, pos):
+def _dim(im, d, a, b, cen, label, dotted, al, font, off, pos):
     import math as _m
     (ax, ay), (bx, by) = a, b
     dx, dy = bx - ax, by - ay; L = _m.hypot(dx, dy)
@@ -95,7 +101,11 @@ def _dim(d, a, b, cen, label, dotted, al, font, off, pos):
         d.line([(p[0] - nx * 9, p[1] - ny * 9), (p[0] + nx * 9, p[1] + ny * 9)], fill=th(235), width=3)
     k = 26 if off else 0
     lx, ly = a2[0] + (b2[0] - a2[0]) * pos, a2[1] + (b2[1] - a2[1]) * pos
-    _pill(d, lx + nx * k, ly + ny * k, label, font, al)
+    ang = 0.0
+    if abs(uy) > abs(ux):                                # a line running down the frame: turn the figure
+        vx, vy = (ux, uy) if uy > 0 else (-ux, -uy)
+        ang = -_m.degrees(_m.atan2(vy, vx))
+    _label(im, d, lx + nx * k, ly + ny * k, label, font, al, ang)
 
 def ov(fr, t, pts):
     for (t0, t1, fn) in CARDS:
@@ -108,7 +118,6 @@ def ov(fr, t, pts):
         paste(fr, art(fn, w), 540.0, cy + RISE * (1.0 - ss(t0, t0 + 0.55, t)), a)
     live = [x for x in DIMS if ss(x[0], x[0] + 0.45, t) * (1 - ss(x[1] - 0.30, x[1] + 0.12, t)) > 0.004]
     if live and all(k in pts for k in ("w0", "n0")):
-        from PIL import ImageDraw
         im = Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA")
         for (t0, t1, pre, i0, i1, label, dotted, pos) in live:
             al = ss(t0, t0 + 0.45, t) * (1 - ss(t1 - 0.30, t1 + 0.12, t))
@@ -118,7 +127,7 @@ def ov(fr, t, pts):
             cen = (sum(p[0] for p in P) / 4.0, sum(p[1] for p in P) / 4.0)
             mid = lambda i: P[i] if isinstance(i, int) else ((P[i[0]][0] + P[i[1]][0]) / 2,
                                                              (P[i[0]][1] + P[i[1]][1]) / 2)
-            _dim(d, mid(i0), mid(i1), cen, label, dotted, al, _font(30),
+            _dim(im, d, mid(i0), mid(i1), cen, label, dotted, al, _font(30),
                  40.0 if isinstance(i0, int) else 0.0, pos)
         fr[:] = np.asarray(im).astype(np.float32)
     if MARK: marks(fr, pts)
