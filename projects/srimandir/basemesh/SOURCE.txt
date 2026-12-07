@@ -1,0 +1,10 @@
+# This is a mesh file for MakeHuman
+#
+# This asset was explicitly released as CC0 in september 2020. The license
+# text for CC0 can be found in the root of this repository.
+#
+# The copyright holders at the point of the release to CC0 were:
+
+Fetched from:
+https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj
+CC0 (public domain). 19158 verts / 18486 faces. Not committed (1.7MB); re-fetch with the URL above.

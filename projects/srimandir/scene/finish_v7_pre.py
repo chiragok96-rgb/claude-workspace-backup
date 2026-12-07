@@ -1,0 +1,576 @@
+# Upscale the path-traced frames to 1080x1920, draw the captions (key words only, Odia, one gold accent, no bands, adaptive ink),
+# the end title, and write JPEG frames for encoding.  Run: $LIB/.venv/bin/python finish.py <in_dir> <out_dir> [first] [last]
+import os, sys, math
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+IN, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); FPS = 24
+F0 = int(sys.argv[3]) if len(sys.argv) > 3 else 0; F1 = int(sys.argv[4]) if len(sys.argv) > 4 else 99999
+FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
+def od(sz, w=600): return ImageFont.truetype(os.path.join(FD, f'NotoSansOriya-{min((400, 500, 600, 700), key=lambda k: abs(k - w))}.ttf'), sz, layout_engine=ImageFont.Layout.RAQM)   # Noto Sans Oriya 2.x: correct conjuncts (ନ୍ଦ, ନ୍ତ, ଷ୍ଟ...)
+def cg(sz, w=600): f = ImageFont.truetype(os.path.join(FD, 'CormorantGaramond-Italic.ttf'), sz); f.set_variation_by_axes([w]); return f
+def cgn(sz, w=500):
+    """Cormorant Garamond ROMAN. The subtitles used to set every line in italic, which is what made
+    them look cheap: italic is an accent, not a body face."""
+    f = ImageFont.truetype(os.path.join(FD, 'CormorantGaramond.ttf'), sz)
+    try: f.set_variation_by_axes([w])
+    except Exception: pass
+    return f
+CAPS = [  # start, end, text (*gold*), place, size — the Odia key word in the picture; English lives in the subtitles
+    # Retimed 2026-12-05 to the Odia voice. The picture runs on the 84.4 s build timeline and
+    # assembly stretches it by K_RETIME, so a caption has to sit at (its VO second / K) to land on
+    # the word; these were still on the old English cut's clock.
+    (20.90, 24.60, '“*White Pagoda*”', 'top', 82),   # VO 22.65-26.66, the sailors' line. Bigger, as the owner asked.
+    (46.0, 48.9, 'ନିଆଁ ତଳେ, ସିଝେ *ଉପର ହାଣ୍ଡି*', 'top', 60),
+    (49.4, 53.2, '*୧୮* ଥର ଆକ୍ରମଣ', 'top', 60),
+    (67.90, 69.20, '*ରଥଯାତ୍ରା*', 'top', 60),   # VO 73.64-74.95; was 69.4-70.9, i.e. 1.9 s LATE
+    (75.4, 79.6, 'ପ୍ରତିଦିନ *ବାନା* ବଦଳ', 'top', 60),
+    (80.2, 81.55, '*ଜଯ ଜଗନ୍ନାଥ*', 'top', 60),
+]
+SUBS = [  # concise English subtitles, one per voice line (start, end)
+    (0.15, 5.5, 'Imagine building the Lord a house of stone in Puri'), (5.55, 7.5, 'one that can be seen from the sea.'),
+    (7.62, 10.0, 'So set stone upon stone.'), (10.17, 12.85, 'The higher it rises, the slimmer it must get'), (12.95, 14.1, 'or it will fall.'),
+    (14.3, 17.0, 'This is the 214-foot *Rekha Deula.*'), (17.26, 21.6, 'So tall that sailors called it the “*White Pagoda*”.'),
+    (21.85, 25.3, 'But the sanctum is small. Where will devotees stand?'), (25.43, 29.8, 'So build a hall of tiered roofs in front: the *Jagamohana.*'),
+    (30.04, 32.7, 'Dance and offerings need room too,'), (32.84, 37.5, 'so two more halls in line: *Natamandapa* and *Bhogamandapa.*'),
+    (37.69, 40.6, 'How do you cook for thousands of devotees?'), (40.71, 42.55, 'Build the kitchen, the *Rosaghara.*'),
+    (42.66, 45.8, 'Clay pots stacked on wood-fired stoves.'), (45.91, 49.0, 'Fire only at the bottom, yet the *top pot* cooks too.'),
+    (49.24, 53.1, 'Such wealth drew *eighteen* invasions.'), (53.32, 56.45, 'So, two stone walls around it:'),
+    (56.57, 59.7, '*Kurma Bedha* inside, *Meghanada Pacheri* outside.'), (59.9, 62.65, 'But not everyone may enter the walls.'),
+    (62.77, 65.45, 'So once a year, the Lord himself comes out.'), (65.58, 69.2, 'Three new chariots, pulled by devotees down the Bada Danda.'),
+    (69.4, 70.9, 'This is the *Rath Yatra.*'), (71.08, 72.55, 'In front, the *twenty-two steps.*'), (72.69, 74.85, 'On the spire, the *Nilachakra* of eight metals.'),
+    (74.98, 80.05, 'And a sevayat climbs it every day, just to change the *flag.*'), (80.25, 81.45, '*Jay Jagannath.*'), (81.58, 84.4, 'You have built Puri’s *Srimandir.*'),
+]
+Y = {'top': 352, 'bottom': 1388}
+CLEAN = len(sys.argv) > 5 and sys.argv[5] == 'clean'
+import numpy as np, math
+# premium labels: the named part is traced in a glowing gold line (from the render's object-index mask) and a name tag hangs above it
+LABELS = [  # start, end, mask indices, Odia name, English, extras
+    # Retimed 2026-12-05 to the Odia voice: the three marked below came and went BEFORE the line
+    # that names them (Rekha Deula overlapped it by nothing at all). Picture second = VO second /
+    # K_RETIME, because assembly stretches the picture to meet the 91.44 s recording.
+    (18.04, 20.51, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),   # VO 19.55-22.23 "this is the Rekha Deula, two hundred and fourteen feet"
+    (30.92, 32.25, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # VO 33.51-34.95 "this is the Jagamohana"
+    (35.01, 37.0, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),
+    (37.0, 39.07, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),
+    (42.48, 45.25, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
+    (55.13, 57.5, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
+    (57.5, 59.95, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
+    (69.51, 72.0, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
+    (63.27, 67.54, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
+    (72.0, 74.65, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', ''),
+]
+HALO = (79.6, 81.9, (8,))   # a short, soft glow as the new flag rises   # the flag and the wheel glow in the evening light
+GOLD = (240, 198, 104)
+def cgr(sz): return ImageFont.truetype(os.path.join(FD, 'CormorantGaramond.ttf'), sz)
+_mcache = {}
+def mask(fi, ids):
+    k = (fi, ids)
+    if k in _mcache: return _mcache[k]
+    p = os.path.join(IN, 'idx', f'f_{fi:05d}.png')
+    if not os.path.exists(p): _mcache[k] = None; return None
+    a = np.asarray(Image.open(p)); m = np.isin(a, ids)
+    _mcache[k] = m; return m
+def anchor(fi, ids):
+    """the top-centre of the part, smoothed over ±4 frames so the tag glides"""
+    pts = []; mw = [None]
+    for g in range(fi - 4, fi + 5):
+        m = mask(g, ids)
+        if m is None or m.sum() < 30: continue
+        mw[0] = m.shape[1]
+        ys, xs = np.nonzero(m); top = np.percentile(ys, 1.5); band = xs[ys <= top + (ys.max() - top) * .08]
+        pts.append((float(np.median(band)), float(top), float(np.percentile(ys, 99.5)), float(np.percentile(xs, 99))))
+    if not pts: return None
+    # Scale the index pass into the 1080-wide finish canvas. This was a hard-coded 1.5 from the 720p
+    # era; build.py now renders 1080x1920 natively, so 1.5 put x past the right edge and the anchor
+    # point half a frame BELOW the structure - the arrow into the water, the 214 ft over the beach.
+    sc = 1080.0 / float(mw[0] or 1080)
+    return tuple(float(np.mean([p[i] for p in pts])) * sc for i in range(4))
+def outline(im, m, a, fill=.05, width=3, glow=9, col=GOLD):
+    M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR)
+    edge = Image.fromarray(np.clip(np.asarray(M_.filter(ImageFilter.MaxFilter(2 * width + 1)), np.int16) - np.asarray(M_, np.int16), 0, 255).astype(np.uint8))
+    g = edge.filter(ImageFilter.GaussianBlur(glow)); g = Image.fromarray(np.clip(np.asarray(g, np.float32) * 2.2, 0, 255).astype(np.uint8))
+    for lay, k in ((g, .85 * a), (edge, a), (M_, fill * a)):
+        col_ = Image.new('RGBA', im.size, (*col, 0)); col_.putalpha(lay.point(lambda v, k=k: int(v * k))); im.alpha_composite(col_)
+_placed = []
+def tag(im, x, y_top, odia, eng, a, rise):
+    """a premium name tag: a dark glass plate with a fine gold rule, the Odia name in gold foil, the English in spaced capitals,
+    a leader line down to a gold diamond on the part. Tags never overlap (a later one moves down)."""
+    f1 = od(56, 700); f2 = cgr(23); e = ' '.join(eng)
+    d0 = ImageDraw.Draw(im); w1 = d0.textlength(odia, font=f1); w2 = d0.textlength(e, font=f2); W_ = max(w1, w2) + 64; H_ = 118
+    x = int(min(1080 - W_ / 2 - 24, max(W_ / 2 + 24, x))); ty = int(min(1330, max(300, y_top - 190))) - int(rise * 14)
+    for (px, py, pw) in _placed:
+        if abs(px - x) < (pw + W_) / 2 + 10 and abs(py - ty) < H_ + 56: ty = py + H_ + 56
+    _placed.append((x, ty, W_))
+    A = int(255 * a); x0, x1, y0, y1 = x - W_ / 2, x + W_ / 2, ty, ty + H_
+    plate = Image.new('RGBA', im.size, (0, 0, 0, 0)); dp = ImageDraw.Draw(plate)
+    dp.rounded_rectangle((x0, y0, x1, y1), 22, fill=(14, 10, 7, int(150 * a)))
+    blur = plate.filter(ImageFilter.GaussianBlur(14)); im.alpha_composite(blur); im.alpha_composite(plate)
+    dl = ImageDraw.Draw(im)
+    dl.rounded_rectangle((x0, y0, x1, y1), 22, outline=(*GOLD, int(210 * a)), width=2)
+    dl.rounded_rectangle((x0 + 6, y0 + 6, x1 - 6, y1 - 6), 17, outline=(*GOLD, int(70 * a)), width=1)
+    # gold foil Odia
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).text((x, y0 + 64), odia, font=f1, fill=A, anchor='ms')
+    grad = Image.new('RGBA', im.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(grad)
+    for yy in range(int(y0 + 10), int(y0 + 76)):
+        u = (yy - y0 - 14) / 56; c = (252, 236, 186) if u < .4 else ((232, 186, 98) if u < .7 else (184, 130, 48)); gd.line((x0, yy, x1, yy), fill=(*c, 255))
+    gold = Image.new('RGBA', im.size, (0, 0, 0, 0)); gold.paste(grad, (0, 0), m); im.alpha_composite(gold)
+    dl.text((x, y0 + 100), e, font=f2, fill=(246, 238, 224, A), anchor='ms')
+    for sx in (-1, 1):
+        xa = x + sx * (w2 / 2 + 12); dl.line((xa, y0 + 92, xa + sx * 22, y0 + 92), fill=(*GOLD, int(200 * a)), width=1)
+    ay = int(y_top)
+    if ay > y1 + 14:
+        yb = y1 + (ay - y1 - 8) * a
+        # an arrow, not a diamond: the owner asked for the named parts to be marked with an arrow,
+        # and a small rotated square at the end of a hairline does not read as one at phone size.
+        hw, hl = 13, 26
+        tip = [(x, yb + 7), (x - hw, yb - hl + 7), (x + hw, yb - hl + 7)]
+        sh_ = Image.new('RGBA', im.size, (0, 0, 0, 0)); dsh = ImageDraw.Draw(sh_)
+        dsh.line((x, y1, x, yb - hl + 3), fill=(8, 6, 4, int(190 * a)), width=6)
+        dsh.polygon(tip, fill=(8, 6, 4, int(190 * a)))
+        im.alpha_composite(sh_.filter(ImageFilter.GaussianBlur(5)))      # so it reads on bright sky
+        dl.line((x, y1, x, yb - hl + 3), fill=(*GOLD, int(240 * a)), width=3)
+        dl.polygon(tip, fill=(*GOLD, A))
+
+WHITE = (255, 246, 226)
+
+# ———————— Odia subtitles ————————
+# The English SUBS belonged to the old 84.4 s English cut. The film's voice is a 91.44 s Odia
+# recording, and assembly stretches the picture by K to meet it — so each Odia line is burnt at
+# its VO time divided by K, and lands on the word once the stretch is applied.
+K_RETIME = 1.083886
+OD_FADE = 0.26
+OD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'subs_v2')
+_odc = {}
+
+
+def _od_spans():
+    import re
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spans.txt')
+    sp = [(float(a), float(b)) for a, b in
+          re.findall(r"between\(t,([\d.]+),([\d.]+)\)", open(src).read())]
+    return [(i, a / K_RETIME, b / K_RETIME) for i, (a, b) in enumerate(sp, 1)]
+
+
+OD_SPANS = [] if CLEAN else _od_spans()
+
+
+def odia_sub(im, i, a):
+    ov = _odc.get(i)
+    if ov is None:
+        ov = Image.open(os.path.join(OD_DIR, 's%02d.png' % i)).convert('RGBA')
+        if len(_odc) > 3:
+            _odc.pop(next(iter(_odc)))
+        _odc[i] = ov
+    if a >= .999:
+        im.alpha_composite(ov)
+        return
+    al = ov.getchannel('A').point(lambda v, a=a: int(v * a))
+    t = ov.copy(); t.putalpha(al)
+    im.alpha_composite(t)
+
+# ———————— bottom line: a concise ENGLISH gloss of each Odia voice line ————————
+# Owner, 2026-12-05: the picture carries the Odia NAME of each structure next to the structure
+# itself; the bottom line says, in English, what the voice is saying, so a viewer with no Odia
+# follows the whole film. One gold accent word a line. Indices match subs_v2/sNN.png and spans.txt.
+ENG = {
+ 1:  "Build the Lord a house on *Puri’s shore* —",
+ 2:  "the first *cyclone* takes it all away.",
+ 3:  "So raise it on a high *stone platform*.",
+ 4:  "But a low shrine is *invisible* from the sea.",
+ 5:  "So send the tower *upward*.",
+ 6:  "Every course steps *inward*, pinned with iron.",
+ 7:  "This is the *Rekha Deula* — two hundred and fourteen feet.",
+ 8:  "Sailors steered by it, and called it the *White Pagoda*.",
+ 9:  "But crowds gathered at the *small door*.",
+ 10: "So add a hall of *tiered roofs* in front.",
+ 11: "This is the *Jagamohana*.",
+ 12: "But dance and offering have *no room*.",
+ 13: "So two more halls in line: *Natamandapa* and *Bhogamandapa*.",
+ 14: "How do you feed *lakhs* of devotees?",
+ 15: "Build the *Rosaghara* — two hundred and forty hearths.",
+ 16: "Pots stacked on one wood fire, and the *top pot* cooks first.",
+ 17: "Such wealth drew *eighteen invasions*.",
+ 18: "So ring it twice: *Kurma Bedha* within, *Meghanada Pacheri* without.",
+ 19: "But now *not everyone* may reach him.",
+ 20: "So once a year he comes out on *new chariots*.",
+ 21: "This is the *Rath Yatra*.",
+ 22: "Add the lion gate and the *twenty-two steps*, and crown the spire with the *Nilachakra*.",
+ 23: "And a sevayat climbs it barefoot each day to change the *flag*.",
+ 24: "*Jay Jagannath.*",
+ 25: "You have built Puri’s *Srimandir*.",
+}
+
+_lpos = {}
+# Label positions are precomputed once (scripts/labelpos.json) and shipped with the scene.
+# Without this, label_pos scans a label's whole time span, so a distributed render had to keep
+# every span inside one worker — which forced 98-frame chunks and set the wall-clock floor.
+import json as _json
+_LPFILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'labelpos.json')
+_LPFIX = {}
+if os.path.exists(_LPFILE):
+    try:
+        _LPFIX = {k: tuple(v) for k, v in _json.load(open(_LPFILE)).items()}
+    except Exception as _e:
+        print('labelpos.json unreadable:', _e)
+
+
+def label_pos(L):
+    """one still place per label, chosen once: the clean sky or ground band where the text covers least of the part (and of other labels)"""
+    t0_, t1_, ids, odn, eng = L[:5]
+    if L in _lpos: return _lpos[L]
+    key = f'{t0_}|{t1_}|{eng}'
+    if key in _LPFIX:
+        b = _LPFIX[key]
+        _lpos[L] = (tuple(b), t0_, t1_); return _lpos[L]
+    # A worker holds only its own chunk of frames, so scanning the span here picks a DIFFERENT
+    # band in every chunk and the label jumps at the seams - which is why the boxes above are
+    # precomputed. A label with no precomputed box is placed from the part's own per-frame anchor
+    # instead (see name_label): identical in every worker, and it puts the name right beside the
+    # structure with a short arrow, which is what the owner asked for anyway.
+    # Set LABELPOS_SCAN=1 on a machine holding every frame to regenerate labelpos.json.
+    if not os.environ.get('LABELPOS_SCAN'):
+        _lpos[L] = (None, t0_, t1_); return _lpos[L]
+    f0, f1 = int(t0_ * FPS), int(t1_ * FPS); U = None; ax = []; mw = 1080
+    for g in range(f0, f1 + 1, 3):
+        m = mask(g, ids)
+        if m is None: continue
+        mw = m.shape[1]
+        U = m if U is None else (U | m)
+        if m.sum() > 30: ys, xs = np.nonzero(m); ax.append(np.median(xs))
+    if U is None: _lpos[L] = None; return None
+    U = np.asarray(Image.fromarray((U * 255).astype(np.uint8)).resize((1080, 1920)).filter(ImageFilter.MaxFilter(31))) > 0
+    # index pass is at the render size; scale into the 1080-wide finish canvas (it was a fixed
+    # 1.5 from the 720p era, which now throws every x off by half a frame)
+    xc = float(np.median(ax)) * (1080.0 / mw) if ax else 540.
+    d0 = ImageDraw.Draw(Image.new('L', (8, 8))); w = max(d0.textlength(odn, font=od(54, 700)), d0.textlength('  '.join(eng.split()), font=cgr(22)) * 1.25) + 40
+    best = None
+    for y in list(range(300, 620, 30)) + list(range(1170, 1300, 30)):
+        for dx in (0, -160, 160, -300, 300):
+            x = min(1080 - w / 2 - 40, max(w / 2 + 40, xc + dx)); box = (x - w / 2, y - 58, x + w / 2, y + 40)
+            cov = U[int(box[1]):int(box[3]), int(box[0]):int(box[2])].mean()
+            clash = any(not (box[2] < b[0] or box[0] > b[2] or box[3] < b[1] or box[1] > b[3]) and not (t1_ < bt0 or t0_ > bt1) for (b, bt0, bt1) in (v for v in _lpos.values() if v) if b)
+            sc = cov * 10 + clash * 50 + abs(dx) / 600 + (0 if y < 900 else 1.2)
+            if best is None or sc < best[0]: best = (sc, x, y, box)
+    _lpos[L] = ((best[3]), t0_, t1_); return _lpos[L]
+def name_label(im, L, an, a, la):
+    """The Odia name in glossy gold foil, sitting ON the structure itself. No plate, no leader, no
+    arrowhead - the owner's note 2026-12-05: the arrow 'is looking pathetic', and the name reads
+    better placed over the thing it names. The named part is glow-outlined separately, which is what
+    actually points at it."""
+    if not an: return
+    odn = L[3]
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
+    f1 = od(52, 700)
+    A = int(255 * a)
+    w1 = dl.textlength(odn, font=f1)
+    # centre of the part, kept inside the frame and clear of the caption safe zone
+    x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, an[0]))
+    y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
+    # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
+    # paler sheen a pixel up so the letters catch a highlight along their top edge.
+    # The deula is limed white now, so gold-on-pale has almost no contrast where it used to sit on
+    # dark khondalite. A thin dark stroke carries the letters over white plaster and over sky alike,
+    # and the sheen is eased back because on a bright ground it only washed the gold out.
+    ds.text((x, y + 3), odn, font=f1, fill=(6, 4, 2, int(A * .95)), anchor='ms')
+    dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms', stroke_width=2, stroke_fill=(30, 18, 6, int(A * .94)))
+    dl.text((x, y - 1.4), odn, font=f1, fill=(255, 244, 214, int(A * .18)), anchor='ms')
+    for sx in (-1, 1):                                  # two hairline rules, the Bali Jatra setting
+        xa = x + sx * (w1 / 2 + 16); dl.line((xa, y - 17, xa + sx * 24, y - 17), fill=(*GOLD, int(165 * a)), width=1)
+    sh = sh.filter(ImageFilter.GaussianBlur(16)); im.alpha_composite(sh); im.alpha_composite(sh); im.alpha_composite(layer)
+def _sub_words(txt):
+    """[(word, is_gold, is_latin)] — gold runs survive the split so an accent can be mid-sentence"""
+    out = []
+    for p, g, lat in parts_of(txt):
+        for w in p.split(' '):
+            if not w: continue
+            # a gold run ends before its full stop, so the trailing mark arrived as its own
+            # token and the layout put a word space in front of it ("White Pagoda ."). Glue it on.
+            if out and all(c in '.,;:!?…)]»' for c in w):
+                pw, pg, plat = out[-1]; out[-1] = (pw + w, pg, plat)
+            else:
+                out.append((w, g, lat))
+    return out
+
+
+def _sub_font(g, lat, sz):
+    if not lat: return od(int(sz * .88), 500)
+    return cg(int(sz * 1.04), 600) if g else cgn(sz, 500)
+
+
+def _sub_w(d0, word, f):
+    return d0.textlength(word, font=f) + SUB_TRACK * max(0, len(word) - 1)
+
+
+def _sub_lay(txt, sz, d0):
+    """one line if it fits, else the BALANCED two-line split.
+
+    Greedy wrapping left widows like "... in front: the / Jagamohana." — so instead every split
+    point is scored and the most even one wins.
+    """
+    ws = [(w, g, lat, _sub_font(g, lat, sz)) for w, g, lat in _sub_words(txt)]
+    ws = [(w, g, lat, f, _sub_w(d0, w, f)) for w, g, lat, f in ws]
+    sp = d0.textlength(' ', font=cgn(sz, 500)) * 1.25
+
+    def width(seg):
+        return sum(it[4] for it in seg) + sp * max(0, len(seg) - 1)
+
+    full = width(ws)
+    if full <= SUB_W:
+        return [(ws, full)], sp
+    best = None
+    for k in range(1, len(ws)):
+        a_, b_ = ws[:k], ws[k:]
+        wa, wb = width(a_), width(b_)
+        if wa > SUB_W or wb > SUB_W:
+            continue
+        # even lines first; a one-word tail is penalised even when the widths are close
+        sc = abs(wa - wb) + (260 if len(b_) == 1 else 0) + (160 if len(a_) == 1 else 0)
+        if best is None or sc < best[0]:
+            best = (sc, [(a_, wa), (b_, wb)])
+    if best:
+        return best[1], sp
+    lines, cur, cw = [], [], 0.0
+    for it in ws:
+        add = it[4] + (sp if cur else 0)
+        if cur and cw + add > SUB_W:
+            lines.append((cur, cw)); cur, cw = [it], it[4]
+        else:
+            cur.append(it); cw += add
+    if cur: lines.append((cur, cw))
+    return lines, sp
+
+
+def _sub_draw(dl, x, base, word, f, col, alpha):
+    """per-character so the tracking is real letter-spacing, not word gaps"""
+    for ch in word:
+        dl.text((x, base), ch, font=f, fill=(*col, alpha), anchor='ls')
+        x += dl.textlength(ch, font=f) + SUB_TRACK
+    return x
+
+
+SUB_TRACK = 1.7          # letter-spacing: the single thing that separates editorial from default
+SUB_SZ = 46
+SUB_W = 880
+SUB_CREAM = (249, 243, 233)
+SUB_GOLD = (240, 198, 114)       # #f0c672, the house accent
+
+def subtitle(im, txt, a):
+    """English line low in the frame: Cormorant roman, tracked, gold italic accent, no plate.
+
+    Owner's note 2026-12-05 — the old setting (38 px, all italic, on a visible dark band) read as
+    cheap. No band now: a wide soft shadow of the glyphs themselves carries them over any ground,
+    and the ink flips dark on a bright sky.
+    """
+    d0 = ImageDraw.Draw(im)
+    sz = SUB_SZ
+    while sz > 30:
+        lines, sp = _sub_lay(txt, sz, d0)
+        if len(lines) <= 2: break
+        sz -= 2
+    lines = lines[:2]
+    lead = int(sz * 1.30)
+    base0 = 1462 - lead * (len(lines) - 1)        # safe zone: last baseline stays <= 1470
+
+    top = base0 - int(sz * 1.15)
+    box = (60, max(0, top), 1020, min(im.height, 1462 + int(sz * .35)))
+    reg = im.crop(box).convert('L').resize((32, 8)); lum = sum(reg.getdata()) / (32 * 8) / 255
+    ink = lum > .72
+    col = (30, 23, 16) if ink else SUB_CREAM
+    gld = (138, 92, 22) if ink else SUB_GOLD
+    halo = (255, 252, 246) if ink else (6, 4, 2)
+
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
+    A = int(255 * a)
+    for li, (ws, cw) in enumerate(lines):
+        base = base0 + li * lead
+        x = 540 - cw / 2
+        for word, g, lat, f, w in ws:
+            c = gld if g else col
+            _sub_draw(ds, x, base + 2, word, f, halo, int(190 * a))
+            x = _sub_draw(dl, x, base, word, f, c, A)
+            x += sp
+    # two blurs: a wide one to lift the words off the ground, a tight one for the edge
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
+    im.alpha_composite(layer)
+
+
+def height_line(im, an, a):
+    """the measured height beside the tower: a fine gold rule with end ticks, '୨୧୪ ଫୁଟ' at its middle"""
+    xc, top, bot, right = an; x = int(min(1020, right + 40)); top = int(max(270, top)); bot = int(min(1460, bot))
+    if bot - top < 120: return
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
+    yb = bot - (bot - top) * a
+    dl.line((x, bot, x, yb), fill=(*GOLD, 235), width=2); dl.line((x - 12, bot, x + 12, bot), fill=(*GOLD, 235), width=2)
+    if a > .97: dl.line((x - 12, top, x + 12, top), fill=(*GOLD, 235), width=2)
+    f = od(40, 600); ym = (top + bot) // 2
+    if a > .5:
+        al = int(255 * ss((a - .5) / .4)); dl.text((x - 14, ym), '୨୧୪ ଫୁଟ', font=f, fill=(*GOLD, al), anchor='rm', stroke_width=2, stroke_fill=(30, 18, 6, int(al * .94))); ds.text((x - 14, ym + 2), '୨୧୪ ଫୁଟ', font=f, fill=(6, 4, 2, int(al * .8)), anchor='rm')
+    sh = sh.filter(ImageFilter.GaussianBlur(7)); im.alpha_composite(sh); im.alpha_composite(layer)
+def halo(im, m, a):
+    M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR).filter(ImageFilter.MaxFilter(5))
+    for r, k in ((80, .12), (30, .06)):
+        g = M_.filter(ImageFilter.GaussianBlur(r)); col = Image.new('RGBA', im.size, (255, 214, 140, 0)); col.putalpha(g.point(lambda v, k=k: int(min(255, v * 2.4) * k * a))); im.alpha_composite(col)
+
+def ss(x): x = max(0., min(1., x)); return x * x * (3 - 2 * x)
+def parts_of(s):
+    """runs of (text, gold, latin): Odia letters go to the Odia font; punctuation and Latin to Cormorant (the Odia font has no · , “ ”)"""
+    out = []
+    for j, p in enumerate(s.split('*')):
+        cur, lat = '', None
+        for c in p:
+            cl = lat if c == ' ' and lat is not None else not (0x0B00 <= ord(c) <= 0x0B7F)
+            if lat is not None and cl != lat: out.append((cur, j % 2 == 1, lat)); cur = ''
+            cur += c; lat = cl
+        if cur: out.append((cur, j % 2 == 1, lat))
+    return out
+def draw_line(im, text, cx, base, a, sz=60):
+    ps = parts_of(text); d0 = ImageDraw.Draw(im)
+    while True:   # shrink to fit 920 px so nothing is ever cut at the frame edge
+        fonts = [cg(int(sz * 1.15)) if lat else od(sz) for _, _, lat in ps]
+        widths = [d0.textlength(p, font=f) for (p, _, _), f in zip(ps, fonts)]; W_ = sum(widths)
+        if W_ <= 920 or sz <= 24: break
+        sz -= 2
+    x0 = cx - W_ / 2
+    # what is behind the line decides the ink: bright → dark ink with a light halo; otherwise cream with a dark shadow
+    box = (int(max(0, x0 - 20)), int(base - sz * 1.1), int(min(im.width, x0 + W_ + 20)), int(base + sz * .35))
+    reg = im.crop(box).convert('L').resize((32, 8)); lum = sum(reg.getdata()) / (32 * 8) / 255
+    ink = lum > .74
+    col = (34, 26, 18) if ink else (248, 240, 227); gold = (150, 98, 20) if ink else (238, 190, 100); halo = (255, 251, 244) if ink else (8, 5, 3)
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
+    x = x0
+    for (p, g, lat), f, w in zip(ps, fonts, widths):
+        dl.text((x, base), p, font=f, fill=(*(gold if g else col), int(255 * a)), anchor='ls'); ds.text((x, base + 2), p, font=f, fill=(*halo, int(200 * a)), anchor='ls'); x += w
+    sh = sh.filter(ImageFilter.GaussianBlur(9)); im.alpha_composite(sh); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3))); im.alpha_composite(layer)
+def end_title(im, t):
+    a = ss((t - 81.65) / .6); a2 = ss((t - 82.0) / .7); a3 = ss((t - 82.4) / .7)
+    if a <= 0: return
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
+    f1, f2, f3 = od(40, 500), od(124, 700), od(42, 600)
+    dl.text((540, 400), 'ଆପଣ ତୋଳିଦେଲେ', font=f1, fill=(236, 214, 170, int(255 * a)), anchor='ms'); ds.text((540, 403), 'ଆପଣ ତୋଳିଦେଲେ', font=f1, fill=(8, 5, 3, int(200 * a)), anchor='ms')
+    hw = int(150 * a); dl.rectangle((540 - 190 - hw, 390, 540 - 190, 391), fill=(227, 197, 138, int(220 * a))); dl.rectangle((540 + 190, 390, 540 + 190 + hw, 391), fill=(227, 197, 138, int(220 * a)))
+    # the name in gold foil: a vertical gradient through the letters
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).text((540, 560), 'ଶ୍ରୀମନ୍ଦିର', font=f2, fill=int(255 * a2), anchor='ms')
+    grad = Image.new('RGBA', im.size); gd = ImageDraw.Draw(grad)
+    for y in range(420, 600):
+        u = (y - 430) / 150; c = (248, 231, 178) if u < .35 else ((220, 174, 88) if u < .62 else (168, 119, 42)); gd.line((0, y, 1080, y), fill=(*c, 255))
+    ds.text((540, 566), 'ଶ୍ରୀମନ୍ଦିର', font=f2, fill=(8, 5, 3, int(210 * a2)), anchor='ms')
+    gold = Image.new('RGBA', im.size, (0, 0, 0, 0)); gold.paste(grad, (0, 0), m)
+    rw = int(200 * a3); dl.rectangle((540 - 22 - rw, 612, 540 - 22, 613), fill=(227, 197, 138, int(230 * a3))); dl.rectangle((540 + 22, 612, 540 + 22 + rw, 613), fill=(227, 197, 138, int(230 * a3)))
+    dl.regular_polygon((540, 613, 8), 4, fill=(227, 197, 138, int(240 * a3)))
+    dl.text((540, 680), 'ପୁରୀ', font=f3, fill=(243, 233, 216, int(255 * a3)), anchor='ms'); ds.text((540, 683), 'ପୁରୀ', font=f3, fill=(8, 5, 3, int(200 * a3)), anchor='ms')
+    sh = sh.filter(ImageFilter.GaussianBlur(10)); im.alpha_composite(sh); im.alpha_composite(gold); im.alpha_composite(layer)
+# ———————— the cyclone, drawn over the frame (picture 3.5 – 7.25 s) ————————
+# The 3D plate only dims the sun. Everything that makes it read as ବାତ୍ୟା — the blue-grey overcast
+# grade, the rain, the lightning and the spray that carries us off the beach — is done here, in 2D.
+# It costs a few milliseconds a frame instead of a volume shader, and it is deterministic: every
+# streak is seeded from the frame number, so two workers meeting at a chunk seam draw the same rain.
+import random as _rnd
+RAIN_T0, RAIN_T1 = 3.50, 7.25
+WIPE_A, WIPE_B = 6.40, 6.78
+LIGHTNING = (4.33, 5.17)
+
+
+def _rain(fi, n, slant, length, width, seed):
+    lay = Image.new('L', (1080, 1920), 0); d = ImageDraw.Draw(lay)
+    r = _rnd.Random(seed * 100003 + fi * 7919)
+    for _ in range(n):
+        x = r.uniform(-260, 1340); y = r.uniform(-300, 2220); L = length * r.uniform(.55, 1.5)
+        d.line((x, y, x + slant * L, y + L), fill=int(255 * r.uniform(.30, 1.0)), width=width)
+    return lay
+
+
+def storm(im, fi, t):
+    k = ss((t - RAIN_T0) / .55) * (1 - ss((t - RAIN_T1) / .5))
+    if k <= 0: return im
+    a = np.asarray(im.convert('RGB'), np.float32) / 255.
+    lum = a @ np.array([.299, .587, .114], np.float32)
+    tint = np.stack([lum * .74, lum * .81, lum * .93], -1) + np.array([.028, .036, .052], np.float32)
+    a = a * (1 - .74 * k) + tint * (.74 * k)
+    a = np.clip((a - .5) * (1 - .20 * k) + .5 - .030 * k, 0, 1)
+    im = Image.fromarray((a * 255).astype(np.uint8)).convert('RGBA')
+    for n, sl, L, w, al, sd, bl in ((760, .26, 125, 2, .17, 1, 1.1), (400, .32, 235, 3, .29, 2, 0.0),
+                                    (115, .39, 430, 5, .33, 3, 0.0)):
+        lay = _rain(fi, n, sl, L, w, sd)
+        if bl: lay = lay.filter(ImageFilter.GaussianBlur(bl))
+        col = Image.new('RGBA', im.size, (206, 216, 230, 0))
+        col.putalpha(lay.point(lambda v, m=al * k: int(v * m))); im.alpha_composite(col)
+    for lt in LIGHTNING:                       # the strike itself is an exposure spike in the render
+        fl = max(0., 1 - abs(t - lt) / .085)
+        if fl > 0: im.alpha_composite(Image.new('RGBA', im.size, (234, 240, 255, int(115 * fl))))
+    # the spray curtain: the physical carrier off the beach and onto the temple site
+    w_ = ss((t - WIPE_A) / .17) * (1 - ss((t - WIPE_B) / .15))
+    if w_ > 0:
+        veil = Image.new('RGBA', im.size, (224, 231, 237, 0))
+        g = Image.new('L', im.size, 0); dg = ImageDraw.Draw(g)
+        for yy in range(0, 1920, 8):
+            dg.rectangle((0, yy, 1080, yy + 8), fill=int(255 * min(1., w_ * 1.18) * (.86 + .14 * math.sin(yy * .013 + fi * .3))))
+        veil.putalpha(g.filter(ImageFilter.GaussianBlur(7))); im.alpha_composite(veil)
+    return im
+
+
+
+# ———————— photographic grade: the cheapest cure for "it looks like CG" ————————
+# Owner, 2026-12-05: the film reads artificial and cartoonish next to the reference. Three things
+# do most of the work, and all three are 2D and cost about 25 ms a frame: highlight bloom (a real
+# lens spills light), a vignette (a real lens falls off at the corners) and fine grain (nothing
+# shot on a camera is noiseless). Applied before the text, so the captions stay clean and sharp.
+_VIG = None
+
+
+def grade(im, fi):
+    global _VIG
+    a = np.asarray(im.convert('RGB'), np.float32) / 255.0
+    hi = np.clip((a.max(axis=2) - 0.74) / 0.26, 0, 1)
+    blo = np.asarray(Image.fromarray((hi * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(30)),
+                     np.float32)[..., None] / 255.0
+    a = 1.0 - (1.0 - a) * (1.0 - blo * 0.20)                      # screen the bloom back in
+    if _VIG is None or _VIG.shape[0] != a.shape[0]:
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]].astype(np.float32)
+        rr = np.hypot((xx / a.shape[1] - .5) * 1.02, (yy / a.shape[0] - .5) * 1.26) / .72
+        _VIG = (1.0 - 0.30 * np.clip(rr, 0, 1.25) ** 2.4)[..., None]
+    a *= _VIG
+    lum = a @ np.array([.299, .587, .114], np.float32)
+    rng = np.random.default_rng(fi * 7919 + 13)
+    g = rng.normal(0.0, 1.0, (a.shape[0] // 2, a.shape[1] // 2)).astype(np.float32)
+    g = np.asarray(Image.fromarray(((g * 40) + 128).clip(0, 255).astype(np.uint8)).resize(
+        (a.shape[1], a.shape[0]), Image.BILINEAR), np.float32) / 40.0 - 3.2
+    a += (g * 0.016 * (0.42 + 0.58 * (1.0 - lum)))[..., None]     # more grain in the shadows
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+
+
+files = sorted(f for f in os.listdir(IN) if f.startswith('f_') and f.endswith('.png') and '.tmp' not in f)
+for fn in files:
+    fi = int(fn[2:7])
+    if not (F0 <= fi <= F1): continue
+    dst = os.path.join(OUT, fn.replace('.png', '.jpg'))
+    if os.path.exists(dst): continue
+    t = fi / FPS
+    im = Image.open(os.path.join(IN, fn)).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 40, 2)).convert('RGBA')
+    im = storm(im, fi, t)
+    im = grade(im, fi)
+    _placed.clear()
+    for t0_, t1_, ids, odn, eng, ex in ([] if CLEAN else LABELS):
+        k = ss((t - t0_) / .45) * (1 - ss((t - t1_ + .35) / .35))
+        if k <= 0: continue
+        m = mask(fi, ids)
+        if m is None or m.sum() < 30: continue
+        # (no outline flash: it traced the silhouette of anything standing in front of the
+        #  structure, people included. Owner 2026-12-05: "looking pathetic". The glossy name carries it.)
+        an = anchor(fi, ids); name_label(im, (t0_, t1_, ids, odn, eng, ex), an, k, ss((t - t0_ - .15) / .5))
+        if an and ex == 'height': height_line(im, an, ss((t - t0_ - .2) / 1.2) * (1 - ss((t - t1_ + .35) / .35)))
+    k = 0 if CLEAN else .6 * ss((t - HALO[0]) / .5) * (1 - ss((t - HALO[1] + .8) / .8))
+    if k > 0:
+        m = mask(fi, HALO[2])
+        if m is not None and m.sum() > 10: halo(im, m, k)
+    for a_, b_, txt, pl, sz_ in ([] if CLEAN else CAPS):
+        k = ss((t - a_ + .05) / .35) * (1 - ss((t - b_ + .3) / .32))
+        if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k, sz=sz_)
+    for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
+        k = ss((t - a_) / OD_FADE) * (1 - ss((t - b_ + OD_FADE) / OD_FADE))   # wholly inside the span: two lines can never double up at the same baseline
+        if k > 0 and i_ in ENG: subtitle(im, ENG[i_], k)
+    if not CLEAN: end_title(im, t)
+    im.convert('RGB').save(dst, quality=95)
+print('finished')
