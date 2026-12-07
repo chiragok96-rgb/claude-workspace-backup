@@ -363,8 +363,15 @@ def state(t):
     hn = ss(44.3, 45.5, t) * (1 - ss(47.6, 48.2, t)) + ss(50.8, 51.8, t) * (1 - ss(52.5, 53.2, t))
     for o in HW: o.hide_render = hw < 0.03
     for o in HN: o.hide_render = hn < 0.03
-    for o in HW[1:]: o.scale = (1, 1, max(min(1.0, hw * 1.25), 1e-3))
-    for o in HN[1:]: o.scale = (1, 1, max(min(1.0, hn * 1.25), 1e-3))
+    # A house is BUILT here, never switched on. The plinth spreads out from the middle of the plot
+    # first, and only once the footprint is whole do the walls rise off it. Before this the plinth
+    # carried no animation at all and snapped to full size in a single frame - a hard pop, ten times
+    # over, right through the part of the film that compares the two shapes.
+    for L, v in ((HW, hw), (HN, hn)):
+        p = max(cl(v / 0.35), 1e-3)
+        L[0].scale = (p, p, p)
+        w = max(cl((v - 0.35) / 0.45), 1e-3)
+        for o in L[1:]: o.scale = (1, 1, w)
     vis = {"grand": ss(0.35, 0.85, t) * (1 - ss(12.8, 13.3, t)) + ss(21.0, 21.5, t) * (1 - ss(23.7, 24.1, t)),
            "father": ss(1.50, 2.00, t) * (1 - ss(12.8, 13.3, t)) + ss(24.4, 24.9, t) * (1 - ss(33.5, 34.0, t)),
            "broker": ss(4.00, 4.50, t) * (1 - ss(12.8, 13.3, t)),
