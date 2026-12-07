@@ -240,6 +240,14 @@ for i in range(6):
     blk(-8, y0, 8, y0 + 14, {"S": [(.42, .58, 'd')] if i else [(.42, .58, 'd'), (.10, .28, 'w')],
                              "W": [(.34, .62, 'w')], "E": [(.34, .62, 'w')]}, M_PLAS2, HN)
 
+# Where every part of a house rests when it is whole. A house is grown out of the plot rather than
+# switched on, and the only honest way to do that is to scale the whole thing about the middle of its
+# plot at ground level: scaling each piece in place does not work, because a roof's origin sits at
+# roof height, so squashing it leaves a full-size slab hanging in the air - which is exactly what
+# popped on and off ten times through the comparison.
+HW_BASE = [tuple(o.location) for o in HW]
+HN_BASE = [tuple(o.location) for o in HN]
+
 # ------------------------------------------------- the people, as the shadows they cast on the land
 SUNAZ = math.radians(float(os.environ.get("SUNROT", "243")))
 SUNEL = math.radians(float(os.environ.get("ELEV", "13")))
@@ -363,15 +371,14 @@ def state(t):
     hn = ss(44.3, 45.5, t) * (1 - ss(47.6, 48.2, t)) + ss(50.8, 51.8, t) * (1 - ss(52.5, 53.2, t))
     for o in HW: o.hide_render = hw < 0.03
     for o in HN: o.hide_render = hn < 0.03
-    # A house is BUILT here, never switched on. The plinth spreads out from the middle of the plot
-    # first, and only once the footprint is whole do the walls rise off it. Before this the plinth
-    # carried no animation at all and snapped to full size in a single frame - a hard pop, ten times
-    # over, right through the part of the film that compares the two shapes.
-    for L, v in ((HW, hw), (HN, hn)):
-        p = max(cl(v / 0.35), 1e-3)
-        L[0].scale = (p, p, p)
-        w = max(cl((v - 0.35) / 0.45), 1e-3)
-        for o in L[1:]: o.scale = (1, 1, w)
+    # A house is GROWN out of its plot here, never switched on: the whole structure scales up about
+    # the middle of the plot at ground level, so it rises from a point in the earth and settles into
+    # its footprint. It is whole well before the shot holds on it, so only the shoulders move.
+    for L, BASE, v in ((HW, HW_BASE, hw), (HN, HN_BASE, hn)):
+        k = max(cl(v / 0.55), 1e-3)
+        for o, (bx, by, bz) in zip(L, BASE):
+            o.location = (PX + (bx - PX) * k, CY + (by - CY) * k, bz * k)
+            o.scale = (k, k, k)
     vis = {"grand": ss(0.35, 0.85, t) * (1 - ss(12.8, 13.3, t)) + ss(21.0, 21.5, t) * (1 - ss(23.7, 24.1, t)),
            "father": ss(1.50, 2.00, t) * (1 - ss(12.8, 13.3, t)) + ss(24.4, 24.9, t) * (1 - ss(33.5, 34.0, t)),
            "broker": ss(4.00, 4.50, t) * (1 - ss(12.8, 13.3, t)),
