@@ -80,3 +80,32 @@ end card must be classic (gold-foil Cormorant italic, ornament rule, Odia line),
 a camera crane-up, a cloth carrier, a bund with a shadow that carries the pole; (3) fact-check deity claims before drawing a face (Niali bhara: whole trinity, link to Balabhadra disputed);
 (4) frame 0 must already be lit; (5) plan 2–3 fast beats for the gate. Layout lessons: keep lit floors/jhoti out of the caption band (y 1390–1470); title in-picture at y~300, not over a window;
 a hard-edged cloth "wipe" reads as a swipe — go INTO the cloth instead; the macro sleeve still reads like a bandage (weak).
+
+## 2026-12-05 — MPFB2 realistic humans
+- MPFB2 2.0.18 runs on this container's bpy **5.0.1** even though the `zack-3d-short` skill asks
+  for Blender 5.2 and the extension store. Install from `files.makehumancommunity.org/plugins/`;
+  the module is `bl_ext.user_default.mpfb`, not `bl_ext.blender_org.mpfb`. Full recipe in `REPO_INDEX.md`.
+- MPFB's race sliders are **face shape, not skin colour**, and the `asian` axis gives East-Asian
+  features. For an Odia character: caucasian ≈0.62 / african ≈0.28 / asian ≈0.10 for shape, and
+  blend the light- and dark-skinned diffuse maps for colour.
+- Garments: hand-shaped sine folds read as a bucket. Use a pinned Blender cloth sim against a
+  `COLLISION` modifier on the body, starting from an already-pleated mesh. ~20 s for 150 frames.
+- Measure a body's silhouette from posed vertices of named vertex groups, never by raycasting the
+  whole body — the rays hit the hanging hands and the cloth ends up around the arms.
+- A curve bevel used as a painted mark (tilak, stripe) looks like glued macaroni until you
+  re-centre it and squash the depth axis.
+- AgX lifts and desaturates: use the `AgX - Medium High Contrast` look and start cloth albedo near 0.68.
+- Never audit a mix by subtracting the raw VO from it. `mix.py` EQs and compresses the voice first,
+  so the mismatch lands in the "bed" residual during speech only — it read voice-to-bed as +6.2 dB
+  when the buses said +15.1 dB, and faked backwards ducking. Print the real buses instead.
+- When a score seems inaudible, check WHICH bed the ear is hearing. In Srimandir it was the foley at
+  −33.6 dB; the music was 6.5 dB below that. Raise music alone, never the foley.
+- `loudnorm` single-pass is dynamic and flattens a tuned gap-vs-speech contrast. Two-pass with
+  `linear=true` moves the file by one constant gain.
+- A 9 Mbit 91 s vertical film is ~105 MB and GitHub rejects it at the 100 MiB hard limit. 7.5 Mbit
+  lands ~88 MB with no visible loss.
+- A dark, tightly packed, waist-up crowd shot reads as nudity even when every figure is dressed —
+  the dhoti's top edge is at the waist. Check a brighter, wider shot before calling it a bug.
+- Splitting one slow chunk across many small workers wins almost linearly: fixed setup is ~7 min and
+  these frames cost ~2.3 min each, so 10 workers of 3–4 frames did in 14 min what one worker needed
+  ~85 min for. Verify no popping afterwards with a seam-vs-within frame-difference ratio (got 0.97×).

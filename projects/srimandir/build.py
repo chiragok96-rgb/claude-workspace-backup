@@ -124,6 +124,7 @@ path += [(77.2, wt * .78 + .45, .3, T_ + 52.4, math.pi / 2), (77.8, wt * .75 + .
 PP.climber(M, CX, path, 74.9, 82.0, 79.3)
 fb = bpy.data.objects['flag_big']   # the old flag comes down the pole into his hands...
 fb.keyframe_insert('location', frame=F(79.35)); fb.location.z = -9.1; fb.keyframe_insert('location', frame=F(79.95)); fb.hide_render = True; fb.keyframe_insert('hide_render', frame=F(80.0))
+fb.location.z = 0   # restore the resting height: the BUILD loop reads ob.location as each part's home, and would otherwise park the flag 9.1 down inside the Nilachakra for the whole film
 nf = TP.flag(M, CT, 'flag_new', .08, 0, z_pole + 9.7, 7.5, 2.8, 'flagcloth'); nf.location.z = -9.1; nf.keyframe_insert('location', frame=F(80.0)); nf.location.z = 0; nf.keyframe_insert('location', frame=F(80.9)); hide(nf, 80.0)   # ...and the new one rises
 # ———————— the site at dawn: dressed stones waiting on the sand ————————
 rnd2 = random.Random(8)
@@ -196,7 +197,7 @@ sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'
 cy.samples = 12; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .02; cy.use_denoising = True; cy.denoising_prefilter = 'FAST'; cy.denoising_quality = 'BALANCED'
 cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 1; cy.transmission_bounces = 2; cy.transparent_max_bounces = 4; cy.caustics_reflective = False; cy.caustics_refractive = False
 cy.use_auto_tile = False; sc.render.use_persistent_data = True
-sc.render.resolution_x, sc.render.resolution_y = 720, 1280
+sc.render.resolution_x, sc.render.resolution_y = 1080, 1920   # native delivery size; v3 rendered 720p and upscaled, which cost real detail
 sc.view_settings.view_transform = 'AgX'
 try: sc.view_settings.look = 'AgX - Punchy'
 except Exception: pass

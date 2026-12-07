@@ -6,3 +6,6 @@ __pycache__/
 *.pem
 .DS_Store
 *.log
+deliverables/Srimandir_Odia_FINAL.mp4
+*.mbtree
+ffmpeg2pass*

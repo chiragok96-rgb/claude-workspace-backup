@@ -51,3 +51,19 @@ VO phrase table: `projects/manabasa/ph.npy`; word onsets measured: "Jagannath" 0
 Owner's VO (70.6 s): the eldest's burden was trust, not a gift. Storyboard delivered (30 real-engine stills, captions burned in, `STORYBOARD*.jpg`);
 awaiting approval to render. Spine: pool of light + the bhara pole (ଭାର→ଭରସା). Decisions to confirm: son/daughter, shared-enduri ending, Aai = grandmother.
 Not built yet: `mix.py` score/SFX, full render, pop scan, gate, loop seam (floor tilts back up to the dawn window).
+
+## Sevayat character study — delivered 2026-12-05
+Standalone realistic character (not part of any film yet): a Puri Jagannath temple sevayat, built
+with MPFB2 + cloth sims. Six-view turnaround delivered. Source `projects/sevayat/`, turnaround in
+`deliverables/Sevayat_turnaround_2026-12-05.jpg`.
+Open: the dhoti reads smooth, the hair is an MPFB crop rather than a shaved head with a śikhā,
+and the sacred-thread run over the left collarbone kinks. The Srimandir film's own figurines,
+including the climbing sevayat, are untouched.
+
+**Srimandir Odia v5 — delivered 2026-12-05.** `deliverables/Srimandir_Odia_v5.mp4`, 91.44 s,
+1080×1920, −14.2 LUFS, 88.1 MB. Odia overlay sync corrected (every timed overlay rewritten as
+VO second ÷ 1.083886), score rebalanced so it reads as a score, loudness two-pass.
+Open for v6: the Nandighosa canopy is a bulbous onion dome instead of a tapered cone, the chariot
+deity has googly cartoon eyes, the Bada Danda buildings are flat grey boxes, and subtitle
+crossfades double up for ~0.1–0.2 s. Attacker swarm with horses not attempted (owner said drop it
+if costly). The film's figurine humans and the climbing sevayat are untouched, as instructed.

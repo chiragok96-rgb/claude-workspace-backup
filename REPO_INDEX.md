@@ -11,7 +11,11 @@ _Read when: session start, something is missing, or setting up a new film._
 | `/home/user/tools/ffmpeg/bin` | Static ffmpeg 8.1 (BtbN) — always `export PATH=/home/user/tools/ffmpeg/bin:$PATH` |
 | `/home/user/bpyenv` | Python 3.11 venv with bpy 5.0.1 for Srimandir |
 | `/home/user/.claude/skills/huashu-art-motion` | Huashu v1.3.0 quality gate (`scripts/film_gate.py`) |
-| `/root/.claude/skills/` | Skills: huashu-art-motion, breakdown, graph, map-route, minimalistic-graphics, stick-figure, zach-d-films, claude-drawing, open-video-harness |
+| `/root/.claude/skills/` | Skills: huashu-art-motion, breakdown, graph, map-route, minimalistic-graphics, stick-figure, zach-d-films, claude-drawing, open-video-harness, **zack-3d-short, blender-walk-example, blender-render-farm** |
+| `/root/.config/blender/5.0/extensions/user_default/mpfb` | MPFB2 2.0.18 (MakeHuman for Blender), realistic humans |
+| `/root/.config/blender/5.0/extensions/.user/user_default/mpfb/data` | MPFB asset data: skins, hair, clothes, eyebrows, eyes, teeth, tongue, targets |
+| `/home/user/mpfb_dl` | the three downloaded MPFB zips (**not** in git: 311 MB) |
+| `/home/user/sevayat` | sevayat character build (backed up to `projects/sevayat`) |
 | `/root/OpenVideoHarness` | OpenVideoHarness workbench (`bin/vh`) |
 | `/tmp/claude-0/asr/` | ASR venv + sherpa-onnx Whisper-turbo (**ephemeral**; re-create with `bootstrap.sh --asr`) |
 | `HOME=/root` but all work at `/home/user` | Always use absolute `/home/user/...` paths |
@@ -97,3 +101,24 @@ Blocked: EOX, NASA GIBS, ArcGIS imagery hosts; GitHub MCP tunnel (ERR_PROXY_TUNN
 - Inter Tight (variable) — romanised Odia subtitles
 - **Noto Sans Oriya 2.x** — Odia text in the picture (RAQM layout; Noto Serif Oriya 1.051 mis-renders conjuncts)
 - Cinzel, Marcellus — formal titles
+
+
+## MPFB2 (realistic humans) — install recipe, verified 2026-12-05
+The container is ephemeral, so this has to be re-run after every rebuild. `extensions.blender.org`
+is blocked here and GitHub is scoped to this repo, so use the MakeHuman mirror.
+
+```bash
+mkdir -p /home/user/mpfb_dl && cd /home/user/mpfb_dl
+curl -sL -o mpfb2-latest.zip https://files.makehumancommunity.org/plugins/mpfb2-latest.zip
+curl -sL -o makehuman_system_assets_cc0.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+curl -sL -o faceunits01.zip https://files.makehumancommunity.org/functional/faceunits01.zip
+mkdir -p /root/.config/blender/5.0/extensions/user_default
+unzip -q mpfb2-latest.zip -d /root/.config/blender/5.0/extensions/user_default
+/home/user/bpyenv/bin/python -I /home/user/claude-workspace-backup/projects/sevayat/scripts/loadpack.py /home/user/mpfb_dl/makehuman_system_assets_cc0.zip
+/home/user/bpyenv/bin/python -I /home/user/claude-workspace-backup/projects/sevayat/scripts/loadpack.py /home/user/mpfb_dl/faceunits01.zip
+```
+Then in Python: `addon_utils.enable("bl_ext.user_default.mpfb")` — **not** `bl_ext.blender_org.mpfb`,
+which is what every script in the `zack-3d-short` skill hardcodes.
+Check: `ls /root/.config/blender/5.0/extensions/.user/user_default/mpfb/data` shows
+`clothes eyebrows eyelashes eyes hair packs proxymeshes skins targets teeth tongue`.
+Working example of a finished character: `projects/sevayat/`.

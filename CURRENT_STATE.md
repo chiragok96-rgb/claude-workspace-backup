@@ -1,5 +1,5 @@
 # CURRENT_STATE.md — project dashboard (update after every delivery or feedback round)
-_Last updated: 2026-11-27_
+_Last updated: 2026-12-05_
 
 ## Prathamashtami (in production, 2026-11-29)
 Owner's VO (70.6 s). v1 storyboard (flat-vector figures) rejected. v2 "the scale" in `/home/user/prathamashtami2` (backup `projects/prathamashtami2`):
@@ -10,7 +10,7 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 ## Latest delivered films (repo ground truth)
 | Film | Deliverable | Status |
 |---|---|---|
-| **Srimandir 3D** | `Srimandir_3D_v3.mp4` + `Srimandir_3D_v3_no_text.mp4` | most recent delivery; v4 realism work in progress (see below) |
+| **Srimandir 3D** | `Srimandir_Odia_v5.mp4` | delivered 2026-12-05; v5 = Odia VO sync + rebalanced score. Open items in the v5 section below |
 | Plot · Right of Way | `Plot_RightOfWay_v2.mp4` | delivered 2026-11-25; open: channel name for end card, patta owner name to confirm |
 | Manabasa Gurubara | `Manabasa_Gurubara_final_v7.mp4` | done unless owner sends more notes |
 | Aa Ka Ma Bai / Danga | `AaKaMaBai_BoitaBandana_final_v2.mp4` | done |
@@ -18,38 +18,99 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 | Bali Jatra VO | `BaliJatra_VO_final_v3.mp4` | done |
 | Bali Jatra rap | `bali-jatra-rap_share.mp4` | done (owner adds captions) |
 
-## Srimandir v4 — work in progress
-**Goal:** realism improvements only; no new temple geometry.
+## Srimandir v5 — DELIVERED 2026-12-05 (`deliverables/Srimandir_Odia_v5.mp4`)
+91.440000 s · 1080×1920 · 24 fps · 2194 frames · −14.2 LUFS · true peak −1.3 dBFS · 88.1 MB.
+Built from 60 chunks (2026 picture frames on the 84.4 s clock) retimed ×1.083886 onto the Odia VO.
 
-**Pending fix (owner approved, not yet applied):**
-- `flag_small` z: change `z_pole + 6.75` → `z_pole + 8.1` in `build.py` so both flags cluster near the top of the pole with a clear gap above the Nilachakra wheel. `flag_big` stays at `z_pole + 9.7`.
-- File: `/home/user/srimandir/build.py` AND `projects/srimandir/build.py` (both must be updated)
-- After edit: rebuild `srimandir.blend`, re-render frame 403, send still for owner approval.
+**Fixed in v5**
+- **Overlay sync.** `LABELS`/`CAPS` were still on the old English cut's clock, so names came and went
+  *before* the line that said them (Rekha Deula overlapped its own line by nothing). Every timed
+  overlay is now written as (VO second ÷ `K_RETIME`), ground truth `spans.txt`. Verified on real
+  frames: ରେଖା ଦେଉଳ, ଜଗମୋହନ, ରୋଷଘର, ରଥଯାତ୍ରା + ନନ୍ଦିଘୋଷ and "White Pagoda" all land on the word.
+- **Label placement** now derives from each part's own per-frame anchor, so it is identical in every
+  render worker and the arrow stays short (no more 800 px leader on tall subjects).
+- **Score balance.** Music was 21.5 dB under the voice — present in the file, inaudible as a score.
+  Music bus +3.5 dB plus a build curve (−2 dB at the shoreline to +2 dB by Jai Jagannath). Foley
+  untouched so every stone still lands on its frame. Voice-to-bed +14.3 dB, bed breathes +4.2 dB
+  between lines.
+- **Loudness.** `assemble.sh` was single-pass `loudnorm` (dynamic, would have flattened that
+  breathe-up). Now two-pass `linear=true`.
 
-**Planned realism improvements (not yet started):**
-- Rain-streak weathering in stone material (`mat_stone()` in `geo.py`)
-- Brighter sky: increase `Background Strength` from 0.08 → ~0.12 in `world.py`
-- Sun energy cap: raise peak from ~4.8 to ~6.0
-- Singhadwara lion sculptures at the main gate
-- Better flag visibility at distance
+**Known flaws — honest list, all need a re-render to fix**
+1. **Nandighosa canopy is a bulbous onion/egg dome**; the real chariot canopy is a tapered cone.
+   Most cartoonish object in the film, on screen ~8 s.
+2. **The deity on the chariot has large googly cartoon eyes** — breaks "deities dignified".
+3. **Bada Danda town buildings are flat grey boxes** with black rectangle windows.
+4. **Subtitle crossfades double up**: the outgoing line and the incoming line overlap for ~0.1–0.2 s
+   and the second line is briefly illegible (clearest at t≈37.7 s). Needs the fade-out to finish
+   before the fade-in starts in `finish.py`.
+5. The Rosaghara doorway shot is dark and framed waist-up, so a press of bare chests (authentic for
+   sevayats) reads badly. Fix by lighting/framing — the garments ARE there, do not re-dress figures.
+6. Attacker swarm with horses: not attempted, owner said drop it if costly.
 
-**Test stills sent (approved frame quality):**
-- `still_test/f_00403.png` — full vimana from sea (t=16.8 s)
-- `still_test/f_02025.png` — final aerial (t=84.4 s)
+**Render note.** Chunk 34 (frames 1148–1181, the kitchen-steam volumetrics) is the slowest range in
+the film at ~2.3 min/frame. Two full-chunk workers stalled on it. Splitting it across 10 Haiku
+helpers of 3–4 frames finished it in 14 min against ~85 min for one worker. Seam check on the
+reassembled chunk: seam-to-within frame-difference ratio 0.97× — no popping, the build is
+deterministic across containers.
+
+## Srimandir v4 — work in progress (2026-12-05)
+**Goal:** realism + a stronger hook + readable, aesthetic subtitles. No new temple geometry.
+
+**Done and in the blend:**
+- **Flag.** `flag_big` was parked inside the Nilachakra for the whole film. Cause was ordering, not
+  placement: `build.py` sets `fb.location.z = -9.1` for the hand-down beat and the BUILD loop then
+  reads `ob.location` as each part's resting home. Fixed by restoring `fb.location.z = 0` after the
+  keyframes. Verified numerically: `flag_big z 76.90..79.70`, `nilachakra z 66.09..69.81`.
+  (The older note here about moving `flag_small` was the wrong object and is superseded.)
+- **Temple colour.** The near-white lime plaster was wrong; the real Srimandir is khondalite. In
+  `mats.py`, `stone` / `plaster_dark` / `steps` / `sandstone` retoned to warm greys with more
+  variation and dirt. Values are LINEAR, so .33 is about #9f978c on screen.
+- **Opening hook.** The sun at t=0 sits at (0.98, -0.17, 0.11), six degrees up, and the camera was
+  looking away from it — the first second was dark water under an empty sky. `anim.py` now opens a
+  metre off the water looking INTO the sunrise, glitter path at the lens, then climbs to the site.
+- **Crowds.** `people2._bake` joined body + garment only, so every figure was bald. They now carry
+  a hair cap, a jura and, for the men, a beard.
+- **Raiders.** Iron-and-leather instead of near-black, and each carries a spear.
+- **Subtitles.** Were 38 px, all-italic, on a visible dark band. Now Cormorant Garamond roman with
+  real letter-tracking, a gold italic accent (#f0c672), balanced two-line breaking and a soft
+  glyph shadow instead of a plate. Baseline stays <= 1462.
+- **Determinism.** Crowd height seeding no longer uses `hash()` on a str — Python randomises that
+  per process, which would have desynced crowds across distributed render workers.
+- **Label positions** precomputed into `labelpos.json`, so render chunks can split anywhere.
+
+**Owner's call 2026-12-05 — leave the figures alone.** A base-mesh sevayat exists in
+`projects/srimandir/scene/hero.py` (rigged, climb cycle, hair/jura/beard/brows/eyes/tilak) but is
+NOT wired into `build.py`: the owner asked for the existing climber to stay. Its garments were the
+unsolved part — bone-heat weighting crushed the dhoti to a flat sheet; bone-parenting fixed the
+placement but the profile is still too narrow. Do not reopen this without being asked.
+
+**Distributed render.** `projects/srimandir/scene/worker.sh` is the per-worker pipeline: build the
+blend locally, render a frame range, burn subtitles, encode one CRF-10 chunk, push to `stage` under
+`render-chunks/`. 60 chunks of 33-34 frames across the film's 2026 frames (84.4 s at 24 fps).
+Measured cost: ~70 s per 1080x1920 frame at 12 spp on 4 cores, so ~40 min per worker.
 
 ## context-mode
 - Cloned to `/home/user/context-mode` (ephemeral — will be lost on container restart)
 - Not yet wired into `.claude/settings.json` as an MCP server
 - Action needed: add it to MCP config if owner wants it persistent
 
-## Odia voiceover script — in progress
-- `projects/srimandir/SCRIPT_ODIA_v1.md` written (2026-11-27)
-- 186 words; at natural Odia pace runs 74–93 s (fits 84 s film at ~2.2 w/s)
-- Awaiting owner proofread (see proofread list in the file) and recording
-- If owner wants strict 60 s cut: say so; trim to ~150 words
+## Odia voiceover script — ready to record
+- **`SCRIPT_ODIA_v4.md` is the current script** (139 words, ~61 s) — short cut requested by owner.
+- `SCRIPT_ODIA_v3.md` is the long version (180 words, ~64 s), kept.
+- v3 origin: It is the owner's own draft verbatim, minus two unverified numbers
+  (`କୋଡ଼ିଏ ଫୁଟ` platform height — unpublished; `ସାତଶହରୁ ବେଶି ଚୁଲି` — records say 240, not 700+).
+- Owner's untouched original saved at `SCRIPT_ODIA_owner_draft.md` (do not edit). v1/v2 kept for reference.
+- 171 words, 36 breath groups, **~66 s** (range 61–72 s).
+- **Owner's measured Odia speaking rate: 1.84 s per breath group** (77% speech / 23% pause), derived from
+  `projects/prathamashtami2/audio/vo.wav` (70.56 s) + its `ph.npy` (38 phrases). Use this for all future
+  Odia VO length estimates instead of guessing a words-per-second figure.
+- **Open decision:** existing cut is 84 s and its `mix.wav`/`ph.npy` belong to the old English VO.
+  A ~66 s Odia VO needs either a re-cut to ~66 s or re-timing across 84 s. Owner's call.
 
 ## Open items (not yet done)
-- **flag_small z fix**: change `z_pole + 6.75` → `z_pole + 8.1` in both `build.py` files; rebuild blend; re-render frame 403
+- ~~flag_small z fix~~ **WRONG DIAGNOSIS — superseded 2026-12-03.** The visible fault was `flag_big`, not
+  `flag_small`, and it was an ordering bug, not an offset. Fixed and verified; see KNOWN_ERRORS.
 - **claude-mem telemetry**: run `npx claude-mem telemetry disable` (privacy rule)
 - **context-mode MCP**: not yet wired into `.claude/settings.json`; add if owner wants it persistent
 
@@ -62,3 +123,20 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 - Open: 50–70 s calmer than the first half (gate: yellow, blue-violet night 16%); owner has not yet reviewed v4.
 
 - v2 delivered 2026-11-29 (`deliverables/Prathamashtami_TheBhara_v2.mp4`): elder + younger girl as soft shadows on the doorway wall; peeking face is the same girl (round head, marigold); Aai + girl chest-up in the window; calmer Mahaprabhu (lotus halo, crown, garland). Look is selected with `&prop=1` (now the default look for renders). Pop scan: no isolated pops.
+
+## 2026-12-05 — MPFB2 realistic characters are now available in this container
+- Installed **MPFB2 2.0.18** (MakeHuman for Blender) into bpy 5.0.1 plus both CC0 asset packs
+  (skins, hair, clothes, eyebrows, eyes, teeth, tongue, and the 52 ARKit face units).
+  The `zack-3d-short` skill asked for Blender 5.2 + the extension store; neither is available here.
+  Install recipe and the `bl_ext.user_default.mpfb` module-name gotcha: `REPO_INDEX.md`.
+- First character built and delivered: **the sevayat** (`projects/sevayat/`), a standalone
+  turnaround — front, three-quarter, side, back, shoulders, face close-up.
+  Nothing in the Srimandir film was touched; the climbing sevayat figurine is unchanged.
+- Open on this character: the dhoti still reads smoother than real cotton, and the hair is a
+  short MPFB crop rather than a shaved head with a śikhā.
+
+### Still pending on Srimandir (unchanged by this session)
+- The surge in the opening beat still reads as a dark ridge rather than water.
+- The music: `mix.py` is not yet retimed to the 91.44 s Odia VO, and `assemble.sh` still muxes
+  the bare VO, so the delivered film has no score.
+- `worker.sh` has never completed a full end-to-end pass; chunk prefix still `v2_`.
