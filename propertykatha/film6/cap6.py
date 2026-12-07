@@ -62,7 +62,7 @@ cap(62.05, 64.17, 380, glint=True, hero="ଲମ୍ବ-ଓସାର କହେ କ
 cap(64.43, 68.02, 400, hero="ଆପଣଙ୍କ ଅଞ୍ଚଳରେ ଏକ ମାଣ ମାନେ କେତେ ଗୁଣ୍ଠ?", size=48,
     label="HOW MANY GUNTHA IS ONE MAANA WHERE YOU LIVE?")
 cap(68.08, 69.10, 400, hero="Comment ରେ ଜଣାନ୍ତୁ", size=86, label="TELL US IN THE COMMENTS", dout=.2)
-cap(69.24, 72.92, 400, hero="Property ବିଷୟରେ ଏମିତି ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Follow କରନ୍ତୁ", size=46,
+cap(69.24, 71.30, 400, hero="Property ବିଷୟରେ ଏମିତି ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Follow କରନ୍ତୁ", size=46,
     label="FOLLOW FOR MORE PROPERTY ESSENTIALS")
 
 _SCRIM = None
@@ -86,7 +86,8 @@ def captions(fr, t):
             k = eo((t - t0) / o["din"]); g = cl((t - t0 - o["din"]) / .7) if o["glint"] and t - t0 > o["din"] else -1
             blit(fr, blk, W / 2, y, alpha=min(1, k * 1.4) * aout, sweep=k,
                  dy=12 * (1 - k) - 6 * (1 - aout), glint=g if 0 <= g < 1 else -1)
-    C.end_card(fr, ss(69.90, 70.70, t) * (1 - ss(73.30, 73.60, t)))
+    # the card waits for the last caption to clear: the two never share the screen
+    C.end_card(fr, ss(71.50, 72.10, t) * (1 - ss(73.52, 73.60, t)))
 
 CYC = os.path.join(HERE, "cycles")
 def base(f):

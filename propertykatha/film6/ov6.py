@@ -28,13 +28,61 @@ def paste(fr, im, cx, cy, a=1.0):
         reg = fr[ya:yb, xa:xb]
         reg[:] = reg * (1 - al) + crop[:, :, :3] * al
 
-# (in, hold-out, art, width, centre y) - never two at once
-CW, CYc = 820, 715                      # one size, one place: upper third, clear of the figures on the ground
-CARDS = [(14.70, 18.30, "s435.png"), (18.62, 20.80, "sgun.png"), (21.10, 23.80, "smaa.png"),
-         (24.30, 28.05, "s2g.png"), (28.35, 33.25, "s2178.png"), (40.35, 43.55, "s3366.png"),
-         (44.05, 47.20, "s2299.png"), (47.42, 48.55, "sboth.png"), (64.50, 68.00, "sq.png")]
-DOCS = [(55.15, 56.60, "patta.png", 400, 760)]
+# ------------------------------------------------- number cards
+# One size, one place, every time: a 560 px plate sitting in the clear band between the captions and
+# the top edge of the land. The band was measured against the camera at every card's window, so a card
+# never touches the plot, the fencing or a house. Each card also waits for the land to settle and, where
+# a house grows in the same beat, it arrives only after the house is whole - never the two at once.
+CW, CYc = 560, 575
+# Each card waits for its own patch of land to finish rising (anim6: one 14.6-15.4, two 24.5-25.4,
+# five 28.3-30.7) so the ground moves first and the number lands on top of it, never both at once.
+CARDS = [(15.60, 18.30, "s435.png"), (18.62, 20.80, "sgun.png"), (21.10, 23.80, "smaa.png"),
+         (25.60, 28.05, "s2g.png"), (30.90, 33.25, "s2178.png"), (66.00, 69.00, "sq.png")]
+# the patta has to be read, so it holds for three and a half seconds at half the screen
+DOCS = [(55.00, 58.00, "patta.png", 900, 1050)]
 RISE = 22.0
+
+# ------------------------------------------------- dimensions drawn on the land
+# What used to be a nameplate at 40 s, 45 s and 47 s. The measurement belongs on the ground it measures,
+# so each one is a line laid along the real edge of the plot, offset clear of it, with the figure on it.
+GOLD = (236, 199, 122)
+# likewise each pair of lines waits for its house to finish growing (hw whole at 41.6, hn at 45.5)
+DIMS = [(41.70, 43.60, "w", 0, 1, "33 FT", False), (41.70, 43.60, "w", 1, 2, "66 FT", False),
+        (45.70, 48.00, "n", 0, 1, "22 FT", False), (45.70, 48.00, "n", 1, 2, "99 FT", False),
+        (58.10, 62.00, "w", 0, 1, "OSARA  /  WIDTH", True), (58.10, 62.00, "w", 1, 2, "LAMBA  /  LENGTH", True)]
+
+def _pill(d, cx, cy, text, font, a):
+    tw = d.textlength(text, font=font); th = font.size
+    pw, ph = tw + 34, th + 20
+    d.rounded_rectangle([cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2], radius=ph / 2,
+                        fill=(18, 13, 8, int(190 * a)), outline=GOLD + (int(120 * a),), width=1)
+    d.text((cx - tw / 2, cy - th / 2 - 2), text, font=font, fill=GOLD + (int(252 * a),))
+
+def _dim(d, a, b, cen, label, dotted, al, font):
+    import math as _m
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay; L = _m.hypot(dx, dy)
+    if L < 8: return
+    ux, uy = dx / L, dy / L; nx, ny = -uy, ux
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    if (mx + nx - cen[0]) ** 2 + (my + ny - cen[1]) ** 2 < (mx - nx - cen[0]) ** 2 + (my - ny - cen[1]) ** 2:
+        nx, ny = -nx, -ny
+    off = 40.0
+    a2 = (ax + nx * off, ay + ny * off); b2 = (bx + nx * off, by + ny * off)
+    th = lambda v: GOLD + (int(v * al),)
+    for p, q in ((a, a2), (b, b2)):                      # witness lines back to the corner
+        d.line([p, q], fill=th(95), width=2)
+    if dotted:
+        n = max(2, int(L / 24))
+        for i in range(n):
+            u0, u1 = i / n, i / n + 0.62 / n
+            d.line([(a2[0] + (b2[0] - a2[0]) * u0, a2[1] + (b2[1] - a2[1]) * u0),
+                    (a2[0] + (b2[0] - a2[0]) * u1, a2[1] + (b2[1] - a2[1]) * u1)], fill=th(225), width=3)
+    else:
+        d.line([a2, b2], fill=th(235), width=3)
+    for p in (a2, b2):                                   # end caps across the line
+        d.line([(p[0] - nx * 9, p[1] - ny * 9), (p[0] + nx * 9, p[1] + ny * 9)], fill=th(235), width=3)
+    _pill(d, (a2[0] + b2[0]) / 2 + nx * 26, (a2[1] + b2[1]) / 2 + ny * 26, label, font, al)
 
 def ov(fr, t, pts):
     for (t0, t1, fn) in CARDS:
@@ -45,6 +93,18 @@ def ov(fr, t, pts):
         a = ss(t0, t0 + 0.40, t) * (1 - ss(t1 - 0.22, t1 + 0.16, t))
         if a <= 0.004: continue
         paste(fr, art(fn, w), 540.0, cy + RISE * (1.0 - ss(t0, t0 + 0.55, t)), a)
+    live = [x for x in DIMS if ss(x[0], x[0] + 0.45, t) * (1 - ss(x[1] - 0.30, x[1] + 0.12, t)) > 0.004]
+    if live and all(k in pts for k in ("w0", "n0")):
+        from PIL import ImageDraw
+        im = Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA")
+        for (t0, t1, pre, i0, i1, label, dotted) in live:
+            al = ss(t0, t0 + 0.45, t) * (1 - ss(t1 - 0.30, t1 + 0.12, t))
+            P = [pts.get("%s%d" % (pre, i)) for i in range(4)]
+            if any(p is None for p in P): continue
+            P = [(p[0] * W, p[1] * H) for p in P]
+            cen = (sum(p[0] for p in P) / 4.0, sum(p[1] for p in P) / 4.0)
+            _dim(d, P[i0], P[i1], cen, label, dotted, al, _font(30))
+        fr[:] = np.asarray(im).astype(np.float32)
     if MARK: marks(fr, pts)
 
 # ---- placement markers -------------------------------------------------------------------------
@@ -58,8 +118,8 @@ _F = {}
 def _font(px):
     if px in _F: return _F[px]
     from PIL import ImageFont
-    for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-              os.path.join(HERE, "..", "film2", "fonts", "InterTight-SemiBold.ttf")):
+    for p in (os.path.join(HERE, "..", "film2", "fonts", "inter-tight-latin-600-normal.ttf"),
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
         try:
             _F[px] = ImageFont.truetype(p, px); return _F[px]
         except Exception: pass

@@ -35,7 +35,19 @@ PX, CY = 10.5, 49.0                            # the plot centre; the laterite r
 _tm = bpy.data.objects["terrain"].data
 for v in _tm.vertices:
     if -6 < v.co.x < 22 and CY - 36 < v.co.y < CY + 36: v.co.z = min(v.co.z, 0.02)
-_rm = [o for o in PALMS if -13 < o.location.x < 20 and 18 < o.location.y < 80]
+# Palms standing clear of the plot still threw 13 m shadows across it from this higher camera, and a
+# frond-shaped smear lying over the marked land is the first thing the eye goes to. So a palm goes if its
+# own shadow touches the plot, not merely if it stands near it - distant palms stay, for the skyline.
+_sa = math.radians(float(os.environ.get("SUNROT", "118")) ) + math.pi
+_sx, _sy = math.sin(_sa), math.cos(_sa)
+_rl = 12.0 / math.tan(math.radians(float(os.environ.get("ELEV", "37"))))      # a 12 m palm's shadow
+def _casts_on_plot(o):
+    for i in range(13):
+        u = i / 12.0
+        x, y = o.location.x + _sx * _rl * u, o.location.y + _sy * _rl * u
+        if 2.0 < x < 19.0 and CY - 14.0 < y < CY + 14.0: return True
+    return False
+_rm = [o for o in PALMS if (-13 < o.location.x < 20 and 18 < o.location.y < 80) or _casts_on_plot(o)]
 PALMS = [o for o in PALMS if o not in _rm]
 for o in _rm: bpy.data.objects.remove(o)
 # the land ships ~22k grass and paddy tufts spread over 300 m; this camera never leaves one plot,
@@ -321,28 +333,37 @@ FIG = {"grand": shadow("fig_grand_sh.png", 1.62, "grand"),
 # ------------------------------------------------- camera: one continuous arc across the front of the plot
 # the arc rides high and looks down: a shadow lying on soil only reads from above, and from here the whole
 # plot, every marking and the caption band stay inside frame at every key.
-K = [(0.00, (PX + 9.5, CY - 13.0, 7.4), (PX + 0.5, CY + 1.5, 0.25), 32),
-     (6.00, (PX + 8.0, CY - 12.2, 7.0), (PX + 0.3, CY + 1.0, 0.25), 32),
-     (10.30, (PX + 6.3, CY - 11.4, 6.6), (PX + 0.0, CY + 0.5, 0.25), 32),
-     (14.50, (PX + 4.4, CY - 11.8, 6.9), (PX + 0.0, CY + 0.0, 0.25), 34),
-     (21.00, (PX + 2.2, CY - 12.4, 7.1), (PX - 0.5, CY + 0.5, 0.25), 34),
-     (28.20, (PX + 0.0, CY - 14.0, 8.6), (PX - 0.5, CY + 1.0, 0.25), 34),
-     (36.20, (PX - 2.2, CY - 13.0, 7.5), (PX - 0.5, CY + 1.0, 0.25), 34),
-     (40.30, (PX - 3.8, CY - 13.6, 8.1), (PX - 0.5, CY + 1.5, 0.25), 34),
-     (44.00, (PX - 8.0, CY - 21.0, 12.4), (PX - 0.5, CY + 6.0, 0.25), 34),
-     (47.40, (PX - 6.5, CY - 19.0, 10.8), (PX - 0.5, CY + 3.5, 0.25), 34),
-     (52.90, (PX - 3.6, CY - 12.0, 6.6), (PX - 0.5, CY + 0.0, 0.80), 32),
-     (62.10, (PX - 1.6, CY - 12.4, 6.8), (PX + 0.0, CY + 0.0, 0.80), 32),
-     (73.60, (PX + 2.6, CY - 15.0, 7.8), (PX + 0.0, CY + 1.0, 0.80), 32)]
-def camera_at(t):
-    if t <= K[0][0]: k = K[0]; return Vector(k[1]), Vector(k[2]), k[3]
-    if t >= K[-1][0]: k = K[-1]; return Vector(k[1]), Vector(k[2]), k[3]
+# The plot is 10 x 20 m and the long comparison plot is 30 m deep. From the old 12 m, 32 mm position
+# none of that ever fitted a 9:16 frame - the land ran off both edges in every frame of the film. The
+# only geometry that holds all of it is a high three-quarter view: 24 m up, 32 mm, looking at the plot
+# centre, riding a shallow arc 22-25 m out. Verified every 0.25 s against the fenced plot, the 22 x 99
+# plot and both houses: nothing crosses x 70..1010 or y 470..1840 at any time.
+AZK = [(0.00, 9.5, -13.0), (6.00, 8.0, -12.2), (10.30, 6.3, -11.4), (14.50, 4.4, -11.8),
+       (21.00, 2.2, -12.4), (28.20, 0.0, -14.0), (36.20, -2.2, -13.0), (40.30, -3.8, -13.6),
+       (44.00, -8.0, -21.0), (47.40, -6.5, -19.0), (52.90, -3.6, -12.0), (62.10, -1.6, -12.4),
+       (73.60, 2.6, -15.0)]
+AZT = [(t, math.atan2(dy, dx) + math.pi / 2) for (t, dx, dy) in AZK]   # swing either side of straight-on
+RADT = [(0.00, 22.5), (28.20, 22.5), (36.20, 22.5), (41.00, 25.0), (53.50, 25.5),
+        (60.00, 24.5), (66.00, 24.0), (73.60, 21.5)]
+# the aim point lifts while only land is on screen, which drops the plot into the lower two thirds and
+# leaves a clean band under the captions for the number cards; it settles back for the houses, which are
+# tall and long and need the whole frame.
+TZT = [(0.00, 3.0), (36.20, 3.0), (40.00, 1.0), (64.80, 1.0), (66.50, 3.0), (73.60, 3.0)]
+SWEEP, CAM_H, CAM_LENS = 0.34, 24.0, 32.0
+
+def _tab(tab, t):
+    if t <= tab[0][0]: return tab[0][1]
+    if t >= tab[-1][0]: return tab[-1][1]
     i = 0
-    while t > K[i + 1][0]: i += 1
-    a, b = K[i], K[i + 1]; u = (t - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u)
-    loc = Vector(a[1]).lerp(Vector(b[1]), u); tgt = Vector(a[2]).lerp(Vector(b[2]), u)
+    while t > tab[i + 1][0]: i += 1
+    a, b = tab[i], tab[i + 1]; u = (t - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u)
+    return a[1] + (b[1] - a[1]) * u
+
+def camera_at(t):
+    a = -math.pi / 2 + _tab(AZT, t) * SWEEP; R = _tab(RADT, t)
+    loc = Vector((PX + R * math.cos(a), CY + R * math.sin(a), CAM_H))
     loc += Vector((0.05 * math.sin(t * .5), 0.03 * math.sin(t * .4), 0.03 * math.sin(t * .7)))
-    return loc, tgt, lerp(a[3], b[3], u)
+    return loc, Vector((PX, CY, _tab(TZT, t))), CAM_LENS
 
 SCN = bpy.context.scene
 cd = bpy.data.cameras.new("cam"); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36
@@ -407,6 +428,9 @@ def anchors():
     pts = {"plot": (PX, CY, 1.3), "front": (PX, CY - PD / 2 + 1.0, 1.2), "band": (PX, CY, 1.0),
            "house": (PX, CY, 3.6), "long": (PX, CY, 3.2), "deep": (PX, CY + 12.0, 2.4),
            "lo": (PX, CY - PD / 2 - 1.5, 0.6)}
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+        pts["w%d" % i] = (PX + sx * 16.5 * FT, CY + sy * 33.0 * FT, 0.02)
+        pts["n%d" % i] = (PX + sx * 11.0 * FT, CY + sy * 49.5 * FT, 0.02)
     for k, p in pts.items():
         v = world_to_camera_view(SCN, CAM, Vector(p)); out[k] = [round(v.x, 5), round(1.0 - v.y, 5)]
     # where each character stands, for artwork pasted in afterwards: the feet point and the point directly
