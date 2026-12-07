@@ -186,7 +186,11 @@ for _t, _x, _y, _z, _rz in path:
     _slo.rotation_euler = (math.radians(58), 0, math.atan2(_y, _x) - math.pi / 2)
     _slo.keyframe_insert('location', frame=F(_t)); _slo.keyframe_insert('rotation_euler', frame=F(_t))
 hide(_slo, 74.6, 80.6)
-import sevayat_hero as SV; SV.climber(M, CX, path, 74.9, 82.0, 79.3)   # owner's call 2026-12-05 (reversed): the real MPFB sevayat from the skill run, not the tube figure
+# hide=hide is NOT optional: climber() only keys visibility when it is given a hide function
+# ("if hide: hide(o, t0 - .1)"), and without it the sevayat stood in the scene for the whole film -
+# measured on screen at 8.09 s, 87 m from the lens, floating where the spire would not exist for
+# another ten seconds. He belongs to his own line and nowhere else.
+import sevayat_hero as SV; SV.climber(M, CX, path, 74.9, 82.0, 79.3, hide=hide)   # owner's call 2026-12-05 (reversed): the real MPFB sevayat from the skill run, not the tube figure
 fb = bpy.data.objects['flag_big']   # the old flag comes down the pole into his hands...
 fb.keyframe_insert('location', frame=F(79.35)); fb.location.z = -9.1; fb.keyframe_insert('location', frame=F(79.95)); fb.hide_render = True; fb.keyframe_insert('hide_render', frame=F(80.0))
 fb.location.z = 0   # restore the resting height: the BUILD loop reads ob.location as each part's home, and would otherwise park the flag 9.1 down inside the Nilachakra for the whole film
@@ -299,5 +303,22 @@ if not STATIC:
     import anim; anim.camera(cam, tgt, sc)
 import json
 json.dump({'build': [(o.name, round(t, 3)) for o, t in BUILD], 'ghost': GHOST}, open(os.path.join(HERE, 'events.json'), 'w'))
+# ———————— the naked template must not be in the film ————————
+# people2._src() links its '_p2_src' collection into the scene on purpose, because the rigging runs
+# through operators and those need an active object in the view layer - but nothing ever unlinked
+# it. So the UNDRESSED MPFB base mesh stood in the scene: measured on camera at 6.60 s, 36 m from
+# the lens and 81 px tall. That is the owner's "naked people, half naked people are already
+# crawling" - not a crowd at all, but the template every crowd is stamped from. The figure
+# collections are instanced from, never rendered, so taking them out of the scene costs nothing.
+# Unlinking the collection segfaults Blender - the armature and the depsgraph still hold
+# references to it - so the template stays linked (the rigging operators need it) and is simply
+# taken out of the render. _bake() evaluates the depsgraph into NEW mesh data, so the baked
+# figures do not depend on the template's own visibility.
+_hidden_src = 0
+for _o in bpy.context.scene.objects:
+    if _o.name.startswith('_p2_') or _o.name.startswith('_p2_src'):
+        _o.hide_render = True; _hidden_src += 1
+print('naked source template taken out of the render:', _hidden_src)
+
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'srimandir_static.blend' if STATIC else 'srimandir.blend'))
 print('built', len(bpy.data.objects), 'objects')

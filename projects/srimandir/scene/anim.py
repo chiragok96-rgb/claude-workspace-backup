@@ -44,8 +44,15 @@ KEYS = [
  # block the horizon and the boita reads as foreground at frame left.
  (8.60, (12.0, -220.0, 15.0), (0.0, -60.0, 18.0),  30, 7),     # breaking away southward over the surf
  (9.00, (-30.0, -1150.0, 9.0),(0.0, -20.0, 16.0),  32, 8),     # out over open water
+ # Measured, not guessed: from this deck at 34 mm the small deula is 15 px tall and the finished
+ # spire 27 px - both are specks, so "they cannot see it" and "they steered by it" would look the
+ # same shot. So it arrives WIDE (the boita, the open sea: we are plainly aboard her) and then
+ # pushes to 180 mm, where the shore becomes a legible band - low stone the colour of the land in
+ # line 4, a white tower standing above it in line 8. The camera does not move during the push,
+ # only the lens, so we still never pass the boita.
  (9.60, (-50.0, -4150.0, 9.0),(0.0, 0.0, 26.0),    34, 8),     # arrives ON the boita and STOPS
- (11.43, (-50.0, -4172.0, 9.0),(0.0, 0.0, 24.0),   34, 8),     # held at deck height: nothing on the horizon
+ (10.40, (-50.0, -4162.0, 9.0),(0.0, 0.0, 22.0),  110, 8),     # the sailors' own look, narrowing
+ (11.43, (-50.0, -4172.0, 9.0),(0.0, 0.0, 17.0),  180, 8),     # the shore: a flat line, nothing rising from it
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
  (11.85, (-48.0, -3980.0, 9.5),(0.0, 0.0, 28.0),   34, 8),
  (12.20, (-40.0, -2250.0, 12.0),(0.0, 0.0, 30.0),  36, 8),
@@ -69,9 +76,9 @@ KEYS = [
  # at 11.43 the horizon was empty, here the white spire is standing on it.
  (21.40, (30.0, -500.0, 22.0),(0.0, 0.0, 40.0),    34, 9),     # out to sea again
  (22.40, (-20.0, -2200.0, 12.0),(0.0, 0.0, 34.0),  34, 8),
- (23.30, (-50.0, -4150.0, 9.0),(0.0, 0.0, 30.0),   34, 8),     # the same deck, the same lens: now the spire IS there
- (24.10, (-50.0, -4172.0, 9.0),(0.0, 0.0, 30.0),   34, 8),     # held while they name it
- (24.64, (-50.0, -4178.0, 9.2),(0.0, 0.0, 30.0),   34, 8),     # still held: the gold name lands here, not before
+ (23.10, (-50.0, -4150.0, 9.0),(0.0, 0.0, 30.0),   34, 8),     # the same deck, the same wide lens as line 4
+ (23.88, (-50.0, -4166.0, 9.0),(0.0, 0.0, 24.0),  180, 8),     # the push lands on the word "White": the spire IS on the horizon
+ (24.64, (-50.0, -4178.0, 9.2),(0.0, 0.0, 24.0),  180, 8),     # held on it while they name it
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  (25.10, (-30.0, -1500.0, 20.0),(2.0, 0.0, 26.0),  32, 8),
