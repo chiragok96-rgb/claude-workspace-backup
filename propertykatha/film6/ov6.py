@@ -47,18 +47,29 @@ RISE = 22.0
 # so each one is a line laid along the real edge of the plot, offset clear of it, with the figure on it.
 GOLD = (236, 199, 122)
 # likewise each pair of lines waits for its house to finish growing (hw whole at 41.6, hn at 45.5)
-DIMS = [(41.70, 43.60, "w", 0, 1, "33 FT", False), (41.70, 43.60, "w", 1, 2, "66 FT", False),
-        (45.70, 48.00, "n", 0, 1, "22 FT", False), (45.70, 48.00, "n", 1, 2, "99 FT", False),
-        (58.10, 62.00, "w", 0, 1, "OSARA  /  WIDTH", True), (58.10, 62.00, "w", 1, 2, "LAMBA  /  LENGTH", True)]
+# A length runs outside the plot, along its real edge. A width is drawn straight across the middle of
+# the house instead of along the near edge: the near edge of a 99 ft plot lands near y 1800, and no text
+# of ours goes in the bottom 450 px. Across the middle it also reads the way the owner asked - the figure
+# lying vividly on the house itself. (0,3)/(1,2) means "midpoint of those two corners".
+# the last number is where the label sits along its own line: a width reads at the middle, a length
+# high up its side, so the two labels never meet in the middle of the frame.
+DIMS = [(41.70, 43.60, "w", (0, 3), (1, 2), "33 FT", False, 0.50),
+        (41.70, 43.60, "w", 1, 2, "66 FT", False, 0.27),
+        (45.70, 48.00, "n", (0, 3), (1, 2), "22 FT", False, 0.50),
+        (45.70, 48.00, "n", 1, 2, "99 FT", False, 0.27),
+        (58.10, 62.00, "w", (0, 3), (1, 2), "OSARA", True, 0.50),
+        (58.10, 62.00, "w", 1, 2, "LAMBA", True, 0.27)]
 
 def _pill(d, cx, cy, text, font, a):
     tw = d.textlength(text, font=font); th = font.size
     pw, ph = tw + 34, th + 20
+    cx = min(max(cx, 60 + pw / 2), 1020 - pw / 2)        # a label never leaves the frame
+    cy = min(max(cy, 300 + ph / 2), 1430 - ph / 2)       # nor drops into the bottom 450 px
     d.rounded_rectangle([cx - pw / 2, cy - ph / 2, cx + pw / 2, cy + ph / 2], radius=ph / 2,
-                        fill=(18, 13, 8, int(190 * a)), outline=GOLD + (int(120 * a),), width=1)
+                        fill=(18, 13, 8, int(195 * a)), outline=GOLD + (int(125 * a),), width=1)
     d.text((cx - tw / 2, cy - th / 2 - 2), text, font=font, fill=GOLD + (int(252 * a),))
 
-def _dim(d, a, b, cen, label, dotted, al, font):
+def _dim(d, a, b, cen, label, dotted, al, font, off, pos):
     import math as _m
     (ax, ay), (bx, by) = a, b
     dx, dy = bx - ax, by - ay; L = _m.hypot(dx, dy)
@@ -67,11 +78,11 @@ def _dim(d, a, b, cen, label, dotted, al, font):
     mx, my = (ax + bx) / 2, (ay + by) / 2
     if (mx + nx - cen[0]) ** 2 + (my + ny - cen[1]) ** 2 < (mx - nx - cen[0]) ** 2 + (my - ny - cen[1]) ** 2:
         nx, ny = -nx, -ny
-    off = 40.0
     a2 = (ax + nx * off, ay + ny * off); b2 = (bx + nx * off, by + ny * off)
     th = lambda v: GOLD + (int(v * al),)
-    for p, q in ((a, a2), (b, b2)):                      # witness lines back to the corner
-        d.line([p, q], fill=th(95), width=2)
+    if off:
+        for p, q in ((a, a2), (b, b2)):                  # witness lines back to the corner
+            d.line([p, q], fill=th(95), width=2)
     if dotted:
         n = max(2, int(L / 24))
         for i in range(n):
@@ -82,7 +93,9 @@ def _dim(d, a, b, cen, label, dotted, al, font):
         d.line([a2, b2], fill=th(235), width=3)
     for p in (a2, b2):                                   # end caps across the line
         d.line([(p[0] - nx * 9, p[1] - ny * 9), (p[0] + nx * 9, p[1] + ny * 9)], fill=th(235), width=3)
-    _pill(d, (a2[0] + b2[0]) / 2 + nx * 26, (a2[1] + b2[1]) / 2 + ny * 26, label, font, al)
+    k = 26 if off else 0
+    lx, ly = a2[0] + (b2[0] - a2[0]) * pos, a2[1] + (b2[1] - a2[1]) * pos
+    _pill(d, lx + nx * k, ly + ny * k, label, font, al)
 
 def ov(fr, t, pts):
     for (t0, t1, fn) in CARDS:
@@ -97,13 +110,16 @@ def ov(fr, t, pts):
     if live and all(k in pts for k in ("w0", "n0")):
         from PIL import ImageDraw
         im = Image.fromarray(np.clip(fr, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA")
-        for (t0, t1, pre, i0, i1, label, dotted) in live:
+        for (t0, t1, pre, i0, i1, label, dotted, pos) in live:
             al = ss(t0, t0 + 0.45, t) * (1 - ss(t1 - 0.30, t1 + 0.12, t))
             P = [pts.get("%s%d" % (pre, i)) for i in range(4)]
             if any(p is None for p in P): continue
             P = [(p[0] * W, p[1] * H) for p in P]
             cen = (sum(p[0] for p in P) / 4.0, sum(p[1] for p in P) / 4.0)
-            _dim(d, P[i0], P[i1], cen, label, dotted, al, _font(30))
+            mid = lambda i: P[i] if isinstance(i, int) else ((P[i[0]][0] + P[i[1]][0]) / 2,
+                                                             (P[i[0]][1] + P[i[1]][1]) / 2)
+            _dim(d, mid(i0), mid(i1), cen, label, dotted, al, _font(30),
+                 40.0 if isinstance(i0, int) else 0.0, pos)
         fr[:] = np.asarray(im).astype(np.float32)
     if MARK: marks(fr, pts)
 
