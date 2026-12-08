@@ -36,8 +36,15 @@ step subtitles
 
 step encode
 WANT=$((F1 - F0 + 1))
-N=$(ls /home/user/fin/f_*.jpg 2>/dev/null | wc -l)
-[ "$N" -eq "$WANT" ] || { echo "have $N jpg, want $WANT"; exit 51; }
+# 2026-12-08: this counted EVERY jpg in /home/user/fin, which accumulates across parts. So a worker
+# running more than one part failed every part after the first with exit 51 - the frames were all
+# rendered, the encode just refused. That is why each worker only ever produced a single part, in
+# v7a, v7b and v8 alike. Count only the frames of THIS range.
+N=0
+for i in $(seq "$F0" "$F1"); do
+  [ -f "$(printf '/home/user/fin/f_%05d.jpg' "$i")" ] && N=$((N + 1))
+done
+[ "$N" -eq "$WANT" ] || { echo "have $N of $WANT jpg in range $F0-$F1"; exit 51; }
 ffmpeg -y -loglevel error -framerate 24 -start_number "$F0" -i /home/user/fin/f_%05d.jpg \
   -frames:v "$WANT" -c:v libx264 -crf 10 -preset medium -pix_fmt yuv420p \
   "/home/user/part_$TAG.mp4" || exit 52
