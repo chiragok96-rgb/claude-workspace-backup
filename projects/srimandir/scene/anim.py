@@ -33,7 +33,11 @@ KEYS = [
  # line 3 (6.09-8.09) "So build it on the high stone platform". The ucca pathara mancha is ALREADY
  # standing - it is what the line sends us inland to find - and the white stone stacks on top of it.
  (6.09, (36.0, -74.0, 12.0),  (3.0, -18.0, 5.20),  30, 6),     # out of the white: the platform, already there
- (6.60, (20.0, -26.0, 13.5), (0.0, -3.0, 8.5),   30, 6),     # higher and more oblique: the courses read as stacked blocks with their top faces, not as plates seen edge-on
+ # Owner 2026-12-08, second pass. Looking DOWN onto limed stone from close made a blown-out white
+ # mass against brown ground - "floating plates", no sky, no scale. The lens now sits BELOW the
+ # rising courses and looks slightly up, so the stack is silhouetted against the sky and each
+ # course reads as a lip of stone about 23 px deep instead of a white slab seen from above.
+ (6.60, (26.0, -38.0, 7.5), (1.0, -5.0, 9.0),     34, 6),
  (7.25, (24.0, -43.0, 12.0),  (0.5, -5.0, 13.0),   28, 6),     # the bada stands: 17 m of stacked courses
  (7.80, (34.0, -60.0, 19.0),  (0.0, -3.0, 22.0),   28, 6),     # the short gandi rises above it
  (8.09, (44.0, -78.0, 26.0),  (0.0, -2.0, 24.0),   26, 7),     # a COMPLETE small deula, whole in frame
