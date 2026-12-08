@@ -33,7 +33,7 @@ KEYS = [
  # line 3 (6.09-8.09) "So build it on the high stone platform". The ucca pathara mancha is ALREADY
  # standing - it is what the line sends us inland to find - and the white stone stacks on top of it.
  (6.09, (36.0, -74.0, 12.0),  (3.0, -18.0, 5.20),  30, 6),     # out of the white: the platform, already there
- (6.60, (17.5, -31.0, 8.00),  (0.5, -5.0, 7.00),   30, 6),     # in close: single white blocks landing, course by course
+ (6.60, (20.0, -26.0, 13.5), (0.0, -3.0, 8.5),   30, 6),     # higher and more oblique: the courses read as stacked blocks with their top faces, not as plates seen edge-on
  (7.25, (24.0, -43.0, 12.0),  (0.5, -5.0, 13.0),   28, 6),     # the bada stands: 17 m of stacked courses
  (7.80, (34.0, -60.0, 19.0),  (0.0, -3.0, 22.0),   28, 6),     # the short gandi rises above it
  (8.09, (44.0, -78.0, 26.0),  (0.0, -2.0, 24.0),   26, 7),     # a COMPLETE small deula, whole in frame
@@ -42,22 +42,22 @@ KEYS = [
  # the sailors"; the travel now ARRIVES at the boita and stops dead alongside her, and the hold runs
  # further south, never forward. The camera sits east of the hull so the sails (z to 23.7 m) do not
  # block the horizon and the boita reads as foreground at frame left.
- (8.60, (12.0, -220.0, 15.0), (0.0, -60.0, 18.0),  30, 7),     # breaking away southward over the surf
- (9.00, (-30.0, -1150.0, 9.0),(0.0, -20.0, 16.0),  32, 8),     # out over open water
- # Measured, not guessed: from this deck at 34 mm the small deula is 15 px tall and the finished
- # spire 27 px - both are specks, so "they cannot see it" and "they steered by it" would look the
- # same shot. So it arrives WIDE (the boita, the open sea: we are plainly aboard her) and then
- # pushes to 180 mm, where the shore becomes a legible band - low stone the colour of the land in
- # line 4, a white tower standing above it in line 8. The camera does not move during the push,
- # only the lens, so we still never pass the boita.
- (9.60, (-50.0, -4150.0, 9.0),(0.0, 0.0, 26.0),    34, 8),     # arrives ON the boita and STOPS
- (10.40, (-50.0, -4162.0, 9.0),(0.0, 0.0, 22.0),  110, 8),     # the sailors' own look, narrowing
- (11.43, (-50.0, -4172.0, 9.0),(0.0, 0.0, 17.0),  180, 8),     # the shore: a flat line, nothing rising from it
+ # Rebuilt 2026-12-08. The owner is right twice over. First, v7a changed FOCAL LENGTH inside the
+ # shot (34 -> 110 -> 180) to force the tower to be big enough in pixels; that is a lens zoom, not a
+ # camera move, and it reads as a random snap-zoom with no smoothness. The lens is now CONSTANT and
+ # the camera travels. Second, it went out to the boita 4.1 km offshore, where everything is a speck
+ # - "the camera came show deep why? surpassing the first boita which is properly visible". The
+ # sailors' eye is the NEAR boita at (-52, -290), the one that is actually modelled: 295 m out, so a
+ # 50 mm lens puts the small deula at ~322 px and the finished spire at ~552 px. Visible from her
+ # deck, as the owner asked, and the difference between the two is the whole point of the two lines.
+ (8.60, (-8.0, -170.0, 16.0), (0.0, -40.0, 20.0),  50, 7),     # leaving the shore, out over the surf
+ (9.30, (-65.1, -310.7, 9.0), (0.0, 0.0, 30.0),    50, 7),     # arrives at the boita and STOPS
+ (11.43, (-67.5, -316.0, 8.6), (0.0, 0.0, 28.0),   50, 7),     # held: a slow drift on her swell, nothing more
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
- (11.85, (-48.0, -3980.0, 9.5),(0.0, 0.0, 28.0),   34, 8),
- (12.20, (-40.0, -2250.0, 12.0),(0.0, 0.0, 30.0),  36, 8),
- (12.60, (-30.0, -900.0, 18.0),(0.0, 0.0, 34.0),   38, 8),
- (13.10, (-14.0, -300.0, 26.0),(0.0, 0.0, 40.0),   38, 8),
+ (11.85, (-64.0, -300.0, 10.5),(0.0, 0.0, 30.0),   48, 8),
+ (12.20, (-52.0, -232.0, 14.0),(0.0, 0.0, 32.0),   44, 8),
+ (12.60, (-36.0, -160.0, 19.0),(0.0, 0.0, 35.0),   40, 8),
+ (13.10, (-16.0, -112.0, 27.0),(0.0, 0.0, 41.0),   38, 8),
  (13.81, (40.0, -96.0, 34.0), (0.0, 0.0, 46.0),    30, 8),     # back at the tower as the courses begin to go in
  # line 6 (14.25-17.53) "every course stepped a little inward, pinned with iron khila". Close on the
  # shoulder, where the courses actually go in UNDER the crown. The look-at heights are not picked by
@@ -74,11 +74,13 @@ KEYS = [
  # line 8 (20.89-24.64) "the sailors saw it and knew their way, and called it White Pagoda" - back to
  # the SAME deck, at the SAME 34 mm, so the before/after is an honest comparison and not a new frame:
  # at 11.43 the horizon was empty, here the white spire is standing on it.
- (21.40, (30.0, -500.0, 22.0),(0.0, 0.0, 40.0),    34, 9),     # out to sea again
- (22.40, (-20.0, -2200.0, 12.0),(0.0, 0.0, 34.0),  34, 8),
- (23.10, (-50.0, -4150.0, 9.0),(0.0, 0.0, 30.0),   34, 8),     # the same deck, the same wide lens as line 4
- (23.88, (-50.0, -4166.0, 9.0),(0.0, 0.0, 24.0),  180, 8),     # the push lands on the word "White": the spire IS on the horizon
- (24.64, (-50.0, -4178.0, 9.2),(0.0, 0.0, 24.0),  180, 8),     # held on it while they name it
+ # Line 8 returns to the SAME deck, at the SAME 50 mm, so the comparison is honest and the move is
+ # one steady travel instead of a zoom. The spire is ~552 px here against ~322 px of squat stone in
+ # line 4, and it is white: "when calling White Pagoda it should have been properly visible" - it is
+ # now, and the camera is parked for 2.7 s so the naming lands on a still frame.
+ (21.90, (-65.1, -310.7, 9.0), (0.0, 0.0, 30.0),   50, 7),     # back on her deck: 'bata chinhile', the compass
+ (23.30, (-66.0, -313.0, 8.8), (0.0, 0.0, 29.0),   50, 7),
+ (24.64, (-67.5, -316.0, 8.6), (0.0, 0.0, 28.0),   50, 7),     # held while they name her
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  (25.10, (-30.0, -1500.0, 20.0),(2.0, 0.0, 26.0),  32, 8),

@@ -478,7 +478,11 @@ def end_title(im, t):
 # It costs a few milliseconds a frame instead of a volume shader, and it is deterministic: every
 # streak is seeded from the frame number, so two workers meeting at a chunk seam draw the same rain.
 import random as _rnd
-RAIN_T0, RAIN_T1 = 3.50, 7.25
+# Owner 2026-12-08: the cyclone was still hammering down over the platform and the stacking.
+# Line 2 ends at picture 5.51, so the rain has to be gone by then - it was running to 7.25, which
+# is most of the way through line 3, and it is what made the most important shot in the film dark,
+# grey and unreadable.
+RAIN_T0, RAIN_T1 = 3.50, 5.55
 # Two spray veils now, not one. The first is the inland carry out of the drowned shore and onto the
 # stone platform; in v6 it sat at 6.40-6.78, which buried the whole bada stacking behind white. It
 # now lives in the GAP between line 2 and line 3. The second carries the lens the 4.1 km back from
@@ -492,7 +496,12 @@ WIPES = ((5.58, 6.02), (24.68, 25.14))
 # so the needle points N truthfully. No distance, no horizon geometry, no claim about what can or
 # cannot be seen; the shot itself carries that. Right edge, inside the safe zone (top 250 px and
 # bottom 450 px stay clear), small enough to read as a margin mark rather than a HUD.
-COMPASS_SPANS = ((9.60, 11.43), (23.10, 24.64))
+# Owner 2026-12-08: "when it says 'bata chinhile' there compass would show... But in the earlier
+# shot why compass shows???" - he is right and I had it backwards. Line 4 is the sailors NOT being
+# able to see it; a compass there says nothing. The way-finding is in line 8: "ନାବିକମାନେ ଏହାକୁ ଦେଖି
+# ବାଟ ଚିହ୍ନିଲେ" runs VO 22.64-24.74 and "ବାଟ ଚିହ୍ନିଲେ" is its last two words, VO ~23.6-24.74,
+# i.e. picture 21.77-22.82. The compass lives there and nowhere else.
+COMPASS_SPANS = ((21.90, 23.05),)
 
 
 def compass(im, a, bearing=0.7):
