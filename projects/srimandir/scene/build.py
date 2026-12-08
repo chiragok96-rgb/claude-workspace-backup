@@ -81,11 +81,15 @@ for k in range(6):
             for kp in fc.keyframe_points:
                 if int(round(kp.co[0])) == F(t_fall): kp.interpolation = 'QUAD'; kp.easing = 'EASE_IN'
         hide(ob, 12.2, 14.35); GHOST.append((ob.name, t_fall))
-ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 14.85), (ch, 15.05), (pole, 15.25)]
+# Owner: "the nilachakra did not even get a single second". It was on the spire from picture
+# 14.25 s - fifty-five seconds before the line that names it - so by the time the voice said
+# ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର there was nothing left to show. It is now set in place on its own line
+# (22: 69.51-74.65), after the twenty-two steps, with the camera already holding on it at 74.7.
+ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 72.60), (ch, 72.95), (pole, 73.35)]
 BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 9.7, 7.5, 2.8, 'flagcloth'), 15.45), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 6.75, 5.2, 1.7, 'flag2'), 15.6)]
-j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 26.6, 29.6); BUILD += j_out
-n_out, n_top = TP.natamandapa(M, CT, 51.5, 0, 9.5, 9.0, 11, TP.TER, 33.0, 35.6); BUILD += n_out
-b_out, b_top = TP.pidha_deul(M, CT, 'bhoga', 71, 0, 7.6, 8, (4, 3, 2), .95, TP.TER, 34.9, 37.4); BUILD += b_out
+j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.15, 30.45); BUILD += j_out
+n_out, n_top = TP.natamandapa(M, CT, 51.5, 0, 9.5, 9.0, 11, TP.TER, 35.10, 37.10); BUILD += n_out
+b_out, b_top = TP.pidha_deul(M, CT, 'bhoga', 71, 0, 7.6, 8, (4, 3, 2), .95, TP.TER, 37.20, 38.95); BUILD += b_out
 # subsidiary shrines on the terrace
 rnd = random.Random(4)
 SPOTS = [(-26, -30, 2.2, 'rekha'), (-26, 30, 2.2, 'rekha'), (-12, -34, 1.6, 'pidha'), (-12, 34, 1.6, 'pidha'), (8, -34, 2.6, 'rekha'), (8, 34, 2.0, 'rekha'), (40, -36, 1.8, 'pidha'), (40, 36, 1.8, 'pidha'),
@@ -97,19 +101,25 @@ ros = []
 for k in range(10):
     za = k * .6; segs = [boxv(62, -88, za, 112, -87.2, za + .59), boxv(62, -62.8, za, 82, -62, za + .59), boxv(86, -62.8, za, 112, -62, za + .59), boxv(62, -88, za, 62.8, -62, za + .59), boxv(111.2, -88, za, 112, -62, za + .59)]
     if za >= 3.0: segs.append(boxv(82, -62.8, za, 86, -62, za + .59))     # lintel above the door
-    V, Fc = merge(segs); ob = mesh_obj(f'ros_wall{k}', V, Fc, M['laterite'], CT); bevel(ob, .03); ros.append((ob, 40.75 + k * .1))
+    V, Fc = merge(segs); ob = mesh_obj(f'ros_wall{k}', V, Fc, M['laterite'], CT); bevel(ob, .03); ros.append((ob, 42.75 + k * .11))   # course by course, inside line 15 (42.47-45.25)
 hole = (82, -82, 87, -77)
 roof = [boxv(61.6, -88.4, 6, 112.4, hole[1], 6.5), boxv(61.6, hole[3], 6, 112.4, -61.6, 6.5), boxv(61.6, hole[1], 6, hole[0], hole[3], 6.5), boxv(hole[2], hole[1], 6, 112.4, hole[3], 6.5)]
 roof += [boxv(hole[0] - .5, hole[1] - .5, 6.5, hole[2] + .5, hole[1], 8.0), boxv(hole[0] - .5, hole[3], 6.5, hole[2] + .5, hole[3] + .5, 8.0), boxv(hole[0] - .5, hole[1], 6.5, hole[0], hole[3], 8.0), boxv(hole[2], hole[1], 6.5, hole[2] + .5, hole[3], 8.0)]
 roof += [boxv(66 + i * 9, -80, 6.5, 69 + i * 9, -77, 7.6) for i in (0, 1, 3, 4)]
-V, Fc = merge(roof); ob = mesh_obj('ros_roof', V, Fc, M['laterite'], CT); bevel(ob, .04); ros.append((ob, 42.0))
+V, Fc = merge(roof); ob = mesh_obj('ros_roof', V, Fc, M['laterite'], CT); bevel(ob, .04); ros.append((ob, 44.30))   # the roof goes on last, still inside the line
 k_out, fires = KT.build(M, CT); BUILD += k_out
-V, Fc = boxv(62.8, -87.2, -.05, 111.2, -62.8, .05); mesh_obj('ros_floor', V, Fc, M['chulha'], CT)
+# This floor was built with a bare mesh_obj() and never added to ros or BUILD, so it had no
+# appear time and the kitchen's floor lay on the ground from frame 0 - the same dead-object bug
+# as the tower. Owner: "ତେଣୁ ୨୪୦ ଚୁଲିର ରୋଷଘର ତୋଳନ୍ତୁ - at that time the ରୋଷଘର should get built."
+V, Fc = boxv(62.8, -87.2, -.05, 111.2, -62.8, .05)
+ros.append((mesh_obj('ros_floor', V, Fc, M['chulha'], CT), 42.60))
 BUILD += ros
 # walls: Kurmabedha (inner) and Meghanada pacheri (outer), with their gates
-BUILD += TP.wall_ring(M, CT, 'kurma', -38, -45, 92, 45, TP.TER, 5.0, 1.6, 54.2, 57.2, gates=[('E', 0, 6), ('W', 0, 5), ('N', 25, 5), ('S', 25, 5)], mat='laterite')
+BUILD += TP.wall_ring(M, CT, 'kurma', -38, -45, 92, 45, TP.TER, 5.0, 1.6, 55.25, 57.40, gates=[('E', 0, 6), ('W', 0, 5), ('N', 25, 5), ('S', 25, 5)], mat='laterite')
 BUILD += TP.wall_ring(M, CT, 'megha', -75, -98, 128, 98, 0, 6.0, 2.4, 57.0, 59.6, gates=[('E', 0, 8), ('W', 0, 6), ('N', 20, 6), ('S', 20, 6)], mat='laterite', merlons=True)   # Meghanada pacheri: 6.1 m
-BUILD += TP.gate_tower(M, CT, 'singhadwara', 128, 0, 8, True, 0, 58.6, 59.9, 'sandstone')
+# Owner: line 22 is ସିଂହଦ୍ୱାର ଆଉ ବାଇଶି ପାହାଚ - the lion gate is placed THERE, not quietly with
+# the outer wall eleven seconds earlier. The wall is built with its opening and the gate fills it.
+BUILD += TP.gate_tower(M, CT, 'singhadwara', 128, 0, 8, True, 0, 69.70, 71.00, 'sandstone')
 for nm, (x, y, ax) in (('gateW', (-75, 0, True)), ('gateN', (20, 98, False)), ('gateS', (20, -98, False))): BUILD += TP.gate_tower(M, CT, nm, x, y, 6, ax, 0, 58.8, 59.9, 'laterite')
 BUILD += TP.gate_tower(M, CT, 'innerE', 92, 0, 6, True, TP.TER, 56.4, 57.4, 'laterite')
 BUILD += TP.steps22(M, CT, 92 + 3.5, 92 + 3.5 + 13.2, 0, 8, TP.TER, 71.1, 72.2)
@@ -141,7 +151,7 @@ PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) *
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
 for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
-    par, parts, L_ = RT.rath(M, CR, nm, RX[nm], nw, Hh, ca, cb, 62.9 + .35 * (2 - i), {'taladhwaja': (.05, .045, .04), 'darpadalana': (.55, .08, .05), 'nandighosa': (.9, .88, .84)}[nm])
+    par, parts, L_ = RT.rath(M, CR, nm, RX[nm], nw, Hh, ca, cb, 64.0 + .35 * (2 - i), {'taladhwaja': (.05, .045, .04), 'darpadalana': (.55, .08, .05), 'nandighosa': (.9, .88, .84)}[nm])
     for ob, t in parts: BUILD.append((ob, t))
     rp = RT.ropes(M, CR, nm, L_ / 2 + .2, 72)
     for r in rp: r.parent = par; hide(r, 65.0 + .1 * i)

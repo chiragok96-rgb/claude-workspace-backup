@@ -501,34 +501,42 @@ WIPES = ((5.58, 6.02), (24.68, 25.14))
 # able to see it; a compass there says nothing. The way-finding is in line 8: "ନାବିକମାନେ ଏହାକୁ ଦେଖି
 # ବାଟ ଚିହ୍ନିଲେ" runs VO 22.64-24.74 and "ବାଟ ଚିହ୍ନିଲେ" is its last two words, VO ~23.6-24.74,
 # i.e. picture 21.77-22.82. The compass lives there and nowhere else.
-COMPASS_SPANS = ((21.90, 23.05),)
+# Owner 2026-12-08: "even the compass as well. Where is it? I don't even find it." Fair - it was
+# 104 px wide, at 214/255 alpha, fading in over 0.40 s across a span only 1.15 s long, so at the
+# frame he looked at it was sitting at 15% opacity. It is now 196 px across, opaque, snaps in over
+# 0.14 s, and runs the whole way-finding phrase (VO 22.64-24.74 -> picture 20.89-22.82).
+COMPASS_SPANS = ((21.00, 23.10),)
 
 
 def compass(im, a, bearing=0.7):
-    cx, cy, R = 944, 1170, 52
+    cx, cy, R = 902, 1150, 98
     lay = Image.new('RGBA', im.size, (0, 0, 0, 0))
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
     d, dsh = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
-    A = int(214 * a)
-    for dd, w_, col in ((dsh, 3, (6, 4, 2, int(170 * a))), (d, 2, (*GOLD, A))):
+    pad = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(pad).ellipse((cx - R - 16, cy - R - 16, cx + R + 16, cy + R + 16),
+                                fill=(8, 10, 14, int(92 * a)))
+    im.alpha_composite(pad.filter(ImageFilter.GaussianBlur(14)))
+    A = int(252 * a)
+    for dd, w_, col in ((dsh, 5, (6, 4, 2, int(185 * a))), (d, 3, (*GOLD, A))):
         dd.ellipse((cx - R, cy - R, cx + R, cy + R), outline=col, width=w_)
     for k in range(32):                                  # the rose: a fine ring of ticks
         th = math.radians(k * 11.25 - bearing)
-        ln = R - (9 if k % 8 == 0 else 4 if k % 2 == 0 else 2)
+        ln = R - (17 if k % 8 == 0 else 8 if k % 2 == 0 else 4)
         p0 = (cx + math.sin(th) * ln, cy - math.cos(th) * ln)
         p1 = (cx + math.sin(th) * (R - 1), cy - math.cos(th) * (R - 1))
-        d.line([p0, p1], fill=(*GOLD, int(A * (.95 if k % 8 == 0 else .5))), width=2 if k % 8 == 0 else 1)
+        d.line([p0, p1], fill=(*GOLD, int(A * (.98 if k % 8 == 0 else .62))), width=4 if k % 8 == 0 else 2)
     th = math.radians(-bearing)                          # the needle: north, which is where she is headed
-    tip = (cx + math.sin(th) * (R - 13), cy - math.cos(th) * (R - 13))
-    tail = (cx - math.sin(th) * (R - 26), cy + math.cos(th) * (R - 26))
-    sd = (cx + math.cos(th) * 7, cy + math.sin(th) * 7)
-    se = (cx - math.cos(th) * 7, cy - math.sin(th) * 7)
+    tip = (cx + math.sin(th) * (R - 24), cy - math.cos(th) * (R - 24))
+    tail = (cx - math.sin(th) * (R - 48), cy + math.cos(th) * (R - 48))
+    sd = (cx + math.cos(th) * 13, cy + math.sin(th) * 13)
+    se = (cx - math.cos(th) * 13, cy - math.sin(th) * 13)
     dsh.polygon([tip, sd, tail, se], fill=(6, 4, 2, int(150 * a)))
     d.polygon([tip, sd, tail, se], fill=(*GOLD, int(A * .96)))
-    d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=(252, 244, 226, A))
-    f = cgn(26, 600)
+    d.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=(252, 244, 226, A))
+    f = cgn(44, 600)
     for dd, dy_, col in ((dsh, 1, (6, 4, 2, int(160 * a))), (d, 0, (*GOLD, A))):
-        dd.text((cx, cy - R - 12 + dy_), 'N', font=f, fill=col, anchor='ms')
+        dd.text((cx, cy - R - 16 + dy_), 'N', font=f, fill=col, anchor='ms')
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
     im.alpha_composite(lay)
 WIPE_A, WIPE_B = WIPES[0]
@@ -631,7 +639,7 @@ for fn in files:
         k = ss((t - a_ + .05) / .35) * (1 - ss((t - b_ + .3) / .32))
         if k > 0: draw_line(im, txt, 540, Y[pl] + (1 - ss((t - a_) / .5)) * 10, k, sz=sz_)
     for a_, b_ in ([] if CLEAN else COMPASS_SPANS):
-        k = ss((t - a_) / .40) * (1 - ss((t - b_ + .34) / .30))
+        k = ss((t - a_) / .14) * (1 - ss((t - b_ + .20) / .18))
         if k > 0: compass(im, k)
     for i_, a_, b_ in ([] if CLEAN else OD_SPANS):
         k = ss((t - a_) / OD_FADE) * (1 - ss((t - b_ + OD_FADE) / OD_FADE))   # wholly inside the span: two lines can never double up at the same baseline
