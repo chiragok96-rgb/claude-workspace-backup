@@ -3,31 +3,134 @@ import bpy, math
 from geo import *
 
 KEYS = [
- (0.0,  (70, -380, 3.6),   (8, 0, 18),      30, 8),     # over the morning sea, toward Puri
- (2.6,  (48, -215, 6.0),   (20, -110, 3.0), 30, 8),     # over the surf and the beach
- (5.2,  (32, -105, 8),     (2, -4, 6),      32, 8),     # onto the site
- (7.4,  (24, -46, 6.5),    (2, -8, 4.0),    35, 4),     # the first stones are laid
- (9.8,  (30, -44, 15),     (0, 0, 13),      30, 5.6),
- (12.4, (40, -62, 36),     (0, 0, 34),      28, 8),     # higher, narrower
- (14.3, (62, -112, 50),    (0, 0, 42),      28, 8),     # the crown
- (16.8, (55, -262, 40),    (0, 0, 38),      34, 11),    # 214 ft, drifting out over the beach
- (19.2, (-60, -430, 4.5),  (6, 0, 38),      55, 8),     # out over the sea: the sailors' view, past a ship
- (21.4, (-56, -425, 5.0),  (6, 0, 40),      57, 8),     # "White Pagoda"
- (23.0, (-4, -190, 55),    (12, 0, 10),     32, 8),     # a high arc back over the beach
- (24.6, (36, -30, 7.5),    (15, 0, 5.5),    30, 5),     # devotees crowd the small sanctum door
+ # Hook, rebuilt again 2026-12-05 on the owner's note: the opening has to SHOW the line, not fly
+ # over water while the line is spoken. "ଯଦି ଆପଣ ପୁରୀ ସମୁଦ୍ରକୂଳରେ ... ଘର ତୋଳିବେ, ପ୍ରଥମ ବାତ୍ୟା ହିଁ ସବୁ
+ # ଭସାଇ ନେବ।" — so we sit down on the sand and watch a house actually go up, then the cyclone
+ # actually takes it. The house is at (16, -176); the sand there is at z = -0.70.
+ # Shot from the EAST of the house, looking south-west: the low sun (azimuth 100°, 6° up) is behind
+ # the lens, so the face we see is lit instead of in silhouette, and the sea sits behind the house —
+ # which is the point of ସମୁଦ୍ରକୂଳରେ. 24–26 mm from about 8 m, so a 4 m hut fills a 9:16 frame.
+ (0.0,  (23.2, -170.6, 1.15), (16.9, -175.4, 1.05), 26, 5.6),  # low on the sand: the plinth is set
+ (1.15, (23.6, -171.4, 1.55), (16.7, -175.6, 1.55), 26, 5.6),  # the first courses go on, block by block
+ (2.45, (24.4, -172.6, 2.20), (16.5, -175.8, 2.10), 25, 5.6),  # up to the lintel
+ (3.35, (25.4, -173.8, 2.80), (16.3, -176.0, 2.35), 24, 5.6),  # the thatch lands: it is a house
+ # line 2 (3.79-5.51) "the first cyclone will carry it all away". From 4 s the camera swings round to
+ # the NORTH of the house and looks south: the house near, the sea behind it, the surge rising up
+ # behind both in one frame. Shot from the beach side the wave is either a flat slab or it eats the lens.
+ (4.05, (21.5, -167.5, 3.10), (16.6, -178.5, 2.60), 24, 5.6),  # black water piling up out at sea
+ (4.85, (21.0, -167.0, 3.30), (16.6, -180.5, 4.40), 24, 5.6),  # the surge stands up behind the house
+ (5.35, (20.6, -166.6, 4.10), (16.4, -177.4, 2.60), 25, 5.6),  # it takes it
+ (5.51, (20.9, -165.4, 4.70), (16.4, -177.6, 1.60), 25, 5.6),  # bare wet sand where the house stood
+ # ——— Rebuilt 2026-12-07. In v6 the inland carry sat at 6.45-6.72 and the camera only reached the
+ # site at 7.05, but the bada starts stacking at 6.15 - so about two thirds of the courses, the four
+ # individual-block courses among them, landed while the frame was still full white. That is the
+ # owner's "why the fuck there is no building up". The carry now runs in the GAP between line 2 and
+ # line 3 (5.51-6.09), and the camera is standing on the site before the first block lands.
+ # The move is continuously northward (inland) on both sides of the veil, so it reads as a journey
+ # away from the sea and not as a cut.
+ (5.62, (21.6, -161.0, 6.60), (15.6, -172.0, 1.20), 26, 6),    # already turning inland, the spray coming up
+ (5.98, (30.0, -96.0, 13.0),  (5.0, -40.0, 5.00),  30, 7),     # inside the white: the long carry inland
+ # line 3 (6.09-8.09) "So build it on the high stone platform". The ucca pathara mancha is ALREADY
+ # standing - it is what the line sends us inland to find - and the white stone stacks on top of it.
+ (6.09, (36.0, -74.0, 12.0),  (3.0, -18.0, 5.20),  30, 6),     # out of the white: the platform, already there
+ # Owner 2026-12-08, second pass. Looking DOWN onto limed stone from close made a blown-out white
+ # mass against brown ground - "floating plates", no sky, no scale. The lens now sits BELOW the
+ # rising courses and looks slightly up, so the stack is silhouetted against the sky and each
+ # course reads as a lip of stone about 23 px deep instead of a white slab seen from above.
+ (6.60, (38.0, -56.0, 10.0), (1.0, -6.0, 8.0),    30, 6),
+ (7.25, (24.0, -43.0, 12.0),  (0.5, -5.0, 13.0),   28, 6),     # the bada stands: 17 m of stacked courses
+ (7.80, (34.0, -60.0, 19.0),  (0.0, -3.0, 22.0),   28, 6),     # the short gandi rises above it
+ (8.09, (44.0, -78.0, 26.0),  (0.0, -2.0, 24.0),   26, 7),     # a COMPLETE small deula, whole in frame
+ # line 4 (8.48-11.43) "but the small deula cannot be seen from the far sea by the sailors" - answer
+ # it from the NABIKA's own eye. v6 flew on past the boita, which is the owner's "the POV dived past
+ # the sailors"; the travel now ARRIVES at the boita and stops dead alongside her, and the hold runs
+ # further south, never forward. The camera sits east of the hull so the sails (z to 23.7 m) do not
+ # block the horizon and the boita reads as foreground at frame left.
+ # Rebuilt 2026-12-08. The owner is right twice over. First, v7a changed FOCAL LENGTH inside the
+ # shot (34 -> 110 -> 180) to force the tower to be big enough in pixels; that is a lens zoom, not a
+ # camera move, and it reads as a random snap-zoom with no smoothness. The lens is now CONSTANT and
+ # the camera travels. Second, it went out to the boita 4.1 km offshore, where everything is a speck
+ # - "the camera came show deep why? surpassing the first boita which is properly visible". The
+ # sailors' eye is the NEAR boita at (-52, -290), the one that is actually modelled: 295 m out, so a
+ # 50 mm lens puts the small deula at ~322 px and the finished spire at ~552 px. Visible from her
+ # deck, as the owner asked, and the difference between the two is the whole point of the two lines.
+ # Corrected 2026-12-08. I had conflated the two sea lines. "Visible from the boita" is LINE 8
+ # (ଦେଖି ବାଟ ଚିହ୍ନିଲେ). Line 4 is its opposite - ଛୋଟ ଦେଉଳ ଦୂର ସମୁଦ୍ରରୁ ଦିଶୁନି - the small deula
+ # CANNOT be seen from the FAR sea, so this shot has to be far out and the deula has to be nothing.
+ # What was wrong in v7a was not the distance, it was the LENS ZOOM inside the shot. So: the far
+ # boita at 4.1 km, one steady travel, lens constant at 50 mm, and the camera stops at her deck -
+ # it sits SOUTH of her hull the whole time and never passes her. The deula is ~25 px on the
+ # horizon there: in the haze, nothing at all, which is exactly what the line says.
+ (8.60, (-6.0, -300.0, 17.0), (0.0, -60.0, 20.0),  50, 7),     # leaving the shore, out over the surf
+ (9.70, (-34.0, -1900.0, 12.0),(0.0, -10.0, 26.0), 50, 8),     # standing out to sea
+ (10.60, (-50.0, -4158.0, 10.0),(0.0, 0.0, 25.0),  50, 8),     # arrives at the far boita and STOPS, short of her
+ (11.43, (-50.0, -4163.0, 9.6),(0.0, 0.0, 24.0),   50, 8),     # held: an empty horizon, no tower on it
+ # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
+ (11.85, (-49.0, -3850.0, 11.0),(0.0, 0.0, 26.0),  50, 8),
+ (12.20, (-46.0, -2150.0, 14.0),(0.0, 0.0, 29.0),  50, 8),
+ (12.60, (-38.0, -820.0, 19.0),(0.0, 0.0, 33.0),   48, 8),
+ (13.10, (-18.0, -250.0, 28.0),(0.0, 0.0, 40.0),   44, 8),
+ (13.81, (40.0, -96.0, 34.0), (0.0, 0.0, 46.0),    30, 8),     # back at the tower as the courses begin to go in
+ # line 6 (14.25-17.53) "every course stepped a little inward, pinned with iron khila". Close on the
+ # shoulder, where the courses actually go in UNDER the crown. The look-at heights are not picked by
+ # eye: they are the insertion height of temple.py's own schedule at that second, z = 17 + rg*35 with
+ # rg = .22 + .78*((t-11.9)/5.5)^(1/1.12) - so the lens is on the course that is landing.
+ (14.60, (26.0, -38.0, 36.0), (6.0, -2.0, 39.2),   46, 4),
+ (16.00, (19.0, -26.0, 43.5), (5.0, -1.0, 45.7),   55, 3.5),   # a clamp is ~47 px wide here
+ (17.30, (28.0, -43.0, 49.5), (4.0, 0.0, 51.6),    44, 5),
+ (17.53, (33.0, -52.0, 51.0), (3.0, 0.0, 53.0),    40, 5),
+ # line 7 (18.04-20.51) "This is the Rekha Deula, two hundred and fourteen feet" - the WHOLE temple,
+ # held clean and wide, so the height bracket measures the temple and not the sea.
+ (18.60, (62.0, -118.0, 46.0),(0.0, 0.0, 34.0),    30, 9),
+ (20.51, (80.0, -154.0, 40.0),(0.0, 0.0, 32.0),    32, 10),    # base to kalasha in frame
+ # line 8 (20.89-24.64) "the sailors saw it and knew their way, and called it White Pagoda" - back to
+ # the SAME deck, at the SAME 34 mm, so the before/after is an honest comparison and not a new frame:
+ # at 11.43 the horizon was empty, here the white spire is standing on it.
+ # Line 8 returns to the SAME deck, at the SAME 50 mm, so the comparison is honest and the move is
+ # one steady travel instead of a zoom. The spire is ~552 px here against ~322 px of squat stone in
+ # line 4, and it is white: "when calling White Pagoda it should have been properly visible" - it is
+ # now, and the camera is parked for 2.7 s so the naming lands on a still frame.
+ # At 22 m from her we were inside one bellied sail: the frame corner filled with a flat cream
+ # shape and a brown spar, which is why she read as a crude box rather than a ship. Back to ~40 m
+ # and up to 13 m, so the whole boita sits in the lower frame - hull, three masts, her sails - with
+ # the spire beyond and above her.
+ (21.90, (-63.6, -329.3, 13.0), (0.0, 0.0, 30.0),  50, 7),     # on her: 'bata chinhile', the compass
+ (23.30, (-64.6, -332.0, 12.7), (0.0, 0.0, 29.0),  50, 7),
+ (24.64, (-65.8, -335.0, 12.4), (0.0, 0.0, 28.0),  50, 7),     # held while they name her
+ # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
+ # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
+ (25.10, (-30.0, -1500.0, 20.0),(2.0, 0.0, 26.0),  32, 8),
+ (25.40, (36.0, -30.0, 7.50), (15.0, 0.0, 5.50),   30, 5),     # line 9: devotees crowd the small door
  (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  (33.0, (106, -88, 30),    (50, 0, 12),     30, 8),
  (35.2, (57, -21.5, 4.7),  (51, -13, 4.2),  28, 4),     # nacha: the dancers on the terrace, bhoga carried past
+(36.05, (86, -50, 20),   (60, -8, 11),    30, 6),    # line 13: both halls read as HALLS, not a wall
  (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
- (40.2, (118, -46, 24),    (86, -74, 3),    30, 8),     # Rosaghara
- (42.4, (84, -46, 4.5),    (84, -70, 2.5),  28, 6),
- (43.7, (84, -61, 2.2),    (84, -76, 1.6),  24, 5),     # through the kitchen door
+ # Owner 2026-12-08, look-pass: this looked straight down at a bare patch of sand where the
+ # kitchen was not built yet - a completely dead frame on the line that asks how you feed lakhs.
+ # Turned to look NW across that empty ground so the temple stands behind it: the question and
+ # the thing it is being asked about are in the same shot.
+ (40.2, (120, -70, 30),    (64, -26, 12),   28, 8),     # Rosaghara: the empty ground, temple behind
+ (42.4, (84, -36, 8.2),    (84, -62, 3.4),  30, 6),     # back far enough that the devotees are whole people, not torsos cut by the frame edge
+ (43.0, (84, -50, 6.4),    (84, -70, 2.8),  28, 5),
+ (43.7, (84, -52.5, 4.2),  (84, -67, 2.6),  34, 5),     # down to the door only once the crowd is behind
  (45.7, (84, -72.5, 2.0),  (84, -84, 1.8),  28, 4),     # pots stacked on the chulha
  (47.6, (84.3, -79.5, 3.6),(84, -84.6, 3.3), 32, 3.5),  # the topmost pot steams
  (49.1, (84.2, -81.2, 4.3), (84, -84.6, 4.1), 30, 4),    # stay on the steaming top pot
  (50.4, (84.5, -80, 9),    (84, -84, 3),    24, 8),     # out through the roof
- (53.2, (130, -210, 175),  (25, 0, 10),     28, 11),    # high above: the armies come
+ # Owner, 2026-12-05: the raiders have to be SEEN. At 175 m up an eighteen-column army reads as
+ # smudges on the sand, so the camera comes down onto the plain and lets the cavalry ride at it.
+ # Owner, 2026-12-05: the attack is the BLACK SWARM seen from above, over bare ground with
+ # nothing but the temple in it - not a ground-level charge past the town. So the high framing
+ # comes back, and the camera descends through the beat until the mass reads as bodies and the
+ # cavalry reads as shapes at the front of each column.
+ # The ring of columns is ~500 m across, so a 28 mm lens from 175 m framed the temple and left
+ # the army outside the picture entirely. Wide enough to hold the whole swarm, then in.
+ (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
+ (55.0, (120, -192, 142),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
+ (56.2, (110, -172, 112),  (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses
+ (56.8, (142, -180, 110), (60, -6, 8),     32, 11),   # lift away as they reach the wall line
  (57.4, (165, -235, 150),  (25, 0, 5),      30, 11),    # two walls
  (59.8, (205, -150, 62),   (128, 0, 8),     32, 11),
  (62.6, (150, -22, 13),    (240, 0, 8),     30, 8),     # out of Singhadwara onto Bada Danda
@@ -40,20 +143,44 @@ KEYS = [
  (72.7, (110.5, -3.6, 3.0), (99, 0, 4.6),    26, 8),     # back through the gate: the 22 steps
  (73.5, (102, -32, 34),    (10, 0, 60),     38, 8),     # rising beside the compound toward the spire
  (74.7, (27, -30, 68.5),   (0, 0, 68.2),    60, 5.6),   # the Nilachakra
- (76.2, (18, -8, 52.5),     (8.6, .3, 52.5),  50, 5.6),   # the sevayat climbing, close
- (77.6, (14, -8, 56.5),     (5, .3, 56.5),   50, 5.6),
- (78.8, (11, -9, 62.5),     (2.5, 0, 62),    45, 5.6),
- (79.9, (7, -9.5, 70.5),    (0, 0, 71),      40, 5.6),   # the flag changed
+ (76.2, (21, -13, 54.0),   (9.7, .3, 55.1),  50, 5.6),   # the sevayat climbing, close
+ (77.6, (19, -14, 57.0),   (7.9, .3, 57.6),  50, 5.6),
+ (78.8, (14, -12, 61.5),   (3.6, .3, 62.3),  45, 5.6),
+ (79.9, (7, -9.5, 69.5),   (0.2, -.5, 69.2), 40, 5.6),   # the flag changed
  (81.2, (18, -24, 74),     (0, 0, 72),      34, 6),
  (84.4, (150, 165, 88),    (22, -12, 12),   30, 11),    # you built Puri's Srimandir: the whole complex, sea beyond
 ]
+
+# the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does
+# not bleed its velocity back into the frames before it through Bezier handles.
+# the keys that bracket the two spray veils - the inland carry at 5.62-5.98 and the way home at
+# 24.64-25.40 - held LINEAR so the kilometres of translate inside the white do not bleed their
+# velocity back into the frames either side through Bezier handles.
+LINEAR_AT = (5.62, 5.98, 24.64, 25.10)
+
 
 def camera(cam, tgt, sc):
     for t, loc, look, lens, fs in KEYS:
         f = F(t); cam.location = loc; tgt.location = look; cam.data.lens = lens; cam.data.dof.aperture_fstop = fs
         cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
         cam.data.keyframe_insert('lens', frame=f); cam.data.keyframe_insert('dof.aperture_fstop', frame=f)
+    # Owner, 2026-12-05: the move has to GLIDE. AUTO_CLAMPED flattens the curve at every key that
+    # is a local extremum, so a travelling camera stopped dead twice a second and started again -
+    # that was the "not smooth". Travelling keys now get continuous-velocity AUTO handles; only
+    # keys where the camera is genuinely slow or holding stay clamped, so they cannot overshoot.
+    import math as _m
+    slow = set()
+    for i, (t_, loc_, look_, _l, _f) in enumerate(KEYS):
+        seg = []
+        if i: seg.append((t_ - KEYS[i - 1][0], _m.dist(loc_, KEYS[i - 1][1])))
+        if i + 1 < len(KEYS): seg.append((KEYS[i + 1][0] - t_, _m.dist(loc_, KEYS[i + 1][1])))
+        if any(d / max(dt, 1e-3) < 12.0 for dt, d in seg): slow.add(F(t_))
     for idb in (cam, tgt, cam.data):
         for fc in fcurves(idb.animation_data.action):
-            for k in fc.keyframe_points: k.interpolation = 'BEZIER'; k.handle_left_type = 'AUTO_CLAMPED'; k.handle_right_type = 'AUTO_CLAMPED'
+            for k in fc.keyframe_points:
+                ht = 'AUTO_CLAMPED' if round(k.co[0]) in slow else 'AUTO'
+                k.interpolation = 'BEZIER'; k.handle_left_type = ht; k.handle_right_type = ht
+            lf = {F(t) for t in LINEAR_AT}
+            for k in fc.keyframe_points:
+                if round(k.co[0]) in lf or round(k.co[0]) == F(5.51): k.interpolation = 'LINEAR'
             fc.update()

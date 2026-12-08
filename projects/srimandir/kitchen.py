@@ -34,9 +34,13 @@ def chulha(M, C, x, name):
     parts = [boxv(x - 1.0, HY - .8, 0, x - .32, HY + .8, .85), boxv(x + .32, HY - .8, 0, x + 1.0, HY + .8, .85), boxv(x - .32, HY - .8, 0, x + .32, HY + .55, .85),
              boxv(x - .32, HY + .55, .52, x + .32, HY + .8, .85)]
     V, Fc = merge(parts); ob = mesh_obj(name, V, Fc, M['chulha'], C); bevel(ob, .06, 3)
-    rv, rf = lathe([(.33, 0), (.36, .04), (.3, .08)], 24); mesh_obj(name + '_ring', [(a + x, b + HY, c + .85) for a, b, c in rv], rf, M['chulha'], C, True)
-    sv, sf = boxv(x - .3, HY + .5, .02, x + .3, HY + .82, .5); mesh_obj(name + '_mouth', sv, sf, M['soot'], C)
-    return ob
+    rv, rf = lathe([(.33, 0), (.36, .04), (.3, .08)], 24); ri = mesh_obj(name + '_ring', [(a + x, b + HY, c + .85) for a, b, c in rv], rf, M['chulha'], C, True)
+    sv, sf = boxv(x - .3, HY + .5, .02, x + .3, HY + .82, .5); mo = mesh_obj(name + '_mouth', sv, sf, M['soot'], C)
+    # Returns ALL THREE now. It used to return only the block, and build() threw even that away,
+    # so none of the 24 hearth objects ever reached BUILD: 240 chulhas stood on bare open ground
+    # from frame 0, visible even in the shots out at sea. Owner: the Rosaghara gets BUILT on its
+    # own line, and nothing of it exists before that.
+    return [ob, ri, mo]
 
 def pot(M, C, name, x, z):
     v, f = lathe(POT, 28); return mesh_obj(name, [(a + x, b + HY, c + z) for a, b, c in v], f, M['handi'], C, True)
@@ -44,7 +48,9 @@ def pot(M, C, name, x, z):
 def build(M, C):
     clay_mats(M); out = []; fires = []
     for i, x in enumerate(HX):
-        chulha(M, C, x, f'chulha{i}')
+        # the hearths are laid along the south wall as the walls go up, each a little after the last
+        for _h in chulha(M, C, x, f'chulha{i}'):
+            out.append((_h, 43.30 + .05 * abs(i - 3)))
         for k in range(7):
             ob = pot(M, C, f'handi{i}_{k}', x, .87 + k * PZ)
             t = 42.75 + k * .43 + (0 if x == MAIN else .06 * abs(i - 3) + .03)

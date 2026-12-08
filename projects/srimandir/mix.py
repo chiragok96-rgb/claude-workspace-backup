@@ -19,11 +19,15 @@ def note(inst, p, t, d, v, g=.6, pan=0., att=.01, rel=.8): X.add(music, S.note(i
 def hit(inst, var, t, v, g=.6, pan=0.): X.add(music, S.hit(inst, var, v), t, g, pan)
 def fade(x, a=.4, b=.6): n = len(x); e = np.ones(n); ia, ib = min(n, int(a * SR)), min(n, int(b * SR)); e[:ia] = np.linspace(0, 1, ia); e[n - ib:] = np.linspace(1, 0, ib); return (x * e).astype(np.float32)
 def env_seg(d, pts): xs, ys = zip(*pts); return np.interp(tt(d), xs, ys)
-wav = subprocess.run(['/home/user/tools/ffmpeg/bin/ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'audio/vo.wav'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-vo = np.frombuffer(wav, np.float32).copy()[:N]; vo = np.pad(vo, (0, NT - len(vo)))
+# The picture is authored on an 84.4 s clock and stretched to the 91.44 s Odia recording at
+# assembly, so the score and the foley are authored on the SAME 84.4 s clock and stretched with
+# it at the end of this file - every stone is still heard on the frame where it lands.
+DUR_OUT = 91.44; NOUT = int(DUR_OUT * SR); K = DUR_OUT / DUR
+wav = subprocess.run(['/home/user/tools/ffmpeg/bin/ffmpeg', '-v', 'error', '-i', os.path.join(HERE, 'audio/odia_vo_91s.wav'), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+vo = np.frombuffer(wav, np.float32).copy()[:NOUT]; vo = np.pad(vo, (0, max(0, NOUT - len(vo))))
 vo = X.hp(vo, 70); vo = vo + .18 * X.bp(vo, 2600, 6000); vo = X.compress(X.norm(vo, .9), thr=.2, ratio=3.0); vo = X.norm(vo, .9)
 k = int(.08 * SR); env = np.sqrt(np.convolve(vo ** 2, np.ones(k) / k, 'same')); env /= env.max()
-duck = 1 - .5 * np.clip(env * 4, 0, 1); sm = int(.2 * SR); duck = np.convolve(duck, np.ones(sm) / sm, 'same')
+duck = 1 - .62 * np.clip(env * 4, 0, 1); sm = int(.2 * SR); duck = np.convolve(duck, np.ones(sm) / sm, 'same')   # the voice is the film; the bed goes under it
 
 # ———————— foley ————————
 def stone(t, v=1., pan=0., f=70, grit=1.):      # a dressed stone block set down on stone: a deep thump, a short grind of grit
@@ -103,21 +107,29 @@ for name, t in EV['ghost']: stone(t, .3, R.uniform(-.5, .5), 60, 1.5)
 rumble(12.98, 1.0, 1.2); rumble(13.3, .7, .8, 80, 900)
 
 # ———————— ambience by place ————————
-surf(0, 7.5, 1.0); wind(0, 84.4, .7)
-surf(16.6, 23.2, 1.1)
+surf(0, 6.0, 1.0); wind(0, 84.4, .7)
+wind(3.70, 5.70, 2.2, 220, 2600)        # line 2: the cyclone itself, the only place the wind rises
+surf(8.50, 11.50, 1.1); surf(21.30, 24.80, 1.1)   # the two shots from the sailors' boita; in v6 this surf played over the tower reveal, on dry land
 # the hook: teams haul stones on sledges up the sand (scrape in heaving pulls, rope creaks), masons' chisels at the site
 def scrape(t0, t1, v=1., period=1.45):
     d = t1 - t0; tm = tt(d); ph = (tm % period) / period; e = np.clip(ph / .25, 0, 1) * np.exp(-np.clip(ph - .25, 0, None) * 4.5)
     y = X.bp(nz(d), 180, 1400) * e * .05 * v + X.lp(nz(d), 160) * e * .03 * v; stereo(fx, fade(y, .8, 1.0), t0, 1, .15)
-scrape(2.4, 9.0, .9)
-for t in (3.1, 4.6, 6.0, 7.5): creak(t, .35, .25)
-crowd(3.8, 12.5, .3)
-for k, t in enumerate(np.arange(5.6, 12.4, .37)):
+# Owner 2026-12-06: "why the fuck is stacking up sound always coming?" These times are PICTURE
+# seconds (mix.py is written on the 84.4 s build clock and resampled by K to meet the voice), and
+# in v6 the sledges and chisels ran 2.4-12.4 straight through the cyclone AND through the shots
+# four kilometres out at sea. Stone now sounds only while stone is actually moving: the house going
+# up (0.6-3.4), the bada and the short gandi stacking (6.1-8.1), and the raising (11.9-17.4).
+scrape(0.6, 3.4, .55)
+scrape(6.1, 8.1, .95)
+scrape(11.9, 17.4, 1.0)
+for t in (6.4, 7.0, 7.6): creak(t, .35, .25)
+# removed (owner 2026-12-06: no figures anywhere in phase 1, so no crowd to hear) -- crowd(3.8, 12.5, .3)
+for k, t in enumerate(list(np.arange(6.1, 8.1, .37)) + list(np.arange(11.9, 17.4, .37))):
     if R.uniform() < .7:
         tm = tt(.12); y = np.sin(2 * np.pi * R.uniform(1900, 2600) * tm) * np.exp(-tm * 60) * .03 + X.bp(nz(.12), 2000, 7000) * np.exp(-tm * 90) * .02
         stereo(fx, y * R.uniform(.4, .8), t, 1, R.uniform(-.5, .5))
-for t in (17.6, 19.0, 20.6, 22.0): creak(t, .6, -.5)
-flap(18.2, 2.5, .5, -.5); flap(20.4, 2.2, .5, -.5)
+for t in (9.7, 10.6, 22.6, 23.8): creak(t, .6, -.5)            # the boita's rigging, at the deck shots
+flap(9.3, 2.2, .5, -.5); flap(22.4, 2.4, .5, -.5)
 surf(81.0, 84.4, .35)
 crowd(23.6, 27.6, .7)
 hiss(42.4, .9, .5); stereo(amb, fade(X.lp(nz(7.5), 200) * .018, .8, 1), 43.0, 1, 0)   # into the kitchen: room tone
@@ -144,8 +156,8 @@ while t0 < DUR - 1:
     if g:
         for f, dt, pan in ((A2, 0, -.3), (D3, .7, .2), (D3, 1.4, .25), (D2, 2.1, -.1)): stereo(music, tanpura_pluck(f, v=.06, seed=i), t0 + dt, 1, pan); i += 1
     t0 += 2.8
-ghanta(14.4, .9); note('harp', 'D4', 14.45, 3, .2, .3, -.2); note('harp', 'A4', 14.6, 3, .2, .3, .2)   # Rekha Deula, 214 ft
-note('glass', 'A5', 20.65, 2.4, .16, .28, .2)                                                       # "White Pagoda"
+ghanta(18.10, .9); note('harp', 'D4', 18.15, 3, .2, .3, -.2); note('harp', 'A4', 18.30, 3, .2, .3, .2)   # 'This is the Rekha Deula, 214 feet' is picture 18.04-20.51; in v6 this chimed at 14.4, on the wrong line
+note('glass', 'A5', 23.90, 2.4, .16, .28, .2)                                                       # "White Pagoda": the words are picture 23.88-24.64, not 20.65
 ghanta(28.55, .7, -.2)                                                                              # Jagamohana
 for k in range(6): hit('frame_drum', 'small', 30.4 + k * .3, .15, .25, .2)                         # nacha: a mardala's patter
 ghanta(35.25, .5, .3); ghanta(40.75, .45, -.2)
@@ -156,16 +168,45 @@ X.add(music, S.note('cellos', 'D2', 3.0, .25, attack=1.0, release=1.6), 81.4, .4
 # a quiet string bed under the whole film (cellos and violins drone on D), a mardala-like pulse while the tower rises and at Rath Yatra
 for t_ in np.arange(1.5, DUR - 3, 7.5):
     X.add(music, S.note('cellos', 'D2', 8.4, .11, attack=2.2, release=2.5), t_, .35, -.15); X.add(music, S.note('violins', 'A3' if int(t_ / 7.5) % 2 else 'F#4', 8.4, .06, attack=2.6, release=2.5), t_ + .4, .25, .2)
-for k, t_ in enumerate(np.arange(7.4, 14.3, .652)): hit('frame_drum', 'small', t_, .08 + .1 * k / 11, .3, -.1)
+for k, t_ in enumerate(np.arange(11.9, 17.4, .55)): hit('frame_drum', 'small', t_, .08 + .1 * k / 10, .3, -.1)   # the raising, 11.9-17.4
 for k, t_ in enumerate(np.arange(64.6, 72.0, .33)): hit('frame_drum', 'small' if k % 2 else None, t_, .16 if k % 4 == 0 else .09, .3, .15)
 
 # ———————— mix ————————
+def stretch(buf):
+    """84.4 s of score onto the 91.44 s cut, so every cue stays on its frame"""
+    src = np.arange(buf.shape[0], dtype=np.float64); dst = np.arange(NOUT) / K
+    return np.stack([np.interp(dst, src, buf[:, c]) for c in range(2)], 1).astype(np.float32)
+music, fx, amb = stretch(music), stretch(fx), stretch(amb)
 E = np.clip(env * 4, 0, 1)
-bus = music * .9 * duck[:, None] + fx * 1.1 * (1 - .3 * E)[:, None] + amb * 1.2 * (1 - .4 * E)[:, None]
+# Owner's note 2026-12-05 - "a subtle background score must be there ... things are building, so
+# that sound". Measured, the score was 21.5 dB under the voice (music -40.1 dB against voice -18.6),
+# i.e. present in the file but below the threshold where it reads as a score at all; the bed the ear
+# actually heard was the foley. Music comes up 3.5 dB, and ONLY music - the foley stays exactly where
+# it is, because every stone has to still be heard on the frame it lands. That leaves the voice
+# ~12.5 dB over the bed, still comfortably "clearly audible".
+_MG, _FG, _AG = 1.08, 1.25, 1.05
+# ... and it rises as the temple rises instead of droning flat: ~-2 dB at the shoreline to ~+2 dB by
+# Jai Jagannath. Gentle on purpose - a crescendo you notice is a crescendo that distracts.
+_build = .80 + .45 * (np.arange(NOUT) / SR / DUR_OUT) ** 1.25
+_fduck, _aduck = 1 - .3 * E, 1 - .4 * E
+bus = _MG * music * (duck * _build)[:, None] + _FG * fx * _fduck[:, None] + _AG * amb * _aduck[:, None]
 bus = S.room(bus, size=.55, mix=.18)
-out = (bus + np.stack([vo, vo], 1) * .82)[:N]
-sp = env[:N] > .15; rms = lambda x: 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
-print('voice %.1f dB | bed under speech %.1f dB | bed in gaps %.1f dB' % (rms(vo[:N][sp] * .82), rms(bus[:N][sp].mean(1)), rms(bus[:N][~sp].mean(1))))
+out = (bus + np.stack([vo, vo], 1) * .92)[:NOUT]
+sp = env[:NOUT] > .15
+def rms(x):
+    x = np.asarray(x); return 20 * np.log10(np.sqrt((x ** 2).mean()) + 1e-9)
+# Per-bus balance report. The owner's note is that the voice must be clearly audible over a subtle
+# score, so the number that matters is VOICE-TO-BED under speech: aim +12..+14 dB. The gap-minus-
+# speech figure must be POSITIVE - the bed is meant to breathe up between lines, not fight them.
+_bm = _MG * music * (duck * _build)[:, None]; _bf = _FG * fx * _fduck[:, None]; _ba = _AG * amb * _aduck[:, None]
+_v = vo[:NOUT] * .92
+_bs, _bg = rms(bus[:NOUT][sp]), rms(bus[:NOUT][~sp])
+print('voice             %6.1f dB' % rms(_v[sp]))
+print('bed speech/gap    %6.1f / %6.1f dB   gap-speech %+.1f dB' % (_bs, _bg, _bg - _bs))
+print('   music          %6.1f / %6.1f dB' % (rms(_bm[:NOUT][sp]), rms(_bm[:NOUT][~sp])))
+print('   fx             %6.1f / %6.1f dB' % (rms(_bf[:NOUT][sp]), rms(_bf[:NOUT][~sp])))
+print('   amb            %6.1f / %6.1f dB' % (rms(_ba[:NOUT][sp]), rms(_ba[:NOUT][~sp])))
+print('VOICE-TO-BED under speech %+.1f dB   (target +12..+14)' % (rms(_v[sp]) - _bs))
 out = np.stack([X.limit(out[:, 0], .95), X.limit(out[:, 1], .95)], 1).astype(np.float32)
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 import soundfile as sf; sf.write(os.path.join(HERE, 'out/mix.wav'), out, SR)
