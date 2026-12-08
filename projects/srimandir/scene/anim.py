@@ -50,14 +50,22 @@ KEYS = [
  # sailors' eye is the NEAR boita at (-52, -290), the one that is actually modelled: 295 m out, so a
  # 50 mm lens puts the small deula at ~322 px and the finished spire at ~552 px. Visible from her
  # deck, as the owner asked, and the difference between the two is the whole point of the two lines.
- (8.60, (-8.0, -170.0, 16.0), (0.0, -40.0, 20.0),  50, 7),     # leaving the shore, out over the surf
- (9.30, (-65.1, -310.7, 9.0), (0.0, 0.0, 30.0),    50, 7),     # arrives at the boita and STOPS
- (11.43, (-67.5, -316.0, 8.6), (0.0, 0.0, 28.0),   50, 7),     # held: a slow drift on her swell, nothing more
+ # Corrected 2026-12-08. I had conflated the two sea lines. "Visible from the boita" is LINE 8
+ # (ଦେଖି ବାଟ ଚିହ୍ନିଲେ). Line 4 is its opposite - ଛୋଟ ଦେଉଳ ଦୂର ସମୁଦ୍ରରୁ ଦିଶୁନି - the small deula
+ # CANNOT be seen from the FAR sea, so this shot has to be far out and the deula has to be nothing.
+ # What was wrong in v7a was not the distance, it was the LENS ZOOM inside the shot. So: the far
+ # boita at 4.1 km, one steady travel, lens constant at 50 mm, and the camera stops at her deck -
+ # it sits SOUTH of her hull the whole time and never passes her. The deula is ~25 px on the
+ # horizon there: in the haze, nothing at all, which is exactly what the line says.
+ (8.60, (-6.0, -300.0, 17.0), (0.0, -60.0, 20.0),  50, 7),     # leaving the shore, out over the surf
+ (9.70, (-34.0, -1900.0, 12.0),(0.0, -10.0, 26.0), 50, 8),     # standing out to sea
+ (10.60, (-50.0, -4158.0, 10.0),(0.0, 0.0, 25.0),  50, 8),     # arrives at the far boita and STOPS, short of her
+ (11.43, (-50.0, -4163.0, 9.6),(0.0, 0.0, 24.0),   50, 8),     # held: an empty horizon, no tower on it
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
- (11.85, (-64.0, -300.0, 10.5),(0.0, 0.0, 30.0),   48, 8),
- (12.20, (-52.0, -232.0, 14.0),(0.0, 0.0, 32.0),   44, 8),
- (12.60, (-36.0, -160.0, 19.0),(0.0, 0.0, 35.0),   40, 8),
- (13.10, (-16.0, -112.0, 27.0),(0.0, 0.0, 41.0),   38, 8),
+ (11.85, (-49.0, -3850.0, 11.0),(0.0, 0.0, 26.0),  50, 8),
+ (12.20, (-46.0, -2150.0, 14.0),(0.0, 0.0, 29.0),  50, 8),
+ (12.60, (-38.0, -820.0, 19.0),(0.0, 0.0, 33.0),   48, 8),
+ (13.10, (-18.0, -250.0, 28.0),(0.0, 0.0, 40.0),   44, 8),
  (13.81, (40.0, -96.0, 34.0), (0.0, 0.0, 46.0),    30, 8),     # back at the tower as the courses begin to go in
  # line 6 (14.25-17.53) "every course stepped a little inward, pinned with iron khila". Close on the
  # shoulder, where the courses actually go in UNDER the crown. The look-at heights are not picked by
