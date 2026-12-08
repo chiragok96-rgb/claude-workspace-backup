@@ -54,8 +54,8 @@ def arrival_glow(m):
     nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
     oi = N.new('ShaderNodeObjectInfo'); sp = N.new('ShaderNodeSeparateColor'); L.new(oi.outputs['Color'], sp.inputs[0])
     inv = N.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1; L.new(sp.outputs[0], inv.inputs[1])
-    k = N.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = 1.5; L.new(inv.outputs[0], k.inputs[0])
-    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs[2], mx.inputs['Factor']); mx.inputs['A'].default_value = (1.0, .95, .88, 1); mx.inputs['B'].default_value = (1.0, .66, .26, 1)
+    k = N.new('ShaderNodeMath'); k.operation = 'MULTIPLY'; k.inputs[1].default_value = .42; L.new(inv.outputs[0], k.inputs[0])
+    mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(sp.outputs[2], mx.inputs['Factor']); mx.inputs['A'].default_value = (1.0, .80, .48, 1); mx.inputs['B'].default_value = (1.0, .66, .26, 1)
     L.new(mx.outputs['Result'], b.inputs['Emission Color']); L.new(k.outputs[0], b.inputs['Emission Strength'])   # B = 1 warm gold, B = 0 soft white (the walls)
 
 def flag_mat():
@@ -82,7 +82,7 @@ def make():
     # white lime plaster. The old orange laterite is what made the film read as a cartoon.
     M['stone'] = mat_stone('khondalite', (.228, .180, .133), var=.14, rough=.88, scale=1.4, bump=.58, dirt=.56, joints=(99., 1.45))   # dark khaki-brown khondalite
     M['laterite'] = mat_stone('laterite', (.248, .193, .140), var=.17, rough=.93, scale=2.2, bump=.62, dirt=.34, joints=(.6, 1.15))   # the pacheri: the body's own stone
-    M['whitewash'] = mat_stone('whitewash', (.858, .843, .812), var=.050, rough=.82, scale=1.1, bump=.13, dirt=.26, joints=(99., 1.7))  # thick lime plaster: the whole Rekha Deula, the mastaka, the two white halls. Warm white, never pure - lime is chalky and AgX blows out a 1.0 wall. Low bump, no joints: the plaster buried the courses and the carving.
+    M['whitewash'] = mat_stone('whitewash', (.618, .600, .566), var=.085, rough=.86, scale=1.1, bump=.28, dirt=.46, joints=(1.05, 1.9))  # thick lime plaster: the whole Rekha Deula, the mastaka, the two white halls. Warm white, never pure - lime is chalky and AgX blows out a 1.0 wall. Low bump, no joints: the plaster buried the courses and the carving.
     M['steps'] = mat_stone('steps', (.295, .265, .228), var=.13, rough=.74, scale=2, bump=.32, dirt=.44, joints=(99., 2.2))
     M['kalasha'] = mat_basic('gilt', (.83, .62, .28), .28, 1.0)
     M['chakra'] = mat_basic('ashtadhatu', (.11, .09, .075), .3, .9)   # the eight-metal wheel reads near-black

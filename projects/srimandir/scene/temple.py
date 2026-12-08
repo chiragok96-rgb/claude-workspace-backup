@@ -311,7 +311,10 @@ def natamandapa(mats, C, cx, cy, wx, wy, h, z0=TER, t0=0., t1=1.):
     for s in (-1, 1):
         for k in range(9):
             x = cx - wx + (k + .5) * 2 * wx / 9; V, Fc = boxv(x - .35, cy + s * wy - .25, z0 + 2.1, x + .35, cy + s * wy + .25, zz - 1.4)
-            ob = mesh_obj(f'nata_pil{s}{k}', V, Fc, mats['ochre'], C); bevel(ob, .03); out.append((ob, t0 + .6 + k * .07))
+            # Owner 2026-12-08, look-pass: nine RED pilasters on a white wall turned the Natamandapa
+            # into a barber pole / circus tent. Pilasters on a limed hall are relief, not colour -
+            # same lime, and the shadow does the work. The red stays on the kanthi lines only.
+            ob = mesh_obj(f'nata_pil{s}{k}', V, Fc, mats['whitewash'], C); bevel(ob, .03); out.append((ob, t0 + .6 + k * .07))
     # Owner 2026-12-05, checked against the sources: the Natamandapa IS a pidha deula - 22 ft high,
     # rectangular 35 x 18 ft - exactly the family as the Jagamohana (pidha, 35 ft) and the
     # Bhogamandapa (pancharatha pidha). It was a flat-topped hall with a coloured slab, which is why
@@ -389,11 +392,17 @@ def shrine(mats, C, name, cx, cy, s, z0=TER, kind='rekha'):
     # and the parsva devata shrines (Trivikrama N, Narasimha W, Varaha S) are miniature rekha deulas.
     if kind == 'rekha':
         z = z0
-        for k, f in enumerate([1.14, 1.0, 1.0, 1.06]):          # bada: a low cube with a plinth and a cornice
-            parts.append(prism(plan(s * f, .82), z, z + .22 * s)); z += .22 * s
-        for k in range(12):                                      # gandi: the curvilinear spire
-            u = (k + .5) / 12; w = s * (1 - .80 * u ** 1.75)
-            parts.append(prism(plan(w, .55), z, z + .16 * s)); z += .16 * s
+        # Owner 2026-12-08, look-pass: from 40 m these read as tan CONES with a skirt - tents, not
+        # temples. Two causes. The bada was only .88*s tall, and the gandi began drawing inward at
+        # its very first course, so there was never a cube and never a straight lower shaft. A rekha
+        # deula is a square storey carrying a spire that stays near-vertical for its first third and
+        # only then curves sharply in. The pagas also faded out, which smoothed the silhouette; they
+        # now stay deep at the bada and taper gradually.
+        for k, f in enumerate([1.16, 1.0, 1.0, 1.0, 1.08]):      # bada: a clearly cubic storey
+            parts.append(prism(plan(s * f, .88), z, z + .26 * s)); z += .26 * s
+        for k in range(16):                                      # gandi: straight, then curvilinear
+            u = (k + .5) / 16; w = s * (1 - .78 * u ** 2.3)
+            parts.append(prism(plan(w, .88 - .40 * u), z, z + .115 * s)); z += .115 * s
         parts.append(lathe([(s * .20, 0), (s * .30, .07 * s), (s * .34, .15 * s),
                             (s * .26, .23 * s), (s * .10, .34 * s), (s * .05, .40 * s)], 28, rib_amalaka(22, .1)))
         parts[-1] = ([(x, y, zz + z) for x, y, zz in parts[-1][0]], parts[-1][1])
@@ -404,4 +413,4 @@ def shrine(mats, C, name, cx, cy, s, z0=TER, kind='rekha'):
         for k in range(7): parts.append(prism(plan(w, .3), z, z + .17 * s)); z += .17 * s; w -= s * .125
         parts.append(lathe([(s * .20, 0), (s * .26, .08 * s), (s * .16, .18 * s), (s * .06, .26 * s)], 22))
         parts[-1] = ([(x, y, zz + z) for x, y, zz in parts[-1][0]], parts[-1][1])
-    V, Fc = merge(parts); ob = mesh_obj(name, [(x + cx, y + cy, z) for x, y, z in V], Fc, mats['sandstone'], C); bevel(ob, .03); return ob
+    V, Fc = merge(parts); ob = mesh_obj(name, [(x + cx, y + cy, z) for x, y, z in V], Fc, mats['whitewash'], C); bevel(ob, .03); return ob

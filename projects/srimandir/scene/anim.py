@@ -37,7 +37,7 @@ KEYS = [
  # mass against brown ground - "floating plates", no sky, no scale. The lens now sits BELOW the
  # rising courses and looks slightly up, so the stack is silhouetted against the sky and each
  # course reads as a lip of stone about 23 px deep instead of a white slab seen from above.
- (6.60, (26.0, -38.0, 7.5), (1.0, -5.0, 9.0),     34, 6),
+ (6.60, (38.0, -56.0, 10.0), (1.0, -6.0, 8.0),    30, 6),
  (7.25, (24.0, -43.0, 12.0),  (0.5, -5.0, 13.0),   28, 6),     # the bada stands: 17 m of stacked courses
  (7.80, (34.0, -60.0, 19.0),  (0.0, -3.0, 22.0),   28, 6),     # the short gandi rises above it
  (8.09, (44.0, -78.0, 26.0),  (0.0, -2.0, 24.0),   26, 7),     # a COMPLETE small deula, whole in frame
@@ -90,9 +90,13 @@ KEYS = [
  # one steady travel instead of a zoom. The spire is ~552 px here against ~322 px of squat stone in
  # line 4, and it is white: "when calling White Pagoda it should have been properly visible" - it is
  # now, and the camera is parked for 2.7 s so the naming lands on a still frame.
- (21.90, (-65.1, -310.7, 9.0), (0.0, 0.0, 30.0),   50, 7),     # back on her deck: 'bata chinhile', the compass
- (23.30, (-66.0, -313.0, 8.8), (0.0, 0.0, 29.0),   50, 7),
- (24.64, (-67.5, -316.0, 8.6), (0.0, 0.0, 28.0),   50, 7),     # held while they name her
+ # At 22 m from her we were inside one bellied sail: the frame corner filled with a flat cream
+ # shape and a brown spar, which is why she read as a crude box rather than a ship. Back to ~40 m
+ # and up to 13 m, so the whole boita sits in the lower frame - hull, three masts, her sails - with
+ # the spire beyond and above her.
+ (21.90, (-63.6, -329.3, 13.0), (0.0, 0.0, 30.0),  50, 7),     # on her: 'bata chinhile', the compass
+ (23.30, (-64.6, -332.0, 12.7), (0.0, 0.0, 29.0),  50, 7),
+ (24.64, (-65.8, -335.0, 12.4), (0.0, 0.0, 28.0),  50, 7),     # held while they name her
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  (25.10, (-30.0, -1500.0, 20.0),(2.0, 0.0, 26.0),  32, 8),
@@ -103,10 +107,14 @@ KEYS = [
  (35.2, (57, -21.5, 4.7),  (51, -13, 4.2),  28, 4),     # nacha: the dancers on the terrace, bhoga carried past
 (36.05, (86, -50, 20),   (60, -8, 11),    30, 6),    # line 13: both halls read as HALLS, not a wall
  (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
- (40.2, (118, -46, 24),    (86, -74, 3),    30, 8),     # Rosaghara
+ # Owner 2026-12-08, look-pass: this looked straight down at a bare patch of sand where the
+ # kitchen was not built yet - a completely dead frame on the line that asks how you feed lakhs.
+ # Turned to look NW across that empty ground so the temple stands behind it: the question and
+ # the thing it is being asked about are in the same shot.
+ (40.2, (120, -70, 30),    (64, -26, 12),   28, 8),     # Rosaghara: the empty ground, temple behind
  (42.4, (84, -36, 8.2),    (84, -62, 3.4),  30, 6),     # back far enough that the devotees are whole people, not torsos cut by the frame edge
  (43.0, (84, -50, 6.4),    (84, -70, 2.8),  28, 5),
- (43.7, (84, -63, 3.0),    (84, -78, 1.8),  24, 5),     # down to the door only once the crowd is behind
+ (43.7, (84, -52.5, 4.2),  (84, -67, 2.6),  34, 5),     # down to the door only once the crowd is behind
  (45.7, (84, -72.5, 2.0),  (84, -84, 1.8),  28, 4),     # pots stacked on the chulha
  (47.6, (84.3, -79.5, 3.6),(84, -84.6, 3.3), 32, 3.5),  # the topmost pot steams
  (49.1, (84.2, -81.2, 4.3), (84, -84.6, 4.1), 30, 4),    # stay on the steaming top pot
