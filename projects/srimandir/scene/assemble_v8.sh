@@ -8,9 +8,9 @@ CH=$REPO/render-chunks
 # 2026-12-09: assembly used to live under /home/user/srimandir, which worker_part.sh wipes with
 # rm -rf on every part. Keep it outside that tree so a stray worker cannot delete the assembly.
 WORK=/home/user/sri_assembly
-VO=$WORK/mix.wav                             # voice + foley + bed, built by mix.py
+VO=$WORK/mix_src.wav                             # voice + foley + bed, built by mix.py
 SRC=/home/user/srimandir/audio/odia_vo_91s.wav   # the 91.44 s Odia recording mix.py needs
-REC=$REPO/projects/srimandir/audio/mix_91s.wav   # the same mix, recovered from the v6 delivery and committed
+REC=$REPO/projects/srimandir/audio/mix_91s_v8.wav   # the mix rebuilt on the v8 build, committed as a fallback
 OUT=$REPO/deliverables/Srimandir_Odia_v8.mp4
 mkdir -p "$WORK"
 # Chunk table for the v8 look-pass. Every part is a uniform 12-frame block (the last is 10), so
@@ -215,11 +215,14 @@ ffmpeg -y -loglevel error -i "$WORK/clean.mp4" \
   -an -c:v libx264 -crf 12 -preset medium -pix_fmt yuv420p "$WORK/picture.mp4"
 
 echo "=== score ==="
-# 2026-12-09: the 91.44 s Odia recording (audio/odia_vo_91s.wav) lived only under
-# /home/user/srimandir, which every worker_part.sh run deletes, and it was never committed - so it
-# is gone from this container. The identical mix is recoverable from the delivered v6 mp4 (91.456 s,
-# -14.27 LUFS) and is now committed at projects/srimandir/audio/mix_91s.wav. Rebuild from the
-# recording when it is there; otherwise use the committed mix.
+# 2026-12-09: the 91.44 s Odia recording lived only under /home/user/srimandir, which every
+# worker_part.sh run deletes with rm -rf, and it was never committed - so a container restart lost
+# it and mix.py could not run. It was recovered by re-extracting the audio of
+# deliverables/Srimandir_Odia_FINAL.mp4, exactly as it was first made (mono, 48 kHz, 91.440188 s,
+# 8.4 MB), and now lives at projects/srimandir/scene/audio/odia_vo_91s.wav so that every worker's
+# "cp -r scene" restores it. The mix rebuilt on the v8 build is committed too, as a fallback: the
+# v6 mix must NOT be reused, because this look-pass moved 620 of 794 stone-arrival events by more
+# than 500 ms and mix.py also re-times the Rekha Deula chime that v6 played on the wrong line.
 if [ ! -s "$VO" ]; then
   if [ -s "$SRC" ]; then
     /home/user/lemomo-ai/lemo-opuscar/.venv/bin/python /home/user/srimandir/mix.py || exit 70
