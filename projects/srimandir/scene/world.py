@@ -228,8 +228,14 @@ def town(mats, C, seed=9):
                     P.append(boxv(xx - .16, yf - .07 * side, zb - .15, xx + 1.41, yf + .08 * side, zb))
             x += wd + rnd.uniform(.4, 3.0)
     lane(150, 1400, 0., 36.)                                     # Bada Danda, as before
-    for _i, _ly in enumerate((-198, -291, -384, -482, -585, -694, -806, -915)):
-        _w = 300 + 46 * _i                                       # the quarter widens toward the sea
+    # The nearest lanes start at -330, not -198. The owner's 2026-12-05 note on the raid is that it
+    # is the black swarm "over bare ground with nothing but the temple in it", and the raid camera
+    # sits at y=-210 looking north, so a lane at -198 would have put rooftops across the whole
+    # foreground of the shot he asked to be kept empty. From -330 south the quarter is behind that
+    # camera in every raid frame, and from 390 m in the last shot it still fills the ground it has
+    # to fill.
+    for _i, _ly in enumerate((-330, -425, -523, -625, -733, -845, -958)):
+        _w = 300 + 52 * _i                                       # the quarter widens toward the sea
         lane(-_w, _w + 120, float(_ly), 8.5)
     out = []
     for k, segs in parts.items():

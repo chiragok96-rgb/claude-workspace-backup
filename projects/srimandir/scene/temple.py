@@ -66,7 +66,12 @@ def _khila(poly, z, scl=.9, minlen=2.6, ph=0.):
         x0, y0 = poly[i][0], poly[i][1]; x1, y1 = poly[(i + 1) % n][0], poly[(i + 1) % n][1]
         dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy)
         if L < minlen: continue
-        hw, th, lz, lw, bz = .30 * scl, .075 * scl, .26 * scl, .105 * scl, .055 * scl
+        # Owner 2026-12-09: these read as "H-blocks stuck on" the wall. They were 15 cm thick on a
+        # 60 cm bar, so a fat 7 cm of iron stood proud of the stone, and the legs ran 26 cm above
+        # AND below the joint - a bold capital H painted on the masonry. A Kalinga cramp is a FLAT
+        # strap let into a cut socket: long for its thickness, barely raised, and the eye finds it
+        # only where it catches the light. Thinner, flatter legs, a slightly longer bar.
+        hw, th, lz, lw, bz = .35 * scl, .038 * scl, .155 * scl, .115 * scl, .040 * scl
         nc = max(1, int(L / 4.5))
         for c in range(nc):
             u = min(.93, max(.07, (c + .5 + ph) / nc)); mx, my = x0 + dx * u, y0 + dy * u

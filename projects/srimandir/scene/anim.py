@@ -121,7 +121,13 @@ KEYS = [
  (25.40, (36.0, -30.0, 7.50), (15.0, 0.0, 5.50),   30, 5),     # line 9: devotees crowd the small door
  (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
- (33.0, (106, -88, 30),    (50, 0, 12),     30, 8),
+ # Owner 2026-12-09: "why it is getting inside that small temple at the outskirt?" From (106,-88)
+ # the sightline to the halls ran straight across the subsidiary shrines, so on the line that adds
+ # the Natamandapa and the Bhogamandapa the frame was full of a small outlying deula instead. The
+ # camera swings round to the EAST front, where the four stand in one line - tower, Jagamohana,
+ # Natamandapa, Bhogamandapa - which is both the clean sightline and the real Srimandir profile.
+ (31.3, (122, -72, 30),    (44, -4, 15),    30, 8),     # coming round to the front, clear of the shrines
+ (33.4, (152, -50, 23),    (62, -3, 13),    32, 8),     # the row in line, the two halls rising in front
  # Owner 2026-12-09: the camera reached the dancing four seconds after the word. It is on them
  # while 'ନୃତ୍ୟ' is being spoken (picture 28.05-30.54), and it comes round the halls on open ground
  # instead of passing through the side shrine.
