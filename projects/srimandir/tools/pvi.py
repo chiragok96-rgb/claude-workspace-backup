@@ -6,8 +6,11 @@ sc.render.resolution_percentage = pct; sc.cycles.volume_step_rate = 2.5
 # 2026-12-09: rendering the storyboard at full size killed the container on the door-crowd frame
 # (668) twice - 15 GB is not enough to hold a 1080x1920 Cycles buffer plus this scene's geometry in
 # one piece. Auto-tiling bounds the peak, at a few seconds a frame.
-sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 256
+sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 128
 sc.render.use_persistent_data = False
+# Cycles holds a full BVH copy per worker thread on this scene, so four threads was the real
+# memory driver, not the pixel buffer: three keeps it inside the container on the crowd frames.
+sc.render.threads_mode = 'FIXED'; sc.render.threads = 3
 sc.render.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
 ng = sc.compositing_node_group; fo = ng.nodes.get('idxout') if ng else None
 if fo:
