@@ -109,3 +109,7 @@ a hard-edged cloth "wipe" reads as a swipe — go INTO the cloth instead; the ma
 - Splitting one slow chunk across many small workers wins almost linearly: fixed setup is ~7 min and
   these frames cost ~2.3 min each, so 10 workers of 3–4 frames did in 14 min what one worker needed
   ~85 min for. Verify no popping afterwards with a seam-vs-within frame-difference ratio (got 0.97×).
+
+- 2026-12-09 (Srimandir v8): anything a render needs that lives under `/home/user/<film>` is deleted by the next
+  worker — `worker_part.sh` starts with `rm -rf`. Voice recordings, mixes and events belong in the committed
+  scene directory. Audio recovered from a delivered mp4 is only safe if the build has not moved since.

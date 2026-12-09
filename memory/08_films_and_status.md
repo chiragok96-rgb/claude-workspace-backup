@@ -67,3 +67,10 @@ Open for v6: the Nandighosa canopy is a bulbous onion dome instead of a tapered 
 deity has googly cartoon eyes, the Bada Danda buildings are flat grey boxes, and subtitle
 crossfades double up for ~0.1–0.2 s. Attacker swarm with horses not attempted (owner said drop it
 if costly). The film's figurine humans and the climbing sevayat are untouched, as instructed.
+
+- **Srimandir v8** — delivered 2026-12-09. `deliverables/Srimandir_Odia_v8.mp4`, 91.44 s, 2026 frames at 12 spp,
+  105.2 MB, gate passed. The look-pass: arrival-glow blowout, lime material and course joints, side shrines
+  rebuilt as rekha deulas, red pilasters off the Natamandapa, stacking / Rosaghara / 40.7 s cameras.
+  Open: iron clamps read as stuck-on H-blocks (~18 s), abstract roof-plane aerial (~41 s), Bhogamandapa layer
+  cake and floating dome (~55 s), soft pidha tiers, party-hat Rath Yatra canopy, tiled sea, distant wall aerials,
+  14.4 push-ins/min.

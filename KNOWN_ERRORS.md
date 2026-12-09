@@ -109,3 +109,27 @@ _Read before rendering, before any error handling, or when something fails._
 | The score is inaudible as a score even though the mix is not quiet | The bed the ear hears is the **foley**, not the music: measured, foley sat at −33.6 dB and music at −40.1 dB, i.e. 21.5 dB under the voice | Raise the music bus only (`_MG`), never the foley — every stone must still be heard on the frame it lands. Music 15–20 dB under the voice is the readable range; keep voice-to-bed ≥ +12 dB |
 | A carefully tuned gap-vs-speech contrast is flattened in the delivered file | `assemble.sh` ran `loudnorm` **single-pass**, which is dynamic: it rides the level, lifting the quiet rests between the Odia lines, and can pump on the long ones | Two-pass: measure with `print_format=json`, then apply with `measured_*` and `linear=true`, so the file moves by one constant gain. Verified −14.2 LUFS, true peak −1.5 dBFS |
 | A dark, tightly framed crowd shot reads as a crowd of nude bodies | Not a missing-garment bug. The dhoti geometry spans z 0.235–0.565 h, i.e. its top edge is at the **waist**; foreground figures framed from the waist up therefore show only bare chest, which is authentic for Puri sevayats but reads as nudity when the frame is dark and packed | Check a brighter, wider shot of the same crowd before calling it a nudity defect — the Rath Yatra pullers are plainly in white dhotis. Fix by framing/lighting, not by re-dressing the figures |
+
+## 2026-12-09 — the soundtrack source can be deleted by a render worker
+`worker_part.sh` begins every part with `rm -rf /home/user/srimandir`. The 91.44 s Odia recording
+(`audio/odia_vo_91s.wav`) lived only there and was never committed, so a container restart lost it and
+`mix.py` could not run — assembly would have died at the audio step with nothing to show.
+**Fix:** the recording now lives at `projects/srimandir/scene/audio/odia_vo_91s.wav`, inside the directory the
+workers copy from, so every run restores it. The mix built on the v8 events is committed too
+(`projects/srimandir/audio/mix_91s_v8.wav`). Recovery, if it is ever lost again: re-extract the audio of
+`deliverables/Srimandir_Odia_FINAL.mp4` (`ffmpeg -vn -c:a pcm_s16le -ar 48000`) — mono, 91.440188 s, 8.4 MB.
+**Do not** lift the audio off an older delivery instead. A look-pass moves the build: between the committed
+events.json and the v8 build, 620 of 794 shared stone-arrival events moved by more than 500 ms, so an older
+mix's foley no longer lands with the stacking, and `mix.py` has since moved the Rekha Deula chime that v6
+played on the wrong line.
+
+## 2026-12-09 — assembly must not read and write the same file
+A patch set `VO=$WORK/mix.wav` while the loudnorm step still wrote `$WORK/mix.wav`. ffmpeg refuses an in-place
+edit and `set -euo pipefail` kills the script. Source is `$WORK/mix_src.wav` now. A dry run that retypes the
+pipeline with different paths does NOT catch this — run the script itself.
+
+## 2026-12-09 — a worker that finishes rendering can still deliver nothing
+Worker E rendered three parts, hit a push conflict, and stopped to ask whether to rebase. It sat there for
+40 minutes looking alive. At every checkpoint, judge a worker by the parts on `origin/stage`, not by its status:
+`status_category: need_input` on a render worker means its frames are stranded in a container that will be
+reclaimed. Re-render the block locally rather than wait.

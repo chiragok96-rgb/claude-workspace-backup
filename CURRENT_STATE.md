@@ -1,5 +1,5 @@
 # CURRENT_STATE.md — project dashboard (update after every delivery or feedback round)
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-09_
 
 ## Prathamashtami (in production, 2026-11-29)
 Owner's VO (70.6 s). v1 storyboard (flat-vector figures) rejected. v2 "the scale" in `/home/user/prathamashtami2` (backup `projects/prathamashtami2`):
@@ -10,13 +10,46 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 ## Latest delivered films (repo ground truth)
 | Film | Deliverable | Status |
 |---|---|---|
-| **Srimandir 3D** | `Srimandir_Odia_v5.mp4` | delivered 2026-12-05; v5 = Odia VO sync + rebalanced score. Open items in the v5 section below |
+| **Srimandir 3D** | `Srimandir_Odia_v8.mp4` | delivered 2026-12-09; v8 = the look-pass. Open items in the v8 section below |
 | Plot · Right of Way | `Plot_RightOfWay_v2.mp4` | delivered 2026-11-25; open: channel name for end card, patta owner name to confirm |
 | Manabasa Gurubara | `Manabasa_Gurubara_final_v7.mp4` | done unless owner sends more notes |
 | Aa Ka Ma Bai / Danga | `AaKaMaBai_BoitaBandana_final_v2.mp4` | done |
 | Kartika Wind | `KartikaWind_BaliJatra_v3.mp4` | done (3rd most viewed) |
 | Bali Jatra VO | `BaliJatra_VO_final_v3.mp4` | done |
 | Bali Jatra rap | `bali-jatra-rap_share.mp4` | done (owner adds captions) |
+
+## Srimandir v8 — DELIVERED 2026-12-09 (`deliverables/Srimandir_Odia_v8.mp4`)
+91.44 s · 1080×1920 · 24 fps · 2026 frames at 100% scale / 12 spp · 105.2 MB · −14 LUFS linear · two-pass 9 Mbps.
+Rendered as 169 uniform 12-frame parts (`render-chunks/part_v8_*.mp4`) across ~10 cloud workers plus the local
+container, assembled by `projects/srimandir/scene/assemble_v8.sh`. Film gate: PASSED (fast-motion 30.2%, no empty
+mid-section, no blue-violet ground).
+
+**Fixed in v8 (the look-pass)**
+- `arrival_glow` emitted at 1.5 in near-white, so a dense stacking clipped to flat white. Now .42 in warm gold.
+- The lime read as polystyrene (.858 linear, no joints, bump .13). Now warm cream with 1.05 m course joints,
+  bump .28, dirt .46 — stone with courses you can count.
+- The side shrines read as tan cones with a skirt. Rebuilt as real rekha deulas: a cubic bada, then a gandi that
+  stays near-vertical for its first third and only then curves in. In white lime, not sandstone.
+- Nine red pilasters on the white Natamandapa made a barber pole. Pilasters are relief now, same lime; red stays
+  on the kanthi lines.
+- The stacking camera sat at 41 m with no sky. Now pulls to ~62 m.
+- The Rosaghara shot framed the inner face of a wall 0.2 m away. Now 14 m back at 34 mm with the doorway in frame.
+- The dead 40.7 s frame looked down at bare sand. Turned NW with the temple behind.
+
+**Still wrong in v8 (told to the owner on delivery)**
+- The iron clamps at ~18 s read as large black H-blocks stuck to the surface, not pinned into the joint.
+- The ~41 s aerial of roof planes is abstract — "୧୮ ଥର ଆକ୍ରମଣ" (18 invasions) has no metaphor under it.
+- The Bhogamandapa tiers at ~55 s read as a layer cake in cream/yellow/orange, and a white dome floats detached
+  at frame right.
+- Soft, melting pidha roof tiers.
+- The Rath Yatra canopy reads as a party hat, not the Nandighosa.
+- Repeating tile pattern in the sea in the wide aerials.
+- The two wall-building aerials (52.7 s, 57.5 s) are too distant.
+- Gate yellow: 14.4 push-ins per minute, 9.8 of them inside 0.5 s. Needs a pull-back or a lateral after a push.
+
+**Phase-2 items still not done**
+Small door on the deula · dancing shown before the word ନୃତ୍ୟ · Natamandapa and Bhogamandapa each named on screen ·
+Nilachakra given its own held beat · score and SFX matched beyond 27 s.
 
 ## Srimandir v5 — DELIVERED 2026-12-05 (`deliverables/Srimandir_Odia_v5.mp4`)
 91.440000 s · 1080×1920 · 24 fps · 2194 frames · −14.2 LUFS · true peak −1.3 dBFS · 88.1 MB.
