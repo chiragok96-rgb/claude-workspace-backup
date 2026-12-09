@@ -97,12 +97,19 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     add('sanctum', *boxv(-2.2, -2.2, zd, 2.2, 2.2, zd + hp - .2), M['rathpaint'], t0 + .9)
     add('cornice', *merge([boxv(-L_ / 2 - .35, -Wd / 2 - .35, zd + hp, L_ / 2 + .35, Wd / 2 + .35, zd + hp + .25), boxv(-L_ / 2 - .2, -Wd / 2 - .2, zd + hp + .25, L_ / 2 + .2, Wd / 2 + .2, zd + hp + .4)]), M['kalasha'], t0 + 1.0)
     zc = zd + hp + .4
-    # the canopy. Owner 2026-12-05: it read as a bulbous onion/egg dome, the most cartoonish object in
-    # the film. The real rath canopy is a straight-sided tapered CONE of cloth - closer to a tent than
-    # a dome - so the profile no longer swells past its base radius; it falls away from the deck in one
-    # clean run to the crown, with only a slight concavity where the cloth is drawn in.
-    Hc = 8.4; Rm = 4.05; prof = [(3.7, -.3), (3.9, 0.0)]
-    KN = [(0, 1.0), (.15, .90), (.30, .79), (.45, .67), (.60, .54), (.75, .40), (.88, .25), (1, .10)]
+    # The canopy, third attempt. It was an onion dome (2026-12-05: "cartoonish"), then a straight
+    # tapered cone - and the cone, 8.4 m tall off a 4.05 m base, reads as a PARTY HAT, which is
+    # what it was doing at 1:13 in v8. Neither is the Nandighosa. Her canopy is a BROAD, nearly
+    # straight-sided drum of cloth, almost as wide as the deck, carrying most of its width right
+    # up before it rounds over in a short shoulder to the kalasha - wide and heavy, not pointed.
+    # So: a wider base (4.6 against a 4.8 m deck half-width), a shorter rise, and a profile that
+    # holds above 78% of its radius for the first two thirds of the height.
+    Hc = 8.6; Rm = 4.5; prof = [(4.15, -.3), (4.35, 0.0)]
+    # 7.2 m over a 4.6 m base came out wider than it was tall and read as a dome again - back
+    # toward the onion. 8.6 m holds the broad base but gives the cloth a real rise and a defined
+    # crown under the kalasha, which is the Nandighosa's actual silhouette.
+    KN = [(0, 1.0), (.20, .960), (.40, .900), (.55, .832), (.68, .748),
+          (.78, .658), (.86, .548), (.92, .420), (.97, .255), (1, .11)]
     for k in range(1, 25):
         u = k / 24; j = max(i for i in range(len(KN) - 1) if KN[i][0] <= u); (u0, r0), (u1, r1) = KN[j], KN[j + 1]
         r = Rm * (r0 + (r1 - r0) * ((u - u0) / (u1 - u0)) ** 1.0); prof.append((r, u * Hc))

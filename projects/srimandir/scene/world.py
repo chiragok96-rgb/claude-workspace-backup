@@ -181,13 +181,21 @@ def town(mats, C, seed=9):
     """
     rnd = random.Random(seed); parts = {k: [] for k in ('w1', 'w2', 'w3', 'w4')}
     wins, roofs = [], []
-    for side in (-1, 1):
-        x = 150
-        while x < 1400:
+    # Owner 2026-12-09, from the last shot: "why the fuck Srimandira seems so near to the sea
+    # itself?" - and even after the camera was moved it still read as a beach temple, because the
+    # 1.25 km between the compound and the water was EMPTY SAND. Nothing in it gave the eye a
+    # distance to measure, so the mind put the sea straight behind the temple. In Puri that ground
+    # is the town: lanes of the same lime-washed houses running down toward Swargadwar. Bada Danda
+    # is now one lane among several, and the southern quarter fills the gap it has to fill.
+    def lane(xa, xb, yb_, dy):
+      for side in (-1, 1):
+        x = xa
+        while x < xb:
             wd = rnd.uniform(8, 16); dp = rnd.uniform(10, 18); h = rnd.choice([4.2, 4.2, 7.0, 7.0, 10.2])
-            y0 = side * 36; y1 = side * (36 + dp)
+            jt = rnd.uniform(-7, 7) if dy < 20 else 0.   # the southern lanes are lanes, not a grid
+            y0 = yb_ + jt + side * dy; y1 = yb_ + jt + side * (dy + dp)
             ya, yb = min(y0, y1), max(y0, y1)
-            yf = 36. * side                     # the street face
+            yf = yb_ + jt + dy * side           # the street face
             k = rnd.choice(list(parts)); P = parts[k]
             P.append(boxv(x, ya, 0, x + wd, yb, h))
             pitched = rnd.random() < .90 and h < 10
@@ -219,6 +227,10 @@ def town(mats, C, seed=9):
                     P.append(boxv(xx - .22, yf - .06 * side, zb + 1.5, xx + 1.47, yf + .08 * side, zb + 1.70))
                     P.append(boxv(xx - .16, yf - .07 * side, zb - .15, xx + 1.41, yf + .08 * side, zb))
             x += wd + rnd.uniform(.4, 3.0)
+    lane(150, 1400, 0., 36.)                                     # Bada Danda, as before
+    for _i, _ly in enumerate((-198, -291, -384, -482, -585, -694, -806, -915)):
+        _w = 300 + 46 * _i                                       # the quarter widens toward the sea
+        lane(-_w, _w + 120, float(_ly), 8.5)
     out = []
     for k, segs in parts.items():
         if segs: V, Fc = merge(segs); ob = mesh_obj(f'town_{k}', V, Fc, mats['house_' + k], C); bevel(ob, .03); out.append(ob)

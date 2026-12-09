@@ -111,8 +111,8 @@ KEYS = [
  # was on line 4, 600 m off the shore, and from there the 65 m tower clears the palm band that hid
  # the small deula. Same boita, same water: that is the whole point of the two lines.
  (21.90, (-77.0, -1947.0, 13.2), (-70.0, -1858.0, 17.0), 44, 7),  # her rig, on the same axis as line 4
- (23.30, (-77.2, -1942.0, 14.0), (-54.0, -1240.0, 28.0), 46, 7),  # the eye lifts past her bow to the shore
- (24.64, (-77.4, -1938.0, 14.6), (-10.0, -240.0, 44.0),  50, 7),  # held: the white tower standing over the palm band
+ (23.30, (-77.2, -1942.0, 14.0), (-54.0, -1240.0, 28.0), 72, 7),  # the eye lifts past her bow to the shore
+ (24.64, (-77.4, -1938.0, 14.6), (-10.0, -240.0, 44.0), 210, 7),  # held: the white tower standing over the palm band
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
@@ -160,7 +160,7 @@ KEYS = [
  # lift AWAY now goes DOWN to wall height, stands between the two rings for the inner name, then
  # crosses the gap and stands outside the outer one - the same continuous move, re-aimed.
  (56.45, (62, -104, 34),   (28, -52, 9),    26, 10),   # the dive: down the gap between the two rings
- (57.30, (46, -70.5, 18.5),(-10, -45.5, 3.2), 28, 6),  # KURMA BEDHA (label 56.45-58.10): the inner ring recedes
+ (57.30, (52, -64.0, 12.5),(-6, -44.0, 6.5), 26, 6),  # KURMA BEDHA (label 56.45-58.10): the ring, the tower over it
  (58.40, (44, -94, 20.0),  (-6, -97.5, 5.0), 28, 6),   # over the gap, the outer wall swings in
  (59.40, (40, -131, 22.5), (2, -98.5, 5.2),  28, 7),   # MEGHANADA PACHERI (label 58.10-60.30): merlons, tower behind
  # Owner 2026-12-09: "at 1 minute 6 second, at least properly show the walls". VO 1:06 is picture
@@ -198,8 +198,8 @@ KEYS = [
  # temple, the one thing this film must not say. The camera now stands north of the complex and
  # looks south ACROSS it: the Srimandir holds the middle of the frame, the town and a kilometre
  # and a quarter of land run away beyond it, and the sea is a thin bright strip at the horizon.
- (82.6, (62, 150, 92),     (8, -60, 44),    34, 8),      # rising off the spire, the complex opening out below
- (84.4, (95, 300, 110),    (10, -140, 36),  40, 11),     # held: the temple, then the land, then a far line of sea
+ (82.6, (100, 300, 220),   (14, -180, 30),  45, 9),      # rising off the spire, the complex opening out below
+ (84.4, (150, 520, 390),   (20, -330, 20),  55, 11),     # held: the temple, then the land, then a far line of sea
 ]
 
 # the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does
