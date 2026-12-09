@@ -3,6 +3,11 @@ a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 blend, out, pct, spp, frames = a[0], a[1], int(a[2]), int(a[3]), [int(x) for x in a[4].split(',')]
 bpy.ops.wm.open_mainfile(filepath=blend); sc = bpy.context.scene
 sc.render.resolution_percentage = pct; sc.cycles.volume_step_rate = 2.5
+# 2026-12-09: rendering the storyboard at full size killed the container on the door-crowd frame
+# (668) twice - 15 GB is not enough to hold a 1080x1920 Cycles buffer plus this scene's geometry in
+# one piece. Auto-tiling bounds the peak, at a few seconds a frame.
+sc.cycles.use_auto_tile = True; sc.cycles.tile_size = 256
+sc.render.use_persistent_data = False
 sc.render.image_settings.file_format = 'PNG'; os.makedirs(out, exist_ok=True)
 ng = sc.compositing_node_group; fo = ng.nodes.get('idxout') if ng else None
 if fo:
