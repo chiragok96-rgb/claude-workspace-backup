@@ -54,8 +54,11 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     # K_RETIME, because assembly stretches the picture to meet the 91.44 s recording.
     (18.04, 20.51, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),   # VO 19.55-22.23 "this is the Rekha Deula, two hundred and fourteen feet"
     (30.92, 32.25, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # VO 33.51-34.95 "this is the Jagamohana"
-    (35.01, 37.0, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),
-    (37.0, 39.07, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),
+    # Owner 2026-12-09: both names arrived two to four seconds after the voice said them. The line
+    # 'ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ' is VO 35.35-37.56, i.e. picture
+    # 32.62-34.65, and the two names fall in its last third. They are now named as they are spoken.
+    (33.80, 35.40, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),      # VO 36.6, as the word lands
+    (34.55, 36.25, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),     # VO 37.4
     (42.48, 45.25, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
     (55.13, 57.5, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
     (57.5, 59.95, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
@@ -269,8 +272,9 @@ def name_label(im, L, an, a, la):
     if not an: return
     odn = L[3]
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    gl = Image.new('RGBA', im.size, (0, 0, 0, 0))
     dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
-    f1 = od(52, 700)
+    f1 = od(60, 700)
     A = int(255 * a)
     w1 = dl.textlength(odn, font=f1)
     # centre of the part, kept inside the frame and clear of the caption safe zone
@@ -281,12 +285,20 @@ def name_label(im, L, an, a, la):
     # The deula is limed white now, so gold-on-pale has almost no contrast where it used to sit on
     # dark khondalite. A thin dark stroke carries the letters over white plaster and over sky alike,
     # and the sheen is eased back because on a bright ground it only washed the gold out.
-    ds.text((x, y + 3), odn, font=f1, fill=(6, 4, 2, int(A * .95)), anchor='ms')
-    dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms', stroke_width=2, stroke_fill=(30, 18, 6, int(A * .94)))
-    dl.text((x, y - 1.4), odn, font=f1, fill=(255, 244, 214, int(A * .18)), anchor='ms')
+    # Owner 2026-12-09: on white lime the names were barely there - 'just darken or do something so
+    # that the building is as well as visible as well as the name', and 'it should glow a bit more'.
+    # Three layers now: a wide dark bloom that darkens the stone behind the letters without putting a
+    # plate over the building, a gold bloom that is the glow itself, then the foil on top.
+    ds.text((x, y + 3), odn, font=f1, fill=(4, 3, 1, int(A * .98)), anchor='ms', stroke_width=7, stroke_fill=(4, 3, 1, int(A * .80)))
+    dg = ImageDraw.Draw(gl)
+    dg.text((x, y), odn, font=f1, fill=(*GOLD, int(A * .85)), anchor='ms', stroke_width=4, stroke_fill=(*GOLD, int(A * .55)))
+    dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms', stroke_width=3, stroke_fill=(26, 15, 5, int(A * .96)))
+    dl.text((x, y - 1.6), odn, font=f1, fill=(255, 246, 220, int(A * .26)), anchor='ms')
     for sx in (-1, 1):                                  # two hairline rules, the Bali Jatra setting
         xa = x + sx * (w1 / 2 + 16); dl.line((xa, y - 17, xa + sx * 24, y - 17), fill=(*GOLD, int(165 * a)), width=1)
-    sh = sh.filter(ImageFilter.GaussianBlur(16)); im.alpha_composite(sh); im.alpha_composite(sh); im.alpha_composite(layer)
+    sh = sh.filter(ImageFilter.GaussianBlur(20)); gl = gl.filter(ImageFilter.GaussianBlur(11))
+    for _ in range(3): im.alpha_composite(sh)
+    im.alpha_composite(gl); im.alpha_composite(gl); im.alpha_composite(layer)
 def _sub_words(txt):
     """[(word, is_gold, is_latin)] — gold runs survive the split so an accent can be mid-sentence"""
     out = []

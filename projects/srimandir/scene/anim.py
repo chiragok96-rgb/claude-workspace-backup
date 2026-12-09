@@ -10,17 +10,19 @@ KEYS = [
  # Shot from the EAST of the house, looking south-west: the low sun (azimuth 100°, 6° up) is behind
  # the lens, so the face we see is lit instead of in silhouette, and the sea sits behind the house —
  # which is the point of ସମୁଦ୍ରକୂଳରେ. 24–26 mm from about 8 m, so a 4 m hut fills a 9:16 frame.
- (0.0,  (23.2, -170.6, 1.15), (16.9, -175.4, 1.05), 26, 5.6),  # low on the sand: the plinth is set
- (1.15, (23.6, -171.4, 1.55), (16.7, -175.6, 1.55), 26, 5.6),  # the first courses go on, block by block
- (2.45, (24.4, -172.6, 2.20), (16.5, -175.8, 2.10), 25, 5.6),  # up to the lintel
- (3.35, (25.4, -173.8, 2.80), (16.3, -176.0, 2.35), 24, 5.6),  # the thatch lands: it is a house
+ # Owner 2026-12-09: the shoreline moved out to 1.25 km, so the house and every key that watches it
+ # moves with it. Same framing, same sun, same distances - only the world coordinate changed.
+ (0.0,  (23.2, -1164.6, 3.08), (16.9, -1169.4, 2.98), 26, 5.6),  # low on the sand: the plinth is set
+ (1.15, (23.6, -1165.4, 3.48), (16.7, -1169.6, 3.48), 26, 5.6),  # the first courses go on, block by block
+ (2.45, (24.4, -1166.6, 4.13), (16.5, -1169.8, 4.03), 25, 5.6),  # up to the lintel
+ (3.35, (25.4, -1167.8, 4.73), (16.3, -1170.0, 4.28), 24, 5.6),  # the thatch lands: it is a house
  # line 2 (3.79-5.51) "the first cyclone will carry it all away". From 4 s the camera swings round to
  # the NORTH of the house and looks south: the house near, the sea behind it, the surge rising up
  # behind both in one frame. Shot from the beach side the wave is either a flat slab or it eats the lens.
- (4.05, (21.5, -167.5, 3.10), (16.6, -178.5, 2.60), 24, 5.6),  # black water piling up out at sea
- (4.85, (21.0, -167.0, 3.30), (16.6, -180.5, 4.40), 24, 5.6),  # the surge stands up behind the house
- (5.35, (20.6, -166.6, 4.10), (16.4, -177.4, 2.60), 25, 5.6),  # it takes it
- (5.51, (20.9, -165.4, 4.70), (16.4, -177.6, 1.60), 25, 5.6),  # bare wet sand where the house stood
+ (4.05, (21.5, -1161.5, 5.03), (16.6, -1172.5, 4.53), 24, 5.6),  # black water piling up out at sea
+ (4.85, (21.0, -1161.0, 5.23), (16.6, -1174.5, 6.33), 24, 5.6),  # the surge stands up behind the house
+ (5.35, (20.6, -1160.6, 6.03), (16.4, -1171.4, 4.53), 25, 5.6),  # it takes it
+ (5.51, (20.9, -1159.4, 6.63), (16.4, -1171.6, 3.53), 25, 5.6),  # bare wet sand where the house stood
  # ——— Rebuilt 2026-12-07. In v6 the inland carry sat at 6.45-6.72 and the camera only reached the
  # site at 7.05, but the bada starts stacking at 6.15 - so about two thirds of the courses, the four
  # individual-block courses among them, landed while the frame was still full white. That is the
@@ -28,8 +30,9 @@ KEYS = [
  # line 3 (5.51-6.09), and the camera is standing on the site before the first block lands.
  # The move is continuously northward (inland) on both sides of the veil, so it reads as a journey
  # away from the sea and not as a cut.
- (5.62, (21.6, -161.0, 6.60), (15.6, -172.0, 1.20), 26, 6),    # already turning inland, the spray coming up
- (5.98, (30.0, -96.0, 13.0),  (5.0, -40.0, 5.00),  30, 7),     # inside the white: the long carry inland
+ (5.62, (21.6, -1155.0, 9.33), (15.6, -1166.0, 3.13), 26, 6),  # the water drags back and takes the camera with it
+ (5.80, (24.0, -1085.0, 30.0), (12.0, -960.0, 13.0), 28, 7),   # up and over the dune crest, the palm band below
+ (5.98, (30.0, -520.0, 34.0), (5.0, -220.0, 9.0),  30, 7),     # carried inland on the blown spray, thinning as it goes
  # line 3 (6.09-8.09) "So build it on the high stone platform". The ucca pathara mancha is ALREADY
  # standing - it is what the line sends us inland to find - and the white stone stacks on top of it.
  (6.09, (36.0, -74.0, 12.0),  (3.0, -18.0, 5.20),  30, 6),     # out of the white: the platform, already there
@@ -61,15 +64,21 @@ KEYS = [
  # boita at 4.1 km, one steady travel, lens constant at 50 mm, and the camera stops at her deck -
  # it sits SOUTH of her hull the whole time and never passes her. The deula is ~25 px on the
  # horizon there: in the haze, nothing at all, which is exactly what the line says.
- (8.60, (-6.0, -300.0, 17.0), (0.0, -60.0, 20.0),  50, 7),     # leaving the shore, out over the surf
- (9.70, (-34.0, -1900.0, 12.0),(0.0, -10.0, 26.0), 50, 8),     # standing out to sea
- (10.60, (-50.0, -4158.0, 10.0),(0.0, 0.0, 25.0),  50, 8),     # arrives at the far boita and STOPS, short of her
- (11.43, (-50.0, -4163.0, 9.6),(0.0, 0.0, 24.0),   50, 8),     # held: an empty horizon, no tower on it
+ # Owner 2026-12-09: the old run went 4.16 km out and passed a SECOND boita on the way - a ship
+ # that could plainly see the tower while the line says sailors cannot. That ship is off the line
+ # now, the run is 700 m instead of 4 km, and what hides the deula is the dune's palm band, not
+ # distance. The camera settles on the axis tower - boita - lens, so the boita is 60 m ahead and
+ # the shore lies dead beyond her. The same axis is used again at 21.9-24.6: demonstrably the same
+ # boita in the same water, first with nothing above the palms, then with the white tower above them.
+ (8.60, (-24.0, -1330.0, 26.0), (-40.0, -1520.0, 14.0), 42, 7),  # over the dune, out across the surf
+ (9.70, (-30.0, -1700.0, 16.0), (-62.0, -1800.0, 12.0), 44, 8),  # down to the water, the boita coming into frame
+ (10.60, (-77.0, -1951.0, 13.0), (-70.0, -1862.0, 17.0), 44, 8), # her hull and rig, against the low sun
+ (11.43, (-77.2, -1944.0, 13.4), (-64.0, -1620.0, 14.0), 44, 8), # held: past her bow, palms along the shore, nothing above them
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
- (11.85, (-49.0, -3850.0, 11.0),(0.0, 0.0, 26.0),  50, 8),
- (12.20, (-46.0, -2150.0, 14.0),(0.0, 0.0, 29.0),  50, 8),
- (12.60, (-38.0, -820.0, 19.0),(0.0, 0.0, 33.0),   48, 8),
- (13.10, (-18.0, -250.0, 28.0),(0.0, 0.0, 40.0),   44, 8),
+ (11.85, (-70.0, -1890.0, 14.0), (-40.0, -1420.0, 18.0), 44, 8),
+ (12.20, (-8.0, -1480.0, 21.0), (-6.0, -880.0, 24.0),   44, 8),
+ (12.60, (-16.0, -800.0, 29.0), (0.0, -380.0, 32.0),    42, 8),
+ (13.10, (-14.0, -290.0, 33.0), (0.0, -90.0, 41.0),     40, 8),
  (13.81, (40.0, -96.0, 34.0), (0.0, 0.0, 46.0),    30, 8),     # back at the tower as the courses begin to go in
  # line 6 (14.25-17.53) "every course stepped a little inward, pinned with iron khila". Close on the
  # shoulder, where the courses actually go in UNDER the crown. The look-at heights are not picked by
@@ -94,17 +103,27 @@ KEYS = [
  # shape and a brown spar, which is why she read as a crude box rather than a ship. Back to ~40 m
  # and up to 13 m, so the whole boita sits in the lower frame - hull, three masts, her sails - with
  # the spire beyond and above her.
- (21.90, (-63.6, -329.3, 13.0), (0.0, 0.0, 30.0),  50, 7),     # on her: 'bata chinhile', the compass
- (23.30, (-64.6, -332.0, 12.7), (0.0, 0.0, 29.0),  50, 7),
- (24.64, (-65.8, -335.0, 12.4), (0.0, 0.0, 28.0),  50, 7),     # held while they name her
+ # Owner 2026-12-09: she was 329 m out - standing in the shallows off the beach. She is where she
+ # was on line 4, 600 m off the shore, and from there the 65 m tower clears the palm band that hid
+ # the small deula. Same boita, same water: that is the whole point of the two lines.
+ (21.90, (-77.0, -1947.0, 13.2), (-70.0, -1858.0, 17.0), 44, 7),  # her rig, on the same axis as line 4
+ (23.30, (-77.2, -1942.0, 14.0), (-54.0, -1240.0, 28.0), 46, 7),  # the eye lifts past her bow to the shore
+ (24.64, (-77.4, -1938.0, 14.6), (-10.0, -240.0, 44.0),  50, 7),  # held: the white tower standing over the palm band
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
- (25.10, (-30.0, -1500.0, 20.0),(2.0, 0.0, 26.0),  32, 8),
+ # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
+ # the middle of 'ଛୋଟ ଦ୍ୱାରରେ ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା'. It is on land now, coming straight in to the front.
+ (25.10, (112.0, -196.0, 54.0), (18.0, -18.0, 28.0), 34, 8),
  (25.40, (36.0, -30.0, 7.50), (15.0, 0.0, 5.50),   30, 5),     # line 9: devotees crowd the small door
  (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  (33.0, (106, -88, 30),    (50, 0, 12),     30, 8),
- (35.2, (57, -21.5, 4.7),  (51, -13, 4.2),  28, 4),     # nacha: the dancers on the terrace, bhoga carried past
+ # Owner 2026-12-09: the camera reached the dancing four seconds after the word. It is on them
+ # while 'ନୃତ୍ୟ' is being spoken (picture 28.05-30.54), and it comes round the halls on open ground
+ # instead of passing through the side shrine.
+ (28.35, (54.5, -24.0, 5.6), (48.5, -13.5, 4.3), 30, 4),  # on the dancing, at the word
+ (29.40, (60.0, -30.0, 7.4), (50.0, -12.0, 5.0), 30, 5),  # widening: there is nowhere for them to go
+ (35.2, (57, -21.5, 4.7),  (51, -13, 4.2),  28, 4),     # nacha again, now on the finished terrace
 (36.05, (86, -50, 20),   (60, -8, 11),    30, 6),    # line 13: both halls read as HALLS, not a wall
  (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
  # Owner 2026-12-08, look-pass: this looked straight down at a bare patch of sand where the
@@ -130,9 +149,17 @@ KEYS = [
  (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
  (55.0, (120, -192, 142),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
  (56.2, (110, -172, 112),  (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses
- (56.8, (142, -180, 110), (60, -6, 8),     32, 11),   # lift away as they reach the wall line
- (57.4, (165, -235, 150),  (25, 0, 5),      30, 11),    # two walls
- (59.8, (205, -150, 62),   (128, 0, 8),     32, 11),
+ # Owner 2026-12-09: "when you are building the walls, Pacheri, where the fuck is it visible?" and
+ # "inside wall is kurma beda, outside wall is Meghanada Pachir - how would people know?". The two
+ # names come up at picture 55.1 and 57.5, and the camera was 110-150 m up: at that height a 5 m
+ # laterite ring is a pencil line and the two walls are indistinguishable. So the dive that used to
+ # lift AWAY now goes DOWN to wall height, stands between the two rings for the inner name, then
+ # crosses the gap and stands outside the outer one - the same continuous move, re-aimed.
+ (56.8, (74, -124, 42),    (40, -60, 9),    28, 10),   # the dive: down the gap between the two rings
+ (57.45, (46, -70.5, 18.5),(-10, -45.5, 3.2), 28, 6),  # KURMA BEDHA: the inner ring recedes across frame
+ (58.30, (44, -92, 20.0),  (-6, -97.5, 5.0), 28, 6),   # over the gap, the outer wall swings in
+ (59.10, (40, -131, 22.5), (2, -98.5, 5.2), 28, 7),    # MEGHANADA PACHERI: the taller merloned wall, tower behind
+ (59.90, (150, -192, 54),  (35, -26, 8),    28, 10),   # pull out: the low ring inside the high one
  (62.6, (150, -22, 13),    (240, 0, 8),     30, 8),     # out of Singhadwara onto Bada Danda
  (65.6, (256, -22, 7.5),   (228, 0, 8.5),   32, 8),     # three new raths: Nandighosa from the front
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
@@ -142,13 +169,17 @@ KEYS = [
  (72.15, (113.5, -4.5, 2.6), (100, 0, 4.2),  26, 8),
  (72.7, (110.5, -3.6, 3.0), (99, 0, 4.6),    26, 8),     # back through the gate: the 22 steps
  (73.5, (102, -32, 34),    (10, 0, 60),     38, 8),     # rising beside the compound toward the spire
- (74.7, (27, -30, 68.5),   (0, 0, 68.2),    60, 5.6),   # the Nilachakra
+ # Owner 2026-12-09: the camera used to arrive here as the line ended and sweep straight off. It
+ # arrives while the line is still being spoken and stays on the wheel for a beat and a half.
+ (72.6, (34, -38, 69.5),   (0, 0, 68.4),    52, 5.6),   # the Nilachakra comes into frame
+ (73.6, (27.5, -30.5, 68.6), (0, 0, 68.2),  60, 5.6),   # held on the eight-metal wheel
+ (74.7, (27, -30, 68.5),   (0, 0, 68.2),    60, 5.6),   # still held as the line finishes
  (76.2, (21, -13, 54.0),   (9.7, .3, 55.1),  50, 5.6),   # the sevayat climbing, close
  (77.6, (19, -14, 57.0),   (7.9, .3, 57.6),  50, 5.6),
  (78.8, (14, -12, 61.5),   (3.6, .3, 62.3),  45, 5.6),
  (79.9, (7, -9.5, 69.5),   (0.2, -.5, 69.2), 40, 5.6),   # the flag changed
  (81.2, (18, -24, 74),     (0, 0, 72),      34, 6),
- (84.4, (150, 165, 88),    (22, -12, 12),   30, 11),    # you built Puri's Srimandir: the whole complex, sea beyond
+ (84.4, (255, 335, 195),   (0, -430, 8),    28, 11),    # the whole complex, and the sea a full kilometre beyond it
 ]
 
 # the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does

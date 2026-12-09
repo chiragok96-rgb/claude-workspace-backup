@@ -2,7 +2,18 @@
 import bpy, math, random
 from geo import *
 
-SHORE_Y = -230.0
+# Owner 2026-12-09: the Srimandir is NOT beside the sea. Puri's temple stands about 2.5 km inland,
+# and the old scene had the shoreline 230 m from the plinth, so every wide shot read as a beach
+# temple. The shore goes out to 1.25 km - far enough that the temple reads as inland in the last
+# shot, near enough that the sea is still a real presence in the opening and the voyage.
+SHORE_Y = -1250.0
+# A coastal dune with a palm band runs along that shore. It is the reason a boita lying close in
+# CANNOT see the first small deula: the sight line from a deck 2 m up to a 20 m tower 1.85 km away
+# passes about 8 m above the dune crest, and the crest stands 10.5 m. The finished 65 m tower clears
+# it with 12 m to spare - which is exactly what the two lines say happens.
+DUNE_Y = SHORE_Y + 130.0
+DUNE_H = 8.5
+DUNE_W = 42.0     # narrow enough to leave a real flat beach seaward of it for the opening house
 def ground_h(x, y):
     """flat compound and road; gentle dunes elsewhere; the beach falls into the sea south of SHORE_Y"""
     d = 0.0
@@ -13,14 +24,21 @@ def ground_h(x, y):
         d *= .8
     beach = 0.0
     if y < -150:
-        u = (-150 - y) / (abs(SHORE_Y) - 150)        # 0 at the dunes' edge, 1 at the shoreline
-        beach = -1.6 * u if u < 1 else -1.6 - (u - 1) * 6.0
-        d *= max(0, 1 - u)
+        # the coastal dune: a ridge along the shore, its crest wandering a little along x
+        dh = DUNE_H * math.exp(-((y - DUNE_Y) / DUNE_W) ** 2) * (.82 + .18 * math.sin(x * .013 + 2.1))
+        u = (DUNE_Y - y) / (DUNE_Y - SHORE_Y)        # 0 at the crest, 1 at the shoreline
+        drop = 0. if u < 0 else (1.6 * u if u < 1 else 1.6 + (u - 1) * 6.0)
+        beach = dh - drop
+        d *= max(0., 1. - max(0., u))
     if y > -150: d = .35 + .5 * (d + 1.2) / 2.4 if not ((-90 < x < 140 and -110 < y < 110) or (120 < x < 1500 and -45 < y < 45)) else d
     return d + beach
 
 def terrain(mats, C):
-    n_x, n_y = 260, 240; x0, x1, y0, y1 = -900, 1700, -700, 900
+    # Owner 2026-12-09, found in preview: the ground mesh stopped at y=-700 while the shore had been
+    # moved out to y=-1250 and the fisherman's house to y=-1170 - so the whole opening was playing
+    # over 'far_sea' with no land under it at all ("the house is standing in the sea"). The mesh now
+    # reaches past the shoreline, and the row count rises with it to keep the same ~6.7 m spacing.
+    n_x, n_y = 260, 345; x0, x1, y0, y1 = -900, 1700, -1400, 900
     V, Fc = [], []
     for j in range(n_y + 1):
         # denser rows near the temple and the shore
@@ -40,7 +58,9 @@ def sea(mats, C):
     oc = ob.modifiers.new('ocean', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.spatial_size = 90; oc.repeat_x = 39; oc.repeat_y = 25; oc.resolution = 11
     oc.wave_scale = 1.7; oc.choppiness = 1.1; oc.wind_velocity = 10; oc.wave_alignment = .6; oc.wave_direction = math.radians(80); oc.use_foam = True; oc.foam_layer_name = 'foam'; oc.foam_coverage = -.1
     oc.time = 0; ob.data.materials.append(mats['water'])
-    ob.location = (-1500, -2450, -.2)
+    # the simulated tile is 2250 m deep, so seat its NORTH edge exactly on the shoreline - at
+    # SHORE_Y-1200 it stopped 75 m short and a flat band of far_sea showed through at the water's edge
+    ob.location = (-1500, SHORE_Y - 1125, -.2)
     # beyond the simulated tiles: a far sea to the horizon, and the far land to the north
     bpy.ops.mesh.primitive_plane_add(size=80000, location=(0, -40000 - 200, -.45)); far = bpy.context.object; far.name = 'far_sea'; far.data.materials.append(mats['water'])
     bpy.ops.mesh.primitive_plane_add(size=80000, location=(0, 40000 + 880, .35)); fl = bpy.context.object; fl.name = 'far_land'; fl.data.materials.append(mats['farland'])
@@ -128,10 +148,15 @@ def palm_spots(seed=5):
         if x > 120 and -55 < y < 55: return False             # Bada Danda and its houses
         if y < SHORE_Y + 25: return False
         return True
-    while len(out) < 420:
-        x, y = rnd.uniform(-700, 900), rnd.uniform(-215, 700)
-        # groves: denser along the beach and west of the temple
-        w = 1.0 if y < -120 else (.6 if x < -100 else .35)
+    # the palm band ON the dune: it is what the boita sees instead of the deula, so it has to be a
+    # real band of trees, not scatter. Two staggered rows along the crest.
+    for k in range(190):
+        x = -760 + 1620 * (k / 189.) + rnd.uniform(-7, 7)
+        out.append((x, DUNE_Y + rnd.uniform(-22, 18)))
+    while len(out) < 700:
+        x, y = rnd.uniform(-700, 900), rnd.uniform(SHORE_Y + 30, 700)
+        # groves: denser toward the dune and west of the temple
+        w = 1.0 if y < DUNE_Y + 220 else (.6 if x < -100 else .35)
         if ok(x, y) and rnd.random() < w: out.append((x, y))
     return out
 

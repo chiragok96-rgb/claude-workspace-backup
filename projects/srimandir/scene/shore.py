@@ -10,8 +10,15 @@
 import bpy, math, random
 from geo import *
 
-HX, HY = 16.0, -176.0        # the house, out on the beach where the camera opens
-GZ = -0.70                   # world.ground_h(16, -176); the sand sits here
+# Owner 2026-12-09: the shoreline moved out to 1.25 km (world.SHORE_Y), so the house moves with it.
+# It still sits the same 54 m up the beach from the water, seaward of the dune, so the surge reaches
+# it exactly as before and every wave keyframe below is written as an offset from HY.
+# It stands on the seaward slope of the dune, 50 m up from the water: dry sand in the opening, and
+# still low enough that the surge takes it. GZ is read from the terrain itself rather than written
+# by hand - with the shore moved, a hand-written -0.70 put the whole house under water.
+HX, HY = 16.0, -1170.0
+import world as _WD
+GZ = _WD.ground_h(HX, HY)
 
 # timings, in picture seconds
 T_PLINTH = 0.45
@@ -187,10 +194,10 @@ def surge(M, C):
     # The crest is held out at y = -195, about 20 m seaward of the house and 30 m from the camera:
     # close enough to tower behind the house, far enough that it is a wall of water in frame rather
     # than a faceted grey mountain filling it. The house is drowned by the long leading shelf.
-    ob.location = (0, -258, 0); ob.keyframe_insert('location', frame=F(T_WAVE0))
-    ob.location = (0, -196, 0); ob.keyframe_insert('location', frame=F(5.35))
-    ob.location = (0, -193, 0); ob.keyframe_insert('location', frame=F(T_WAVE1))
-    ob.location = (0, -252, 0); ob.keyframe_insert('location', frame=F(T_GONE + .80))
+    ob.location = (0, HY - 82, 0); ob.keyframe_insert('location', frame=F(T_WAVE0))
+    ob.location = (0, HY - 20, 0); ob.keyframe_insert('location', frame=F(5.35))
+    ob.location = (0, HY - 17, 0); ob.keyframe_insert('location', frame=F(T_WAVE1))
+    ob.location = (0, HY - 76, 0); ob.keyframe_insert('location', frame=F(T_GONE + .80))
     hide(ob, T_WAVE0, T_GONE + .85)
     # the sea itself rises through the surge, so the low beach actually goes under
     sea = bpy.data.objects.get('sea')

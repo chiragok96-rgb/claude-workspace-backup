@@ -31,10 +31,16 @@ for _t, _e, _b in ((3.35, 2.90, .080), (4.15, 1.75, .055), (4.90, 1.32, .044),
     sun.data.energy = _e; sun.data.keyframe_insert('energy', frame=F(_t))
     _bg.default_value = _b; _bg.keyframe_insert('default_value', frame=F(_t))
 _bg.default_value = .08
-WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW); WD.ship(M, CX, -52, -290, math.radians(-60)); bpy.data.objects['ship'].scale = (.55, .55, .55)
-_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, -71, -4131, math.radians(-14))
+WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW)
+# Owner 2026-12-09: the near boita used to sit at (-52, -290), squarely in the sight line the
+# camera flies down on line 4 - a second ship that can plainly see the tower, which contradicts
+# the very line being spoken. It is moved far to the east, well off that line, and kept small.
+WD.ship(M, CX, 760, WD.SHORE_Y - 520, math.radians(-104)); bpy.data.objects['ship'].scale = (.55, .55, .55)
+# The one boita the film actually uses: 600 m off the new shore, so the camera reaches her in a
+# short run instead of a 4.1 km drag, and the dune's palm band stands between her and the deula.
+_pre = set(bpy.data.objects.keys()); WD.ship(M, CX, -71, WD.SHORE_Y - 600, math.radians(-14))
 for _n in sorted(set(bpy.data.objects.keys()) - _pre):
-    _o = bpy.data.objects[_n]; _o.name = 'shipfar_' + _n; _o.scale = (1.05, 1.05, 1.05)   # the boita whose deck line 4 looks from, 4.1 km out   # a smaller boita, beside the temple, never in front of it
+    _o = bpy.data.objects[_n]; _o.name = 'shipfar_' + _n; _o.scale = (1.05, 1.05, 1.05)   # the boita whose deck line 4 looks from, 600 m off the shore   # a smaller boita, beside the temple, never in front of it
 
 # ———————— the opening: a house on the sand, and the cyclone that takes it ————————
 SHORE = SH.build(M, CX)
@@ -55,6 +61,23 @@ V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc,
 BUILD = []    # (object, arrival time)
 BUILD += SHORE
 v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 6.28, 7.2, 17.4, t_small=8.0, t_rise0=11.9, t_rise1=17.4)
+# Owner 2026-12-09: 'ହେଲେ ଛୋଟ ଦ୍ୱାରରେ ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' - and there was no door anywhere on the
+# deula for them to crowd at. A single small opening on the east face, cut in while the bada is
+# still low: two dressed jambs, a lintel, a sill, and a dark recess behind them. It is deliberately
+# SMALL against an 11.5 m face - that smallness is the whole reason the Jagamohana gets built.
+M['doordark'] = mat_basic('doordark', (.035, .030, .028), 1.0)
+_DW, _DH, _DJ = 1.05, 3.30, .46          # half-width of the opening, its height, the jamb width
+_DX = 5.72                               # the east face of the bada
+_dparts = []
+_dparts.append(('vdoor_recess', boxv(_DX - .95, -_DW, TP.TER, _DX - .05, _DW, TP.TER + _DH), M['doordark']))
+for _sg in (1, -1):
+    _dparts.append((f'vdoor_jamb{_sg}', boxv(_DX - .18, _sg * _DW, TP.TER, _DX + .16, _sg * (_DW + _DJ), TP.TER + _DH + .26), M['stone']))
+_dparts.append(('vdoor_lintel', boxv(_DX - .22, -(_DW + _DJ), TP.TER + _DH, _DX + .20, _DW + _DJ, TP.TER + _DH + .34), M['stone']))
+_dparts.append(('vdoor_sill',   boxv(_DX - .30, -(_DW + _DJ), TP.TER - .16, _DX + .34, _DW + _DJ, TP.TER + .02), M['stone']))
+for _i, (_nm, _vf, _mt) in enumerate(_dparts):
+    _V, _Fc = _vf
+    _ob = mesh_obj(_nm, _V, _Fc, _mt, CT); bevel(_ob, .025)
+    BUILD.append((_ob, 8.42 + _i * .07))
 BUILD += v_out   # MUST stay on its own line: in v6 this sat after a '#' and the whole tower stood from frame 0
 # t0 is 6.28, not 6.15: blocks inside a course are staggered by (j - strips/2)*.055, so the
 # EARLIEST block of the first course lands at 6.28-.19 = 6.09 - the very first frame of its own
@@ -88,8 +111,10 @@ for k in range(6):
 ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 72.60), (ch, 72.95), (pole, 73.35)]
 BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 9.7, 7.5, 2.8, 'flagcloth'), 15.45), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 6.75, 5.2, 1.7, 'flag2'), 15.6)]
 j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.15, 30.45); BUILD += j_out
-n_out, n_top = TP.natamandapa(M, CT, 51.5, 0, 9.5, 9.0, 11, TP.TER, 35.10, 37.10); BUILD += n_out
-b_out, b_top = TP.pidha_deul(M, CT, 'bhoga', 71, 0, 7.6, 8, (4, 3, 2), .95, TP.TER, 37.20, 38.95); BUILD += b_out
+# Owner 2026-12-09: 'ଯୋଡ଼ନ୍ତୁ' is spoken at picture 32.62 and both halls used to start going up a
+# full 2.5 s later, so the word landed on finished buildings. They rise together, from the word.
+n_out, n_top = TP.natamandapa(M, CT, 51.5, 0, 9.5, 9.0, 11, TP.TER, 32.70, 34.55); BUILD += n_out
+b_out, b_top = TP.pidha_deul(M, CT, 'bhoga', 71, 0, 7.6, 8, (4, 3, 2), .95, TP.TER, 33.55, 35.40); BUILD += b_out
 # subsidiary shrines on the terrace
 rnd = random.Random(4)
 SPOTS = [(-26, -30, 2.2, 'rekha'), (-26, 30, 2.2, 'rekha'), (-12, -34, 1.6, 'pidha'), (-12, 34, 1.6, 'pidha'), (8, -34, 2.6, 'rekha'), (8, 34, 2.0, 'rekha'), (40, -36, 1.8, 'pidha'), (40, 36, 1.8, 'pidha'),
@@ -133,21 +158,33 @@ for _i in range(0, 22, 3):
 
 # ———————— people ————————
 CP = coll('people')
-# removed (owner 2026-12-06: no close figures anywhere) -- door = PP.scatter((15.8, -6.5, 22.5, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
-# removed with its crowd (owner 2026-12-06) -- for _sg in (1, -1):   # they crowd the small door, then part to both sides and w
-# removed (owner 2026-12-06: no close figures anywhere) -- _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]; dc = PP.crowd(f'devotees_door{_sg}',
-# removed with its crowd (owner 2026-12-06) -- dc.keyframe_insert('location', frame=F(24.2)); dc.location.y += _sg * 16.5; dc.l
+# Owner 2026-12-09, reversing the 2026-12-06 'no close figures anywhere': the line IS about a crowd,
+# so the crowd is back. Kept out at the door, never close to the lens, and they now hold through the
+# whole of 'ଛୋଟ ଦ୍ୱାରରେ ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' (picture 25.0-27.7) and only part afterwards, so the
+# Jagamohana rises into ground they have just cleared instead of ground they left before the line.
+door = PP.scatter((15.8, -6.5, 22.5, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
+for _sg in (1, -1):
+    _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]
+    dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 23.9, 30.5)
+    dc.keyframe_insert('location', frame=F(27.85)); dc.location.y += _sg * 16.5; dc.location.x -= 3.0; dc.keyframe_insert('location', frame=F(29.65))
 spect = PP.scatter((140, 17, 480, 34), 1500, 2, minsep=.75) + PP.scatter((140, -34, 480, -17), 1500, 3, minsep=.75); sc_ = PP.crowd('spectators', spect, FIG_NAM, CP); hide(sc_, 60.0)
 # ———————— nacha and bhoga at the Natamandapa: Odissi dancers on the terrace, servitors carrying pots of mahaprasad ————————
-PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) * .45 + math.pi * .15) for i in range(8)], 32.8, 38.6)
+# Owner 2026-12-09: 'ନୃତ୍ୟ' is spoken at picture 28.05-30.54 and the dancers did not appear until
+# 32.8 - four and a half seconds after the word. They are dancing on the open ground in front of the
+# Jagamohana while the line is spoken, which is the point of it: there is nowhere for them to go yet.
+PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) * .45 + math.pi * .15) for i in range(8)], 27.80, 38.6)
 # removed (owner 2026-12-06: no close figures anywhere) -- bh = [(60.5 + k * 1.15 + random.Random(k).uniform(-.2, .2), -14.0 - (k % 2) * .9, TP.TER) 
 # removed (owner 2026-12-06: no close figures anywhere) -- bc = PP.crowd('bhoga_carriers', bh, FIG_BHOGA, CP, bob=.04, face=-math.pi / 2, spread=.12)
 # removed with its crowd (owner 2026-12-06) -- bc.keyframe_insert('location', frame=F(33.0)); bc.location.x += 4.5; bc.keyframe
 # ———————— thousands of devotees in the outer compound by the Rosaghara ————————
 # owner 2026-12-05: fewer, and spaced, so they read as people and not a press of flesh
 # removed (owner 2026-12-06: no close figures anywhere) -- ros_c = PP.scatter((58, -60, 126, -48), 150, 41, minsep=1.25) + PP.scatter((114, -95, 126,
-# removed (owner 2026-12-06: no close figures anywhere) -- rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 38.8, 45.5)
-# removed (owner 2026-12-06: no close figures anywhere) -- ros_c2 = PP.scatter((58, -60, 126, -48), 95, 42, minsep=1.35); rc2 = PP.crowd('rosei_crowd
+# Owner 2026-12-09: 'ଲକ୍ଷେ ଲକ୍ଷେ ଭକ୍ତଙ୍କ ପେଟ ଭରିବ କେମିତି?' played over an empty compound. They are
+# back, and they are there from picture 34.6 - while the line is spoken, not after it. Far side of
+# the compound only, so they read as a crowd and never as faces: cheap, and correct for the line.
+ros_c = PP.scatter((58, -60, 126, -48), 520, 41, minsep=.7) + PP.scatter((114, -95, 126, -62), 120, 43, minsep=.7)
+rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 34.6, 45.5)
+ros_c2 = PP.scatter((58, -60, 126, -48), 380, 42, minsep=.7); rc2 = PP.crowd('rosei_crowd2', ros_c2, FIG_WALK, CP); hide(rc2, 34.6, 45.5)
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
 for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
@@ -245,11 +282,26 @@ else:
         d_ = .32 if ob.name.startswith(('v_', 'jaga', 'bhoga', 'nata')) else .45
         if ob.name.count('_') >= 2 and ob.name.startswith('v_') or ob.name.startswith(('wheel', 'step', 'ros_wall', 'kurma', 'megha', 'singhadwara', 'gateW', 'gateN', 'gateS', 'innerE', 'hut_')) or ob.parent is not None:
             appear(ob, t, d_, 2.0 if ob.name.startswith('v_') else 1.4)          # stone upon stone, close up
-        else:   # each part slides in from a side and locks into place: the temple assembles itself
-            rr = random.Random(ob.name); ax = rr.random() < .5; sgn = 1 if rr.random() < .5 else -1; mag = rr.uniform(3.5, 6.5)
-            loc = ob.location.copy(); off = (sgn * mag if ax else 0, 0 if ax else sgn * mag, rr.uniform(1.0, 2.5))
-            ob.location = (loc.x + off[0], loc.y + off[1], loc.z + off[2]); ob.keyframe_insert('location', frame=F(t - d_ * 1.3) - 1)
-            ob.location = loc; ob.keyframe_insert('location', frame=F(t)); hide(ob, t - d_ * 1.3)
+        else:
+            # Owner 2026-12-09: every one of these slid in from 3.5-6.5 m out to the SIDE. On the
+            # tower that put dozens of blocks hanging in the air around a structure that is not
+            # built yet - "marbles falling apart from the temple". A dressed stone is SET DOWN by
+            # masons: it comes straight down the last half metre onto the course below, and nothing
+            # ever floats out sideways from the wall. Only scenery away from the temple still
+            # drifts in, and only from close.
+            rr = random.Random(ob.name)
+            loc = ob.location.copy()
+            # 'hut_' joins the list after the 2026-12-09 preview: the fisherman's water pot was
+            # arriving on the sideways arc and hung three metres over its own thatch at picture 2.5.
+            if ob.name.startswith(('v_', 'jaga', 'nata', 'bhoga', 'ros_', 'chulha', 'handi', 'hut_')):
+                off = (0.0, 0.0, rr.uniform(.42, .68))          # straight down onto its bed
+                t_in = t - d_ * 1.05
+            else:
+                ax = rr.random() < .5; sgn = 1 if rr.random() < .5 else -1; mag = rr.uniform(1.1, 2.1)
+                off = (sgn * mag if ax else 0, 0 if ax else sgn * mag, rr.uniform(.5, 1.1))
+                t_in = t - d_ * 1.3
+            ob.location = (loc.x + off[0], loc.y + off[1], loc.z + off[2]); ob.keyframe_insert('location', frame=F(t_in) - 1)
+            ob.location = loc; ob.keyframe_insert('location', frame=F(t)); hide(ob, t_in)
         # a stone glows warm gold while it is laid, then settles to its own colour
         # the owner's note: the walls were reading "light and fancy". The gold lay-glow is what did
         # it, so the mud house and the two compound walls are laid plainly; only the temple stones glow.
