@@ -281,7 +281,9 @@ else:
     for ob, t in BUILD:
         d_ = .32 if ob.name.startswith(('v_', 'jaga', 'bhoga', 'nata')) else .45
         if ob.name.count('_') >= 2 and ob.name.startswith('v_') or ob.name.startswith(('wheel', 'step', 'ros_wall', 'kurma', 'megha', 'singhadwara', 'gateW', 'gateN', 'gateS', 'innerE', 'hut_')) or ob.parent is not None:
-            appear(ob, t, d_, 2.0 if ob.name.startswith('v_') else 1.4)          # stone upon stone, close up
+            # hut props drop only half a metre: at 1.4 m the fisherman's water pot hung clear
+            # over its own thatch for a third of a second in the opening shot.
+            appear(ob, t, d_, 2.0 if ob.name.startswith('v_') else (.5 if ob.name.startswith('hut_') else 1.4))
         else:
             # Owner 2026-12-09: every one of these slid in from 3.5-6.5 m out to the SIDE. On the
             # tower that put dozens of blocks hanging in the air around a structure that is not
@@ -291,9 +293,9 @@ else:
             # drifts in, and only from close.
             rr = random.Random(ob.name)
             loc = ob.location.copy()
-            # 'hut_' joins the list after the 2026-12-09 preview: the fisherman's water pot was
-            # arriving on the sideways arc and hung three metres over its own thatch at picture 2.5.
-            if ob.name.startswith(('v_', 'jaga', 'nata', 'bhoga', 'ros_', 'chulha', 'handi', 'hut_')):
+            # 'vdoor' is spelled out because startswith('v_') does not catch it: the new small
+            # door's jambs, lintel and sill were sliding in sideways onto the finished tower.
+            if ob.name.startswith(('v_', 'vdoor', 'jaga', 'nata', 'bhoga', 'ros_', 'chulha', 'handi')):
                 off = (0.0, 0.0, rr.uniform(.42, .68))          # straight down onto its bed
                 t_in = t - d_ * 1.05
             else:

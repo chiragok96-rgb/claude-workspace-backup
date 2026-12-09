@@ -60,8 +60,8 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     (33.80, 35.40, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),      # VO 36.6, as the word lands
     (34.55, 36.25, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),     # VO 37.4
     (42.48, 45.25, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
-    (55.13, 57.5, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
-    (57.5, 59.95, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
+    (56.45, 58.10, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
+    (58.10, 60.30, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
     (69.51, 72.0, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
     (63.27, 67.54, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
     (72.0, 74.65, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', ''),

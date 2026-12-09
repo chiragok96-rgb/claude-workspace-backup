@@ -70,8 +70,12 @@ KEYS = [
  # distance. The camera settles on the axis tower - boita - lens, so the boita is 60 m ahead and
  # the shore lies dead beyond her. The same axis is used again at 21.9-24.6: demonstrably the same
  # boita in the same water, first with nothing above the palms, then with the white tower above them.
- (8.60, (-24.0, -1330.0, 26.0), (-40.0, -1520.0, 14.0), 42, 7),  # over the dune, out across the surf
- (9.70, (-30.0, -1700.0, 16.0), (-62.0, -1800.0, 12.0), 44, 8),  # down to the water, the boita coming into frame
+ # A speed audit found the camera covering 370 m in 1.1 s here, then 255 m in 0.9 s - over a
+ # thousand km/h, sustained, which reads as a missile rather than a camera. The carry out to the
+ # open sea is now done by the whip at 8.09, and from 8.60 the camera simply closes on the boita
+ # from astern at 83 then 100 m/s, on the one side she is seen from for the rest of the film.
+ (8.60, (-96.0, -2130.0, 34.0), (-71.0, -1850.0, 14.0), 42, 7),  # far astern of her, open water all round
+ (9.70, (-86.0, -2040.0, 22.0), (-71.0, -1856.0, 15.0), 44, 8),  # down to the water, closing on her
  (10.60, (-77.0, -1951.0, 13.0), (-70.0, -1862.0, 17.0), 44, 8), # her hull and rig, against the low sun
  (11.43, (-77.2, -1944.0, 13.4), (-64.0, -1620.0, 14.0), 44, 8), # held: past her bow, palms along the shore, nothing above them
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
@@ -147,19 +151,24 @@ KEYS = [
  # The ring of columns is ~500 m across, so a 28 mm lens from 175 m framed the temple and left
  # the army outside the picture entirely. Wide enough to hold the whole swarm, then in.
  (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
- (55.0, (120, -192, 142),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
- (56.2, (110, -172, 112),  (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses
+ (54.6, (118, -188, 134),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
+ (55.6, (100, -160, 96),   (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses
  # Owner 2026-12-09: "when you are building the walls, Pacheri, where the fuck is it visible?" and
  # "inside wall is kurma beda, outside wall is Meghanada Pachir - how would people know?". The two
  # names come up at picture 55.1 and 57.5, and the camera was 110-150 m up: at that height a 5 m
  # laterite ring is a pencil line and the two walls are indistinguishable. So the dive that used to
  # lift AWAY now goes DOWN to wall height, stands between the two rings for the inner name, then
  # crosses the gap and stands outside the outer one - the same continuous move, re-aimed.
- (56.8, (74, -124, 42),    (40, -60, 9),    28, 10),   # the dive: down the gap between the two rings
- (57.45, (46, -70.5, 18.5),(-10, -45.5, 3.2), 28, 6),  # KURMA BEDHA: the inner ring recedes across frame
- (58.30, (44, -92, 20.0),  (-6, -97.5, 5.0), 28, 6),   # over the gap, the outer wall swings in
- (59.10, (40, -131, 22.5), (2, -98.5, 5.2), 28, 7),    # MEGHANADA PACHERI: the taller merloned wall, tower behind
- (59.90, (150, -192, 54),  (35, -26, 8),    28, 10),   # pull out: the low ring inside the high one
+ (56.45, (62, -104, 34),   (28, -52, 9),    26, 10),   # the dive: down the gap between the two rings
+ (57.30, (46, -70.5, 18.5),(-10, -45.5, 3.2), 28, 6),  # KURMA BEDHA (label 56.45-58.10): the inner ring recedes
+ (58.40, (44, -94, 20.0),  (-6, -97.5, 5.0), 28, 6),   # over the gap, the outer wall swings in
+ (59.40, (40, -131, 22.5), (2, -98.5, 5.2),  28, 7),   # MEGHANADA PACHERI (label 58.10-60.30): merlons, tower behind
+ # Owner 2026-12-09: "at 1 minute 6 second, at least properly show the walls". VO 1:06 is picture
+ # 60.9, and the old cut had left the wall line at 59.8. The camera now runs the whole gap between
+ # the two rings to the Singhadwara, so both walls are still in frame at 61.5 - and at an even
+ # ~48 m/s, the pace this stretch of the film already flew at, not the 150 m/s a straight dive took.
+ (60.50, (77, -94, 19.3),  (40, -70, 7),     28, 8),   # in the gap: inner wall ahead, outer wall behind
+ (61.50, (113, -59, 16.1), (120, -30, 7),    28, 8),   # still between them, swinging toward the east gate
  (62.6, (150, -22, 13),    (240, 0, 8),     30, 8),     # out of Singhadwara onto Bada Danda
  (65.6, (256, -22, 7.5),   (228, 0, 8.5),   32, 8),     # three new raths: Nandighosa from the front
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
@@ -168,18 +177,29 @@ KEYS = [
  (71.7, (127, -.5, 3.4),    (100, 0, 4.5),   26, 8),     # through the middle of the gate opening
  (72.15, (113.5, -4.5, 2.6), (100, 0, 4.2),  26, 8),
  (72.7, (110.5, -3.6, 3.0), (99, 0, 4.6),    26, 8),     # back through the gate: the 22 steps
- (73.5, (102, -32, 34),    (10, 0, 60),     38, 8),     # rising beside the compound toward the spire
- # Owner 2026-12-09: the camera used to arrive here as the line ended and sweep straight off. It
- # arrives while the line is still being spoken and stays on the wheel for a beat and a half.
- (72.6, (34, -38, 69.5),   (0, 0, 68.4),    52, 5.6),   # the Nilachakra comes into frame
- (73.6, (27.5, -30.5, 68.6), (0, 0, 68.2),  60, 5.6),   # held on the eight-metal wheel
- (74.7, (27, -30, 68.5),   (0, 0, 68.2),    60, 5.6),   # still held as the line finishes
+ # Owner 2026-12-09: "ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ ... at least keep it there for few
+ # milliseconds". The line runs 72.69-74.85 and the camera used to reach the wheel only at 74.7,
+ # as the line ended, then sweep straight off it. The rise is now quicker, the wheel is in frame
+ # on its own word, and it is held until the line is finished.
+ # (The first attempt at this inserted keys at 72.6 and 73.6 BETWEEN the existing 72.7 and 73.5,
+ #  which made the camera jump 107 m in a tenth of a second. A speed audit over anim.py caught it.)
+ (73.35, (72, -27, 41),    (10, 0, 62),     38, 8),     # rising beside the compound toward the spire
+ (73.95, (34, -38, 69.5),  (0, 0, 68.4),    52, 5.6),   # the Nilachakra comes into frame, on its word
+ (74.45, (28.5, -31.5, 68.7), (0, 0, 68.2), 60, 5.6),   # settling onto the eight-metal wheel
+ (75.30, (27, -30, 68.5),  (0, 0, 68.2),    60, 5.6),   # held through the end of the line
  (76.2, (21, -13, 54.0),   (9.7, .3, 55.1),  50, 5.6),   # the sevayat climbing, close
  (77.6, (19, -14, 57.0),   (7.9, .3, 57.6),  50, 5.6),
  (78.8, (14, -12, 61.5),   (3.6, .3, 62.3),  45, 5.6),
  (79.9, (7, -9.5, 69.5),   (0.2, -.5, 69.2), 40, 5.6),   # the flag changed
  (81.2, (18, -24, 74),     (0, 0, 72),      34, 6),
- (84.4, (255, 335, 195),   (0, -430, 8),    28, 11),    # the whole complex, and the sea a full kilometre beyond it
+ # Owner 2026-12-09: "at the last scene, why the fuck Srimandira seems so near to the sea itself?"
+ # The old key sat 195 m up looking SOUTH past the temple at a target 430 m out to sea, so the
+ # temple fell into the bottom-right corner and the water filled the frame behind it - a beach
+ # temple, the one thing this film must not say. The camera now stands north of the complex and
+ # looks south ACROSS it: the Srimandir holds the middle of the frame, the town and a kilometre
+ # and a quarter of land run away beyond it, and the sea is a thin bright strip at the horizon.
+ (82.6, (62, 150, 92),     (8, -60, 44),    34, 8),      # rising off the spire, the complex opening out below
+ (84.4, (95, 300, 110),    (10, -140, 36),  40, 11),     # held: the temple, then the land, then a far line of sea
 ]
 
 # the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does
@@ -205,7 +225,16 @@ def camera(cam, tgt, sc):
         seg = []
         if i: seg.append((t_ - KEYS[i - 1][0], _m.dist(loc_, KEYS[i - 1][1])))
         if i + 1 < len(KEYS): seg.append((KEYS[i + 1][0] - t_, _m.dist(loc_, KEYS[i + 1][1])))
-        if any(d / max(dt, 1e-3) < 12.0 for dt, d in seg): slow.add(F(t_))
+        v = [d / max(dt, 1e-3) for dt, d in seg]
+        # Owner 2026-12-09, found by auditing the camera's own f-curves frame by frame: at picture
+        # 6.12-6.46 the camera flew 420 m PAST its mark and sat eleven metres UNDER the ground for
+        # nine frames - a black screen in the middle of the opening - and it did the same thing
+        # again under the spire at 72.8-73.5. The cause is this rule: a key that LANDS one of the
+        # whip transitions had neither neighbour slower than 12 m/s, so it was given a plain AUTO
+        # handle, and AUTO carries the whip's velocity straight through the key. A whip must be
+        # able to stop. Any key with a very fast neighbour is now clamped too, which is what makes
+        # the camera decelerate into the shot instead of sailing through it.
+        if any(x < 12.0 for x in v) or any(x > 150.0 for x in v): slow.add(F(t_))
     for idb in (cam, tgt, cam.data):
         for fc in fcurves(idb.animation_data.action):
             for k in fc.keyframe_points:

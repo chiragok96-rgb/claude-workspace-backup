@@ -55,12 +55,12 @@ def sea(mats, C):
     bpy.ops.mesh.primitive_plane_add(size=2, location=(400, -1000, -.15)); ob = bpy.context.object; ob.name = 'sea'
     for c in ob.users_collection: c.objects.unlink(ob)
     C.objects.link(ob)
-    oc = ob.modifiers.new('ocean', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.spatial_size = 90; oc.repeat_x = 39; oc.repeat_y = 25; oc.resolution = 11
-    oc.wave_scale = 1.7; oc.choppiness = 1.1; oc.wind_velocity = 10; oc.wave_alignment = .6; oc.wave_direction = math.radians(80); oc.use_foam = True; oc.foam_layer_name = 'foam'; oc.foam_coverage = -.1
+    oc = ob.modifiers.new('ocean', 'OCEAN'); oc.geometry_mode = 'GENERATE'; oc.spatial_size = 260; oc.repeat_x = 14; oc.repeat_y = 9; oc.resolution = 13  # Owner 2026-12-09: the sea read as tiles. At 90 m the pattern repeated 39 times across the shot and the grid was unmissable now that the water is seen from a kilometre away; a 260 m patch repeats a third as often and the seams fall outside the frame.
+    oc.wave_scale = 2.9; oc.choppiness = 1.1; oc.wind_velocity = 10; oc.wave_alignment = .6; oc.wave_direction = math.radians(80); oc.use_foam = True; oc.foam_layer_name = 'foam'; oc.foam_coverage = -.1
     oc.time = 0; ob.data.materials.append(mats['water'])
     # the simulated tile is 2250 m deep, so seat its NORTH edge exactly on the shoreline - at
     # SHORE_Y-1200 it stopped 75 m short and a flat band of far_sea showed through at the water's edge
-    ob.location = (-1500, SHORE_Y - 1125, -.2)
+    ob.location = (-1500, SHORE_Y - 1170, -.2)
     # beyond the simulated tiles: a far sea to the horizon, and the far land to the north
     bpy.ops.mesh.primitive_plane_add(size=80000, location=(0, -40000 - 200, -.45)); far = bpy.context.object; far.name = 'far_sea'; far.data.materials.append(mats['water'])
     bpy.ops.mesh.primitive_plane_add(size=80000, location=(0, 40000 + 880, .35)); fl = bpy.context.object; fl.name = 'far_land'; fl.data.materials.append(mats['farland'])
@@ -257,6 +257,48 @@ def ship(mats, C, x, y, rot=0.):
                 for j in range(nv): sf.append((i * (nv + 1) + j, (i + 1) * (nv + 1) + j, (i + 1) * (nv + 1) + j + 1, i * (nv + 1) + j + 1))
             parts_s.append((sv, sf))
     v, f = lathe([(.25, 0), (.15, 14)], 8); parts_w.append(([(L / 2 - 2 + zz * .9, yy, D + zz * .4) for xx, yy, zz in v], f))   # bowsprit
+    # Owner 2026-12-09: "the boita looks like a flat cut-out". The hull and the bellied sails were
+    # always real geometry - what was missing is the RIGGING. A square-rigger reads as a solid
+    # object because of the web of rope between her masts and her sides, and with none of it she
+    # was three white cards on three sticks. Shrouds down to the gunwale, ratlines across them,
+    # fore-and-aft stays and a backstay to the stern: all of it thin, all of it catching the light.
+    def rope(p0, p1, r=.055, n=4):
+        import math as _m
+        ax = [p1[i] - p0[i] for i in range(3)]; ln = _m.sqrt(sum(c * c for c in ax)) or 1e-6
+        ax = [c / ln for c in ax]
+        up = (0, 0, 1) if abs(ax[2]) < .9 else (1, 0, 0)
+        u = [ax[1] * up[2] - ax[2] * up[1], ax[2] * up[0] - ax[0] * up[2], ax[0] * up[1] - ax[1] * up[0]]
+        ul = _m.sqrt(sum(c * c for c in u)) or 1e-6; u = [c / ul for c in u]
+        w = [ax[1] * u[2] - ax[2] * u[1], ax[2] * u[0] - ax[0] * u[2], ax[0] * u[1] - ax[1] * u[0]]
+        V = []
+        for P in (p0, p1):
+            for i in range(n):
+                a = 2 * _m.pi * i / n
+                V.append(tuple(P[j] + r * (_m.cos(a) * u[j] + _m.sin(a) * w[j]) for j in range(3)))
+        Fc = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        return (V, Fc)
+    MASTS = ((-7, 24), (3, 29), (12, 22))
+    for mx, mh in MASTS:
+        top = (mx, 0, mh * .97)
+        for sy in (-1, 1):
+            foot = [(mx - 3.4, sy * (B / 2 - .5), D + .2), (mx - 1.1, sy * (B / 2 - .35), D + .2),
+                    (mx + 1.3, sy * (B / 2 - .35), D + .2), (mx + 3.6, sy * (B / 2 - .5), D + .2)]
+            for fp in foot: parts_w.append(rope(top, fp))
+            # ratlines: the horizontal steps the crew climb, between the outer pair of shrouds
+            for q in range(1, 9):
+                t_ = q / 10.0
+                a_ = tuple(top[j] + (foot[0][j] - top[j]) * t_ for j in range(3))
+                b_ = tuple(top[j] + (foot[3][j] - top[j]) * t_ for j in range(3))
+                parts_w.append(rope(a_, b_, .028))
+    # fore-and-aft stays: masthead to masthead, foremast to the bowsprit, mainmast to the stern
+    parts_w.append(rope((MASTS[1][0], 0, MASTS[1][1] * .95), (MASTS[0][0], 0, MASTS[0][1] * .92), .07))
+    parts_w.append(rope((MASTS[2][0], 0, MASTS[2][1] * .95), (MASTS[1][0], 0, MASTS[1][1] * .72), .07))
+    parts_w.append(rope((MASTS[2][0], 0, MASTS[2][1] * .95), (L / 2 + 9, 0, D + 5.2), .07))
+    parts_w.append(rope((MASTS[0][0], 0, MASTS[0][1] * .92), (-L / 2 + 1.5, 0, D + 3.2), .07))
+    # four of the crew on the open deck, so her scale is legible against a man's height
+    for cx, cy in ((9.5, -1.8), (6.0, 2.2), (-2.5, -2.6), (-11.0, 1.4)):
+        v, f = lathe([(.0, 0), (.30, .28), (.26, 1.28), (.17, 1.56), (.21, 1.66), (.12, 1.78), (.0, 1.84)], 9)
+        parts_h.append(([(cx + xx, cy + yy, D - .75 + zz) for xx, yy, zz in v], f))
     out = []
     for nm, parts, mat in (('ship_hull', parts_h, 'shiphull'), ('ship_spars', parts_w, 'wood'), ('ship_sails', parts_s, 'sail')):
         V, Fc = merge(parts); ob = mesh_obj(nm, V, Fc, mats[mat], C, smooth=nm != 'ship_hull'); out.append(ob)
