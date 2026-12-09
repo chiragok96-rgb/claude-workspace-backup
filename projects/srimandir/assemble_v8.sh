@@ -5,8 +5,12 @@ set -euo pipefail
 export PATH=/home/user/tools/ffmpeg/bin:$PATH
 REPO=/home/user/claude-workspace-backup
 CH=$REPO/render-chunks
-WORK=/home/user/srimandir/assembly
-VO=/home/user/srimandir/out/mix.wav          # voice + foley + bed, built by mix.py
+# 2026-12-09: assembly used to live under /home/user/srimandir, which worker_part.sh wipes with
+# rm -rf on every part. Keep it outside that tree so a stray worker cannot delete the assembly.
+WORK=/home/user/sri_assembly
+VO=$WORK/mix.wav                             # voice + foley + bed, built by mix.py
+SRC=/home/user/srimandir/audio/odia_vo_91s.wav   # the 91.44 s Odia recording mix.py needs
+REC=$REPO/projects/srimandir/audio/mix_91s.wav   # the same mix, recovered from the v6 delivery and committed
 OUT=$REPO/deliverables/Srimandir_Odia_v8.mp4
 mkdir -p "$WORK"
 # Chunk table for the v8 look-pass. Every part is a uniform 12-frame block (the last is 10), so
@@ -211,8 +215,22 @@ ffmpeg -y -loglevel error -i "$WORK/clean.mp4" \
   -an -c:v libx264 -crf 12 -preset medium -pix_fmt yuv420p "$WORK/picture.mp4"
 
 echo "=== score ==="
-[ -s "$VO" ] || /home/user/lemomo-ai/lemo-opuscar/.venv/bin/python /home/user/srimandir/mix.py || exit 70
-[ -s "$VO" ] || { echo "mix.py produced no $VO"; exit 71; }
+# 2026-12-09: the 91.44 s Odia recording (audio/odia_vo_91s.wav) lived only under
+# /home/user/srimandir, which every worker_part.sh run deletes, and it was never committed - so it
+# is gone from this container. The identical mix is recoverable from the delivered v6 mp4 (91.456 s,
+# -14.27 LUFS) and is now committed at projects/srimandir/audio/mix_91s.wav. Rebuild from the
+# recording when it is there; otherwise use the committed mix.
+if [ ! -s "$VO" ]; then
+  if [ -s "$SRC" ]; then
+    /home/user/lemomo-ai/lemo-opuscar/.venv/bin/python /home/user/srimandir/mix.py || exit 70
+    [ -s /home/user/srimandir/out/mix.wav ] || { echo "mix.py produced no mix"; exit 71; }
+    cp /home/user/srimandir/out/mix.wav "$VO"
+  else
+    echo "    no $SRC on disk - using the committed mix recovered from the v6 delivery"
+    [ -s "$REC" ] || { echo "no $REC either"; exit 71; }
+    cp "$REC" "$VO"
+  fi
+fi
 
 echo "=== audio at -14 LUFS (two-pass, linear) ==="
 # Pass 1 measures, pass 2 applies ONE constant gain (linear=true). Single-pass loudnorm is dynamic:
