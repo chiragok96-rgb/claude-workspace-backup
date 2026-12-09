@@ -126,29 +126,29 @@ def grp(objs):
 # ------------------------------------------------------------------ the props
 # THE DEED: a paper slab standing clear of the grass, with ruled ink and a red seal
 _d = []
-_d.append(boxb((5.4, 7.0, 0.10), (PX, CY, 0.55), M_PAPER, "deed"))
+_d.append(boxb((7.0, 9.2, 0.13), (PX, CY, 0.55), M_PAPER, "deed"))
 for i in range(6):
-    _d.append(boxb((3.4, 0.16, 0.012), (PX, CY - 2.0 + i * 0.85, 0.65), M_INK, "ln"))
-_d.append(cyl(0.62, 0.03, (PX + 1.5, CY + 2.4, 0.65), M_RED, 24, "seal"))
+    _d.append(boxb((4.5, 0.20, 0.014), (PX, CY - 2.7 + i * 1.12, 0.69), M_INK, "ln"))
+_d.append(cyl(0.82, 0.035, (PX + 2.0, CY + 3.2, 0.69), M_RED, 24, "seal"))
 DEED = grp(_d)
 
 # THE STAMP: teak handle over a brass die
-_s = [cyl(1.15, 0.42, (PX, CY, 0.0), M_BRASS, 28, "die"),
-      cyl(0.40, 0.75, (PX, CY, 0.42), M_TEAK, 20, "neck"),
-      ball(0.62, (PX, CY, 1.72), M_TEAK, "knob")]
+_s = [cyl(1.55, 0.52, (PX, CY, 0.0), M_BRASS, 28, "die"),
+      cyl(0.52, 0.98, (PX, CY, 0.52), M_TEAK, 20, "neck"),
+      ball(0.80, (PX, CY, 2.22), M_TEAK, "knob")]
 STAMP = grp(_s)
 
 # COIN STACKS
 _c = []
 for k, (ox, oy, n) in enumerate(((-1.6, -0.6, 9), (0.0, 0.5, 13), (1.7, -0.4, 7))):
     for i in range(n):
-        _c.append(cyl(0.72, 0.11, (PX + ox, CY + oy, i * 0.11), M_GOLD, 26, "coin"))
+        _c.append(cyl(0.98, 0.14, (PX + ox, CY + oy, i * 0.14), M_GOLD, 26, "coin"))
 COINS = grp(_c)
 
 # THE BENCHMARK BOARD: two posts and a panel
-_b = [boxb((0.17, 0.17, 2.6), (PX - 2.2, CY, 0.0), M_TEAK, "post"),
-      boxb((0.17, 0.17, 2.6), (PX + 2.2, CY, 0.0), M_TEAK, "post"),
-      boxb((5.2, 0.14, 2.5), (PX, CY - 0.02, 2.0), M_PAPER, "panel")]
+_b = [boxb((0.20, 0.20, 3.1), (PX - 2.9, CY, 0.0), M_TEAK, "post"),
+      boxb((0.20, 0.20, 3.1), (PX + 2.9, CY, 0.0), M_TEAK, "post"),
+      boxb((6.6, 0.16, 3.0), (PX, CY - 0.02, 2.3), M_PAPER, "panel")]
 BOARD7 = grp(_b)
 
 # THE REGISTRY BUILDING: plinth, body, columns, pediment
@@ -172,8 +172,8 @@ PLOT.location = (PX, CY, -4.0)
 AZK = [(0.0, 9.0, -13.0), (12.0, 6.0, -12.0), (26.0, 2.0, -12.5), (43.0, -2.0, -13.0),
        (62.0, -5.0, -13.5), (83.0, -8.0, -14.5)]
 AZT = [(t, math.atan2(dy, dx) + math.pi / 2) for (t, dx, dy) in AZK]
-RADT = [(0.0, 23.0), (26.0, 22.0), (50.0, 23.5), (83.0, 24.5)]
-SWEEP, CAM_H, CAM_LENS = 0.30, 23.0, 32.0
+RADT = [(0.0, 19.5), (26.0, 18.6), (50.0, 19.4), (83.0, 20.4)]
+SWEEP, CAM_H, CAM_LENS = 0.30, 19.0, 32.0
 
 
 def _tab(tab, t):
@@ -198,7 +198,7 @@ def camera_at(t):
     a = -math.pi / 2 + _tab(AZT, t) * SWEEP; R = _tab(RADT, t)
     loc = Vector((PX + R * math.cos(a), CY + R * math.sin(a), CAM_H))
     loc += Vector((0.05 * math.sin(t * .5), 0.03 * math.sin(t * .4), 0.03 * math.sin(t * .7)))
-    return loc, Vector((PX, CY, 1.4)), CAM_LENS
+    return loc, Vector((PX, CY, 1.9)), CAM_LENS
 
 
 # ------------------------------------------------------------------ what stands when
