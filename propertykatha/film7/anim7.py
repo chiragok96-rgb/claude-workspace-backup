@@ -14,7 +14,7 @@ HERE7 = os.path.dirname(os.path.abspath(__file__)); LAND = os.path.join(HERE7, "
 sys.argv = [sys.argv[0], "anim", "/dev/null"]
 exec(open(LAND).read())
 import bpy, bmesh
-from mathutils import Vector
+from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 FPS = 30.0
 
@@ -110,11 +110,16 @@ def ball(r, base, m, name="s"):
 
 
 def grp(objs):
-    """One empty that moves a whole prop, so a beat is a single z-lift."""
+    """One empty that moves a whole prop, so a beat is a single z-lift.
+
+    The parent inverse is written out by hand: the empty's matrix_world is still
+    stale right after it is created, so reading it back here parents every child
+    at twice the plot offset and the props end up far up-field."""
     e = bpy.data.objects.new("g", None); B.link(e); e.location = (PX, CY, 0)
+    inv = Matrix.Translation((-PX, -CY, 0.0))
     for o in objs:
         o.parent = e
-        o.matrix_parent_inverse = e.matrix_world.inverted()
+        o.matrix_parent_inverse = inv
     return e
 
 
