@@ -85,7 +85,11 @@ def make():
     M['whitewash'] = mat_stone('whitewash', (.618, .600, .566), var=.085, rough=.86, scale=1.1, bump=.28, dirt=.46, joints=(1.05, 1.9))  # thick lime plaster: the whole Rekha Deula, the mastaka, the two white halls. Warm white, never pure - lime is chalky and AgX blows out a 1.0 wall. Low bump, no joints: the plaster buried the courses and the carving.
     M['steps'] = mat_stone('steps', (.295, .265, .228), var=.13, rough=.74, scale=2, bump=.32, dirt=.44, joints=(99., 2.2))
     M['kalasha'] = mat_basic('gilt', (.83, .62, .28), .28, 1.0)
-    M['chakra'] = mat_basic('ashtadhatu', (.11, .09, .075), .3, .9)   # the eight-metal wheel reads near-black
+    # Owner 2026-12-09: "the neelachakra is the golden one". At (.11,.09,.075) it rendered as a
+    # near-black silhouette against the sky and read as ironwork, so the viewer's eye went to the
+    # flag above it instead. Ashtadhatu is an eight-metal alloy with a deep gold cast: warm, dark
+    # for a metal but unmistakably golden, and polished enough to catch the evening sun.
+    M['chakra'] = mat_basic('ashtadhatu', (.52, .36, .12), .22, 1.0)
     M['wood'] = mat_basic('wood', (.30, .19, .11), .7)
     M['trunk'] = mat_stone('trunk', (.42, .36, .29), var=.15, rough=.9, scale=3, bump=.6, dirt=0)
     M['leaf'] = mat_basic('palmleaf', (.10, .22, .045), .55)

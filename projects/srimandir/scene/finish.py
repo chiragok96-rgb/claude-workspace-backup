@@ -64,9 +64,14 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     (58.10, 60.30, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
     (69.51, 72.0, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
     (63.27, 67.54, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
-    (72.0, 74.65, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', ''),
+    # Owner 2026-12-09: "the neelachakra is the golden one Not the flag - write the name card just
+    # below the flag and above the golden circle". Mask 8 used to bundle the flags in with the
+    # wheel, so the anchor found the FLAG's top edge and the name landed across the cloth. Mask 8
+    # is the wheel and its staff alone now, and 'above' lifts the card clear of the rim into the
+    # gap between the flag and the chakra.
+    (72.0, 74.65, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', 'above'),
 ]
-HALO = (79.6, 81.9, (8,))   # a short, soft glow as the new flag rises   # the flag and the wheel glow in the evening light
+HALO = (79.6, 81.9, (8, 11))   # a short, soft glow as the new flag rises   # the flag and the wheel glow in the evening light
 GOLD = (240, 198, 104)
 def cgr(sz): return ImageFont.truetype(os.path.join(FD, 'CormorantGaramond.ttf'), sz)
 _mcache = {}
@@ -280,6 +285,7 @@ def name_label(im, L, an, a, la):
     # centre of the part, kept inside the frame and clear of the caption safe zone
     x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, an[0]))
     y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
+    if 'above' in (L[5] or ''): y = max(330, an[1] - 30)     # sit the card just clear of the part's top edge
     # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
     # paler sheen a pixel up so the letters catch a highlight along their top edge.
     # The deula is limed white now, so gold-on-pale has almost no contrast where it used to sit on

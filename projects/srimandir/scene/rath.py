@@ -152,23 +152,20 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     rail.append(boxv(-L_ / 2 - .2, -Wd / 2 - .2, zd + .8, L_ / 2 + .2, -Wd / 2, zd + .92)); rail.append(boxv(-L_ / 2 - .2, Wd / 2, zd + .8, L_ / 2 + .2, Wd / 2 + .2, zd + .92))
     rail.append(boxv(-L_ / 2 - .2, -Wd / 2, zd + .8, -L_ / 2, Wd / 2, zd + .92))
     add('railing', *merge(rail), M['rathpaint'], t0 + .95)
-    # Lord Jagannath on the deck, under the hood: the dark round face, the great round eyes, the gold crown and a garland
-    if 'jag_face' not in M:
-        M['jag_face'] = mat_basic('jag_face', (.02, .02, .025), .4); M['jag_eye'] = mat_basic('jag_eye', (.95, .94, .9), .4); M['jag_red'] = mat_basic('jag_red', (.7, .05, .04), .5)
-    fx = L_ / 2 - .7; fz = zd + 1.5
-    fc = {'nandighosa': (.02, .02, .025), 'taladhwaja': (.92, .9, .86), 'darpadalana': (.9, .66, .12)}[name]   # Jagannath dark, Balabhadra white, Subhadra yellow
-    if f'face_{name}' not in M: M[f'face_{name}'] = mat_basic(f'face_{name}', fc, .4)
-    add('deity_face', *_ball((fx, 0, fz), .62, 20), M[f'face_{name}'], t0 + 1.9, True)
-    # Owner 2026-12-05: the deity read as a toy. The large round eyes ARE the iconography and stay,
-    # but they were spheres standing .3 proud of the face, which is what made them googly. They now
-    # sit almost flush, like the painted discs they are on the real murti.
-    for sy in (-1, 1):
-        add(f'deity_eye{sy}', *_ball((fx + .42, sy * .27, fz + .08), .26, 16), M['jag_eye'], t0 + 1.9, True)
-        add(f'deity_pupil{sy}', *_ball((fx + .56, sy * .27, fz + .08), .11, 12), M['jag_face'], t0 + 1.9, True)
-    add('deity_mouth', *_limb((fx + .55, -.22, fz - .3), (fx + .55, .22, fz - .3), .05, .05, 8), M['jag_red'], t0 + 1.9, True)
-    add('deity_body', *_limb((fx - .05, 0, zd), (fx - .05, 0, fz - .45), .55, .45, 16), M['jag_red'], t0 + 1.9, True)
-    cv_, cf_ = lathe([(.0, 0), (.55, .05), (.5, .35), (.3, .7), (.06, .95)], 16); add('deity_crown', [(a + fx, b, c + fz + .45) for a, b, c in cv_], cf_, M['kalasha'], t0 + 1.9, True)
-    add('deity_garland', *merge([_limb((fx + .45 * math.cos(a0), .62 * math.sin(a0), fz - .55 - .25 * math.cos(a0) ** 2), (fx + .45 * math.cos(a0 + .35), .62 * math.sin(a0 + .35), fz - .55 - .25 * math.cos(a0 + .35) ** 2), .07, .07, 6) for a0 in [i * .35 - 1.6 for i in range(10)]]), M['festoonY'], t0 + 1.9, True)
+    # Owner 2026-12-09: "the Jagannath Lord what have u created?? don't kill me man - people would
+    # literally track and kill me for hurting their religious sentiment with this bullshit
+    # animation - PLS FIX THIS."
+    #
+    # The three deities are NOT modelled any more. What was here was a dark ball with two white
+    # balls for eyes, a tube for a mouth and a tapered cylinder for a body - and at the distance
+    # the camera passes it never resolved into a form at all, only pale shapes under the hood.
+    # A crude approximation of Mahaprabhu is the one thing in this film that can cause real harm,
+    # and there is no version of it at this fidelity that is safe to ship. So the deck carries the
+    # rath, the hood, the garlands and the pillars, and the Lord is simply not depicted. The
+    # Nandighosa still reads as the Nandighosa - it is the chariot that the line names.
+    #
+    # If this is ever to be restored it must be a decision taken deliberately, not by uncommenting
+    # geometry: see rath_v8_predeity.py for exactly what was removed.
     return par, out, L_
 
 def ropes(M, C, name, x_front, length, ys=(-3.6, -1.2, 1.2, 3.6)):

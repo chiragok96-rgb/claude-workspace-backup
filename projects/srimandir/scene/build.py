@@ -182,9 +182,16 @@ PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) *
 # Owner 2026-12-09: 'ଲକ୍ଷେ ଲକ୍ଷେ ଭକ୍ତଙ୍କ ପେଟ ଭରିବ କେମିତି?' played over an empty compound. They are
 # back, and they are there from picture 34.6 - while the line is spoken, not after it. Far side of
 # the compound only, so they read as a crowd and never as faces: cheap, and correct for the line.
-ros_c = PP.scatter((58, -60, 126, -48), 520, 41, minsep=.7) + PP.scatter((114, -95, 126, -62), 120, 43, minsep=.7)
-rc = PP.crowd('rosei_crowd', ros_c, FIG_NAM, CP); hide(rc, 34.6, 45.5)
-ros_c2 = PP.scatter((58, -60, 126, -48), 380, 42, minsep=.7); rc2 = PP.crowd('rosei_crowd2', ros_c2, FIG_WALK, CP); hide(rc2, 34.6, 45.5)
+# Owner 2026-12-09, from the storyboard: "the people in front of Rosaghara - don't keep much,
+# keep in such a manner that they seem like standing - just figures - no need to define them at
+# all". These were the real base-mesh characters (people2), 1020 of them, and right at the lens
+# they read as a writhing mass of half-dressed bodies instead of a queue of devotees. They are now
+# the plain tube figures from people.py - a silhouette and nothing more - standing, not walking,
+# and a quarter of the number. Nothing is close enough to the camera to need a face, so nothing
+# has one.
+FIG_PLAIN = PP.figure_collection(M, 'figs_plain', 'stand')
+ros_c = PP.scatter((58, -60, 126, -48), 190, 41, minsep=1.5) + PP.scatter((114, -95, 126, -62), 60, 43, minsep=1.5)
+rc = PP.crowd('rosei_crowd', ros_c, FIG_PLAIN, CP, bob=.015); hide(rc, 34.6, 45.5)
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
 for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
@@ -316,7 +323,7 @@ SH.destroy(SHORE)     # the thatch lifts, the courses go inland with the water, 
 # script. Owner, 2026-12-05: it has no line to belong to and it is gone.)
 
 # ———————— label masks: pass index per named part ————————
-IDX = [(('v_',), 1), (('jaga',), 2), (('nata',), 3), (('bhoga',), 4), (('ros_', 'chulha', 'handi'), 5), (('megha', 'singhadwara', 'gateW', 'gateN', 'gateS'), 6), (('kurma', 'innerE'), 7), (('nilachakra', 'chakra_staff', 'flag_pole', 'flag_big', 'flag_small', 'flag_new'), 8), (('nandighosa_',), 9), (('step',), 10)]
+IDX = [(('v_',), 1), (('jaga',), 2), (('nata',), 3), (('bhoga',), 4), (('ros_', 'chulha', 'handi'), 5), (('megha', 'singhadwara', 'gateW', 'gateN', 'gateS'), 6), (('kurma', 'innerE'), 7), (('nilachakra', 'chakra_staff'), 8), (('flag_pole', 'flag_big', 'flag_small', 'flag_new'), 11), (('nandighosa_',), 9), (('step',), 10)]
 for ob in bpy.data.objects:
     for pre, k_ in IDX:
         if ob.name.startswith(pre) and 'rope' not in ob.name: ob.pass_index = k_
