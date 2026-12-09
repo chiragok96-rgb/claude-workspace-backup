@@ -68,6 +68,7 @@ for o in HOUSE_OBJS + LOCK + BOARD:
     except Exception: pass
 
 # ------------------------------------------------------------------ materials
+M_SOIL7 = B.mat("soil7", (0.30, 0.148, 0.070), rough=0.97)
 M_PAPER = B.mat("paper7", (0.84, 0.79, 0.68), rough=0.88)
 M_INK = B.mat("ink7", (0.10, 0.07, 0.05), rough=0.80)
 M_TEAK = B.mat("teak7", (0.13, 0.07, 0.03), rough=0.52)
@@ -118,12 +119,12 @@ def grp(objs):
 
 
 # ------------------------------------------------------------------ the props
-# THE DEED: a tilted paper slab with an ink block and a red seal
+# THE DEED: a paper slab standing clear of the grass, with ruled ink and a red seal
 _d = []
-_d.append(boxb((5.4, 7.0, 0.10), (PX - 2.7, CY - 3.5, 0.0), M_PAPER, "deed"))
+_d.append(boxb((5.4, 7.0, 0.10), (PX, CY, 0.55), M_PAPER, "deed"))
 for i in range(6):
-    _d.append(boxb((3.4, 0.16, 0.012), (PX - 1.7, CY - 2.0 + i * 0.85, 0.10), M_INK, "ln"))
-_d.append(cyl(0.62, 0.03, (PX + 1.5, CY + 2.4, 0.10), M_RED, 24, "seal"))
+    _d.append(boxb((3.4, 0.16, 0.012), (PX, CY - 2.0 + i * 0.85, 0.65), M_INK, "ln"))
+_d.append(cyl(0.62, 0.03, (PX + 1.5, CY + 2.4, 0.65), M_RED, 24, "seal"))
 DEED = grp(_d)
 
 # THE STAMP: teak handle over a brass die
@@ -140,27 +141,27 @@ for k, (ox, oy, n) in enumerate(((-1.6, -0.6, 9), (0.0, 0.5, 13), (1.7, -0.4, 7)
 COINS = grp(_c)
 
 # THE BENCHMARK BOARD: two posts and a panel
-_b = [boxb((0.17, 0.17, 2.6), (PX - 2.3, CY, 0.0), M_TEAK, "post"),
-      boxb((0.17, 0.17, 2.6), (PX + 2.1, CY, 0.0), M_TEAK, "post"),
-      boxb((5.2, 0.14, 2.5), (PX - 2.6, CY - 0.02, 2.0), M_PAPER, "panel")]
+_b = [boxb((0.17, 0.17, 2.6), (PX - 2.2, CY, 0.0), M_TEAK, "post"),
+      boxb((0.17, 0.17, 2.6), (PX + 2.2, CY, 0.0), M_TEAK, "post"),
+      boxb((5.2, 0.14, 2.5), (PX, CY - 0.02, 2.0), M_PAPER, "panel")]
 BOARD7 = grp(_b)
 
 # THE REGISTRY BUILDING: plinth, body, columns, pediment
-_g = [boxb((7.2, 4.4, 0.45), (PX - 3.6, CY - 2.2, 0.0), M_STONE, "plinth"),
-      boxb((5.8, 3.2, 2.5), (PX - 2.9, CY - 1.6, 0.45), M_STONE, "body")]
+_g = [boxb((7.2, 4.4, 0.45), (PX, CY, 0.0), M_STONE, "plinth"),
+      boxb((5.8, 3.2, 2.5), (PX, CY + 0.3, 0.45), M_STONE, "body")]
 for i in range(4):
-    _g.append(cyl(0.26, 2.5, (PX - 2.4 + i * 1.6, CY - 2.0, 0.45), M_STONE, 16, "col"))
-_g.append(boxb((6.4, 3.6, 0.30), (PX - 3.2, CY - 1.8, 2.95), M_STONE, "arch"))
-_g.append(boxb((4.4, 2.0, 0.55), (PX - 2.2, CY - 1.0, 3.25), M_STONE, "ped"))
+    _g.append(cyl(0.26, 2.5, (PX - 2.4 + i * 1.6, CY - 1.4, 0.45), M_STONE, 16, "col"))
+_g.append(boxb((6.4, 3.6, 0.30), (PX, CY, 2.95), M_STONE, "arch"))
+_g.append(boxb((4.4, 2.0, 0.55), (PX, CY, 3.25), M_STONE, "ped"))
 GOVT = grp(_g)
 
 # A LIFTED BAND OF EARTH that marks the plot itself
-PLOT = boxb((10.06, 20.12, 0.16), (PX - 5.03, CY - 10.06, 0.0), M_SOILUP if "M_SOILUP" in dir() else M_STONE, "plot")
+PLOT = boxb((10.06, 20.12, 0.16), (PX, CY, 0.0), M_SOIL7, "plot")
 
 PROPS = {"deed": DEED, "stamp": STAMP, "coins": COINS, "board": BOARD7, "govt": GOVT}
 for p in PROPS.values():
     p.location = (PX, CY, -14.0)                     # parked below ground until its beat
-PLOT.location = (PX - 5.03, CY - 10.06, -4.0)
+PLOT.location = (PX, CY, -4.0)
 
 # ------------------------------------------------------------------ camera: one continuous arc
 AZK = [(0.0, 9.0, -13.0), (12.0, 6.0, -12.0), (26.0, 2.0, -12.5), (43.0, -2.0, -13.0),
@@ -214,7 +215,7 @@ def state(t):
     up(GOVT, 10.0, 11.4, t, (12.6, 13.8))
     up(COINS, 51.2, 52.6, t, (62.0, 63.4))
     up(BOARD7, 36.8, 38.4, t, (50.6, 52.0))
-    PLOT.location = (PX - 5.03, CY - 10.06, -4.0 + 4.0 * ss(0.4, 2.2, t))
+    PLOT.location = (PX, CY, -4.0 + 3.95 * ss(0.4, 2.2, t))
     # the stamp presses down onto the deed on the beat, then lifts
     if 18.6 < t < 26.0:
         d = ss(18.8, 19.6, t) * (1 - ss(21.4, 23.0, t))
