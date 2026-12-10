@@ -164,12 +164,12 @@ ghanta(28.55, .7, -.2)                                                          
 # danced to the mardala with ghungroo on the ankles, and this stretch was otherwise the quietest in
 # the film - one bell at 28.55, one at 35.25, one at 40.75 across thirteen seconds of picture.
 for k, t_ in enumerate(np.arange(27.95, 38.40, .295)):                                   # mardala
-    _v = .17 if k % 8 == 0 else (.12 if k % 4 == 0 else (.085 if k % 2 else .065))
+    _v = .26 if k % 8 == 0 else (.185 if k % 4 == 0 else (.130 if k % 2 else .100))
     hit('frame_drum', 'large' if k % 8 == 0 else 'small', t_, _v, .30, ((k % 3) - 1) * .22)
 for k, t_ in enumerate(np.arange(28.10, 38.30, .1475)):                                  # ghungroo
     _tm = tt(.09)
     _y = sum(np.sin(2 * np.pi * f * _tm) for f in (3100, 4150, 5300, 6400)) * np.exp(-_tm * 52) * .006
-    stereo(fx, _y * (1.0 if k % 2 else .55), t_, 1, ((k % 5) - 2) * .18)
+    stereo(fx, _y * (1.0 if k % 2 else .55), t_, 1.8, ((k % 5) - 2) * .18)
 ghanta(35.25, .5, .3); ghanta(40.75, .45, -.2)
 shankha(80.3, 2.0, 1.2); ghanta(80.35, 1.0); ghanta(81.2, .7, .3)                                    # Jai Jagannath
 for j, p in enumerate(['D3', 'A3', 'D4', 'F#4', 'A4', 'D5']): note('harp', p, 81.6 + j * .09, 3.2, .2, .32, (j - 2.5) * .15)
