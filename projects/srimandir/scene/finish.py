@@ -534,7 +534,7 @@ WIPES = ((5.58, 6.02), (24.68, 25.14))
 # Owner 2026-12-08: "even the compass as well. Where is it? I don't even find it." Fair - it was
 # 104 px wide, at 214/255 alpha, fading in over 0.40 s across a span only 1.15 s long, so at the
 # frame he looked at it was sitting at 15% opacity. It is now 196 px across, opaque, snaps in over
-# 0.14 s, and runs the whole way-finding phrase (VO 22.64-24.74 -> picture 20.89-22.82).
+# 0.14 s, and runs the whole way-finding phrase (VO 22.64-26.71 -> picture 20.89-24.64).
 # Owner 2026-12-10: "the small right side below small compass would be there, so that they are
 # able to find the thing" - the compass was correct but it DIED at 23.10, and the pagoda reveal
 # runs 23.10-25.10, so the one frame he was looking at had no compass in it. It now holds all

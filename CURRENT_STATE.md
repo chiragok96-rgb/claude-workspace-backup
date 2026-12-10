@@ -38,9 +38,9 @@ mid-section, no blue-violet ground).
 
 **Still wrong in v8 (told to the owner on delivery)**
 - The iron clamps at ~18 s read as large black H-blocks stuck to the surface, not pinned into the joint.
-- The ~41 s aerial of roof planes is abstract — "୧୮ ଥର ଆକ୍ରମଣ" (18 invasions) has no metaphor under it.
-- The Bhogamandapa tiers at ~55 s read as a layer cake in cream/yellow/orange, and a white dome floats detached
+- The Bhogamandapa tiers at ~41 s read as a layer cake in cream/yellow/orange, and a white dome floats detached
   at frame right.
+- The ~55 s aerial of roof planes is abstract — "୧୮ ଥର ଆକ୍ରମଣ" (18 invasions) has no metaphor under it.
 - Soft, melting pidha roof tiers.
 - The Rath Yatra canopy reads as a party hat, not the Nandighosa.
 - Repeating tile pattern in the sea in the wide aerials.
@@ -48,8 +48,45 @@ mid-section, no blue-violet ground).
 - Gate yellow: 14.4 push-ins per minute, 9.8 of them inside 0.5 s. Needs a pull-back or a lateral after a push.
 
 **Phase-2 items still not done**
-Small door on the deula · dancing shown before the word ନୃତ୍ୟ · Natamandapa and Bhogamandapa each named on screen ·
-Nilachakra given its own held beat · score and SFX matched beyond 27 s.
+Score and SFX matched beyond 27 s. (Small door, ନୃତ୍ୟ sync, the two hall names and the Nilachakra beat are done — see v9.)
+
+## v9 — the 2026-12-10 round (built, storyboard out for approval; NOT yet rendered to video)
+
+Fixed in response to the owner's 2026-12-10 list, each verified rather than assumed:
+- **Sighting / "pagoda scene"** rebuilt as the sailors' POV. The boita was in frame at 24.64 but at 90 m on a
+  210 mm lens, so she was an unreadable dark strip along the bottom. The camera now sits astern of her crew at
+  85 mm (the tower already a white speck, so it is in frame for the whole of line 8, picture 20.89–24.64),
+  tightens to 110, then whips astern to 2350 m where she reads whole with the tower standing above her rigging
+  at 210 mm. The compass had died at 23.10 while the reveal runs 23.10–25.10 — it now holds through the sighting.
+- **Small door.** The crowd band started at x 15.8 and the door is at x 5.72, i.e. they stood ten metres back
+  from it, and the opening was 44 px wide. They now press the jambs and the camera comes in to 19 m on an 85 mm
+  (≈400 px across). Line 9 names the door *before* the crowd, so it lands tight on ଛୋଟ ଦ୍ୱାରରେ and pulls back to
+  reveal the press on ଭିଡ଼ ଜମିଗଲା, which carries it out into the 29.7 Jagamohana wide.
+- **Natamandapa / Bhogamandapa labels.** Proved from the object-index pass: the Bhogamandapa's mask top-centre
+  sits at x 530 of 540, so its name was being clamped inward onto the Natamandapa. `anchor()` now returns the
+  structure's horizontal extent and `name_label()` clamps the word inside its own structure first.
+- **Natamandapa top shrine.** The index overlay confirmed it was a flat box beside the Bhogamandapa's real spire.
+  It now carries 13 pidha courses (10.4 m rise, was 5.2) plus beki, ribbed amalaka, khapuri and kalasha.
+- **Kurma Bedha / Meghanada Pacheri — checked, and they are correct.** `wall_ring` puts kurma at x −38..92,
+  y ±45 (inner) and megha at x −75..128, y ±98 (outer); the index map pairs 7 → କୂର୍ମବେଢ଼ା on the inner and
+  6 → ମେଘନାଦ ପାଚେରି on the outer. Masks present at 139k–440k px.
+- **The deities are back on the raths**, rebuilt — not the v8 geometry he rejected, which was a sphere face with
+  sphere eyes and a tube mouth. Built to checked sources: three concentric eyes (red/white/black), round for
+  Jagannath and oval for Balabhadra and Subhadra; stump arms with no hands and no legs; no arms on Subhadra;
+  the Tahia, the inverted-heart floral headgear, not a crown; a flat painted front on a D-section daru column,
+  cloth and garlands below the chest. The camera comes in to 11.7 m on an 85 mm inside the Nandighosa line so
+  His face reads ~250 px, where in v8 it was 28 px. A warm fill under the hood keeps the dark face from
+  rendering as a hole.
+- **Iron cramps.** Still black blocks because they were fully metallic at .16 albedo — near-black against lime
+  whatever the shape. Now a muted warm grey at .40 metallic, and only the long edges are pinned.
+
+Checks run on the v9 build (1948 objects): camera in or under the ground **0 of 2026**; camera inside the boita,
+a rath or the door crowd **0 of 2026** (new `tools/nearcheck.py`).
+
+**Re-render scope, re-measured 2026-12-10.** 872 frames are camera-identical to v8, but the cramp material lands
+on picture 13.81–20.51 (that span *is* the iron line), the Natamandapa spire on 37.30–53.20, and the deity plus
+its new rath light on every rath span. Only **frames 146–194** survive — 48 of 2026. The earlier "reuse 333
+frames from v8" plan is void; v9 is a full re-render, which also removes any chunk-seam pop.
 
 ## Srimandir v5 — DELIVERED 2026-12-05 (`deliverables/Srimandir_Odia_v5.mp4`)
 91.440000 s · 1080×1920 · 24 fps · 2194 frames · −14.2 LUFS · true peak −1.3 dBFS · 88.1 MB.

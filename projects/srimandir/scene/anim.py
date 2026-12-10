@@ -110,10 +110,14 @@ KEYS = [
  # Owner 2026-12-09: she was 329 m out - standing in the shallows off the beach. She is where she
  # was on line 4, 600 m off the shore, and from there the 65 m tower clears the palm band that hid
  # the small deula. Same boita, same water: that is the whole point of the two lines.
- (21.90, (-55.0, -1876.0, 11.0), (-71.0, -1852.0, 7.50), 50, 5.6), # aboard her: the crew at the rail, the compass in the corner
- (22.70, (-57.0, -1884.0, 13.0), (-69.0, -1856.0, 12.5), 44, 6),  # one of them points north; her rig against the open sky
- (23.10, (-71.0, -2350.0, 40.0), (-26.0, -600.0, 42.0), 150, 7),  # whip astern: she is whole in the lower frame, the shore beyond her
- (24.64, (-71.0, -2352.0, 40.5), (-10.0, -240.0, 48.0), 210, 7),  # held 1.5 s: the White Pagoda standing above her rigging
+ # Line 8 runs picture 20.89-24.64 and it is the line about SEEING the tower, so the tower is in
+ # frame for the whole of it and only grows: the camera sits astern of her crew looking north over
+ # their shoulders (85 mm, the tower a white speck), tightens to 110, then whips astern so she
+ # reads whole under it at 210. The crew are lathe figures - they stand and look, they do not point.
+ (21.90, (-72.0, -1890.0, 9.50), (-6.0, -240.0, 52.0), 85, 6),    # aboard, astern of the crew: the white speck already in frame
+ (22.70, (-71.6, -1898.0, 10.5), (-5.0, -235.0, 52.5), 110, 6.5), # it grows; her rig against the open sky
+ (23.10, (-71.0, -2350.0, 38.0), (-26.0, -600.0, 44.0), 150, 7),  # whip astern: she is whole in the lower frame, the shore beyond her
+ (24.64, (-71.0, -2352.0, 38.0), (-10.0, -240.0, 48.0), 210, 7),  # held 1.5 s: the White Pagoda standing above her rigging
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
@@ -122,9 +126,12 @@ KEYS = [
  # Owner 2026-12-10: at 42 m on a 30 mm lens the opening was 44 px wide behind a crowd. The camera
  # now comes in to 19 m on an 85 mm: the jambs, lintel and dark recess read 400 px across, clear
  # above the devotees' heads, and it HOLDS there for the whole of the line instead of pulling back.
- (25.40, (30.0, -11.0, 9.20), (8.0, 0.0, 5.60), 50, 5),       # the press of devotees, the small door beyond them
- (26.10, (24.0, -7.00, 7.40), (6.3, 0.0, 5.30), 85, 5.6),     # in on the door itself, over their heads
- (26.90, (24.8, -7.60, 7.60), (6.4, 0.0, 5.30), 80, 5.6),     # held on it
+ # Line 9 is 'ହେଲେ ଛୋଟ ଦ୍ୱାରରେ | ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' - the DOOR is named first and the crowd second,
+ # so the camera lands tight on the door on 'ଛୋଟ ଦ୍ୱାରରେ' and pulls back to reveal the press on
+ # 'ଭିଡ଼ ଜମିଗଲା', which also carries it straight out into the 29.7 Jagamohana wide.
+ (25.40, (24.0, -7.00, 7.40), (6.3, 0.0, 5.30), 85, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': jambs, lintel, the dark recess, 400 px across
+ (26.30, (31.0, -11.5, 9.20), (8.0, 0.0, 5.80), 52, 5.6),     # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
+ (27.40, (42.0, -20.0, 13.0), (12.0, 0.0, 7.00), 40, 6.5),    # 'ଜମିଗଲା': the whole crowd against the one small opening
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  # Owner 2026-12-09: "why it is getting inside that small temple at the outskirt?" From (106,-88)
  # the sightline to the halls ran straight across the subsidiary shrines, so on the line that adds
@@ -188,6 +195,13 @@ KEYS = [
  (61.50, (113, -59, 16.1), (120, -30, 7),    28, 8),   # still between them, swinging toward the east gate
  (62.6, (150, -22, 13),    (240, 0, 8),     30, 8),     # out of Singhadwara onto Bada Danda
  (65.6, (256, -22, 7.5),   (228, 0, 8.5),   32, 8),     # three new raths: Nandighosa from the front
+ # Owner 2026-12-10: "the Nandi Ghosa in the Ratha, where is the deity? Where is Lord Jagannath?
+ # We cannot see anything." At 40 m on a 32 mm lens His face was 28 px wide. The camera now comes
+ # in to 11.7 m on an 85 mm, inside the Nandighosa line (picture 63.27-67.54): the face reads
+ # ~250 px, the Tahia above Him, and it HOLDS to the end of the line. The hood rim crosses the
+ # crown of His head, which is what it does on the real chariot. The ropes pass below the lens.
+ (66.40, (237.0, -3.5, 5.40), (225.8, 0, 4.85), 85, 4.0),  # the Lord on the Nandighosa, under the hood
+ (67.40, (235.4, -3.2, 5.34), (225.8, 0, 4.85), 90, 4.0),  # held to the end of the line
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
  (69.95, (227, -13.5, 6.5), (205, 0, 8),    30, 8),     # past the rath's side, clear of its canopy
  (70.8, (200, -5, 10),     (150, 0, 8),     30, 8),

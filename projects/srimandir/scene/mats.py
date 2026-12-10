@@ -100,7 +100,10 @@ def make():
     for k, c in (('w1', (.86, .84, .79)), ('w2', (.84, .74, .58)), ('w3', (.76, .56, .36)), ('w4', (.80, .64, .56))):
         M['house_' + k] = mat_stone('house_' + k, c, var=.06, rough=.92, scale=.6, bump=.15, dirt=.3)
     M['window'] = mat_basic('window', (.05, .04, .035), .5)
-    M['iron'] = mat_basic('iron_khila', (.165, .150, .142), .40, 1.0)   # the lohakila that pin the courses
+    # Owner 2026-12-10: still reading as black blocks on white lime. Fully metallic at .16 albedo
+    # renders near-black against lime whitewash whatever the shape. Weathered wrought iron is a
+    # muted warm grey and only part metallic, so it sits in the stone instead of on top of it.
+    M['iron'] = mat_basic('iron_khila', (.300, .275, .255), .60, .40)   # the lohakila that pin the courses
     M['shiphull'] = mat_stone('shiphull', (.20, .12, .07), var=.15, rough=.65, scale=3, bump=.3, dirt=0)
     M['sail'] = cloth('sail', (.86, .81, .70), .3)
     M['clay'] = mat_stone('clay', (.55, .27, .14), var=.12, rough=.8, scale=6, bump=.4, dirt=.1)

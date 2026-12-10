@@ -152,20 +152,93 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     rail.append(boxv(-L_ / 2 - .2, -Wd / 2 - .2, zd + .8, L_ / 2 + .2, -Wd / 2, zd + .92)); rail.append(boxv(-L_ / 2 - .2, Wd / 2, zd + .8, L_ / 2 + .2, Wd / 2 + .2, zd + .92))
     rail.append(boxv(-L_ / 2 - .2, -Wd / 2, zd + .8, -L_ / 2, Wd / 2, zd + .92))
     add('railing', *merge(rail), M['rathpaint'], t0 + .95)
-    # Owner 2026-12-09: "the Jagannath Lord what have u created?? don't kill me man - people would
-    # literally track and kill me for hurting their religious sentiment with this bullshit
-    # animation - PLS FIX THIS."
+    # ———————— Sri Jagannath, Balabhadra and Subhadra on the deck, under the hood ————————
+    # Owner 2026-12-09: "the Jagannath Lord what have u created?? don't kill me man". Owner
+    # 2026-12-10, reversing the removal: "where is the deity? Where is Lord Jagannath? We cannot
+    # see anything." So They are back - but NOT the v8 geometry he rejected, which was a sphere
+    # face with two sphere eyes and a tube for a mouth. That read as a toy because it was sculpted
+    # as a little person. The daru murti is not a person: it is a carved wooden column with a flat
+    # PAINTED front, and the features are flat paint, so they are built flat here.
     #
-    # The three deities are NOT modelled any more. What was here was a dark ball with two white
-    # balls for eyes, a tube for a mouth and a tapered cylinder for a body - and at the distance
-    # the camera passes it never resolved into a form at all, only pale shapes under the hood.
-    # A crude approximation of Mahaprabhu is the one thing in this film that can cause real harm,
-    # and there is no version of it at this fidelity that is safe to ship. So the deck carries the
-    # rath, the hood, the garlands and the pillars, and the Lord is simply not depicted. The
-    # Nandighosa still reads as the Nandighosa - it is the chariot that the line names.
-    #
-    # If this is ever to be restored it must be a decision taken deliberately, not by uncommenting
-    # geometry: see rath_v8_predeity.py for exactly what was removed.
+    # Checked against sources rather than memory (2026-12-10), because getting this wrong is the
+    # one thing in this film that can do real harm:
+    #   - the eyes are THREE CONCENTRIC CIRCLES - red outer, white middle, black centre
+    #   - Jagannath's eyes are ROUND; Balabhadra's and Subhadra's are OVAL
+    #   - stump arms, no hands, at about eye level (Balabhadra's just below); NO legs on any of Them
+    #   - Subhadra has no arms - only a trunk and a head
+    #   - on the chariot They wear the Tahia, a tall inverted-heart floral headgear, not a crown
+    #   - Jagannath dark, Balabhadra white, Subhadra yellow
+    # Everything below the chest is cloth and garlands; only the face and the arms are bare.
+    PROP = {'nandighosa':  dict(col=(.075, .070, .078), H=2.00, hw=.60, round_=True,  arms=1.50),
+            'taladhwaja':  dict(col=(.92, .90, .86),    H=2.22, hw=.58, round_=False, arms=1.58),
+            'darpadalana': dict(col=(.90, .68, .16),    H=1.66, hw=.54, round_=False, arms=None)}[name]
+    if 'deity_cloth' not in M:
+        M['deity_cloth'] = mat_basic('deity_cloth', (.46, .06, .05), .62)
+        M['eye_red']   = mat_basic('eye_red',   (.58, .07, .05), .42)
+        M['eye_white'] = mat_basic('eye_white', (.96, .95, .91), .40)
+        M['eye_black'] = mat_basic('eye_black', (.015, .015, .018), .40)
+        M['tahia']     = mat_basic('tahia',     (.94, .93, .87), .78)
+    if f'daru_{name}' not in M: M[f'daru_{name}'] = mat_basic(f'daru_{name}', PROP['col'], .44)
+    H, hw = PROP['H'], PROP['hw']
+    fx = L_ / 2 - 1.15          # the flat painted front stands this far back from the deck lip
+    z0 = zd + .10               # the simhasana top
+    FLAT = .17                  # the front is a plane; the back stays rounded (the daru is D-shaped in plan)
+
+    def _daru(prof, mat, nm, t):
+        """lathe the column, then clamp the +x side flat so the front is a painted plane"""
+        V, Fc = lathe(prof, 28)
+        V = [(fx - FLAT + min(a, FLAT), b, c + z0) for a, b, c in V]
+        return add(nm, V, Fc, mat, t, True)
+
+    # the cloth-wrapped trunk, and over it the bare painted head - one continuous log, no neck
+    _daru([(hw * .66, .00), (hw * .78, .14), (hw * .82, .55), (hw * .88, .92), (hw * .92, H * .56)],
+          M['deity_cloth'], 'deity_trunk', t0 + 1.90)
+    _daru([(hw * .92, H * .54), (hw * .97, H * .60), (hw * 1.0, H * .68), (hw * .98, H * .83),
+           (hw * .88, H * .92), (hw * .64, H * .975), (hw * .33, H), (.0, H * 1.012)],
+          M[f'daru_{name}'], 'deity_head', t0 + 1.92)
+
+    def _paint(nm, cy, cz, r, mat, t, squash=1.0, proud=.004):
+        """a flat painted disc on the front plane: a stub tube along +x, squashed in z if oval"""
+        V, Fc = _limb((fx + proud, cy, cz), (fx + proud + .012, cy, cz), r, r, 26)
+        V = [(a, b, cz + (c - cz) * squash) for a, b, c in V]
+        return add(nm, V, Fc, mat, t, False)
+
+    ez = z0 + H * .745                                   # the eyes sit high on the face
+    sq = 1.0 if PROP['round_'] else .66                   # round for Jagannath, oval for the other two
+    for sy in (-1, 1):
+        for k, (rr_, mt) in enumerate(((.225, M['eye_red']), (.172, M['eye_white']), (.088, M['eye_black']))):
+            _paint(f'deity_eye{sy}_{k}', sy * .265, ez, rr_, mt, t0 + 1.94, sq, .004 + k * .003)
+    _paint('deity_tilaka', .0, ez + .20, .052, M['eye_white'], t0 + 1.94, 2.1, .006)
+    _paint('deity_mouth', .0, z0 + H * .60, .135, M['eye_red'], t0 + 1.94, .40, .006)
+
+    if PROP['arms'] is not None:                          # stump arms, no hands; Subhadra has none
+        for sy in (-1, 1):
+            az = z0 + PROP['arms']
+            V, Fc = _limb((fx - .22, sy * hw * .72, az), (fx + .30, sy * (hw + .34), az + .03), .165, .125, 12)
+            add(f'deity_arm{sy}', V, Fc, M[f'daru_{name}'], t0 + 1.96, True)
+
+    # the Tahia: a tall inverted-heart of flowers, flat across the face - the silhouette that says
+    # at a glance that this is the Lord on His chariot
+    tv, tf = lathe([(.09, .0), (.28, .20), (.47, .46), (.55, .72), (.52, .95), (.39, 1.12), (.21, 1.23), (.0, 1.28)], 24)
+    tz = z0 + H * 1.00
+    add('deity_tahia', [(fx - FLAT + a * .30, b, c * .74 + tz) for a, b, c in tv], tf, M['tahia'], t0 + 1.98, True)
+
+    # heavy garlands over the chest
+    gl = []
+    for st in range(3):
+        rg, gz = hw * .92 + st * .07, z0 + H * .50 - st * .13
+        gl.append(merge([_limb((fx - FLAT + rg * math.cos(a0) * .55, rg * math.sin(a0) * 1.12, gz - .20 * math.cos(a0) ** 2),
+                               (fx - FLAT + rg * math.cos(a0 + .34) * .55, rg * math.sin(a0 + .34) * 1.12, gz - .20 * math.cos(a0 + .34) ** 2),
+                               .062, .062, 6) for a0 in [i * .34 - 1.60 for i in range(10)]]))
+    add('deity_garland', *merge(gl), M['festoonY'], t0 + 2.00, True)
+
+    # Owner's dark face under a closed hood renders as a hole, so the hood carries a motivated warm
+    # fill - the butter lamps that really do burn on the chariot deck.
+    _ld = bpy.data.lights.new(f'deitykey_{name}', 'AREA'); _ld.shape = 'DISK'; _ld.size = 1.8
+    _ld.energy = 900; _ld.color = (1.0, .82, .58)
+    _lo = bpy.data.objects.new(f'{name}_deitykey', _ld); C.objects.link(_lo)
+    _lo.location = (fx + 3.4, 0, z0 + H * .82); _lo.rotation_euler = (0, 1.44, 0); _lo.parent = par
+    out.append((_lo, t0 + 1.90))
     return par, out, L_
 
 def ropes(M, C, name, x_front, length, ys=(-3.6, -1.2, 1.2, 3.6)):

@@ -157,7 +157,7 @@ def vimana(mats, C, cx=0., cy=0., w0=11.5, z0=TER, t0=7.6, t_bada=9.8, t_top=14.
         # scaffolding, not masonry. They are also staggered course to course so nothing lines up.
         if rel_g > small_frac:          # every course that is inserted during the raising is pinned
             cr = _khila(plan(w * (1.028 if bh < .55 and zr > H_BADA + 3 else 1.0), kk), z + .55 - .012,
-                        scl=1.30, minlen=2.0, ph=.47 * (i % 3))
+                        scl=1.30, minlen=2.8, ph=.47 * (i % 3))   # 2.0 -> 2.8: only the long edges are pinned, so there are fewer
             if cr:
                 Vc, Fcc = merge(cr)
                 obc = mesh_obj(f'v_clamp_{i}', Vc, Fcc, mats['iron'], C)
