@@ -91,7 +91,10 @@ def make():
     # for a metal but unmistakably golden, and polished enough to catch the evening sun.
     M['chakra'] = mat_basic('ashtadhatu', (.52, .36, .12), .22, 1.0)
     M['wood'] = mat_basic('wood', (.30, .19, .11), .7)
-    M['trunk'] = mat_stone('trunk', (.42, .36, .29), var=.15, rough=.9, scale=3, bump=.6, dirt=0)
+    # Owner 2026-12-10 sweep: at .42 linear the trunks rendered near-WHITE through AgX under full
+    # sun - every outdoor shot had a line of pale sticks on the horizon. A coconut trunk is a dark
+    # grey-brown.
+    M['trunk'] = mat_stone('trunk', (.165, .135, .105), var=.17, rough=.92, scale=3, bump=.6, dirt=0)
     M['leaf'] = mat_basic('palmleaf', (.10, .22, .045), .55)
     M['coconut'] = mat_basic('coconut', (.25, .3, .09), .5)
     M['sand'] = sand('sand'); M['water'] = water('sea')

@@ -93,7 +93,7 @@ def sky_and_sun(sc, keys):
 
 # ———————————— a coconut palm (one mesh, reused as linked duplicates) ————————————
 def palm_mesh(mats, seed=0):
-    rnd = random.Random(seed); parts = []; H = rnd.uniform(11, 16); lean = rnd.uniform(.4, 1.6)
+    rnd = random.Random(seed); parts = []; H = rnd.uniform(8.5, 17.5); lean = rnd.uniform(.4, 1.6)
     # trunk: rings with a slight bulge at the base and ring scars
     rings = []; n = 18
     for k in range(n + 1):
@@ -103,7 +103,7 @@ def palm_mesh(mats, seed=0):
         rings.append(ring)
     parts.append(loft(rings)); top = (lean, 0, H)
     # fronds: a curved rachis with leaflets on both sides
-    nf = 15
+    nf = 17                       # 15 read as a thin crown at any distance
     for f in range(nf):
         az = 2 * math.pi * f / nf + rnd.uniform(-.15, .15); up = rnd.uniform(-.2, .55); L = rnd.uniform(4.2, 5.6)
         pts = []
@@ -113,7 +113,7 @@ def palm_mesh(mats, seed=0):
         V, Fc = [], []
         for k in range(1, 13):
             (s0, z0), (s1, z1) = pts[k], pts[k + 1]
-            ll = (1.05 - abs(k / 13 - .45)) * .95
+            ll = (1.05 - abs(k / 13 - .45)) * 1.22
             for side in (-1, 1):
                 b = len(V)
                 p0 = (s0, 0, z0); p1 = (s1, 0, z1); tip = (s0 + .45 * ll, side * ll, z0 - .5 * ll)
@@ -138,7 +138,7 @@ def palms(mats, C, spots, seed=3):
     rnd = random.Random(seed); meshes = [palm_mesh(mats, s) for s in range(5)]; out = []
     for i, (x, y) in enumerate(spots):
         ob = bpy.data.objects.new(f'palm_{i}', meshes[i % 5]); ob.location = (x, y, ground_h(x, y) - .1); ob.rotation_euler = (0, 0, rnd.uniform(0, 6.28))
-        s = rnd.uniform(.85, 1.15); ob.scale = (s, s, s); C.objects.link(ob); out.append(ob)
+        s = rnd.uniform(.72, 1.22); ob.scale = (s, s, s)   # five meshes at one size read as a repeat; C.objects.link(ob); out.append(ob)
     return out
 
 def palm_spots(seed=5):

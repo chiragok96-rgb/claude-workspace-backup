@@ -321,9 +321,12 @@ for _t, _v in ((12.2, 0), (12.7, .38), (13.6, .38), (14.3, 0)): _ga.default_valu
 # back to x -56..-39: 20 m off the camera axis and 80 m beyond the hero boita, so she sat in
 # frame through the whole sighting. framecheck f526/545/575/590 had her hull and sails in every
 # one. She carries the early sea and nothing after it, so she leaves at 19.0 s.
+# Owner 2026-12-10: "keep only one boat... when you are keeping two boats it's a bit confusing
+# and cluttered". Hiding her from 19.0 s only was half the fix - the 10.8 s deck shot has both
+# hulls in it too. She is out of the whole film; shipfar is the one boita.
 for _o in list(bpy.data.objects):
     if _o.name == 'ship' or (_o.name.startswith('ship_') and not _o.name.startswith('shipfar')):
-        hide(_o, 0.0, 19.0)
+        _o.hide_render = True
 shp = bpy.data.objects['ship']
 for k in range(0, 85):
     shp.rotation_euler = (math.radians(1.6 * math.sin(k * 1.3)), math.radians(.8 * math.sin(k * .9)), math.radians(-60)); shp.location.z = -.7 + .15 * math.sin(k * 1.1); shp.location.x = -56 + k * .2

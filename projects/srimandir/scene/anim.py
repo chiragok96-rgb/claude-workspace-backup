@@ -150,8 +150,11 @@ KEYS = [
  # Owner 2026-12-09: the camera reached the dancing four seconds after the word. It is on them
  # while 'ନୃତ୍ୟ' is being spoken (picture 28.05-30.54), and it comes round the halls on open ground
  # instead of passing through the side shrine.
- (28.35, (54.5, -24.0, 5.6), (48.5, -13.5, 4.3), 30, 4),  # on the dancing, at the word
- (29.40, (60.0, -30.0, 7.4), (50.0, -12.0, 5.0), 30, 5),  # widening: there is nowhere for them to go
+ # Owner 2026-12-10 sweep: 'zoom into their dances at that same wording'. At 8.8 m on a 30 mm
+ # lens a dancer was 142 px of a 1920 px frame - five small figures on an empty floor, not a
+ # zoom. 42 mm at the same stand-off puts her at about 415 px, and 29.40 still widens away.
+ (28.35, (52.0, -20.0, 4.2), (47.6, -12.6, 2.8), 42, 3.2),  # on the dancing, at the word
+ (29.40, (58.0, -28.0, 7.0), (49.0, -12.5, 4.2), 34, 5),  # widening: there is nowhere for them to go
  # Owner 2026-12-10: the Bhogamandapa's name was landing on the Natamandapa. Half the cause was
  # the label placement (fixed in finish.py), the other half was here: this close terrace shot at
  # 35.2 pulled the camera in to x=57 while BOTH names were still up (Natamandapa to 35.40,
