@@ -103,6 +103,23 @@ Owner's list, and what each one actually was:
 
 Checks on the v10 build (1951 objects): camera in or under the ground **0 of 2026**; camera inside a solid **0 of 2026**.
 
+Two more defects the **renders** found, which no amount of reading the code would have:
+
+- **A black band 73 px tall across the final aerial**, between the water and the sky. Not the sea mesh: the camera's
+  `clip_end` was 6000, so everything past 6 km was cut and the world background showed through. Lowering the camera
+  put that cut inside the frame for the first time. `clip_end` is now 60000.
+- **The Lord rendered grey, not black** — the 260 W key on the chariot lit the daru flat. Down to 120, eye rims
+  narrower and darker, crescent thinner and wider, nose deeper in relief.
+
+**Lesson (also in KNOWN_ERRORS).** `people2._garment_geo` is a surface of revolution. Three passes at clothing the
+crowd failed the same way because the profile closed at a radius *narrower than the deltoid*: whatever height it
+reached, the cloth tucked under the shoulder and the shoulder came through bare. Measure the mesh, do not read the
+render: body half-width in the seam band is 0.259 m (kurta figure) and 0.254 m (sari); the garment now carries 0.276
+and 0.267 there and closes at .802 of the body — the collarbone, clear of the chin.
+
+**Also note:** `finish.py` SKIPS a frame whose `.jpg` already exists. Delete the output before re-finishing a
+re-rendered frame, or you will review a stale image and conclude the fix did nothing.
+
 ## Srimandir v5 — DELIVERED 2026-12-05 (`deliverables/Srimandir_Odia_v5.mp4`)
 91.440000 s · 1080×1920 · 24 fps · 2194 frames · −14.2 LUFS · true peak −1.3 dBFS · 88.1 MB.
 Built from 60 chunks (2026 picture frames on the 84.4 s clock) retimed ×1.083886 onto the Odia VO.
