@@ -35,11 +35,16 @@ def _garment_geo(h, kind, seed):
     """verts/faces for a crowd garment, in the body's own space"""
     rnd = random.Random(seed)
     if kind == 'sari':
-        prof = [(.035, .112), (.20, .106), (.40, .103), (.56, .100),
-                (.66, .104), (.73, .098), (.785, .072)]
+        # Owner 2026-12-10: the garment stopped at .785 of the body - a strapless tube ending at
+        # the armpits, so every figure read as bare-shouldered. The sari now carries up over the
+        # shoulder (the pallu) and closes at the neck.
+        prof = [(.035, .112), (.20, .106), (.40, .103), (.56, .100), (.66, .106),
+                (.74, .112), (.815, .122), (.856, .098), (.874, .054)]
     elif kind == 'kurta':
-        prof = [(.30, .118), (.42, .112), (.55, .106), (.66, .110),
-                (.745, .104), (.80, .070)]
+        # same fault, worse on the men: a kurta that ends below the shoulders is a towel. It now
+        # covers the chest and shoulders and closes at the neck, which is what a kurta does.
+        prof = [(.28, .122), (.42, .116), (.55, .110), (.66, .116), (.76, .122),
+                (.825, .126), (.862, .100), (.880, .056)]
     else:
         # owner 2026-12-05: the men read as naked. The dhoti ran only from mid-thigh to the waist -
         # it was a pair of shorts. A real dhoti falls below the knee, and that alone is most of
