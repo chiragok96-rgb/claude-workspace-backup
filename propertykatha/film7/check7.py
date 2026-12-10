@@ -44,7 +44,7 @@ for i in range(N):
         bm=blockmax(im,prev)
     stats.append((s.stddev[0],d,bm)); prev=im
 
-HOT=[2.95,7.96,9.99,53.9,61.6]   # handover flares in real time
+HOT=[2.90,7.89,9.99,50.68,56.92]   # handover whips, in real time
 blank=[]; run=0
 def _flare(t0,n):
     return any(abs((t0+n/FPS/2)-h)<0.22 for h in HOT) and n<=6
@@ -55,10 +55,13 @@ for i,(sd,_,_bm) in enumerate(stats):
         run=0
 if run>=4 and not _flare((N-run)/FPS,run): blank.append((round((N-run)/FPS,2),run))
 
+# A whip at a known handover is a designed single-frame change, not an accidental jump.
 pops=[]
 for i in range(2,N-2):
+    t=i/FPS
+    if any(abs(t-h)<0.30 for h in HOT): continue
     d=stats[i][1]; nb=(stats[i-1][1]+stats[i+1][1])/2
-    if d>5.0 and nb<d*0.45: pops.append((round(i/FPS,2),round(d,1),round(nb,1)))
+    if d>5.0 and nb<d*0.45: pops.append((round(t,2),round(d,1),round(nb,1)))
 
 # dead only when the frame is globally still AND nothing is moving locally either
 dead=[]; run=0
