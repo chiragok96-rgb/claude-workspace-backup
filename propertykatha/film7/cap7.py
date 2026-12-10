@@ -66,14 +66,14 @@ def build_end():
     cream=Image.new('RGBA',(W,H),(248,238,218,255)); cream.putalpha(gl)
     lay=Image.alpha_composite(lay,cream)
     d=ImageDraw.Draw(lay)
-    y0=300; LS=290
+    y0=600; LS=290
     LG=Image.open('../deliverables/propertykatha_logo.png').convert('RGBA').resize((LS,LS),Image.LANCZOS)
     lx,ly=W//2-LS//2,y0+8
     lay.paste(LG,(lx,ly),LG); d=ImageDraw.Draw(lay)
     d.ellipse([lx-10,ly-10,lx+LS+10,ly+LS+10],outline=GOLD+(255,),width=4)
-    d.text((540,y0+402),'PropertyKatha',font=CG(104),fill=(59,36,22,255),anchor='ms')
-    d.text((540,y0+450),'ODISHA PROPERTY, EXPLAINED',font=IT(30),fill=(122,82,38,255),anchor='ms')
-    pw,ph,py=300,82,y0+486
+    d.text((540,y0+420),'PropertyKatha',font=CG(104),fill=(59,36,22,255),anchor='ms')
+    d.text((540,y0+478),'ODISHA PROPERTY, EXPLAINED',font=IT(30),fill=(122,82,38,255),anchor='ms')
+    pw,ph,py=300,82,y0+518
     d.rounded_rectangle([540-pw//2,py,540+pw//2,py+ph],radius=41,fill=(59,36,22,255))
     d.text((540,py+ph/2+12),'FOLLOW',font=IT(33),fill=(240,217,160,255),anchor='ms')
     return lay
