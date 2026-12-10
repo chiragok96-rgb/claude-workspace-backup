@@ -10,6 +10,7 @@ Also writes contact sheets to sheets/ - these are to be looked at, not just coun
 """
 import sys,os,math
 from PIL import Image,ImageDraw,ImageStat
+import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from cap7 import B,EC0,EC1,alpha_of
 
@@ -18,6 +19,12 @@ D=sys.argv[1] if len(sys.argv)>1 else 'final'
 N=len([f for f in os.listdir(D) if f.startswith('f_')])
 def load(i,sz=(135,240)):
     return Image.open('%s/f_%05d.png'%(D,i)).convert('L').resize(sz)
+def blockmax(a,b,bs=5):
+    # biggest change in any 5x5 block. A figure counting up in one corner of the frame
+    # moves ~1% of the pixels, so a frame-wide mean cannot see it and calls the shot dead.
+    d=np.abs(np.asarray(a,dtype=np.int16)-np.asarray(b,dtype=np.int16))
+    h,w=d.shape; h-=h%bs; w-=w%bs
+    return float(d[:h,:w].reshape(h//bs,bs,w//bs,bs).mean(axis=(1,3)).max())
 
 # ---- table checks (exact, no pixels needed) -------------------------------
 bad_overlap=[]
@@ -31,10 +38,11 @@ while t<EC1:
 prev=None; stats=[]
 for i in range(N):
     im=load(i); s=ImageStat.Stat(im)
-    d=0.0
+    d=0.0; bm=0.0
     if prev is not None:
         d=sum(abs(a-b) for a,b in zip(im.getdata(),prev.getdata()))/len(im.getdata())
-    stats.append((s.stddev[0],d)); prev=im
+        bm=blockmax(im,prev)
+    stats.append((s.stddev[0],d,bm)); prev=im
 
 blank=[]; run=0
 for i,(sd,_) in enumerate(stats):
@@ -49,9 +57,10 @@ for i in range(2,N-2):
     d=stats[i][1]; nb=(stats[i-1][1]+stats[i+1][1])/2
     if d>5.0 and nb<d*0.45: pops.append((round(i/FPS,2),round(d,1),round(nb,1)))
 
+# dead only when the frame is globally still AND nothing is moving locally either
 dead=[]; run=0
-for i,(_,d) in enumerate(stats):
-    if d<0.35: run+=1
+for i,(_,d,bm) in enumerate(stats):
+    if d<0.35 and bm<6.0: run+=1
     else:
         if run>=45: dead.append((round((i-run)/FPS,2),run))
         run=0
