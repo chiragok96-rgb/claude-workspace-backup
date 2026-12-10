@@ -24,7 +24,7 @@ def mixed(d,line,cy,y,sz):
         d.text((x,y),t,font=f,fill=col,anchor='ls'); x+=d.textlength(t,font=f)
 BEATS=[(1.7,"ଆପଣ ଦଶ ଲକ୍ଷ ଦେଇ ଜମି କିଣିଲେ","","YOU BOUGHT LAND FOR TEN LAKH",""),
  (6.7,"ହେଲେ Registry ବେଳକୁ ଜଣାପଡ଼ିଲା","ଆହୁରି ସତୁରି ହଜାର ଦେବାକୁ ହେବ","SEVENTY THOUSAND MORE","BUYER — lower left"),
- (11.0,"ଏ ଟଙ୍କା ଯିବ ସରକାରଙ୍କୁ","","THE MONEY GOES TO THE GOVERNMENT",""),
+ (11.2,"ଏ ଟଙ୍କା ଯିବ ସରକାରଙ୍କୁ","","THE MONEY GOES TO THE GOVERNMENT",""),
  (14.8,"ହେଲେ କାହିଁକି? ଚାଲନ୍ତୁ ବୁଝିବା","","BUT WHY?",""),
  (21.5,"Stamp Duty ମାନେ ଜମି ନିଜ ନାଁରେ","କରିବାର ଖର୍ଚ୍ଚ, ପାଞ୍ଚ ପ୍ରତିଶତ","STAMP DUTY — FIVE PERCENT",""),
  (28.6,"ତା'ପରେ Registration Fee","ଦୁଇ ପ୍ରତିଶତ, କୋଡ଼ିଏ ହଜାର","REGISTRATION FEE — TWO PERCENT",""),

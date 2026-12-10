@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {clamp,lerp,ss,sm,rng,makeNoise,fbmOf,cnv,pix,tex,spaced,fitFont} from '../film3/lib.js';
+import {buildLand} from './land7.js';
 
 const W=1080,H=1920,DUR=83.0,HSC=1.0;
 const out=document.getElementById('out'),O=out.getContext('2d');
@@ -13,7 +14,12 @@ const GOLD='#e2b866',INK='#2a1d14',PAPER='#e7dabd',RED='#a8231c',GREEN='#1f6b43'
 
 async function fonts(){const L=[['700 60px NSO','ଘର'],['500 60px NSO','ଘର'],['600 60px CG','Deed'],['600 60px CGI','Deed'],['600 30px IT','EC'],['500 30px IT','EC']];
   await Promise.all(L.map(([f,s])=>document.fonts.load(f,s)));await document.fonts.ready}
-let R,scene,cam,gl,spot,hemi;const st={};
+let R,scene,cam,gl,spot,hemi,land;const st={};
+// the film cuts between two worlds; never hard, always through a wash
+const LAND=[[0,3.70],[9.90,12.60],[36.40,43.00],[54.60,68.00]],XF=.52;
+function landW(t){let w=0;LAND.forEach(([a,b])=>{w=Math.max(w,ss(a-XF,a+.02,t)*(1-ss(b-.02,b+XF,t)))});return w}
+function washAt(t){let k=0;LAND.forEach(([a,b])=>{[a,b].forEach(e=>{const d=Math.abs(t-e);
+  if(d<XF)k=Math.max(k,Math.cos(d/XF*1.5708)**2)})});return k}
 
 // ------------------------------------------------- one continuous glide down the desk.
 // The camera never jumps; the documents slide in and out beneath it, so a page is always
@@ -223,6 +229,7 @@ async function init(){await fonts();
   st.barG=bar('#17544f');st.barW=bar('#8c3a18');
   st.lblG=brass(1.06,.10,.40,canvasT(512,200,(g,w,h)=>plateTex(g,w,h,'ସରକାରୀ ଦର','GOVERNMENT RATE',1)).t);
   st.lblW=brass(1.06,.10,.40,canvasT(512,200,(g,w,h)=>plateTex(g,w,h,'ଦଲିଲ ଦାମ୍','WRITTEN IN DEED',0)).t);
+  land=buildLand();land.cam.aspect=W/H;land.cam.updateProjectionMatrix();
   window.READY=true}
 
 // ---------------------------------------------------------------- per-frame
@@ -335,9 +342,17 @@ function update(t){
 
 // ---------------------------------------------------------------- 2D post
 function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,5,2,.55)');O.fillStyle=g;O.fillRect(0,0,W,H);
-  const FL=[12.53,16.86,26.45,31.15,36.62,43.03,51.10,61.90,72.40,75.60];
-  let fl=0;FL.forEach(f=>{if(t>f)fl=Math.max(fl,Math.exp(-(t-f)*5.5)*.14*Math.min(1,(t-f)/.03))});
+  const FL=[16.86,26.45,31.15,51.10,72.40,75.60];
+  let fl=0;FL.forEach(f=>{if(t>f)fl=Math.max(fl,Math.exp(-(t-f)*5.5)*.12*Math.min(1,(t-f)/.03))});
+  const wq=washAt(t);
+  if(wq>.004){const g2=O.createLinearGradient(0,0,0,H);
+    g2.addColorStop(0,`rgba(255,241,214,${wq*.50})`);g2.addColorStop(.48,`rgba(255,233,196,${wq*.80})`);
+    g2.addColorStop(1,`rgba(255,226,186,${wq*.46})`);O.fillStyle=g2;O.fillRect(0,0,W,H)}
   if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
-window.render=async function(t){t=clamp(t,0,DUR);update(t);R.render(scene,cam);O.clearRect(0,0,W,H);O.drawImage(gl,0,0);post(t);return true};
+window.render=async function(t){t=clamp(t,0,DUR);const w=landW(t);
+  O.clearRect(0,0,W,H);
+  if(w>.002){land.update(t);R.toneMappingExposure=1.02;R.render(land.scene,land.cam);O.globalAlpha=1;O.drawImage(gl,0,0)}
+  if(w<.998){update(t);R.toneMappingExposure=.86;R.render(scene,cam);O.globalAlpha=w>.002?1-w:1;O.drawImage(gl,0,0);O.globalAlpha=1}
+  post(t);return true};
 window.DUR=DUR;
 init().then(()=>{window.render(parseFloat(P.get('t')||'6'))}).catch(e=>{console.error(e);window.ERR=String(e&&e.stack||e)});
