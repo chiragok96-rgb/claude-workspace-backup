@@ -106,9 +106,19 @@ export function buildLand(){
   [[-13,5,1.35,3],[13.5,2,1.2,8],[-12,-9,1.05,12],[14,-8,1.3,17],[-16,11,1.15,23],[15,11,.95,29]]
     .forEach(([x,z,s,sd])=>tree(sc,x,z,s,sd));
 
+  // beat 1 is about paying ten lakh, so the money has to be on screen
+  const cash=[];const sold=new THREE.Group();sold.position.set(-5.4,0,7.6);sold.rotation.y=.26;plot.add(sold);
+  [-2.1,2.1].forEach(x=>box(.28,2.6,.28,M('#e8dcc4',.9),x,1.30,0,sold));
+  box(4.7,1.9,.14,new THREE.MeshStandardMaterial({map:plateT(768,320,'\u20b9 10,00,000','PRICE PAID',1),roughness:.5}),0,2.65,0,sold);
+  for(let i=0;i<12;i++)cash.push(box(2.3,.10,1.15,M('#7d9a7e',.9),-1.9+(i%3)*.10,.42+i*.105,8.0+(i%2)*.09,plot));
+
   // ---- the registry office, far up-field
   const reg=new THREE.Group();reg.position.set(3,0,-84);reg.visible=false;sc.add(reg);
+  box(54,.5,40,M('#c9b58f',.97),0,.25,14,reg);
+  box(44,.9,.9,M('#e4d7ba',.94),0,.45,33,reg);
+  [[-21],[21]].forEach(([x])=>box(.9,.9,38,M('#e4d7ba',.94),x,.45,14,reg));
   box(30,2.0,18,M('#e2d4b8',.94),0,1.0,0,reg);
+  [0,1,2].forEach(i=>box(26-i*1.2,.55,2.0+i*1.4,M('#dccfb0',.95),0,.28+i*.5,10.5+i*1.1,reg));
   box(26,11,15,M('#f2e8d2',.92),0,7.5,0,reg);
   const ped=new THREE.Mesh(new THREE.ConeGeometry(16.5,4.4,4),new THREE.MeshStandardMaterial({map:tileTex(),roughness:.92}));
   ped.position.y=15.2;ped.rotation.y=Math.PI/4;ped.castShadow=true;reg.add(ped);
@@ -137,7 +147,7 @@ export function buildLand(){
   const WIN=[[0.00,3.70,[0,17.0,62],[0,14.2,52],[0,3.0,-2],[0,3.0,-2]],
              [9.90,12.60,[1,22.0,40],[2,30.0,26],[1,8.0,-34],[2,14.0,-66]],
              [36.40,43.00,[0,25.0,37],[4,20.0,33],[0,1.6,-4],[0,2.2,-4]],
-             [54.60,68.00,[0,9.0,30],[2,16.0,54],[.5,3.0,5.0],[.6,3.2,-1]]];
+             [61.60,68.00,[0,11.0,34],[2,15.0,46],[.5,4.6,2.0],[.6,5.0,-1]]];
   function at(t){let w=WIN[0];for(const x of WIN)if(t>=x[0]-.6)w=x;
     const u=sm(0,1,clamp((t-w[0])/(w[1]-w[0])));
     return [[lerp(w[2][0],w[3][0],u),lerp(w[2][1],w[3][1],u),lerp(w[2][2],w[3][2],u)],
@@ -148,6 +158,7 @@ export function buildLand(){
     g.fillStyle='#8a5a12';g.font='600 22px IT';spaced(g,en,256,146,4);nameplate.material.map.needsUpdate=true}
   let npKey='';
   function update(t){
+    sold.visible=t<4.4;cash.forEach(m=>m.visible=t<4.4);
     const [p,q]=at(t);cam.position.set(...p);cam.lookAt(...q);
     sun.target.position.set(q[0],0,q[2]);sun.position.set(q[0]-34,22,q[2]+26);
     const fly=ss(9.90,12.40,t);reg.visible=t>9.4&&t<13.0;
@@ -162,7 +173,7 @@ export function buildLand(){
     tiles.forEach(([o,h,hi],i)=>{let k=ss(36.4+i*.05,37.2+i*.05,t);if(hi)k*=1+ss(40.2,41.8,t)*.62;
       o.scale.y=Math.max(k,.001);o.position.y=.8+h*o.scale.y/2});
     mplate.visible=t>38.6;mplate.position.y=4.6+ss(38.6,39.6,t)*.8;
-    const nk=t<56.9?'a':'b';
+    const nk=t<61.0?'a':'b';
     if(nk!==npKey){npKey=nk;nk==='a'?npDraw('କ୍ରେତାଙ୍କ ନାଁରେ','IN THE BUYER’S NAME')
                                    :npDraw('ମା’ଙ୍କ ନାଁରେ','IN HIS MOTHER’S NAME')}
     plot.visible=!map.visible;

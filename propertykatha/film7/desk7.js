@@ -16,10 +16,18 @@ async function fonts(){const L=[['700 60px NSO','ଘର'],['500 60px NSO','ଘ�
   await Promise.all(L.map(([f,s])=>document.fonts.load(f,s)));await document.fonts.ready}
 let R,scene,cam,gl,spot,hemi,land;const st={};
 // the film cuts between two worlds; never hard, always through a wash
-const LAND=[[0,3.70],[9.90,12.60],[36.40,43.00],[54.60,68.00]],XF=.52;
-function landW(t){let w=0;LAND.forEach(([a,b])=>{w=Math.max(w,ss(a-XF,a+.02,t)*(1-ss(b-.02,b+XF,t)))});return w}
-function washAt(t){let k=0;LAND.forEach(([a,b])=>{[a,b].forEach(e=>{const d=Math.abs(t-e);
-  if(d<XF)k=Math.max(k,Math.cos(d/XF*1.5708)**2)})});return k}
+// Each world change is carried by one object that grows until it fills the lens; the swap
+// happens on the frame it covers completely, so there is no dissolve and no cut to see.
+const HO=[{t:3.70,to:'desk',tex:'paper'},{t:9.90,to:'land',tex:'note'},
+          {t:12.60,to:'desk',tex:'board'},{t:61.60,to:'land',tex:'paper'},
+          {t:68.00,to:'desk',tex:'paper'}],HD=.62;
+function worldAt(t){let w='land';for(const h of HO)if(t>=h.t)w=h.to;return w}
+function handover(t){for(let i=0;i<HO.length;i++){const d=t-HO[i].t;
+  if(d>=-HD&&d<0)return {u:ss(HO[i].t-HD,HO[i].t,t),out:1,k:HO[i].tex};
+  if(d>=0&&d<=HD)return {u:1-ss(HO[i].t,HO[i].t+HD,t),out:-1,k:HO[i].tex}}
+  return null}
+function washAt(t){let k=0;HO.forEach(h=>{const d=Math.abs(t-h.t);
+  if(d<.34)k=Math.max(k,Math.cos(d/.34*1.5708)**2)});return k}
 
 // ------------------------------------------------- one continuous glide down the desk.
 // The camera never jumps; the documents slide in and out beneath it, so a page is always
@@ -66,7 +74,7 @@ function deedTex(g,w,h,o){paperBase(g,w,h,4);header(g,w,'SALE DEED','ବିକ�
   figure(g,w,560,o.val||'Rs 10,00,000','CONSIDERATION');
   lines(g,w,700,4);
   if(o.low){g.save();g.globalAlpha=clamp(o.low);figure(g,w,1010,'Rs 6,00,000','WRITTEN IN THE DEED',true,'#8a7050');g.restore()}
-  regStamp(g,w*.62,h*.78,o.reg||0)}
+  regStamp(g,w*.63,h*.50,o.reg||0)}
 function demandTex(g,w,h,k){paperBase(g,w,h,11);g.textAlign='center';
   g.fillStyle=INK;g.font='600 52px CG';spaced(g,'OFFICE MEMO',w/2,150,6);
   g.strokeStyle='rgba(42,29,20,.6)';g.lineWidth=3;g.beginPath();g.moveTo(90,200);g.lineTo(w-90,200);g.stroke();
@@ -86,16 +94,17 @@ function bookTex(g,w,h,k){paperBase(g,w,h,21);header(g,w,'GOVERNMENT RATE','ସ�
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('Benchmark value fixed for this plot',w/2,392);
   figure(g,w,580,'Rs 10,00,000','BENCHMARK VALUE');
   g.strokeStyle='rgba(42,29,20,.35)';g.lineWidth=2;
-  const rows=[['WARD 12','Rs 10,00,000'],['WARD 13','Rs  9,40,000'],['WARD 14','Rs 11,20,000']];
-  rows.forEach(([a,b],i)=>{const y=760+i*110;g.textAlign='left';g.fillStyle='#6b5a44';g.font='500 30px IT';spaced(g,a,110,y,4,'left');
-    g.textAlign='right';g.fillStyle=INK;g.font='600 44px CG';g.fillText(b,w-110,y+4);
-    g.beginPath();g.moveTo(100,y+34);g.lineTo(w-100,y+34);g.stroke()});
+  g.textAlign='center';g.fillStyle='#6b5a44';g.font='500 28px IT';spaced(g,'WARD 12  \u00b7  PLOT 47',w/2,700,5);
   if(k>0){g.save();g.globalAlpha=k;g.strokeStyle=GOLD;g.lineWidth=8;g.strokeRect(92,500,w-184,130);g.restore()}}
-function namesTex(g,w,h,k){paperBase(g,w,h,27);header(g,w,'IN WHOSE NAME','କାହା ନାଁରେ');
+function namesTex(g,w,h,k,lit){paperBase(g,w,h,27);header(g,w,'IN WHOSE NAME','କାହା ନାଁରେ');
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('The buyer named in the deed',w/2,392);
-  ['MOTHER','WIFE','DAUGHTER'].forEach((a,i)=>{const y=520+i*150;g.fillStyle=i<1?'#2a1d14':'#6b5a44';g.font='600 52px CG';spaced(g,a,w/2,y,7);
-    g.strokeStyle='rgba(42,29,20,.2)';g.lineWidth=2;g.beginPath();g.moveTo(190,y+36);g.lineTo(w-190,y+36);g.stroke()});
-  lines(g,w,1020,3)}
+  const NM=[['MOTHER','ମା'],['WIFE','ପତ୍ନୀ'],['DAUGHTER','ଝିଅ']];
+  NM.forEach(([a,o],i)=>{const y=480+i*172,L=(lit&&lit[i])||0;
+    g.fillStyle=`rgba(42,29,20,${.22+.78*L})`;g.font='700 64px NSO';g.fillText(o,w/2,y);
+    g.fillStyle=`rgba(107,90,68,${.22+.78*L})`;g.font='600 32px CG';spaced(g,a,w/2,y+48,6);
+    g.strokeStyle=`rgba(226,184,102,${L})`;g.lineWidth=6;
+    g.beginPath();g.moveTo(w/2-150*L,y+74);g.lineTo(w/2+150*L,y+74);g.stroke()});
+  lines(g,w,1150,2)}
 function giftTex(g,w,h,o){paperBase(g,w,h,33);header(g,w,'GIFT DEED','ଦାନ ଦଲିଲ');
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('Transfer without consideration',w/2,392);
   if(o.q){g.save();g.globalAlpha=o.q;figure(g,w,600,'FREE ?','NO CONSIDERATION',false,'#8c3a18');g.restore()}
@@ -103,13 +112,7 @@ function giftTex(g,w,h,o){paperBase(g,w,h,33);header(g,w,'GIFT DEED','ଦାନ 
 function mutTex(g,w,h,k){paperBase(g,w,h,39);header(g,w,'MUTATION','ମ୍ୟୁଟେସନ');
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('Inherited land — entered at the Tahsil',w/2,392);
   lines(g,w,560,5);regStamp(g,w*.56,h*.76,k,'TAHSIL')}
-function endTex(g,w,h){paperBase(g,w,h,51);g.textAlign='center';
-  g.fillStyle=INK;const fs=fitFont(g,'PROPERTYKATHA','CG','600',104,w-150);spaced(g,'PROPERTYKATHA',w/2,470,10);
-  g.strokeStyle=GOLD;g.lineWidth=5;g.beginPath();g.moveTo(230,540);g.lineTo(w-230,540);g.stroke();
-  g.fillStyle='#7a1c16';g.font='700 62px NSO';g.fillText('ଜମି ଓ ଘର ବିଷୟରେ ସରଳ କଥା',w/2,660);
-  g.fillStyle=GOLD;roundRect(g,250,820,w-500,150,74);g.fill();
-  g.fillStyle='#231703';g.font='700 70px NSO';g.fillText('ଫଲୋ କରନ୍ତୁ',w/2,918);
-  g.fillStyle='#6b5a44';g.font='500 30px IT';spaced(g,'ODISHA PROPERTY, EXPLAINED SIMPLY',w/2,1070,6)}
+function endTex(g,w,h){paperBase(g,w,h,51)}
 function igrTex(g,w,h){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1d3242');gr.addColorStop(1,'#12222d');g.fillStyle=gr;g.fillRect(0,0,w,h);
   g.fillStyle='#1b2d3a';g.fillRect(0,0,w,160);g.textAlign='left';g.fillStyle='#cfe4f2';g.font='600 46px IT';spaced(g,'IGR ODISHA',70,100,6,'left');
   g.textAlign='center';g.fillStyle='#8fb6cf';g.font='500 32px IT';spaced(g,'KNOW YOUR COST BEFORE YOU REGISTER',w/2,260,5);
@@ -229,7 +232,28 @@ async function init(){await fonts();
   st.barG=bar('#17544f');st.barW=bar('#8c3a18');
   st.lblG=brass(1.06,.10,.40,canvasT(512,200,(g,w,h)=>plateTex(g,w,h,'ସରକାରୀ ଦର','GOVERNMENT RATE',1)).t);
   st.lblW=brass(1.06,.10,.40,canvasT(512,200,(g,w,h)=>plateTex(g,w,h,'ଦଲିଲ ଦାମ୍','WRITTEN IN DEED',0)).t);
-  land=buildLand();land.cam.aspect=W/H;land.cam.updateProjectionMatrix();
+  // the government rate ward model, rising out of the printed page rather than standing on dirt
+  st.ward=new THREE.Group();st.ward.visible=false;scene.add(st.ward);
+  st.wbase=new THREE.Mesh(new THREE.BoxGeometry(2.46,.10,2.86),
+    new THREE.MeshStandardMaterial({color:'#8d7449',roughness:.95}));
+  st.wbase.castShadow=st.wbase.receiveShadow=true;st.wbase.position.y=.05;st.wbase.scale.y=1;st.ward.add(st.wbase);
+  st.wtiles=[];const Rw=rng(61);
+  for(let r=0;r<5;r++)for(let c2=0;c2<4;c2++){const hi=(r===2&&c2===1),hh=hi?.70:.20+Rw()*.15;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(.42,1,.42),
+      new THREE.MeshStandardMaterial({color:hi?'#17544f':'#bda279',roughness:.9}));
+    m.castShadow=m.receiveShadow=true;m.position.set((c2-1.5)*.56,.10,(r-2)*.56);st.ward.add(m);
+    st.wtiles.push([m,hh,hi])}
+  st.wplate=makeCard(1.68,.84,640,320);st.wplate.m.rotation.x=-Math.PI/2;
+
+  // the object that carries the camera from one world to the other
+  st.carrier=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+    new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));
+  st.carrier.renderOrder=999;st.carrier.visible=false;
+  const bc=cnv(512,724),bg=bc.getContext('2d');paperBase(bg,512,724,71);
+  bg.fillStyle='#e9dcbe';bg.fillRect(0,0,512,724);bg.strokeStyle='#a87a30';bg.lineWidth=14;bg.strokeRect(12,12,488,700);
+  st.CT={paper:st.deed.t,note:st.noteT.t,board:tex(bc)};
+  scene.add(cam);
+  land=buildLand();land.cam.aspect=W/H;land.cam.updateProjectionMatrix();land.scene.add(land.cam);
   window.READY=true}
 
 // ---------------------------------------------------------------- per-frame
@@ -272,7 +296,7 @@ function update(t){
   // B5  the five percent card
   cardDraw(st.cStamp,'s',{od:'ଷ୍ଟାମ୍ପ ଡ୍ୟୁଟି',en:'STAMP DUTY',big:'5%',bigFam:'CG',bigSize:168,amt:'\u20b9 50,000',
     accent:RUST,cite:'Indian Stamp Act, 1899'});
-  card(st.cStamp,t,20.10,26.00,.72);
+  card(st.cStamp,t,20.10,26.00,.86,-.50);
 
   // B6  the registration receipt
   slide(st.mRec,t,26.45,30.95);
@@ -289,6 +313,16 @@ function update(t){
   const win=ss(45.6,48.4,t);
   slide(st.mBook,t,36.62,44.80,.28,.24,.07+win*.30,-.04);
   redraw(st.book,'b'+(ss(44.0,45.4,t)>.5?1:0),(g,w,h)=>bookTex(g,w,h,ss(44.0,45.4,t)));
+
+  // B8  the ward model grows out of the rate book, one plot standing taller
+  const wr=ss(36.80,38.60,t)*(1-ss(42.50,43.30,t));
+  st.ward.visible=wr>.01;st.ward.position.set(F.x+.18,.14,F.z-.04);
+  st.wtiles.forEach(([m,hh,hi],i)=>{let k=wr*ss(36.80+i*.055,37.70+i*.055,t);
+    if(hi)k*=1+ss(40.20,41.60,t)*1.05;
+    m.scale.y=Math.max(hh*k,.001);m.position.y=.10+hh*k/2});
+  cardDraw(st.wplate,'wp',{od:'ଏ ପ୍ଲଟର ସରକାରୀ ଦର',en:'BENCHMARK FOR THIS PLOT',big:'\u20b9 10,00,000',
+    bigFam:'CG',bigSize:112,accent:TEAL,cite:'Collector\u2019s valuation'});
+  card(st.wplate,t,39.60,42.40,1.42,.00,.46,640,320);st.wplate.m.rotation.x=-Math.PI/2;
 
   // B7  writing a lower price buys nothing
   cardDraw(st.cNo,'n',{od:'କମ୍ ଦାମ୍ ଲେଖିଲେ ଲାଭ ନାହିଁ',en:'NO GAIN',big:'ନା',bigSize:150,
@@ -307,17 +341,17 @@ function update(t){
 
   // B10-B12  whose name, and what it saves
   slide(st.mNames,t,51.10,61.70);
-  redraw(st.names,'n'+(ss(56.0,57.4,t)>.5?1:0)+(ss(59.4,60.6,t)>.5?1:0),
-    (g,w,h)=>namesTex(g,w,h,ss(56.0,57.4,t)*.5+ss(59.4,60.6,t)*.5));
+  const NL=[ss(55.70,56.25,t),ss(56.45,57.00,t),ss(57.20,57.75,t)];
+  redraw(st.names,'n'+NL.map(x=>x>.5?1:0).join(''),(g,w,h)=>namesTex(g,w,h,0,NL));
   st.coins.forEach((m,i)=>{const k=0;m.visible=false;
     m.position.set(F.x+1.02,.05+i*.072,F.z+1.62);m.scale.setScalar(lerp(.3,1,k))});
 
   // B11-B12  seven becomes six, and what that saves
   cardDraw(st.cWomen,'w',{od:'ମା, ପତ୍ନୀ ବା ଝିଅଙ୍କ ନାଁରେ',en:'BOUGHT IN HER NAME',was:'7%',big:'6%',bigFam:'CG',
     accent:TEAL,cite:'Odisha state concession for women'});
-  card(st.cWomen,t,55.60,58.80,.86);
+  card(st.cWomen,t,55.60,58.80,1.38);
   cardDraw(st.cSaved,'v',{od:'ଦଶ ଲକ୍ଷରେ ବଞ୍ଚିଲା',en:'SAVED',big:'\u20b9 10,000',bigFam:'CG',bigSize:124,accent:TEAL});
-  card(st.cSaved,t,59.30,61.50,.86);
+  card(st.cSaved,t,59.30,61.50,1.38);
 
   // B13-B14  gift deed
   slide(st.mGift,t,61.90,72.30);
@@ -349,10 +383,19 @@ function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1
     g2.addColorStop(0,`rgba(255,241,214,${wq*.50})`);g2.addColorStop(.48,`rgba(255,233,196,${wq*.80})`);
     g2.addColorStop(1,`rgba(255,226,186,${wq*.46})`);O.fillStyle=g2;O.fillRect(0,0,W,H)}
   if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
-window.render=async function(t){t=clamp(t,0,DUR);const w=landW(t);
-  O.clearRect(0,0,W,H);
-  if(w>.002){land.update(t);R.toneMappingExposure=1.02;R.render(land.scene,land.cam);O.globalAlpha=1;O.drawImage(gl,0,0)}
-  if(w<.998){update(t);R.toneMappingExposure=.86;R.render(scene,cam);O.globalAlpha=w>.002?1-w:1;O.drawImage(gl,0,0);O.globalAlpha=1}
+window.render=async function(t){t=clamp(t,0,DUR);const w=worldAt(t);
+  const ac=(w==='land')?land.cam:cam;
+  const ho=handover(t);
+  if(st.carrier.parent!==ac){ac.add(st.carrier)}
+  if(ho){st.carrier.visible=true;st.carrier.material.map=st.CT[ho.k];st.carrier.material.needsUpdate=true;
+    const hh=2*Math.tan(ac.fov*Math.PI/360),sc2=lerp(.09,1.07,Math.pow(ho.u,.78));
+    st.carrier.position.set((1-ho.u)*.07*ho.out,(1-ho.u)*-.035,-1);
+    st.carrier.rotation.z=(1-ho.u)*.42*ho.out;
+    st.carrier.scale.set(hh*(W/H)*sc2,hh*sc2,1)}
+  else st.carrier.visible=false;
+  if(w==='land'){land.update(t);R.toneMappingExposure=1.02;R.render(land.scene,land.cam)}
+  else{update(t);R.toneMappingExposure=.86;R.render(scene,cam)}
+  O.clearRect(0,0,W,H);O.globalAlpha=1;O.drawImage(gl,0,0);
   post(t);return true};
 window.DUR=DUR;
 init().then(()=>{window.render(parseFloat(P.get('t')||'6'))}).catch(e=>{console.error(e);window.ERR=String(e&&e.stack||e)});

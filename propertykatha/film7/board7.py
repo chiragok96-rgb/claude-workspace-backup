@@ -34,14 +34,15 @@ BEATS=[(1.7,"ଆପଣ ଦଶ ଲକ୍ଷ ଦେଇ ଜମି କିଣିଲ�
  (52.9,"ଟଙ୍କା ବଞ୍ଚାଇବାକୁ ଚାହାଁନ୍ତି?","","WANT TO SAVE MONEY?",""),
  (56.9,"ଜମି ମା', ପତ୍ନୀ ବା ଝିଅଙ୍କ ନାଁରେ","କିଣନ୍ତୁ, ସାତ ବଦଳରେ ଛଅ ପ୍ରତିଶତ","SEVEN BECOMES SIX","MOTHER / WIFE / DAUGHTER — right"),
  (60.3,"ମାନେ ଦଶ ଲକ୍ଷରେ ଦଶ ହଜାର ବଞ୍ଚିବ","","TEN THOUSAND SAVED",""),
- (64.8,"ବାପା ପୁଅକୁ ଜମି ଦାନ କଲେ","ତାହାକୁ Gift Deed କୁହାଯାଏ, ମାଗଣା?","GIFT DEED — IS IT FREE?","FATHER and SON — either side"),
+ (64.5,"ବାପା ପୁଅକୁ ଜମି ଦାନ କଲେ","ତାହାକୁ Gift Deed କୁହାଯାଏ, ମାଗଣା?","GIFT DEED — IS IT FREE?","FATHER and SON — either side"),
  (70.1,"ନା, ସେଠି ବି ସାତ ପ୍ରତିଶତ","ଝିଅ ବା ବୋହୂଙ୍କୁ ଦେଲେ ଛଅ ପ୍ରତିଶତ","SON SEVEN, DAUGHTER SIX",""),
  (74.0,"ଉତ୍ତରାଧିକାରରେ ଜମି ପାଇଲେ Stamp Duty ନାହିଁ","କେବଳ ତହସିଲରେ Mutation ଦରକାର","INHERITANCE — NO STAMP DUTY",""),
  (77.8,"Registry ପୂର୍ବରୁ IGR Odisha ରେ","ନିଜ ଜମିର ଖର୍ଚ୍ଚ ଦେଖିନିଅନ୍ତୁ","CHECK BEFORE YOU REGISTER",""),
- (81.5,"","","PROPERTYKATHA","")]
+ (81.5,"","","","")]
 os.makedirs('boards',exist_ok=True)
 tiles=[]
 for t,l1,l2,en,ch in BEATS:
+    endcard = (t>=80.0)
     f='sb/d_%05d.png'%round(t*100)
     im=Image.open(f).convert('RGB'); d=ImageDraw.Draw(im)
     # caption plate, kept clear of the top 250 px and bottom 450 px
@@ -56,6 +57,30 @@ for t,l1,l2,en,ch in BEATS:
     tag='%.1fs'%t
     d.text((34,36),tag,font=IT(30),fill=(190,170,140),anchor='ls')
     if ch: d.text((540,300),'CHARACTER SPACE: '+ch,font=IT(26),fill=(255,205,120),anchor='ms')
+    if endcard:
+        from PIL import ImageFilter
+        gl=Image.new('L',im.size,0); ImageDraw.Draw(gl).ellipse([-320,430,1400,1700],fill=255)
+        gl=gl.filter(ImageFilter.GaussianBlur(170))
+        im=Image.composite(Image.new('RGB',im.size,(248,238,218)),im,gl)
+        d=ImageDraw.Draw(im)
+        LS=286
+        LG=Image.open('../deliverables/propertykatha_logo.png').convert('RGBA').resize((LS,LS),Image.LANCZOS)
+        ly=700; im.paste(LG,(540-LS//2,ly),LG)
+        d.ellipse([540-LS//2-9,ly-9,540+LS//2+9,ly+LS+9],outline=(231,196,126),width=4)
+        CGf=lambda z: ImageFont.truetype(FD+'cormorant-garamond-latin-600-normal.ttf',z)
+        NAME='PROPERTYKATHA'; LSP=11; sz=96
+        while sz>40:
+            f=CGf(sz); wdt=sum(d.textlength(c,font=f) for c in NAME)+LSP*(len(NAME)-1)
+            if wdt<=880: break
+            sz-=2
+        f=CGf(sz); wdt=sum(d.textlength(c,font=f) for c in NAME)+LSP*(len(NAME)-1)
+        x=540-wdt/2
+        for ch in NAME:
+            d.text((x,ly+LS+96),ch,font=f,fill=(59,36,22),anchor='ls'); x+=d.textlength(ch,font=f)+LSP
+        d.text((540,ly+LS+150),'ODISHA PROPERTY, EXPLAINED',font=IT(29),fill=(122,82,38),anchor='ma')
+        py=ly+LS+206
+        d.rounded_rectangle([390,py,690,py+84],radius=42,fill=(59,36,22))
+        d.text((540,py+24),'FOLLOW',font=IT(34),fill=(240,217,160),anchor='ma')
     im.save('boards/b_%05d.jpg'%round(t*100),quality=92)
     tiles.append(im.resize((360,640)))
 S=Image.new('RGB',(360*6,640*3),'#0d0906')
