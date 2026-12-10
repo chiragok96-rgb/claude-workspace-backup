@@ -159,7 +159,17 @@ while t0 < DUR - 1:
 ghanta(18.10, .9); note('harp', 'D4', 18.15, 3, .2, .3, -.2); note('harp', 'A4', 18.30, 3, .2, .3, .2)   # 'This is the Rekha Deula, 214 feet' is picture 18.04-20.51; in v6 this chimed at 14.4, on the wrong line
 note('glass', 'A5', 23.90, 2.4, .16, .28, .2)                                                       # "White Pagoda": the words are picture 23.88-24.64, not 20.65
 ghanta(28.55, .7, -.2)                                                                              # Jagamohana
-for k in range(6): hit('frame_drum', 'small', 30.4 + k * .3, .15, .25, .2)                         # nacha: a mardala's patter
+# Owner 2026-12-10, "fix every fucking thing": the dancers are on the terrace from picture 27.80 to
+# 38.60 and the score gave them SIX drum taps at 30.4. 'ନୃତ୍ୟ' is the word being spoken; Odissi is
+# danced to the mardala with ghungroo on the ankles, and this stretch was otherwise the quietest in
+# the film - one bell at 28.55, one at 35.25, one at 40.75 across thirteen seconds of picture.
+for k, t_ in enumerate(np.arange(27.95, 38.40, .295)):                                   # mardala
+    _v = .17 if k % 8 == 0 else (.12 if k % 4 == 0 else (.085 if k % 2 else .065))
+    hit('frame_drum', 'large' if k % 8 == 0 else 'small', t_, _v, .30, ((k % 3) - 1) * .22)
+for k, t_ in enumerate(np.arange(28.10, 38.30, .1475)):                                  # ghungroo
+    _tm = tt(.09)
+    _y = sum(np.sin(2 * np.pi * f * _tm) for f in (3100, 4150, 5300, 6400)) * np.exp(-_tm * 52) * .006
+    stereo(fx, _y * (1.0 if k % 2 else .55), t_, 1, ((k % 5) - 2) * .18)
 ghanta(35.25, .5, .3); ghanta(40.75, .45, -.2)
 shankha(80.3, 2.0, 1.2); ghanta(80.35, 1.0); ghanta(81.2, .7, .3)                                    # Jai Jagannath
 for j, p in enumerate(['D3', 'A3', 'D4', 'F#4', 'A4', 'D5']): note('harp', p, 81.6 + j * .09, 3.2, .2, .32, (j - 2.5) * .15)

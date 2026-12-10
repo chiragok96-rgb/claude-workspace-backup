@@ -410,6 +410,13 @@ def steps22(mats, C, x_top, x_bot, cy, w, z_top, t0, t1):
 def shrine(mats, C, name, cx, cy, s, z0=TER, kind='rekha'):
     """a small subsidiary temple in the compound (scaled rekha or pidha), static"""
     parts = []
+    # Owner 2026-12-10, from the 41 s frame: these stood straight on the paving, like props set
+    # down on a car park. A deula never does - it stands on its own pitha, with a step up onto it.
+    # Two courses of stone a little wider than the bada, and the shrine starts on top of them.
+    _PL = .20 * s
+    parts.append(prism(plan(s * 1.46, .80), z0 - .02, z0 + _PL * .50))
+    parts.append(prism(plan(s * 1.26, .84), z0 + _PL * .50, z0 + _PL))
+    z0 = z0 + _PL
     # Owner 2026-12-05: these read as minarets/obelisks and that is both wrong and offensive. A rekha
     # deula is a SHORT cube bada carrying a strongly curvilinear gandi that draws sharply inward, then
     # beki + ribbed amalaka + kalasha. The old profile gave a 3.5s vertical base and a shaft that only
