@@ -175,12 +175,15 @@ KEYS = [
  # off-camera behind us. The shot now looks south across them and goes on looking south into the
  # Rosaghara door at 42.4, so the whole passage is one continuous move in one direction.
  (40.2, (102, -20, 27),    (92, -54, 6),    24, 8),     # the compound, full of the people the line is about
- (41.4, (94, -26, 17),     (90, -56, 4),    28, 7),     # dropping toward them
+ (41.4, (93, -31, 10),     (91, -54, 2.8),  30, 7),     # dropping toward them
  (42.4, (84, -36, 8.2),    (84, -62, 3.4),  30, 6),     # back far enough that the devotees are whole people, not torsos cut by the frame edge
  (43.0, (84, -50, 6.4),    (84, -70, 2.8),  28, 5),
  (43.7, (84, -52.5, 4.2),  (84, -67, 2.6),  34, 5),     # down to the door only once the crowd is behind
  (45.7, (84, -72.5, 2.0),  (84, -84, 1.8),  28, 4),     # pots stacked on the chulha
- (47.6, (84.3, -79.5, 3.6),(84, -84.6, 3.3), 32, 3.5),  # the topmost pot steams
+ # Measured at f1160: at 32 mm aimed at z 3.3 the fire mouth sat at y 1596-1818 and the hearth's
+ # own flames were off the bottom of the frame, so the one thing the line is about - wood fire
+ # only beneath - was never seen. 30 mm aimed at 2.4 holds the fire, all seven pots and the steam.
+ (47.6, (84.3, -79.5, 3.0),(84, -84.6, 2.4), 30, 3.5),  # fire, stack and steam in one frame
  (49.1, (84.2, -81.2, 4.3), (84, -84.6, 4.1), 30, 4),    # stay on the steaming top pot
  (50.4, (84.5, -80, 9),    (84, -84, 3),    24, 8),     # out through the roof
  # Owner, 2026-12-05: the raiders have to be SEEN. At 175 m up an eighteen-column army reads as

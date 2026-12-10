@@ -107,7 +107,7 @@ def _garment_geo(h, kind, seed):
     return V, F
 
 
-def _head_geo(V, h, kind):
+def _head_geo(V, h, kind, seed=0):
     """hair cap, jura and (for men) a beard, measured off the BAKED verts.
 
     Every crowd figure was bald, beardless and browless: _bake joined body + garment only.
@@ -141,8 +141,16 @@ def _head_geo(V, h, kind):
             ff = [f for f in ff if keep(tuple(sum(loc[i][k] for i in f) / 4 for k in range(3)))]
         OV.extend(loc); OF.extend(tuple(i + base for i in f) for f in ff)
 
-    dome(cx, cy, cz, rx, ry, rz, keep=lambda c: c[2] > cz + .25 * rz or c[1] > cy - .10 * ry)
-    dome(cx, cy + .55 * ry, zhi - .02 * rz, .50 * rx, .48 * ry, .44 * rz, nu=12, nv=7)   # jura
+    # Owner 2026-12-10, f610: the jura was unconditional, so every man on the steps wore the same
+    # woman's bun and the door crowd read as one person repeated. A woman keeps it; a man gets at
+    # most a small sikha knot, and only sometimes.
+    _rh = random.Random(seed * 13 + 5)
+    _cs = _rh.uniform(.965, 1.055)
+    dome(cx, cy, cz, rx * _cs, ry * _cs, rz * _cs, keep=lambda c: c[2] > cz + .25 * rz or c[1] > cy - .10 * ry)
+    if kind == 'sari':
+        dome(cx, cy + .55 * ry, zhi - .02 * rz, .50 * rx, .48 * ry, .44 * rz, nu=12, nv=7)   # jura
+    elif _rh.random() < .40:
+        dome(cx, cy + .62 * ry, zhi - .06 * rz, .27 * rx, .26 * ry, .24 * rz, nu=10, nv=6)   # sikha
     if kind != 'sari':
         jv = [v for v in V if 0.858 * h < v[2] < 0.905 * h]
         if jv:
@@ -150,7 +158,7 @@ def _head_geo(V, h, kind):
             jz = sum(p[2] for p in jv) / len(jv)
             jrx = max((max(p[0] for p in jv) - min(p[0] for p in jv)) / 2, .02) * 1.02
             jry = max((max(p[1] for p in jv) - min(p[1] for p in jv)) / 2, .02) * 1.02
-            dome(jx, jy, jz + .006 * h, jrx, jry, .055 * h,
+            dome(jx, jy, jz + .006 * h, jrx, jry, .072 * h,
                  keep=lambda c: c[1] < jy + .15 * jry, nu=14, nv=8)
     else:
         # a long plait down the nape
@@ -182,7 +190,7 @@ def _bake(bod, name, coll, h, kind, seed, skin, cloth, hair=None):
     F += [tuple(i + off for i in f) for f in gf]
     ncloth = len(F)
 
-    hv, hf = _head_geo(V[:nbody], h, kind)
+    hv, hf = _head_geo(V[:nbody], h, kind, seed)
     off = len(V)
     V += hv
     F += [tuple(i + off for i in f) for f in hf]

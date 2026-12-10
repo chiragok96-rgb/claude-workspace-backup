@@ -40,7 +40,10 @@ def chulha(M, C, x, name):
              boxv(x - .32, HY + .55, .52, x + .32, HY + .8, .85)]
     V, Fc = merge(parts); ob = mesh_obj(name, V, Fc, M['chulha'], C); bevel(ob, .06, 3)
     rv, rf = lathe([(.33, 0), (.36, .04), (.3, .08)], 24); ri = mesh_obj(name + '_ring', [(a + x, b + HY, c + .85) for a, b, c in rv], rf, M['chulha'], C, True)
-    sv, sf = boxv(x - .3, HY + .5, .02, x + .3, HY + .82, .5); mo = mesh_obj(name + '_mouth', sv, sf, M['soot'], C)
+    # Owner 2026-12-10, measured at f1160: the soot block FILLED the fire mouth (y HY+.50..+.82,
+    # the same space as the flames at HY+.62), so every flame in the Rosaghara was walled in and
+    # the hearths showed only a glow. It is the blackened BACK of the recess, not a plug.
+    sv, sf = boxv(x - .3, HY + .50, .02, x + .3, HY + .57, .5); mo = mesh_obj(name + '_mouth', sv, sf, M['soot'], C)
     # Returns ALL THREE now. It used to return only the block, and build() threw even that away,
     # so none of the 24 hearth objects ever reached BUILD: 240 chulhas stood on bare open ground
     # from frame 0, visible even in the shots out at sea. Owner: the Rosaghara gets BUILT on its

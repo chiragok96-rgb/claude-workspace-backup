@@ -265,7 +265,11 @@ PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) *
 # and a quarter of the number. Nothing is close enough to the camera to need a face, so nothing
 # has one.
 FIG_PLAIN = PP.figure_collection(M, 'figs_plain', 'stand')
-ros_c = PP.scatter((58, -60, 126, -48), 190, 41, minsep=1.5) + PP.scatter((114, -95, 126, -62), 60, 43, minsep=1.5)
+# Owner 2026-12-10, f984: with the lens finally pointed at them, 250 figures in a 12 m strip read
+# as a village, not a festival, and the near half of the frame was empty dust. The band is deepened
+# toward the camera (y -40 instead of -48) so the crowd reaches the foreground, and the count goes
+# up by half - still the plain standing figures the owner asked for, still nothing near the lens.
+ros_c = PP.scatter((58, -62, 126, -40), 300, 41, minsep=1.35) + PP.scatter((114, -95, 126, -62), 90, 43, minsep=1.35)
 rc = PP.crowd('rosei_crowd', ros_c, FIG_PLAIN, CP, bob=.015); hide(rc, 34.6, 45.5)
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
