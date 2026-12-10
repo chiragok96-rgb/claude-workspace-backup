@@ -60,45 +60,50 @@ function pchip(xs,ys){const n=xs.length,d=[],m=[];
 // h  : camera height
 // ly : what height the camera is looking at (lower than the subject, so the subject sits in
 //      the upper two thirds of the frame and never lands under the caption)
-// Each knot is one spoken line: where the camera is, and what it is looking at. The look
-// target is the subject itself, not the road, so every subject arrives centred. Camera z only
-// decreases, so the move can never reverse. Boards stand at x +/-3.6 and the camera passes at
-// x -/+1.1, which is why it never flies through anything.
-const ROUTE=[
-  {t: 0.00,p:[ -4.0,20.0,  38.0],l:[ -9.0,3.0,   6.0]},
-  {t: 1.80,p:[ -2.2, 7.5,  14.0],l:[ -6.6,2.8,   3.5]},
-  {t: 2.90,p:[ -1.4, 7.6,   8.0],l:[ -7.5,3.2,  -8.0]},
-  {t: 4.20,p:[ -0.6, 8.0,  -2.0],l:[-24.0,8.0, -48.0]},
-  {t: 6.60,p:[ -1.1, 4.6, -21.6],l:[  3.6,2.6, -30.0]},
-  {t: 8.90,p:[ -1.0, 6.4, -22.0],l:[-15.0,4.6, -39.0]},
-  {t: 9.95,p:[ -1.0, 9.0, -26.5],l:[-17.0,7.5, -44.0]},
-  {t:11.20,p:[  0.0, 6.4, -42.0],l:[  0.0,5.6, -58.0]},
-  {t:14.60,p:[ -1.1, 4.6, -61.6],l:[  3.6,2.6, -70.0]},
-  {t:17.90,p:[  1.1, 4.6, -73.6],l:[ -3.6,2.6, -82.0]},
-  {t:21.60,p:[ -1.1, 4.6, -86.6],l:[  3.6,2.6, -95.0]},
-  {t:25.30,p:[  1.1, 4.6, -98.6],l:[ -3.6,2.6,-107.0]},
-  {t:29.40,p:[ -1.1, 4.6,-112.6],l:[  3.6,2.6,-121.0]},
-  {t:32.00,p:[  1.0, 8.0,-125.0],l:[-11.5,3.4,-150.0]},
-  {t:36.10,p:[  1.1, 5.2,-137.6],l:[ -3.6,2.8,-146.0]},
-  {t:39.90,p:[ -1.1, 4.6,-149.6],l:[  3.6,2.6,-158.0]},
-  {t:42.10,p:[  0.4, 6.4,-158.0],l:[-16.0,3.2,-186.0]},
-  {t:44.40,p:[ -1.1, 5.0,-173.6],l:[  3.6,2.7,-182.0]},
-  {t:47.00,p:[  1.1, 4.6,-187.6],l:[ -3.6,2.6,-196.0]},
-  {t:49.60,p:[ -1.1, 4.6,-198.6],l:[  3.6,2.6,-207.0]},
-  {t:52.40,p:[ -1.1, 4.6,-211.6],l:[  3.6,2.6,-220.0]},
-  {t:55.40,p:[ -1.8, 4.4,-211.4],l:[  3.6,2.6,-220.0]},
-  {t:58.00,p:[  1.1, 4.6,-232.6],l:[ -3.6,2.6,-241.0]},
-  {t:60.60,p:[ -1.1, 4.6,-243.6],l:[  3.6,2.6,-252.0]},
-  {t:63.40,p:[  0.6, 6.8,-254.0],l:[ 18.0,3.6,-278.0]},
-  {t:66.40,p:[  1.1, 4.6,-269.6],l:[ -3.6,2.6,-278.0]},
-  {t:68.70,p:[  0.0, 6.0,-284.0],l:[  0.0,3.4,-300.0]},
-  {t:71.00,p:[ -1.5, 5.4,-287.6],l:[  3.6,3.2,-300.0]},
-  {t:74.80,p:[ -1.6, 5.2,-307.4],l:[  3.6,2.7,-316.0]},
-  {t:78.50,p:[  0.0,16.0,-322.0],l:[  0.0,4.0,-344.0]},
-  {t:79.97,p:[  0.0,24.0,-334.0],l:[  0.0,6.0,-356.0]}];
-const KT=ROUTE.map(r=>r.t);
-const CP=[0,1,2].map(i=>pchip(KT,ROUTE.map(r=>r.p[i])));
-const CL=[0,1,2].map(i=>pchip(KT,ROUTE.map(r=>r.l[i])));
+// One station per spoken line, with the exact seconds that line occupies in the voiceover.
+// Each station makes TWO camera knots: the camera ARRIVES at d0 just after the line starts
+// and CLOSES to d1 just before it ends. All the travelling happens in the short gap between
+// one line's close and the next line's arrival, so the camera dwells on a subject while the
+// line is being spoken and moves briskly when it is not. It is still one unbroken move: the
+// knots feed a monotone cubic, so camera z only ever decreases.
+const ST=[
+  {a: 0.03,b: 2.85,l:[ -6.4,3.3,    4],d0:17,d1:10.0,cx:-1.4,cy:6.0},
+  {a: 2.95,b: 5.60,l:[-22.0,8.0,  -48],d0:56,d1:47.0,cx:-0.6,cy:8.6},
+  {a: 5.65,b: 7.96,l:[  3.6,2.7,  -30],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
+  {a: 7.96,b: 9.95,l:[-17.0,7.5,  -44],d0:25,d1:19.0,cx:-1.0,cy:9.0},
+  {a: 9.95,b:12.50,l:[  0.0,5.6,  -58],d0:21,d1:11.5,cx: 0.0,cy:6.4},
+  {a:12.50,b:16.80,l:[  3.6,2.7,  -70],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
+  {a:16.80,b:19.12,l:[ -3.6,2.7,  -82],d0:14,d1: 8.8,cx: 1.1,cy:4.8},
+  {a:19.12,b:24.25,l:[  3.6,2.7,  -95],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
+  {a:24.25,b:26.41,l:[ -3.6,2.7, -107],d0:14,d1: 8.8,cx: 1.1,cy:4.8},
+  {a:26.41,b:30.89,l:[  3.6,2.7, -121],d0:15,d1:10.5,cx:-1.1,cy:4.8},
+  {a:30.89,b:35.33,l:[-14.0,3.0, -151],d0:40,d1:34.0,cx: 1.0,cy:7.0},
+  {a:35.33,b:36.84,l:[ -3.6,2.8, -156],d0:14,d1: 9.4,cx: 1.1,cy:5.0},
+  {a:36.84,b:41.29,l:[  3.6,2.7, -168],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
+  {a:41.29,b:42.86,l:[-18.0,3.0, -206],d0:38,d1:32.0,cx: 0.4,cy:4.2},
+  {a:42.86,b:45.85,l:[  3.6,2.7, -198],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
+  {a:45.85,b:48.26,l:[ -3.6,2.7, -212],d0:14,d1: 8.8,cx: 1.1,cy:4.8},
+  {a:48.26,b:50.96,l:[  3.6,2.7, -224],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
+  {a:50.96,b:56.81,l:[  3.6,2.7, -238],d0:17,d1:12.0,cx:-1.3,cy:4.8},
+  {a:56.81,b:59.23,l:[  3.6,2.7, -258],d0:14,d1: 8.8,cx:-1.1,cy:4.8},
+  {a:59.23,b:61.93,l:[ -3.6,2.7, -270],d0:15,d1: 8.8,cx: 1.1,cy:4.8},
+  {a:61.93,b:64.92,l:[ 13.0,3.2, -296],d0:35,d1:31.5,cx: 0.6,cy:5.4},
+  {a:64.92,b:67.85,l:[ -3.6,2.7, -308],d0:15,d1: 9.0,cx: 1.1,cy:4.8},
+  {a:67.85,b:72.53,l:[  3.6,3.4, -318],d0:17,d1: 9.8,cx:-1.4,cy:5.4},
+  {a:72.53,b:77.02,l:[  3.6,2.7, -334],d0:16,d1: 9.2,cx:-1.4,cy:5.2},
+  {a:77.02,b:79.97,l:[  0.0,5.0, -372],d0:42,d1:30.0,cx: 0.0,cy:20.0}];
+const KN=[];
+for(const st of ST){const d=st.b-st.a;
+  [[st.a+d*0.22,st.d0],[st.b-d*0.06,st.d1]].forEach(([t,dist])=>{
+    const dx=st.l[0]-st.cx, dy=st.cy-st.l[1];
+    const fz=Math.sqrt(Math.max(dist*dist-dx*dx-dy*dy,4));
+    KN.push({t,p:[st.cx,st.cy,st.l[2]+fz],l:st.l.slice()})})}
+// the camera must never turn back: prove it rather than hope
+for(let i=1;i<KN.length;i++)if(KN[i].p[2]>=KN[i-1].p[2])
+  console.log('CAMERA Z NOT MONOTONE at knot',i,KN[i-1].t,KN[i-1].p[2],'->',KN[i].t,KN[i].p[2]);
+const KT=KN.map(k=>k.t);
+const CP=[0,1,2].map(i=>pchip(KT,KN.map(k=>k.p[i])));
+const CL=[0,1,2].map(i=>pchip(KT,KN.map(k=>k.l[i])));
 
 // ---------------------------------------------------------------- scene
 const cv=document.getElementById('out');
@@ -133,32 +138,32 @@ function tree(x,z,s,seed,dark,p){const g=new THREE.Group(),Rr=rng(seed);
 const soil=soilTex(),grass=grassTex();
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({map:soil,roughness:.99}));
  g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g)}
-const road=new THREE.Mesh(new THREE.PlaneGeometry(9.5,430),
+const road=new THREE.Mesh(new THREE.PlaneGeometry(9.5,470),
   new THREE.MeshStandardMaterial({color:'#b08b5c',roughness:.99}));
-road.rotation.x=-Math.PI/2;road.position.set(0,.03,-160);road.receiveShadow=true;scene.add(road);
-[-1.5,1.5].forEach(c=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(.5,430),
+road.rotation.x=-Math.PI/2;road.position.set(0,.03,-176);road.receiveShadow=true;scene.add(road);
+[-1.5,1.5].forEach(c=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(.5,470),
   new THREE.MeshStandardMaterial({color:'#8e6c43',roughness:.99}));
-  r.rotation.x=-Math.PI/2;r.position.set(c,.05,-160);scene.add(r)});
+  r.rotation.x=-Math.PI/2;r.position.set(c,.05,-176);scene.add(r)});
 {const Rv=rng(131);
  for(let i=0;i<620;i++){const sx=.22+Rv()*.55,side=Rv()<.5?-1:1;
    const b=new THREE.Mesh(new THREE.IcosahedronGeometry(sx,0),M(Rv()<.5?'#56713f':'#6a8248'));
-   b.position.set(side*(5.6+Rv()*10),sx*.5,20-Rv()*390);b.scale.y=.6;b.receiveShadow=true;scene.add(b)}
- const SZ=[4,-30,-44,-58,-70,-82,-95,-107,-121,-146,-150,-158,-182,-186,-196,-207,-220,-241,-252,-276,-278,-300];
+   b.position.set(side*(5.6+Rv()*10),sx*.5,20-Rv()*420);b.scale.y=.6;b.receiveShadow=true;scene.add(b)}
+ const SZ=[4,-30,-44,-58,-70,-82,-95,-107,-121,-151,-156,-168,-198,-206,-212,-224,-238,-258,-270,-308,-318,-334];
  // nothing may stand in a sightline. These are the corridors the camera looks down at the
  // registry, the plots, the house and the tahsil; a single tree in one of them blacks out
  // the whole frame, which is exactly what happened the first time.
- const CORR=[[-56,-2,-64,4],[-26,2,-186,-120],[-34,2,-200,-150],[-4,44,-300,-242]];
+ const CORR=[[-56,-2,-64,4],[-60,6,-186,-104],[-36,2,-220,-160],[-4,44,-320,-258]];
  const free=(x,z)=>SZ.every(q=>Math.abs(z-q)>9)&&
    !CORR.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
- for(let i=0;i<260;i++){const side=Rv()<.5?-1:1,x=side*(24+Rv()*26),z=18-Rv()*380;
+ for(let i=0;i<260;i++){const side=Rv()<.5?-1:1,x=side*(24+Rv()*26),z=18-Rv()*410;
    if(!free(x,z))continue;tree(x,z,1.3+Rv()*1.7,400+i,Rv()<.4)}
  for(let i=0;i<40;i++){const w=30+Rv()*40,d=22+Rv()*26;
    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
      new THREE.MeshStandardMaterial({color:['#8d7a4e','#6f7f48','#9b8355','#5f7442'][i%4],roughness:.99}));
-   f.rotation.x=-Math.PI/2;f.position.set((Rv()-.5)*210,.02,10-Rv()*400);f.receiveShadow=true;scene.add(f)}
+   f.rotation.x=-Math.PI/2;f.position.set((Rv()-.5)*210,.02,10-Rv()*430);f.receiveShadow=true;scene.add(f)}
  for(let i=0;i<10;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(54+Rv()*48,22+Rv()*22,5),
      new THREE.MeshStandardMaterial({color:'#aab49a',roughness:1}));
-   h.position.set((Rv()-.5)*460,0,-420-Rv()*90);h.rotation.y=Rv()*6;scene.add(h)}}
+   h.position.set((Rv()-.5)*460,0,-450-Rv()*90);h.rotation.y=Rv()*6;scene.add(h)}}
 
 // ---------------------------------------------------------------- roadside boards
 // Everything the film has to say that is not a document is said on a standing board: a
@@ -198,6 +203,13 @@ function numFace(g,w,h,o){
     g.fillText(o.big,w/2,o.sub?h*.60:h*.64);
     if(o.sub){g.fillStyle='#6b5a44';g.font='500 46px IT';spaced(g,o.sub,w/2,h*.72,5)}}
   if(o.line){g.fillStyle='#5b4632';fitFont(g,o.line,'CGI','600',62,w-200);g.fillText(o.line,w/2,h*.56)}
+  if(o.send){const cy=h*.60,r=w*.15;
+    g.strokeStyle=GOLD;g.lineWidth=7;g.beginPath();g.arc(w/2,cy,r,0,7);g.stroke();
+    g.strokeStyle='rgba(168,122,48,.28)';g.lineWidth=3;g.beginPath();g.arc(w/2,cy,r+22,0,7);g.stroke();
+    g.fillStyle=GOLD;g.beginPath();
+    g.moveTo(w/2+r*.52,cy);g.lineTo(w/2-r*.40,cy-r*.46);g.lineTo(w/2-r*.14,cy);
+    g.lineTo(w/2-r*.40,cy+r*.46);g.closePath();g.fill();
+    g.fillStyle=GOLD;g.font='600 36px IT';spaced(g,'FORWARD IT',w/2,cy+r+w*.085,6)}
   if(o.note){g.fillStyle='#7d6c56';g.font='500 40px IT';spaced(g,o.note,w/2,h*.90,4)}}
 
 // a document on a stand: an actual sheet, upright, facing the road
@@ -299,26 +311,26 @@ S.lowDeed=docMesh(-121,1,1024,1408);
 // in 9:16, a row into the distance can.
 {const Rm=rng(17);S.plots=[];
  for(let i=0;i<7;i++){
-   const pz=-134-i*7.4, hi=(i===3);
+   const pz=-136-i*5.0, hi=(i===3);
    const pad=new THREE.Mesh(new THREE.BoxGeometry(7.0,.22,6.2),
      new THREE.MeshStandardMaterial({map:grass,roughness:.98}));
-   pad.position.set(-11.5,.11,pz);pad.rotation.y=.12;pad.receiveShadow=true;scene.add(pad);
+   pad.position.set(-14,.11,pz);pad.rotation.y=.12;pad.receiveShadow=true;scene.add(pad);
    for(let k=0;k<10;k++){const sx=.2+Rm()*.25;
      const b2=new THREE.Mesh(new THREE.IcosahedronGeometry(sx,0),M('#436f3e',.95));
-     b2.position.set(-11.5+(Rm()-.5)*6,.22+sx*.3,pz+(Rm()-.5)*5.4);b2.scale.y=.55;scene.add(b2)}
-   const h=hi?6.8:2.4+Rm()*1.4;
-   const pil=box(2.4,h,2.4,M(hi?TEAL:'#d8c49c',.9),-11.5,h/2+.22,pz,null);
-   const cap=box(2.7,.26,2.7,M(GOLD,.42,.6),-11.5,0,pz,null);cap.visible=false;
+     b2.position.set(-14+(Rm()-.5)*6,.22+sx*.3,pz+(Rm()-.5)*5.4);b2.scale.y=.55;scene.add(b2)}
+   const h=hi?5.2:2.2+Rm()*1.2;
+   const pil=box(2.4,h,2.4,M(hi?TEAL:'#d8c49c',.9),-14,h/2+.22,pz,null);
+   const cap=box(2.7,.26,2.7,M(GOLD,.42,.6),-14,0,pz,null);cap.visible=false;
    pil.scale.y=.001;S.plots.push([pil,h,hi,cap])}
- S.benchBoard=boardMesh(2.6,3.1,-146,-1,null,1024,1220);
- S.lowBoard=boardMesh(2.6,3.1,-158,1,null,1024,1220);
+ S.benchBoard=boardMesh(2.6,3.1,-156,-1,null,1024,1220);
+ S.lowBoard=boardMesh(2.6,3.1,-168,1,null,1024,1220);
  S.benchBoard.draw('b',(g,w,h)=>numFace(g,w,h,{od:'ସରକାରୀ ଦର',en:'BENCHMARK VALUE',
    big:'\u20b9 10,00,000',col:TEAL,seed:13}));
  S.lowBoard.draw('l',(g,w,h)=>numFace(g,w,h,{od:'ଦଲିଲରେ ଲେଖା',en:'WRITTEN IN THE DEED',
    big:'\u20b9 6,00,000',col:'#9a8a74',seed:19,note:'THE HIGHER ONE DECIDES'}));}
 
 // 5  the house, in her name
-{const H=new THREE.Group();H.position.set(-16,0,-186);H.rotation.y=.40;scene.add(H);
+{const H=new THREE.Group();H.position.set(-18,0,-206);H.rotation.y=.40;scene.add(H);
  box(9.1,.55,6.8,M('#d8c8a6',.97),0,.48,0,H);
  box(7.9,3.1,5.6,M('#efe4cd',.94),0,2.3,0,H);
  const roof=new THREE.Mesh(new THREE.ConeGeometry(7.1,1.75,4),new THREE.MeshStandardMaterial({map:tileTex(),roughness:.92}));
@@ -331,28 +343,28 @@ S.lowDeed=docMesh(-121,1,1024,1408);
    p.position.set(x,1.7,4.05);p.castShadow=true;H.add(p)});
  box(8.4,.24,2.8,M('#ded0b2',.96),0,3.12,4.05,H);
  box(8.6,.30,3.0,M('#cbba98',.97),0,.36,4.15,H);
- S.nameBoard=boardMesh(2.6,3.1,-182,1,null,1024,1220);
+ S.nameBoard=boardMesh(2.6,3.1,-198,1,null,1024,1220);
  S.nameBoard.draw('n',(g,w,h)=>numFace(g,w,h,{od:'ମା, ପତ୍ନୀ ବା ଝିଅଙ୍କ ନାଁରେ',en:'BOUGHT IN HER NAME',
    big:'₹ 10,00,000',col:INK,seed:23,sub:'SAME LAND, SAME PRICE'}));
- S.sixBoard=boardMesh(2.6,3.1,-196,-1,null,1024,1220);
+ S.sixBoard=boardMesh(2.6,3.1,-212,-1,null,1024,1220);
  S.sixBoard.draw('s',(g,w,h)=>numFace(g,w,h,{od:'ଷ୍ଟାମ୍ପ ଡ୍ୟୁଟି',en:'STAMP DUTY',was:'7%',big:'6%',col:TEAL,seed:29}));
- S.savedBoard=boardMesh(2.6,3.1,-207,1,null,1024,1220);
+ S.savedBoard=boardMesh(2.6,3.1,-224,1,null,1024,1220);
  S.savedBoard.draw('v',(g,w,h)=>numFace(g,w,h,{od:'ବଞ୍ଚିଲା',en:'SAVED ON TEN LAKH',
    big:'₹ 10,000',col:TEAL,seed:31}));}
 
 // 6  the gift deed and what it costs
-S.gift=docMesh(-220,1,1024,1408);
-S.giftSon=boardMesh(2.6,3.1,-241,-1,null,1024,1220);
-S.giftDau=boardMesh(2.6,3.1,-252,1,null,1024,1220);
+S.gift=docMesh(-238,1,1024,1408);
+S.giftSon=boardMesh(2.6,3.1,-258,1,null,1024,1220);
+S.giftDau=boardMesh(2.6,3.1,-270,-1,null,1024,1220);
 
 // 7  the tahsil, and the mutation record
-{const T=new THREE.Group();T.position.set(22,0,-278);T.rotation.y=-.50;scene.add(T);
- box(14,.45,12,M('#c9b58f',.97),0,.22,2,T);
- box(11.6,4.6,8,M('#ece0c4',.94),0,2.5,-2,T);
- const rf=new THREE.Mesh(new THREE.ConeGeometry(7.8,2.2,4),new THREE.MeshStandardMaterial({map:tileTex(),roughness:.92}));
+{const T=new THREE.Group();T.position.set(14,0,-296);T.rotation.y=-.18;scene.add(T);
+ box(9.5,.45,9,M('#c9b58f',.97),0,.22,2,T);
+ box(8.2,4.6,6.4,M('#ece0c4',.94),0,2.5,-2,T);
+ const rf=new THREE.Mesh(new THREE.ConeGeometry(5.9,2.2,4),new THREE.MeshStandardMaterial({map:tileTex(),roughness:.92}));
  rf.position.set(0,5.9,-2);rf.rotation.y=Math.PI/4;rf.castShadow=true;T.add(rf);
- [-3.6,-1.2,1.2,3.6].forEach(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,3.2,12),M('#f0e6cc',.9));
-   p.position.set(x,1.9,3.0);p.castShadow=true;T.add(p)});
+ [-2.7,-.9,.9,2.7].forEach(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,3.2,12),M('#f0e6cc',.9));
+   p.position.set(x,1.9,2.2);p.castShadow=true;T.add(p)});
  box(9.0,.3,4.0,M('#ded0b2',.96),0,3.8,3.0,T);
  const tc=cnv(768,160),tg=tc.getContext('2d');
  tg.fillStyle='#e9dcbe';tg.fillRect(0,0,768,160);tg.strokeStyle=GOLD;tg.lineWidth=7;tg.strokeRect(5,5,758,150);
@@ -360,17 +372,17 @@ S.giftDau=boardMesh(2.6,3.1,-252,1,null,1024,1220);
  tg.fillText('ତହସିଲ କାର୍ଯ୍ୟାଳୟ',384,92);
  tg.fillStyle='#8a5a12';tg.font='600 22px IT';spaced(tg,'TAHSIL OFFICE',384,134,5);
  box(6.4,1.35,.14,new THREE.MeshStandardMaterial({map:tex(tc),roughness:.5}),0,5.1,2.0,T);}
-S.mut=docMesh(-278,-1,1024,1408);
+S.mut=docMesh(-308,-1,1024,1408);
 
 // 8  the cost board, before you register
-S.igr=boardMesh(2.9,3.6,-300,1,null,1024,1270);
+S.igr=boardMesh(2.9,3.6,-318,1,null,1024,1270);
 
 // 8b  the closing line has its own board, and the left of the road is deliberately empty
-S.send=boardMesh(2.6,3.1,-316,1,null,1024,1220);
+S.send=boardMesh(2.6,3.1,-334,1,null,1024,1220);
 
 // 9  the road out
 {const Rr=rng(57);
- for(let i=0;i<5;i++){const side=i%2?1:-1;tree(side*(7.5+Rr()*3),-312-i*9,1.6+Rr()*.7,700+i)}}
+ for(let i=0;i<5;i++){const side=i%2?1:-1;tree(side*(8.5+Rr()*3),-344-i*9,1.6+Rr()*.7,700+i)}}
 
 // ---------------------------------------------------------------- document faces
 function deedFace(g,w,h,o){
@@ -404,9 +416,21 @@ function giftFace(g,w,h,o){
   g.textAlign='center';g.fillStyle='#5b4632';g.font=`600 ${Math.round(w*.040)}px CGI`;
   g.fillText('Father to son, without consideration',w/2,w*.40);
   ruled(g,w,w*.50,3);
+  // the line runs almost six seconds; the page must read from its first frame
+  {const cy=w*.62,bw=w*.30,bh=w*.17;
+   [[-1,'ବାପା','FATHER'],[1,'ପୁଅ','SON']].forEach(([sd,od,en])=>{
+     const cx=w/2+sd*w*.21;
+     g.fillStyle='rgba(255,252,244,.95)';g.strokeStyle='rgba(168,122,48,.55)';g.lineWidth=3;
+     g.beginPath();g.rect(cx-bw/2,cy-bh/2,bw,bh);g.fill();g.stroke();
+     g.fillStyle=INK;fitFont(g,od,'NSO','700',Math.round(w*.070),bw-40);g.fillText(od,cx,cy+w*.012);
+     g.fillStyle=GOLD;g.font=`600 ${Math.round(w*.024)}px IT`;spaced(g,en,cx,cy+bh/2+w*.045,5)});
+   g.strokeStyle=GOLD;g.lineWidth=5;g.beginPath();
+   g.moveTo(w/2-w*.045,cy);g.lineTo(w/2+w*.045,cy);g.stroke();
+   g.beginPath();g.moveTo(w/2+w*.045,cy);g.lineTo(w/2+w*.018,cy-w*.022);
+   g.lineTo(w/2+w*.018,cy+w*.022);g.closePath();g.fillStyle=GOLD;g.fill()}
   if(o.q>0){g.save();g.globalAlpha=clamp(o.q);
-    g.fillStyle=RUST;fitFont(g,'ମାଗଣା?','NSO','700',Math.round(w*.13),w-260);g.fillText('ମାଗଣା?',w/2,w*.80);
-    g.fillStyle='#8a7050';g.font=`500 ${Math.round(w*.030)}px IT`;spaced(g,'IS IT FREE?',w/2,w*.86,6);g.restore()}
+    g.fillStyle=RUST;fitFont(g,'ମାଗଣା?','NSO','700',Math.round(w*.13),w-260);g.fillText('ମାଗଣା?',w/2,w*.86);
+    g.fillStyle='#8a7050';g.font=`500 ${Math.round(w*.030)}px IT`;spaced(g,'IS IT FREE?',w/2,w*.92,6);g.restore()}
   if(o.a>0){g.save();g.globalAlpha=clamp(o.a);
     g.fillStyle=INK;fitFont(g,'ନା','NSO','700',Math.round(w*.16),w-300);g.fillText('ନା',w/2,h*.84);
     g.fillStyle='#8a7050';g.font=`500 ${Math.round(w*.030)}px IT`;spaced(g,'NO',w/2,h*.89,6);g.restore()}}
@@ -504,8 +528,8 @@ window.render=async function(t){
     const k=ss(31.0+i*.22,32.2+i*.22,t);
     m.scale.y=Math.max(k,.001);m.position.y=.22+hh*k/2;
     cap.visible=k>.05;cap.position.y=.22+hh*k+.13});
-  S.benchBoard.g.visible=t>34.6;S.benchBoard.g.scale.y=ss(35.0,36.0,t);
-  S.lowBoard.g.visible=t>37.8;S.lowBoard.g.scale.y=ss(38.2,39.2,t);
+  S.benchBoard.g.visible=t>34.5;S.benchBoard.g.scale.y=ss(34.8,35.7,t);
+  S.lowBoard.g.visible=t>36.4;S.lowBoard.g.scale.y=ss(36.7,37.6,t);
 
   // ---- 42.86-50.96  in her name
   S.nameBoard.g.visible=t>42.0;S.nameBoard.g.scale.y=ss(42.4,43.4,t);
@@ -528,7 +552,7 @@ window.render=async function(t){
   S.igr.draw('i',igrFace);
   S.send.g.visible=t>71.6;S.send.g.scale.y=ss(71.9,73.0,t);
   S.send.draw('se',(g,w,h)=>numFace(g,w,h,{od:'ଏହି ଭିଡିଓ ପଠାନ୍ତୁ',en:'SEND THIS ON',
-    big:'',col:INK,line:'to anyone you know who is buying land',seed:53}));
+    big:'',col:INK,send:1,note:'TO SOMEONE BUYING LAND',seed:53}));
 
   if(!ready){ready=true}
   R.render(scene,cam);
