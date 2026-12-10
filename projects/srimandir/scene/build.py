@@ -101,6 +101,27 @@ for _sg in (1, -1):
     _dparts.append((f'vdoor_jamb{_sg}', boxv(_DX - .18, _sg * _DW, _DZ, _DX + .16, _sg * (_DW + _DJ), _DZ + _DH + .26), M['stone']))
 _dparts.append(('vdoor_lintel', boxv(_DX - .22, -(_DW + _DJ), _DZ + _DH, _DX + .20, _DW + _DJ, _DZ + _DH + .34), M['stone']))
 _dparts.append(('vdoor_sill',   boxv(_DX - .30, -(_DW + _DJ), _DZ - .16, _DX + .34, _DW + _DJ, _DZ + .02), M['stone']))
+# Owner 2026-12-10: "where the fuck is the door?... when some people are there, so door should be
+# there, right? And the door should be from the bottom of the temple... it should not be somewhere
+# on the middle. And why the fuck is this seat so big?"
+# Measured on the built blend: the terrace the crowd stands on tops out at z 3.00; the plinth
+# v_pitha0..4 is SOLID from 3.00 to 5.39 and projects east to x 17.01; the door sill is at 5.39 at
+# x 14.3. So the opening sat 2.39 m above the crowd AND 2.7 m back behind the plinth edge, with no
+# way up to it at all. The "seat" is that plinth, and it was the whole foreground.
+# The sill stays at platform level - a deula's door is never cut through its pitha, and at Puri you
+# climb the Baisi Pahacha to reach the temple floor - so what gets built is the thing that was
+# missing: the flight from the ground to the threshold, which is what makes the door read as a
+# door people walk into instead of a hole in a wall.
+_SW, _SR, _SG, _SX0 = 2.05, 2.39 / 9, .36, 15.90
+_SXF = _SX0 + 9 * _SG                                   # the bottom tread's nose, out on the terrace
+for _k in range(9):
+    _zt = TP.TER + (_k + 1) * _SR
+    _dparts.append((f'vdoor_step{_k}', boxv(_SX0, -_SW, TP.TER - .02, _SXF - _k * _SG, _SW, _zt), M['steps']))
+for _sg in (1, -1):                                     # cheek walls, lower six steps only: any
+    for _k in range(6):                                 # higher and they cut the sightline to the sill
+        _zt = TP.TER + (_k + 1) * _SR + .42
+        _y0, _y1 = sorted((_sg * _SW, _sg * (_SW + .40)))
+        _dparts.append((f'vdoor_cheek{_sg}_{_k}', boxv(_SX0, _y0, TP.TER - .02, _SXF - _k * _SG, _y1, _zt), M['stone']))
 for _i, (_nm, _vf, _mt) in enumerate(_dparts):
     _V, _Fc = _vf
     _ob = mesh_obj(_nm, _V, _Fc, _mt, CT); bevel(_ob, .025)
@@ -201,6 +222,15 @@ door = [p for p in door if math.hypot(p[0] - 24.0, p[1]) > 3.2]   # room for the
 # nearly head-on - which is inside this band. So the camera stands among the devotees, and they
 # leave it room: no figure within 5 m of where it sits, or they are on the lens.
 door = [p for p in door if math.hypot(p[0] - 14.0, p[1]) > 5.0]
+# nobody standing inside the new flight, and a dozen standing ON it: the eye has to be able to
+# read ground -> steps -> threshold, or the door is still a hole in a wall.
+door = [p for p in door if not (p[0] < _SXF + .5 and abs(p[1]) < _SW + .85)]
+for _k, _n in ((0, 3), (1, 3), (2, 2), (3, 2), (4, 1), (5, 1)):
+    for _j in range(_n):
+        _rr = random.Random(900 + _k * 10 + _j)
+        _hw = 1.75 if _k < 3 else 1.30
+        door.append((_rr.uniform(_SXF - (_k + 1) * _SG + .10, _SXF - _k * _SG - .10),
+                     _rr.uniform(-_hw, _hw), TP.TER + (_k + 1) * _SR))
 for _sg in (1, -1):
     _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]
     dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 23.9, 30.5)
