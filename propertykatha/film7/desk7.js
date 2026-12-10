@@ -107,11 +107,11 @@ function deedTex(g,w,h,o){paperBase(g,w,h,4);header(g,w,'SALE DEED','ବିକ�
 function demandTex(g,w,h,k){paperBase(g,w,h,11);g.textAlign='center';
   g.fillStyle=INK;g.font='600 52px CG';spaced(g,'OFFICE MEMO',w/2,150,6);
   g.strokeStyle='rgba(42,29,20,.6)';g.lineWidth=3;g.beginPath();g.moveTo(90,200);g.lineTo(w-90,200);g.stroke();
-  const rows=[['STAMP DUTY  5%','Rs 50,000'],['REGISTRATION  2%','Rs 20,000']];
+  const rows=[['STAMP DUTY  5%','\u20b9 50,000'],['REGISTRATION  2%','\u20b9 20,000']];
   rows.forEach(([a,b],i)=>{const y=330+i*150;g.textAlign='left';g.fillStyle='#6b5a44';g.font='500 34px IT';spaced(g,a,100,y,4,'left');
     g.textAlign='right';g.fillStyle=INK;g.font='600 56px CG';g.fillText(b,w-100,y+6)});
   g.strokeStyle='rgba(42,29,20,.5)';g.lineWidth=2;g.beginPath();g.moveTo(100,620);g.lineTo(w-100,620);g.stroke();
-  g.textAlign='right';g.fillStyle='#8d1f18';g.font='700 92px CG';g.fillText('Rs 70,000',w-100,740);
+  g.textAlign='right';g.fillStyle='#8d1f18';g.font='700 92px CG';g.fillText('\u20b9 70,000',w-100,740);
   g.textAlign='left';g.fillStyle='#6b5a44';g.font='500 32px IT';spaced(g,'TOTAL PAYABLE',100,726,5,'left');
   regStamp(g,w*.52,h*.60,k,'TO GOVERNMENT')}
 function receiptTex(g,w,h,k){paperBase(g,w,h,15);g.textAlign='center';
@@ -129,11 +129,20 @@ function namesTex(g,w,h,k,lit){paperBase(g,w,h,27);header(g,w,'IN WHOSE NAME','�
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('The buyer named in the deed',w/2,392);
   const NM=[['MOTHER','ମା'],['WIFE','ପତ୍ନୀ'],['DAUGHTER','ଝିଅ']];
   NM.forEach(([a,o],i)=>{const y=480+i*172,L=(lit&&lit[i])||0;
-    g.fillStyle=`rgba(42,29,20,${.40+.60*L})`;g.font='700 64px NSO';g.fillText(o,w/2,y);
-    g.fillStyle=`rgba(107,90,68,${.40+.60*L})`;g.font='600 32px CG';spaced(g,a,w/2,y+48,6);
+    g.fillStyle=L>.5?`rgba(122,28,22,1)`:`rgba(58,36,20,1)`;g.font=`700 ${64+10*L}px NSO`;g.fillText(o,w/2,y);
+    g.fillStyle=`rgba(107,90,68,${.62+.38*L})`;g.font='600 32px CG';spaced(g,a,w/2,y+48,6);
     g.strokeStyle=`rgba(226,184,102,${L})`;g.lineWidth=6;
     g.beginPath();g.moveTo(w/2-150*L,y+74);g.lineTo(w/2+150*L,y+74);g.stroke()});
-  lines(g,w,1150,2)}
+  // the payoff. The bottom third of this page used to be two stray rules on blank paper.
+  const P=lit?Math.max(lit[0]||0,lit[1]||0,lit[2]||0):0;
+  if(!(lit&&lit[3])){g.save();g.globalAlpha=.58+.42*P;
+    g.strokeStyle='rgba(42,29,20,.4)';g.lineWidth=2;g.beginPath();g.moveTo(190,1070);g.lineTo(w-190,1070);g.stroke();
+    g.textAlign='center';g.fillStyle='#6b5a44';g.font='500 32px IT';spaced(g,'STAMP DUTY',w/2,1140,6);
+    g.font='700 92px CG';g.fillStyle='#9a8a74';g.fillText('7%',w/2-150,1250);
+    g.strokeStyle='#9a8a74';g.lineWidth=7;g.beginPath();g.moveTo(w/2-228,1218);g.lineTo(w/2-72,1218);g.stroke();
+    g.fillStyle='#8a7050';g.font='600 54px CG';g.fillText('\u2192',w/2,1244);
+    g.fillStyle='#17544f';g.font='700 118px CG';g.fillText('6%',w/2+160,1258);
+    g.restore()}}
 function giftTex(g,w,h,o){paperBase(g,w,h,33);header(g,w,'GIFT DEED','ଦାନ ଦଲିଲ');
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('Transfer without consideration',w/2,392);
   if(o.q){g.save();g.globalAlpha=o.q;figure(g,w,600,'FREE ?','NO CONSIDERATION',false,'#8c3a18');g.restore()}
@@ -207,7 +216,7 @@ function makeCard(w,h,px=768,py=512){const c=cnv(px,py),g=c.getContext('2d');con
   m.rotation.x=-Math.PI/2;m.castShadow=true;m.visible=false;scene.add(m);return {m,c,g,t:T,key:null}}
 function card(o,t,a,b,dz=0,dx=0,hgt=.42,px=768,py=512){
   const i=ss(a-.42,a-.02,t),e=1-ss(b+.02,b+.42,t),k=i*e;
-  const vis=t>a-.5&&t<b+.5&&k>.004;o.m.visible=vis;o.m.castShadow=k>.02;if(!vis)return;
+  const vis=t>a-.5&&t<b+.5&&k>.004;o.m.visible=vis;o.m.castShadow=k>.55;if(!vis)return;
   // contents build over the first part of the card's life, never longer than 1.7s
   paint(o,ss(a,a+(b-a)*.70,t));
   // and it keeps breathing afterwards, so the frame is never two seconds the same
@@ -287,6 +296,16 @@ async function init(){await fonts();
   st.cWhy=makeCard(2.20,1.47);
   st.end=canvasT(1024,1448,endTex);st.mEnd=paper(st.end.t,2.80,3.96,.085);
   st.barG=bar('#17544f');st.barW=bar('#8c3a18');
+  st.barG.castShadow=st.barW.castShadow=false;
+  const padM=()=>new THREE.MeshBasicMaterial({color:'#1a0c05',transparent:true,opacity:.3,depthWrite:false});
+  const pad=()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.62,40),padM());m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m};
+  st.padG=pad();st.padW=pad();
+  const valT=(v,col)=>canvasT(512,224,(g,w,h)=>{g.clearRect(0,0,w,h);
+    g.textAlign='center';g.fillStyle=col;fitFont(g,v,'CG','700',96,w-40);g.fillText(v,w/2,150)}).t;
+  const VG='\u20b9 10,00,000',VW='\u20b9 6,00,000';
+  const valM=T=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1.05,.46),
+      new THREE.MeshBasicMaterial({map:T,transparent:true}));m.visible=false;scene.add(m);return m};
+  st.valG=valM(valT(VG,'#0f3c38'));st.valW=valM(valT(VW,'#7a2d10'));
   st.lblG=brass(1.06,.10,.40,canvasT(512,200,(g,w,h)=>plateTex(g,w,h,'ସରକାରୀ ଦର','GOVERNMENT RATE',1)).t);
   st.lblW=brass(1.06,.10,.40,canvasT(512,200,(g,w,h)=>plateTex(g,w,h,'ଦଲିଲ ଦାମ୍','WRITTEN IN DEED',0)).t);
   // the government rate ward model, rising out of the printed page rather than standing on dirt
@@ -333,7 +352,10 @@ function update(t){
   card(st.cExtra,t,4.20,9.50,.72);
 
   // B2-B3  the memo, then the money leaving for the treasury
-  slide(st.mMemo,t,6.60,11.60,-1.02,.34,.10,-.07);
+  // dx was .34, which left a 0.34-wide strip of the deed showing past the memo's left edge -
+  // just wide enough to show the first glyph of the deed's 'Rs 10,00,000' and nothing else.
+  // Centred, the memo covers that line completely; the 4 deg yaw still reads as two sheets.
+  slide(st.mMemo,t,6.60,11.60,-1.02,.0,.10,-.07);
   redraw(st.memo,'m'+(ss(8.6,9.4,t)>.5?1:0),(g,w,h)=>demandTex(g,w,h,ss(8.6,9.4,t)));
   const fly=ss(9.95,11.95,t);
   st.notes.forEach((m,i)=>{const r=((i*37)%100)/100;const k=clamp((fly-r*.32)/.68);
@@ -401,10 +423,19 @@ function update(t){
   // B9  two real blocks: the government rate against the price written in the deed
   const bv=ss(45.00,46.60,t)*(1-ss(50.30,50.80,t)),wv=ss(45.70,47.30,t)*(1-ss(50.30,50.80,t));
   const hg=2.80*bv,hw=1.68*wv;
-  st.barG.visible=bv>.02;st.barG.scale.set(1,Math.max(hg,.001),1);st.barG.position.set(F.x-.62,hg/2,F.z-.12);
-  st.barW.visible=wv>.02;st.barW.scale.set(1,Math.max(hw,.001),1);st.barW.position.set(F.x+.62,hw/2,F.z-.12);
-  st.lblG.visible=bv>.4;st.lblG.position.set(F.x-.62,.06,F.z+.52);
-  st.lblW.visible=wv>.4;st.lblW.position.set(F.x+.62,.06,F.z+.52);
+  // The bars used to cast a hard black slab across the desk and sat in the top third with
+  // half the frame empty wood below. castShadow is off (the contact pads carry the weight
+  // instead) and the pair is pushed toward the lens so it fills the frame.
+  const BZ=.90;
+  st.barG.visible=bv>.02;st.barG.scale.set(1,Math.max(hg,.001),1);st.barG.position.set(F.x-.62,hg/2,F.z+BZ);
+  st.barW.visible=wv>.02;st.barW.scale.set(1,Math.max(hw,.001),1);st.barW.position.set(F.x+.62,hw/2,F.z+BZ);
+  st.padG.visible=bv>.02;st.padG.position.set(F.x-.62,.012,F.z+BZ);st.padG.material.opacity=.34*bv;
+  st.padW.visible=wv>.02;st.padW.position.set(F.x+.62,.012,F.z+BZ);st.padW.material.opacity=.34*wv;
+  st.lblG.visible=bv>.4;st.lblG.position.set(F.x-.62,.06,F.z+BZ+.64);
+  st.lblW.visible=wv>.4;st.lblW.position.set(F.x+.62,.06,F.z+BZ+.64);
+  st.valG.visible=bv>.55;st.valG.position.set(F.x-.62,hg+.70,F.z+BZ+.02);
+  st.valW.visible=wv>.55;st.valW.position.set(F.x+.62,hw+.78,F.z+BZ+.02);
+  [st.valG,st.valW].forEach(m=>m.rotation.x=-1.08);
   cardDraw(st.cHigh,'h',{od:'ଯେଉଁଟା ବଡ଼, ସେଇଟା ଲାଗିବ',en:'THE HIGHER VALUE APPLIES',
     accent:TEAL,cite:'Collector\u2019s benchmark valuation'});
   card(st.cHigh,t,47.40,50.60,-1.75,0,.42,768,384);
@@ -412,6 +443,9 @@ function update(t){
   // B10-B12  whose name, and what it saves
   slide(st.mNames,t,51.10,61.70);
   const NL=[ss(55.70,56.25,t),ss(56.45,57.00,t),ss(57.20,57.75,t)];
+  // the 7% -> 6% block on the page is the lower third's content UNTIL the card carries it;
+  // showing both at once was the same number printed twice in one frame.
+  NL[3]=ss(55.00,55.60,t)>.5?1:0;
   redraw(st.names,'n'+NL.map(x=>x>.5?1:0).join(''),(g,w,h)=>namesTex(g,w,h,0,NL));
   st.coins.forEach((m,i)=>{const k=0;m.visible=false;
     m.position.set(F.x+1.02,.05+i*.072,F.z+1.62);m.scale.setScalar(lerp(.3,1,k))});
