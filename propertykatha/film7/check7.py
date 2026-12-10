@@ -45,7 +45,7 @@ for i in range(N):
     stats.append((s.stddev[0],d,bm)); prev=im
 
 blank=[]; run=0
-for i,(sd,_) in enumerate(stats):
+for i,(sd,_,_bm) in enumerate(stats):
     if sd<12.0: run+=1
     else:
         if run>=4: blank.append((round((i-run)/FPS,2),run))
