@@ -18,16 +18,19 @@ let R,scene,cam,gl,spot,hemi,land;const st={};
 // the film cuts between two worlds; never hard, always through a wash
 // Each world change is carried by one object that grows until it fills the lens; the swap
 // happens on the frame it covers completely, so there is no dissolve and no cut to see.
-const HO=[{t:3.70,to:'desk',tex:'paper'},{t:9.90,to:'land',tex:'note'},
-          {t:12.60,to:'desk',tex:'board'},{t:61.60,to:'land',tex:'paper'},
-          {t:68.00,to:'desk',tex:'paper'}],HD=.62;
+const HO=[{t:3.70,to:'desk'},{t:9.90,to:'land'},
+          {t:12.60,to:'desk'},{t:61.60,to:'land'},
+          {t:68.00,to:'desk'}],HD=.52;
 function worldAt(t){let w='land';for(const h of HO)if(t>=h.t)w=h.to;return w}
-function handover(t){for(let i=0;i<HO.length;i++){const d=t-HO[i].t;
-  if(d>=-HD&&d<0)return {u:ss(HO[i].t-HD,HO[i].t,t),out:1,k:HO[i].tex};
-  if(d>=0&&d<=HD)return {u:1-ss(HO[i].t,HO[i].t+HD,t),out:-1,k:HO[i].tex}}
-  return null}
+// No object carries the swap. The camera accelerates forward into a warm flare that
+// goes fully opaque for ~0.10s; the world changes under the white and the push keeps
+// going on the other side, so the motion never reverses and nothing enters or leaves.
+function pushAt(t){for(const h of HO){const d=t-h.t;
+  if(d>=-HD&&d<0)return lerp(1,.88,ss(h.t-HD,h.t,t));
+  if(d>=0&&d<=HD)return lerp(1.12,1,ss(h.t,h.t+HD,t))}
+  return 1}
 function washAt(t){let k=0;HO.forEach(h=>{const d=Math.abs(t-h.t);
-  if(d<.34)k=Math.max(k,Math.cos(d/.34*1.5708)**2)});return k}
+  if(d<.30)k=Math.max(k,Math.cos(d/.30*1.5708)**3)});return k}
 
 // ------------------------------------------------- one continuous glide down the desk.
 // The camera never jumps; the documents slide in and out beneath it, so a page is always
@@ -380,22 +383,17 @@ function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1
   const FL=[16.86,26.45,31.15,51.10,72.40,75.60];
   let fl=0;FL.forEach(f=>{if(t>f)fl=Math.max(fl,Math.exp(-(t-f)*5.5)*.12*Math.min(1,(t-f)/.03))});
   const wq=washAt(t);
-  if(wq>.004){const g2=O.createLinearGradient(0,0,0,H);
-    g2.addColorStop(0,`rgba(255,241,214,${wq*.50})`);g2.addColorStop(.48,`rgba(255,233,196,${wq*.80})`);
-    g2.addColorStop(1,`rgba(255,226,186,${wq*.46})`);O.fillStyle=g2;O.fillRect(0,0,W,H)}
+  if(wq>.004){const wa=Math.min(1,wq*1.06),g2=O.createLinearGradient(0,0,0,H);
+    g2.addColorStop(0,`rgba(255,243,218,${wa})`);g2.addColorStop(.48,`rgba(255,235,200,${wa})`);
+    g2.addColorStop(1,`rgba(255,228,190,${wa})`);O.fillStyle=g2;O.fillRect(0,0,W,H)}
   if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
 window.render=async function(t){t=clamp(t,0,DUR);const w=worldAt(t);
   const ac=(w==='land')?land.cam:cam;
-  const ho=handover(t);
-  if(st.carrier.parent!==ac){ac.add(st.carrier)}
-  if(ho){st.carrier.visible=true;st.carrier.material.map=st.CT[ho.k];st.carrier.material.needsUpdate=true;
-    const hh=2*Math.tan(ac.fov*Math.PI/360),sc2=lerp(.09,1.07,Math.pow(ho.u,.78));
-    st.carrier.position.set((1-ho.u)*.07*ho.out,(1-ho.u)*-.035,-1);
-    st.carrier.rotation.z=(1-ho.u)*.42*ho.out;
-    st.carrier.scale.set(hh*(W/H)*sc2,hh*sc2,1)}
-  else st.carrier.visible=false;
-  if(w==='land'){land.update(t);R.toneMappingExposure=1.02;R.render(land.scene,land.cam)}
-  else{update(t);R.toneMappingExposure=.86;R.render(scene,cam)}
+  st.carrier.visible=false;
+  if(w==='land'){land.update(t);R.toneMappingExposure=1.02}
+  else{update(t);R.toneMappingExposure=.86}
+  const pz=pushAt(t);if(pz!==1){ac.fov*=pz;ac.updateProjectionMatrix()}
+  if(w==='land')R.render(land.scene,land.cam);else R.render(scene,cam);
   O.clearRect(0,0,W,H);O.globalAlpha=1;O.drawImage(gl,0,0);
   post(t);return true};
 window.DUR=DUR;

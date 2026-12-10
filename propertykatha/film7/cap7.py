@@ -80,10 +80,11 @@ def build_end():
     return lay
 LAYERS=[build_cap(a,b,c) for _,_,a,b,c in B]; ENDL=build_end()
 os.makedirs('final',exist_ok=True)
-def alpha_of(t,a,b,fi=.28,fo=.24):
-    if t<a-fi or t>b+fo: return 0.0
-    if t<a: return max(0.0,(t-(a-fi))/fi)
-    if t>b: return max(0.0,1-(t-b)/fo)
+def alpha_of(t,a,b,fi=.20,fo=.20):
+    # strictly inside the beat: two caption blocks can never be on screen together
+    if t<a or t>b: return 0.0
+    if t<a+fi: return (t-a)/fi
+    if t>b-fo: return max(0.0,(b-t)/fo)
     return 1.0
 def one(i):
     src='frames/f_%05d.png'%i; dst='final/f_%05d.png'%i
