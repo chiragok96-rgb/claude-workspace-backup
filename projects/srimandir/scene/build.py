@@ -223,8 +223,12 @@ CP = coll('people')
 # the jambs (x 7.4, 1.7 m clear of the recess so nobody stands inside the opening).
 # The plinth top is only a 1.5 m ledge (x 14.3..15.76), so the crowd stands on the TERRACE below
 # it and looks up at the door - which is what a crowd at a raised temple door actually does.
-door = PP.scatter((17.2, -7.5, 23.4, 7.5), 90, 1, lambda x, y: TP.TER, minsep=.58)
-door = [p for p in door if math.hypot(p[0] - 24.0, p[1]) > 3.2]   # room for the lens, no figure on it
+# Owner 2026-12-10: with the lens backed off to x 34 the old band (x 17.2-23.4, 90 figures, a hole
+# cut round x 24 for a camera that no longer stands there) left the foreground empty and the door
+# only loosely attended, when the line is that the crowd JAMMED at it. The band now runs from the
+# steps back toward the lens and carries 170, and the hole moves to where the camera actually is.
+door = PP.scatter((17.2, -9.0, 29.0, 9.0), 170, 1, lambda x, y: TP.TER, minsep=.56)
+door = [p for p in door if math.hypot(p[0] - 34.0, p[1]) > 4.5]   # room for the lens, no figure on it
 # The ONLY place the door is not hidden behind the deula's own plinth and pagas is close and
 # nearly head-on - which is inside this band. So the camera stands among the devotees, and they
 # leave it room: no figure within 5 m of where it sits, or they are on the lens.
