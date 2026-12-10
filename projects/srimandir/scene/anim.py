@@ -184,6 +184,12 @@ KEYS = [
  # cavalry reads as shapes at the front of each column.
  # The ring of columns is ~500 m across, so a 28 mm lens from 175 m framed the temple and left
  # the army outside the picture entirely. Wide enough to hold the whole swarm, then in.
+ # Owner 2026-12-10 sweep, f1220 at picture 50.8: between 50.4 and 53.2 the camera climbed 230 m
+ # in one span while still AIMED STRAIGHT DOWN at (84,-84,3), so for most of three seconds the
+ # frame is a dark tilted roof plane with two rectangles on it - it reads as nothing at all. The
+ # climb now carries the aim up with it, so the kitchen falls away and the compound opens out.
+ (51.30, (86, -110, 34),   (60, -60, 8),    24, 8),    # off the roof, the compound coming in
+ (52.20, (100, -155, 86),  (40, -22, 9),    22, 10),   # the complex opening out below
  (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
  (54.6, (118, -188, 134),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
  (55.6, (100, -160, 96),   (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses

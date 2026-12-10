@@ -6,11 +6,16 @@ from geo import *
 HY = -84.6                      # the hearth row (y)
 HX = [66, 72, 78, 84, 90, 96, 102, 108]
 MAIN = 84
-POT = [(.12, 0), (.24, .06), (.31, .17), (.3, .27), (.24, .35), (.17, .39), (.2, .42), (.21, .44), (.17, .45)]
-PZ = .37                        # stacking step
+# Owner 2026-12-10 sweep, f1140: at PZ .37 with a .31 belly the seven handis touched belly to
+# belly and the stack read as a string of oranges. A stacked handi sits INSIDE the mouth of the
+# one below, so there is a clear waist between each belly - deepened here, and the step raised.
+POT = [(.12, 0), (.25, .055), (.325, .16), (.315, .26), (.235, .34), (.145, .40),
+       (.135, .425), (.185, .445), (.205, .465), (.155, .475)]
+PZ = .435                       # stacking step: the base of each sits on the lip below
 
 def clay_mats(M):
-    M['handi'] = mat_stone('handi', (.40, .18, .085), var=.14, rough=.75, scale=7, bump=.3, dirt=.0)
+    # .40 linear is a bright orange through AgX - these are fired earthenware blackened by the fire
+    M['handi'] = mat_stone('handi', (.205, .10, .058), var=.16, rough=.82, scale=7, bump=.34, dirt=.30)
     M['chulha'] = mat_stone('chulha', (.42, .27, .17), var=.18, rough=.95, scale=4, bump=.7, dirt=.0)
     M['soot'] = mat_basic('soot', (.03, .025, .02), .95)
     f = bpy.data.materials.new('flame'); f.use_nodes = True; nt = f.node_tree; N = nt.nodes; L = nt.links; nt.nodes.remove(N['Principled BSDF'])
