@@ -47,8 +47,18 @@ def chulha(M, C, x, name):
     # own line, and nothing of it exists before that.
     return [ob, ri, mo]
 
-def pot(M, C, name, x, z):
-    v, f = lathe(POT, 28); return mesh_obj(name, [(a + x, b + HY, c + z) for a, b, c in v], f, M['handi'], C, True)
+# Owner 2026-12-10, f1140: seven identical pots read as a column of balls. A real Rosaghara stack
+# is graduated - the big cooking handi on the fire, each one above it smaller - so the silhouette
+# tapers. SC[k] is that taper and the stack height is accumulated from it.
+SC = [1.0, .93, .87, .81, .76, .71, .66]
+
+def stack_z(k):
+    z = .87
+    for j in range(k): z += PZ * SC[j]
+    return z
+
+def pot(M, C, name, x, z, s=1.0):
+    v, f = lathe(POT, 28); return mesh_obj(name, [(a * s + x, b * s + HY, c * s + z) for a, b, c in v], f, M['handi'], C, True)
 
 def build(M, C):
     clay_mats(M); out = []; fires = []
@@ -57,7 +67,7 @@ def build(M, C):
         for _h in chulha(M, C, x, f'chulha{i}'):
             out.append((_h, 43.30 + .05 * abs(i - 3)))
         for k in range(7):
-            ob = pot(M, C, f'handi{i}_{k}', x, .87 + k * PZ)
+            ob = pot(M, C, f'handi{i}_{k}', x, stack_z(k), SC[k])
             t = 42.75 + k * .43 + (0 if x == MAIN else .06 * abs(i - 3) + .03)
             out.append((ob, t))
         # fire: flame tongues in the mouth, a flickering light
@@ -82,7 +92,7 @@ def build(M, C):
     for c_ in a.users_collection: c_.objects.unlink(a)
     C.objects.link(a)
     # steam from the topmost pot of the main hearth: one plume whose noise drifts upward (a continuous, wispy column)
-    top = .87 + 7 * PZ
+    top = stack_z(6) + POT[-1][1] * SC[6]
     st = bpy.data.materials.new('steamplume'); st.use_nodes = True; nt = st.node_tree; N = nt.nodes; L = nt.links; nt.nodes.remove(N['Principled BSDF'])
     pv = N.new('ShaderNodeVolumePrincipled'); pv.inputs['Color'].default_value = (.96, .95, .93, 1)
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'], mp.inputs[0])

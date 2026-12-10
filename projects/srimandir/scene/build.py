@@ -157,7 +157,7 @@ for k in range(6):
 # ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର there was nothing left to show. It is now set in place on its own line
 # (22: 69.51-74.65), after the twenty-two steps, with the camera already holding on it at 74.7.
 ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 72.60), (ch, 72.95), (pole, 73.35)]
-BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 9.7, 7.5, 2.8, 'flagcloth'), 15.45), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 6.75, 5.2, 1.7, 'flag2'), 15.6)]
+BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 7.2, 7.5, 2.8, 'flagcloth'), 15.45), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 4.25, 5.2, 1.7, 'flag2'), 15.6)]
 j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.15, 30.45); BUILD += j_out
 # Owner 2026-12-09: 'ଯୋଡ଼ନ୍ତୁ' is spoken at picture 32.62 and both halls used to start going up a
 # full 2.5 s later, so the word landed on finished buildings. They rise together, from the word.
@@ -314,9 +314,9 @@ hide(_slo, 74.6, 80.6)
 # another ten seconds. He belongs to his own line and nowhere else.
 import sevayat_hero as SV; SV.climber(M, CX, path, 74.9, 82.0, 79.3, hide=hide)   # owner's call 2026-12-05 (reversed): the real MPFB sevayat from the skill run, not the tube figure
 fb = bpy.data.objects['flag_big']   # the old flag comes down the pole into his hands...
-fb.keyframe_insert('location', frame=F(79.35)); fb.location.z = -9.1; fb.keyframe_insert('location', frame=F(79.95)); fb.hide_render = True; fb.keyframe_insert('hide_render', frame=F(80.0))
+fb.keyframe_insert('location', frame=F(79.35)); fb.location.z = -6.6; fb.keyframe_insert('location', frame=F(79.95)); fb.hide_render = True; fb.keyframe_insert('hide_render', frame=F(80.0))
 fb.location.z = 0   # restore the resting height: the BUILD loop reads ob.location as each part's home, and would otherwise park the flag 9.1 down inside the Nilachakra for the whole film
-nf = TP.flag(M, CT, 'flag_new', .08, 0, z_pole + 9.7, 7.5, 2.8, 'flagcloth'); nf.location.z = -9.1; nf.keyframe_insert('location', frame=F(80.0)); nf.location.z = 0; nf.keyframe_insert('location', frame=F(80.9)); hide(nf, 80.0)   # ...and the new one rises
+nf = TP.flag(M, CT, 'flag_new', .08, 0, z_pole + 7.2, 7.5, 2.8, 'flagcloth'); nf.location.z = -6.6; nf.keyframe_insert('location', frame=F(80.0)); nf.location.z = 0; nf.keyframe_insert('location', frame=F(80.9)); hide(nf, 80.0)   # ...and the new one rises
 # ———————— the site at dawn: dressed stones waiting on the sand ————————
 rnd2 = random.Random(8)
 for k in range(34):
