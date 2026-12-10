@@ -32,7 +32,7 @@ let R,scene,cam,gl,spot,hemi,land;const st={};
 // happens on the frame it covers completely, so there is no dissolve and no cut to see.
 const HO=[{t:3.70,to:'desk'},{t:9.90,to:'land'},
           {t:12.60,to:'desk'},{t:61.60,to:'land'},
-          {t:68.00,to:'desk'}],HD=.52;
+          {t:68.00,to:'desk'}],HD=.80;
 function worldAt(t){let w='land';for(const h of HO)if(t>=h.t)w=h.to;return w}
 // No object carries the swap. The camera accelerates forward into a warm flare that
 // goes fully opaque for ~0.10s; the world changes under the white and the push keeps
@@ -42,7 +42,7 @@ function pushAt(t){for(const h of HO){const d=t-h.t;
   if(d>=0&&d<=HD)return lerp(1.12,1,ss(h.t,h.t+HD,t))}
   return 1}
 function washAt(t){let k=0;HO.forEach(h=>{const d=Math.abs(t-h.t);
-  if(d<.26)k=Math.max(k,Math.cos(d/.26*1.5708)**4)});return k}
+  if(d<.46)k=Math.max(k,Math.cos(d/.46*1.5708)**2)});return k}
 
 // ------------------------------------------------- one continuous glide down the desk.
 // The camera never jumps; the documents slide in and out beneath it, so a page is always
@@ -455,13 +455,13 @@ function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1
   if(wq>.004){
     if(!st.bl){st.bl=document.createElement('canvas');st.bl.width=W;st.bl.height=H}
     const B2=st.bl.getContext('2d');B2.clearRect(0,0,W,H);B2.drawImage(O.canvas,0,0);
-    const N=9,amt=wq*0.30;
+    const N=16,amt=wq*1.05;
     O.save();O.globalCompositeOperation='lighter';
-    for(let i=1;i<=N;i++){const z=1+amt*i/N,a=(wq*0.52)/N;
+    for(let i=1;i<=N;i++){const z=1+amt*i/N,a=(0.30+wq*0.95)/N;
       O.globalAlpha=a;O.drawImage(st.bl,-(z-1)*W/2,-(z-1)*H/2,W*z,H*z)}
     O.restore();
     O.globalAlpha=1;
-    const wa=wq*wq*.46;
+    const wa=wq*wq*wq*.30;
     O.fillStyle=`rgba(255,238,206,${wa})`;O.fillRect(0,0,W,H)}
   if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
 window.render=async function(t){t=authored(clamp(t,0,RDUR));const w=worldAt(t);

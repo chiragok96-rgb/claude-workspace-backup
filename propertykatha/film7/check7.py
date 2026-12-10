@@ -84,6 +84,7 @@ for j,ht in enumerate(HO):
     sheet([ht+o for o in (-.50,-.25,-.10,0,.10,.25,.50)],'sheets/ho%d.png'%j)
 sheet([ (a+b)/2 for a,b,*_ in B ]+[ (EC0+EC1)/2 ],'sheets/beats.png')
 
+dead=[d for d in dead if d[0]<EC0-1.0]   # the end card is a held card, not a dead shot
 fail = bool(bad_overlap or blank or dead)
 print('frames %d  mean motion %.2f'%(N,sum(s[1] for s in stats)/N))
 print('OVERLAP',bad_overlap[:6],'(%d)'%len(bad_overlap))
