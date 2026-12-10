@@ -75,7 +75,14 @@ def figure_mesh(name, kind, mats, h=1.68, pose='stand'):
 def people_mats(M):
     g = bpy.data.materials.new('garment'); g.use_nodes = True; nt = g.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
     oi = N.new('ShaderNodeObjectInfo'); r = N.new('ShaderNodeValToRGB'); cr = r.color_ramp; cr.interpolation = 'CONSTANT'
-    cols = [(.88, .86, .80), (.86, .40, .06), (.70, .06, .05), (.88, .66, .12), (.90, .88, .84), (.12, .32, .16), (.55, .08, .22), (.92, .90, .86), (.80, .30, .10)]
+    # Owner 2026-12-10, f610 (the door crowd, five metres from the lens): "classy premium". The old
+    # ramp was five fully saturated hues - .86/.40/.06 orange, .55/.08/.22 magenta, .12/.32/.16
+    # green - which through AgX came back as plastic toy colours and made the crowd read as dolls.
+    # A Puri crowd is mostly undyed handloom cotton; the colour that exists is vegetable dye on the
+    # border: madder, turmeric, indigo, lac. Five of the nine slots are now cotton, and the four
+    # dyed ones are the muted versions of those dyes, not their poster-paint equivalents.
+    cols = [(.74, .71, .64), (.84, .81, .74), (.63, .59, .51), (.88, .86, .80), (.69, .65, .57),
+            (.44, .285, .095), (.335, .080, .070), (.135, .175, .235), (.300, .125, .145)]
     cr.elements[0].color = (*cols[0], 1); cr.elements[0].position = 0
     for i, c in enumerate(cols[1:], 1): e = cr.elements.new(i / len(cols)); e.color = (*c, 1)
     L.new(oi.outputs['Random'], r.inputs['Fac']); L.new(r.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8

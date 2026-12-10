@@ -232,7 +232,7 @@ def nilachakra(mats, C, cx, cy, z, R=1.75):
     hub = lathe([(.0, -.18), (.22, -.15), (.3, 0), (.22, .15), (0, .18)], 24); hub = ([(x, z, y) for x, y, z in hub[0]], hub[1]); parts.append(hub)
     V, Fc = merge(parts)
     ob = mesh_obj('nilachakra', [(x + cx, y + cy, zz + z + R + .6) for x, y, zz in V], Fc, mats['chakra'], C, smooth=True)
-    staff = boxv(-.09, -.09, 0, .09, .09, R + .7); s = mesh_obj('chakra_staff', [(x + cx, y + cy, zz + z) for x, y, zz in staff[0]], staff[1], mats['chakra'], C)
+    staff = boxv(-.10, -.10, 0, .10, .10, 2 * R + .9); s = mesh_obj('chakra_staff', [(x + cx, y + cy, zz + z) for x, y, zz in staff[0]], staff[1], mats['chakra'], C)
     pole = lathe([(.11, 0), (.09, 7.5), (.05, 7.8)], 12); p = mesh_obj('flag_pole', [(x + cx, y + cy, zz + z + 2 * R + .9) for x, y, zz in pole[0]], pole[1], mats['wood'], C, smooth=True)
     return ob, s, p, z + 2 * R + .9
 

@@ -53,6 +53,22 @@ def _garment_geo(h, kind, seed):
     N = 20
     V, F = [], []
     ph = rnd.uniform(0, 6.28)
+    # Owner 2026-12-10, f610: covering the chest fixed the bare torsos but left a SURFACE OF
+    # REVOLUTION closing at the neck - a seamless tube dress, which is why the door crowd still
+    # read as dolls. Neither garment is a tube: a sari carries a pallu diagonally over the left
+    # shoulder, a kurta has sleeves over the upper arm. Both are built here as separate shells
+    # joined into the same mesh, so the silhouette breaks and the cloth reads as cloth.
+    def _tube(prof_, cx=0., cy=0., sy=0.87, nseg=12):
+        base = len(V)
+        for (zf_, rf_) in prof_:
+            z_ = h * zf_; r_ = h * rf_
+            for i in range(nseg):
+                a2 = 2 * math.pi * i / nseg
+                V.append((cx + r_ * math.cos(a2), cy + r_ * sy * math.sin(a2), z_))
+        for sr in range(len(prof_) - 1):
+            for i in range(nseg):
+                a2 = base + sr * nseg + i; b2 = base + sr * nseg + (i + 1) % nseg
+                F.append((a2, b2, b2 + nseg, a2 + nseg))
     for (zf, rf) in prof:
         z = h * zf; r = h * rf
         for i in range(N):
@@ -63,6 +79,31 @@ def _garment_geo(h, kind, seed):
         for i in range(N):
             a_ = srow * N + i; b_ = srow * N + (i + 1) % N
             F.append((a_, b_, b_ + N, a_ + N))
+    if kind == 'kurta':
+        # short sleeves: a sleeve round each upper arm, from the shoulder seam to mid-biceps.
+        # The measured body half-width in the seam band is .259 m on a 1.785 m figure, so the
+        # arm centres sit at about .125 h out; the sleeve clears the arm at .046 h.
+        for sgn in (-1, 1):
+            _tube([(.800, .048), (.775, .050), (.730, .048), (.700, .042)],
+                  cx=sgn * .125 * h, sy=1.0)
+    elif kind == 'sari':
+        # the pallu: a flat band of cloth from the right waist, across the chest, over the LEFT
+        # shoulder and down the back, the way an Odia sari is worn. Built as a swept ribbon.
+        base = len(V)
+        # (z, x, y) of the band's centre line, measured against the body: half-width .104 h in x
+        # (left-right) and .090 h front-to-back, so the path sits just outside the cloth below it.
+        PAL = [(.555, .108, .050), (.635, .088, .092), (.715, .042, .106),
+               (.790, -.028, .086), (.830, -.098, .012), (.800, -.110, -.062),
+               (.700, -.090, -.100), (.575, -.062, -.104)]
+        for (zf_, xf_, yf_) in PAL:
+            for i in range(6):
+                a2 = 2 * math.pi * i / 6
+                V.append((h * xf_ + h * .072 * math.cos(a2) * .35, h * yf_ + h * .018 * math.sin(a2),
+                          h * zf_ + h * .072 * math.cos(a2) * .92))
+        for sr in range(len(PAL) - 1):
+            for i in range(6):
+                a2 = base + sr * 6 + i; b2 = base + sr * 6 + (i + 1) % 6
+                F.append((a2, b2, b2 + 6, a2 + 6))
     return V, F
 
 

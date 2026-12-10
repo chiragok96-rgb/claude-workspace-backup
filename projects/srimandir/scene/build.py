@@ -156,8 +156,15 @@ for k in range(6):
 # 14.25 s - fifty-five seconds before the line that names it - so by the time the voice said
 # ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର there was nothing left to show. It is now set in place on its own line
 # (22: 69.51-74.65), after the twenty-two steps, with the camera already holding on it at 74.7.
-ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 72.60), (ch, 72.95), (pole, 73.35)]
-BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 7.2, 7.5, 2.8, 'flagcloth'), 15.45), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 4.25, 5.2, 1.7, 'flag2'), 15.6)]
+ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 17.50), (pole, 17.58), (ch, 72.95)]
+# ...but the staff and the pole go up WITH the tower, not at 72.6. Measured on f470
+# (picture 19.58 s): flag_big and flag_small were in frame and flag_pole, chakra_staff and
+# nilachakra were not, so for fifty-seven seconds the dhwaja hung in clear sky attached to
+# nothing. That floating cloth is what the owner read as "too much gap". Only the WHEEL waits
+# for its own line. The old 15.45 was a VO second copied straight into a picture-second field:
+# the vimana does not top out until t_rise1 = 17.4, so the dhwaja used to go up two seconds
+# before the khapuri it hangs over existed. Staff 17.50, pole 17.58, flags 17.80/17.95.
+BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 7.2, 7.5, 2.8, 'flagcloth'), 17.80), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 4.25, 5.2, 1.7, 'flag2'), 17.95)]
 j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.15, 30.45); BUILD += j_out
 # Owner 2026-12-09: 'ଯୋଡ଼ନ୍ତୁ' is spoken at picture 32.62 and both halls used to start going up a
 # full 2.5 s later, so the word landed on finished buildings. They rise together, from the word.

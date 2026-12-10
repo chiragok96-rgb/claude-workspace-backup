@@ -168,7 +168,14 @@ KEYS = [
  # kitchen was not built yet - a completely dead frame on the line that asks how you feed lakhs.
  # Turned to look NW across that empty ground so the temple stands behind it: the question and
  # the thing it is being asked about are in the same shot.
- (40.2, (120, -70, 30),    (64, -26, 12),   28, 8),     # Rosaghara: the empty ground, temple behind
+ # Owner's open item, settled 2026-12-10. framecheck on f984 (picture 41.00) returned NOTHING from
+ # the temple, the halls or the crowd: the lens was pointed at bare compound paving while the line
+ # asks "ହେଲେ ପର୍ବରେ ଏକ ଲକ୍ଷ ପେଟ ଭରିବ କେମିତି?" - how will a lakh of stomachs be filled at the festival.
+ # The subject of that question is the crowd, which is scattered over x 58..126, y -48..-60 and was
+ # off-camera behind us. The shot now looks south across them and goes on looking south into the
+ # Rosaghara door at 42.4, so the whole passage is one continuous move in one direction.
+ (40.2, (102, -20, 27),    (92, -54, 6),    24, 8),     # the compound, full of the people the line is about
+ (41.4, (94, -26, 17),     (90, -56, 4),    28, 7),     # dropping toward them
  (42.4, (84, -36, 8.2),    (84, -62, 3.4),  30, 6),     # back far enough that the devotees are whole people, not torsos cut by the frame edge
  (43.0, (84, -50, 6.4),    (84, -70, 2.8),  28, 5),
  (43.7, (84, -52.5, 4.2),  (84, -67, 2.6),  34, 5),     # down to the door only once the crowd is behind
@@ -188,7 +195,13 @@ KEYS = [
  # in one span while still AIMED STRAIGHT DOWN at (84,-84,3), so for most of three seconds the
  # frame is a dark tilted roof plane with two rectangles on it - it reads as nothing at all. The
  # climb now carries the aim up with it, so the kitchen falls away and the compound opens out.
- (51.30, (86, -110, 34),   (60, -60, 8),    24, 8),    # off the roof, the compound coming in
+ # Owner 2026-12-10, f1220 (picture 50.83): still a tilted plane of paving with three wall stubs
+ # and no subject. The 50.4 key aims at the hearth (84,-84,3) and the next key aimed at (60,-60,8),
+ # so for half a second after the roof the lens was looking at the floor. Measured with tryshot at
+ # 1220: cam (85,-92,18) aim (30,-32,24) 22 mm puts the khapuri at y 622 and the jagamohana across
+ # the bottom - the whole complex, read in one frame, from the first frame of the invasion line.
+ (50.80, (85, -92, 18),     (30, -32, 24),   22, 8),    # clear of the roof, already on the temple
+ (51.30, (86, -110, 34),   (22, -22, 26),   24, 8),    # off the roof, the compound coming in
  (52.20, (100, -155, 86),  (40, -22, 9),    22, 10),   # the complex opening out below
  (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
  (54.6, (118, -188, 134),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening

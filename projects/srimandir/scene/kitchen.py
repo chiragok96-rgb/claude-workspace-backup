@@ -47,10 +47,13 @@ def chulha(M, C, x, name):
     # own line, and nothing of it exists before that.
     return [ob, ri, mo]
 
-# Owner 2026-12-10, f1140: seven identical pots read as a column of balls. A real Rosaghara stack
-# is graduated - the big cooking handi on the fire, each one above it smaller - so the silhouette
-# tapers. SC[k] is that taper and the stack height is accumulated from it.
-SC = [1.0, .93, .87, .81, .76, .71, .66]
+# Owner 2026-12-10, f1140: seven identical pots read as a column of balls. Seven is the count the
+# sources give for a Puri chulha and the VO's claim is the documented one (the topmost cooks
+# first, by steam from the pot below) - so the COUNT stays. What changes is only that the stack
+# is no longer one mesh repeated seven times at the same size: a slight taper upward breaks the
+# repetition and gives the silhouette a direction. This is a readability choice, not a claim
+# about the real pots, so it is deliberately small.
+SC = [1.0, .965, .935, .905, .875, .848, .822]
 
 def stack_z(k):
     z = .87
