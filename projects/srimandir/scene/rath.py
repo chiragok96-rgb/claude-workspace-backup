@@ -198,10 +198,16 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
         return add(nm, V, Fc, mat, t, True)
 
     # the cloth-wrapped trunk, and over it the bare painted head - one continuous log, no neck
-    _daru([(hw * .66, .00), (hw * .78, .14), (hw * .82, .55), (hw * .88, .92), (hw * .92, H * .56)],
-          M['deity_cloth'], 'deity_trunk', t0 + 1.90)
-    _daru([(hw * .92, H * .54), (hw * .97, H * .60), (hw * 1.0, H * .68), (hw * .98, H * .83),
-           (hw * .88, H * .92), (hw * .64, H * .975), (hw * .33, H), (.0, H * 1.012)],
+    _daru([(hw * .66, .00), (hw * .78, H * .08), (hw * .84, H * .20), (hw * .90, H * .34),
+           (hw * .94, H * .46)], M['deity_cloth'], 'deity_trunk', t0 + 1.90)
+    # Owner 2026-12-10: "the lower half of the face is not properly created". It was not created at
+    # all. The cloth trunk ended at H*.56 and the head began at H*.54, so the mouth at H*.565 sat
+    # ON that seam - half of it painted onto red cloth, and no face below it. The face now runs
+    # down to H*.44 and the trunk stops at H*.46, so there is a chin under the mouth.
+    # Mitra (1984) and the Ashmolean's description of the Puri daru: a SQUARE FLAT HEAD with a
+    # straight headline, merging into the chest - no neck, no ears. The profile is straight-sided.
+    _daru([(hw * .94, H * .44), (hw * .99, H * .50), (hw * 1.02, H * .60), (hw * 1.02, H * .86),
+           (hw * .99, H * .94), (hw * .80, H * .985), (hw * .40, H), (.0, H * 1.004)],
           M[f'daru_{name}'], 'deity_head', t0 + 1.92)
 
     def _paint(nm, cy, cz, r, mat, t, squash=1.0, proud=.004):
@@ -210,13 +216,19 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
         V = [(a, b, cz + (c - cz) * squash) for a, b, c in V]
         return add(nm, V, Fc, mat, t, False)
 
-    ez = z0 + H * .745                                   # the eyes sit high on the face
+    ez = z0 + H * .775                                   # the eyes sit high on the face
     sq = 1.0 if PROP['round_'] else .66                   # round for Jagannath, oval for the other two
     for sy in (-1, 1):
         for k, (rr_, mt) in enumerate(((.158, M['eye_red']), (.140, M['eye_white']), (.068, M['eye_black']))):
             _paint(f'deity_eye{sy}_{k}', sy * .205, ez, rr_, mt, t0 + 1.94, sq, .004 + k * .003)
-    _paint('deity_tilaka', .0, ez + .155, .034, M['eye_white'], t0 + 1.94, 1.9, .006)
-    _paint('deity_mouth', .0, z0 + H * .565, .098, M['eye_red'], t0 + 1.94, .32, .006)
+    _paint('deity_tilaka', .0, ez + H * .100, .034, M['eye_white'], t0 + 1.94, 1.9, .006)
+    # The lower half of the face. Mitra, Vol. II p.203, on the Puri image: "a big, heavily hooked
+    # snout. Crescent-shaped mouth." Both were missing. The nose is face-coloured and proud of the
+    # plane (it is carved, not painted); the mouth is a red crescent, cut by lapping a face-
+    # coloured disc over the top of a red one, so the red that survives is a smile opening down.
+    _paint('deity_nose', .0, ez - H * .085, .085, M[f'daru_{name}'], t0 + 1.94, 1.55, .013)
+    _paint('deity_mouth', .0, z0 + H * .560, .175, M['eye_red'], t0 + 1.94, .34, .006)
+    _paint('deity_mouth_cut', .0, z0 + H * .585, .168, M[f'daru_{name}'], t0 + 1.94, .34, .009)
 
     if PROP['arms'] is not None:                          # stump arms, no hands; Subhadra has none
         for sy in (-1, 1):
@@ -234,7 +246,7 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     # heavy garlands over the chest
     gl = []
     for st in range(3):
-        rg, gz = hw * .92 + st * .07, z0 + H * .50 - st * .13
+        rg, gz = hw * .92 + st * .07, z0 + H * .40 - st * .11
         gl.append(merge([_limb((fx - FLAT + rg * math.cos(a0) * .55, rg * math.sin(a0) * 1.12, gz - .20 * math.cos(a0) ** 2),
                                (fx - FLAT + rg * math.cos(a0 + .34) * .55, rg * math.sin(a0 + .34) * 1.12, gz - .20 * math.cos(a0 + .34) ** 2),
                                .062, .062, 6) for a0 in [i * .34 - 1.60 for i in range(10)]]))

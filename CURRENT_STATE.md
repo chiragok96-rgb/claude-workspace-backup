@@ -88,6 +88,21 @@ on picture 13.81–20.51 (that span *is* the iron line), the Natamandapa spire o
 its new rath light on every rath span. Only **frames 146–194** survive — 48 of 2026. The earlier "reuse 333
 frames from v8" plan is void; v9 is a full re-render, which also removes any chunk-seam pop.
 
+## v10 — the second 2026-12-10 round (built, storyboard out for approval; NOT yet rendered to video)
+
+Owner's list, and what each one actually was:
+
+| He said | Root cause | Fix |
+|---|---|---|
+| "the lower half of the face is not properly created" | The cloth trunk ended at H·.56 and the head lathe began at H·.54, so `deity_mouth` at H·.565 sat **on that seam** — half of it painted onto red cloth, with no face under it. And the daru has no nose at all. | Face now runs down to H·.44, trunk stops at H·.46. Added the **big hooked nose** and the **crescent mouth** (Mitra 1984, Vol. II p.203; Ashmolean). Square flat head, straight headline — no neck, no ears. Garlands dropped to H·.40 so they sit under the mouth. |
+| "the Rathayatra in front of deity, why people half naked?" | `people.py`'s `dhoti` kind puts the TORSO in the *skin* list — bare-chested by construction — and `FIG_PULL` was four dhotis in five. | Pullers, door devotees and spectators are now the same plain **clothed** figures the Rosaghara crowd is made of: `('kurta','kurta','sari','kurta','kurta')`. |
+| "why there are two boats? Keep only one" | The decorative boita is *built* 800 m east, but the roll loop keyframes her **location**, dragging her back to x −56…−39 — 20 m off the camera axis, 80 m beyond the hero boita. `framecheck` had her hull and sails in f526/545/575/590. | She leaves at picture 19.0 s. Re-measured: only `shipfar_*` in every sighting frame. |
+| "the previous temple is not visible" | The tower was clear, but 43 px wide at 21.9 s and 110 px at the reveal. | 22.70 s 70→95 mm, 23.10/24.64 s 170→210 mm. Tower now 66 px at 22.7 and **134 px wide, ~210 px tall** at the reveal, 110 px clear above the rigging. |
+| "the compass… do not create it in such a major way" | 196 px across, mid-right edge — a HUD. | 92 px, top-right corner. Not bottom-right: the bottom 450 px is the caption safe zone. Every dimension is derived from R, so the rose, needle, ticks and "N" scale together. |
+| "the aerial view… is very high maybe" | 390 m up, 935 m out — the spire was 272 px of a 1920 px frame. | 210 m, 640 m out, 46 mm. Spire **383 px**. Measured against the defect he raised *before* this one: temple base → shoreline is **936 px** (was 1214), so the temple still reads as far inland. |
+
+Checks on the v10 build (1951 objects): camera in or under the ground **0 of 2026**; camera inside a solid **0 of 2026**.
+
 ## Srimandir v5 — DELIVERED 2026-12-05 (`deliverables/Srimandir_Odia_v5.mp4`)
 91.440000 s · 1080×1920 · 24 fps · 2194 frames · −14.2 LUFS · true peak −1.3 dBFS · 88.1 MB.
 Built from 60 chunks (2026 picture frames on the 84.4 s clock) retimed ×1.083886 onto the Odia VO.

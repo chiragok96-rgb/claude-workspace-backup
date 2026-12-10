@@ -547,35 +547,45 @@ COMPASS_SPANS = ((21.00, 25.00),)
 
 
 def compass(im, a, bearing=0.7):
-    cx, cy, R = 902, 1150, 98
+    # Owner 2026-12-10: "the compass is a small thing at the right bottom corner or somewhere at
+    # the top right. Just need to notify that they are searching for direction, not like it's a
+    # major part of the scene." It was 196 px across in the middle of the right edge - a HUD.
+    # It is now 92 px, tucked into the top-right corner. Not bottom-right: the bottom 450 px is
+    # the caption's safe zone and it would land on the subtitle. Every dimension below is derived
+    # from R, so the rose, the needle, the ticks and the N shrink together instead of blobbing.
+    cx, cy, R = 988, 338, 46
+    k = R / 98.
+    px = lambda v: max(1, int(round(v * k)))
     lay = Image.new('RGBA', im.size, (0, 0, 0, 0))
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
     d, dsh = ImageDraw.Draw(lay), ImageDraw.Draw(sh)
     pad = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(pad).ellipse((cx - R - 16, cy - R - 16, cx + R + 16, cy + R + 16),
+    _p = 16 * k
+    ImageDraw.Draw(pad).ellipse((cx - R - _p, cy - R - _p, cx + R + _p, cy + R + _p),
                                 fill=(8, 10, 14, int(92 * a)))
-    im.alpha_composite(pad.filter(ImageFilter.GaussianBlur(14)))
+    im.alpha_composite(pad.filter(ImageFilter.GaussianBlur(14 * k)))
     A = int(252 * a)
-    for dd, w_, col in ((dsh, 5, (6, 4, 2, int(185 * a))), (d, 3, (*GOLD, A))):
+    for dd, w_, col in ((dsh, px(5), (6, 4, 2, int(185 * a))), (d, px(3), (*GOLD, A))):
         dd.ellipse((cx - R, cy - R, cx + R, cy + R), outline=col, width=w_)
-    for k in range(32):                                  # the rose: a fine ring of ticks
-        th = math.radians(k * 11.25 - bearing)
-        ln = R - (17 if k % 8 == 0 else 8 if k % 2 == 0 else 4)
+    for kk in range(16):                                 # the rose: a fine ring of ticks
+        th = math.radians(kk * 22.5 - bearing)
+        ln = R - (17 if kk % 4 == 0 else 8) * k
         p0 = (cx + math.sin(th) * ln, cy - math.cos(th) * ln)
         p1 = (cx + math.sin(th) * (R - 1), cy - math.cos(th) * (R - 1))
-        d.line([p0, p1], fill=(*GOLD, int(A * (.98 if k % 8 == 0 else .62))), width=4 if k % 8 == 0 else 2)
+        d.line([p0, p1], fill=(*GOLD, int(A * (.98 if kk % 4 == 0 else .62))), width=px(4 if kk % 4 == 0 else 2))
     th = math.radians(-bearing)                          # the needle: north, which is where she is headed
-    tip = (cx + math.sin(th) * (R - 24), cy - math.cos(th) * (R - 24))
-    tail = (cx - math.sin(th) * (R - 48), cy + math.cos(th) * (R - 48))
-    sd = (cx + math.cos(th) * 13, cy + math.sin(th) * 13)
-    se = (cx - math.cos(th) * 13, cy - math.sin(th) * 13)
+    tip = (cx + math.sin(th) * (R - 24 * k), cy - math.cos(th) * (R - 24 * k))
+    tail = (cx - math.sin(th) * (R - 48 * k), cy + math.cos(th) * (R - 48 * k))
+    sd = (cx + math.cos(th) * 13 * k, cy + math.sin(th) * 13 * k)
+    se = (cx - math.cos(th) * 13 * k, cy - math.sin(th) * 13 * k)
     dsh.polygon([tip, sd, tail, se], fill=(6, 4, 2, int(150 * a)))
     d.polygon([tip, sd, tail, se], fill=(*GOLD, int(A * .96)))
-    d.ellipse((cx - 6, cy - 6, cx + 6, cy + 6), fill=(252, 244, 226, A))
-    f = cgn(44, 600)
+    _h = 6 * k
+    d.ellipse((cx - _h, cy - _h, cx + _h, cy + _h), fill=(252, 244, 226, A))
+    f = cgn(max(14, int(44 * k)), 600)
     for dd, dy_, col in ((dsh, 1, (6, 4, 2, int(160 * a))), (d, 0, (*GOLD, A))):
-        dd.text((cx, cy - R - 16 + dy_), 'N', font=f, fill=col, anchor='ms')
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(4)))
+        dd.text((cx, cy - R - 7 * k + dy_), 'N', font=f, fill=col, anchor='ms')
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(1, 4 * k))))
     im.alpha_composite(lay)
 WIPE_A, WIPE_B = WIPES[0]
 LIGHTNING = (4.33, 5.17)

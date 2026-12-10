@@ -15,7 +15,16 @@ for nm, x, nw, Hh, ca, cb in RT.RATHS: M['stripe_' + nm] = RT.stripe_mat('stripe
 PP.people_mats(M)
 import people2 as P2; P2.skin_mat(M)        # real base-mesh characters replace the tube figures
 FIGS = P2.figure_collection(M)
-FIG_NAM = P2.figure_collection(M, 'figs_namaste', 'namaste'); FIG_PULL = P2.figure_collection(M, 'figs_pull', 'pull', ('dhoti', 'dhoti', 'kurta', 'dhoti', 'dhoti')); FIG_WALK = P2.figure_collection(M, 'figs_walk', 'walk'); FIG_BHOGA = P2.figure_collection(M, 'figs_bhoga', 'bhoga', ('dhoti', 'kurta', 'dhoti', 'dhoti', 'kurta'))
+# Owner 2026-12-10: "the Rathayatra in front of deity, why people half naked? Create it in such a
+# way so that the Rosaghara crowd, you can create it in a similar way". people.py's 'dhoti' kind
+# puts the TORSO in the skin list - it is a bare-chested man by construction - and FIG_PULL was
+# four dhotis out of five, right at the bottom of the rath shot. The pullers, the door devotees
+# and the spectators are now the same plain clothed figures the Rosaghara crowd is made of, with
+# no bare chest among them. (crowd() hard-caps the random instance index at 4, so exactly five.)
+CLOTHED = ('kurta', 'kurta', 'sari', 'kurta', 'kurta')
+FIG_NAM = PP.figure_collection(M, 'figs_namaste', 'namaste', CLOTHED)
+FIG_PULL = PP.figure_collection(M, 'figs_pull', 'pull', CLOTHED)
+FIG_WALK = P2.figure_collection(M, 'figs_walk', 'walk'); FIG_BHOGA = P2.figure_collection(M, 'figs_bhoga', 'bhoga', ('dhoti', 'kurta', 'dhoti', 'dhoti', 'kurta'))
 CW = coll('world'); CT = coll('temple'); CX = coll('extras')
 
 # ———————— land, sea, sky ————————
@@ -302,6 +311,14 @@ def _clear(x, y): return not ((20 < x < 32.8 and -61 < y < -53) or (-28.8 < x < 
 _ga = _gb.inputs['Alpha']
 for _t, _v in ((12.2, 0), (12.7, .38), (13.6, .38), (14.3, 0)): _ga.default_value = _v; _ga.keyframe_insert('default_value', frame=F(_t))
 # the ship rolls gently
+# Owner 2026-12-10: "why there are two boats? Keep only one boat." The decorative boita is BUILT
+# 800 m east, off every sight line - but the roll below keyframes her LOCATION, which drags her
+# back to x -56..-39: 20 m off the camera axis and 80 m beyond the hero boita, so she sat in
+# frame through the whole sighting. framecheck f526/545/575/590 had her hull and sails in every
+# one. She carries the early sea and nothing after it, so she leaves at 19.0 s.
+for _o in list(bpy.data.objects):
+    if _o.name == 'ship' or (_o.name.startswith('ship_') and not _o.name.startswith('shipfar')):
+        hide(_o, 0.0, 19.0)
 shp = bpy.data.objects['ship']
 for k in range(0, 85):
     shp.rotation_euler = (math.radians(1.6 * math.sin(k * 1.3)), math.radians(.8 * math.sin(k * .9)), math.radians(-60)); shp.location.z = -.7 + .15 * math.sin(k * 1.1); shp.location.x = -56 + k * .2

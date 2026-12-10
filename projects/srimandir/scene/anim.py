@@ -119,9 +119,9 @@ KEYS = [
  # sensor_fit AUTO puts 20.25 mm across a 1080-wide frame, so at 40 m she overflowed it 3.8x and
  # the shot was a wall of hull. From 250 m she reads whole with the tower clear above her rigging.
  (21.90, (-71.0, -2100.0, 16.0), (-6.0, -240.0, 52.0), 60, 6),    # she is whole; the white speck already above her
- (22.70, (-71.0, -2118.0, 17.0), (-14.0, -240.0, 50.0), 70, 6.5), # it grows against the open sky
- (23.10, (-71.0, -2300.0, 30.0), (-45.0, -240.0, 22.0), 170, 7),  # whip astern into the reveal
- (24.64, (-71.0, -2302.0, 30.0), (-45.0, -240.0, 22.0), 170, 7),  # held 1.54 s: the White Pagoda over her rigging
+ (22.70, (-71.0, -2118.0, 17.0), (-14.0, -240.0, 50.0), 95, 6.5),   # 70 -> 95: the tower was 43 px wide here # it grows against the open sky
+ (23.10, (-71.0, -2300.0, 30.0), (-45.0, -240.0, 22.0), 210, 7),    # 170 -> 210: owner 2026-12-10, the temple he could not see  # whip astern into the reveal
+ (24.64, (-71.0, -2302.0, 30.0), (-45.0, -240.0, 22.0), 210, 7),  # held 1.54 s: the White Pagoda over her rigging
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
@@ -246,8 +246,16 @@ KEYS = [
  # temple, the one thing this film must not say. The camera now stands north of the complex and
  # looks south ACROSS it: the Srimandir holds the middle of the frame, the town and a kilometre
  # and a quarter of land run away beyond it, and the sea is a thin bright strip at the horizon.
- (82.6, (100, 300, 220),   (14, -180, 30),  45, 9),      # rising off the spire, the complex opening out below
- (84.4, (150, 520, 390),   (20, -330, 20),  55, 11),     # held: the temple, then the land, then a far line of sea
+ # Owner 2026-12-10: "the aerial view of 'Apana Tolidele Srimandira' is very high maybe, you can
+ # just lower it a bit down". It was 390 m up and 935 m out: the spire measured 272 px of a 1920
+ # px frame. The camera now tops out at 210 m and 640 m out, which is 383 px of spire - half again
+ # as tall - on a wider 46 mm lens. Measured, because the thing he complained about BEFORE this
+ # was the temple looking close to the sea, and a lower camera on a longer lens squashes exactly
+ # that: temple base to shoreline is 936 px here, against 1214 px at the old height, and the sea
+ # still reads as a far band across the top. The 82.6 key comes down with it so the rise is one
+ # continuous climb off the spire instead of a rise and a dip.
+ (82.6, (80, 230, 140),    (10, -150, 34),  40, 9),      # rising off the spire, the complex opening out below
+ (84.4, (110, 360, 210),   (12, -240, 36),  46, 11),     # held: the temple, then the land, then a far line of sea
 ]
 
 # the two keys that bracket the spray wipe: held LINEAR so the 90 m translate inside the white does
