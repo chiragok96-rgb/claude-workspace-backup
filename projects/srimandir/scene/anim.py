@@ -136,8 +136,13 @@ KEYS = [
  # Searched, not computed: from anywhere further back the deula's own plinth and pagas cut the
  # sightline, so the camera stands IN the crowd at 8.8 m, nearly head-on, on a wide lens - which
  # also does the line's work, showing how small the opening is against the whole face of the bada.
- (25.40, (24.0, 0.00, 6.50), (13.8, 0.0, 7.00), 26, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': the opening, small in a great wall
- (26.30, (31.0, -7.00, 9.00), (15.0, 0.0, 7.40), 30, 5.6),     # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
+ # Owner 2026-12-10, f610: the nearest devotees stood five metres from the lens at 487 px tall,
+ # and at that size a crowd figure is a tube of cloth however the profile is cut. The owner's own
+ # note on the Rosaghara crowd applies here too - "just figures, no need to define them at all" -
+ # so the lens backs off to about thirteen metres and lengthens to hold the same framing on the
+ # door. The devotees come down to ~240 px: a press of people at a small door, which is the line.
+ (25.40, (34.0, 0.00, 9.50), (14.5, 0.0, 7.20), 34, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': the opening, small in a great wall
+ (26.30, (39.0, -9.00, 12.00), (15.5, 0.0, 7.60), 36, 5.6),    # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
  (27.40, (44.0, -20.0, 16.0), (16.0, 0.0, 9.00), 40, 6.5),    # 'ଜମିଗଲା': the whole crowd against the one small opening
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  # Owner 2026-12-09: "why it is getting inside that small temple at the outskirt?" From (106,-88)

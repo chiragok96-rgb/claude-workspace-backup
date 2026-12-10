@@ -39,12 +39,12 @@ def _garment_geo(h, kind, seed):
         # the armpits, so every figure read as bare-shouldered. The sari now carries up over the
         # shoulder (the pallu) and closes at the neck.
         prof = [(.035, .112), (.20, .106), (.40, .103), (.56, .104), (.66, .122),
-                (.73, .140), (.778, .152), (.802, .126), (.816, .064)]
+                (.73, .140), (.778, .152), (.800, .148), (.818, .116), (.832, .058)]
     elif kind == 'kurta':
         # same fault, worse on the men: a kurta that ends below the shoulders is a towel. It now
         # covers the chest and shoulders and closes at the neck, which is what a kurta does.
         prof = [(.28, .122), (.42, .118), (.55, .118), (.66, .132), (.73, .146),
-                (.778, .154), (.802, .128), (.816, .066)]
+                (.778, .154), (.800, .150), (.818, .118), (.832, .060)]
     else:
         # owner 2026-12-05: the men read as naked. The dhoti ran only from mid-thigh to the waist -
         # it was a pair of shorts. A real dhoti falls below the knee, and that alone is most of
@@ -79,14 +79,7 @@ def _garment_geo(h, kind, seed):
         for i in range(N):
             a_ = srow * N + i; b_ = srow * N + (i + 1) % N
             F.append((a_, b_, b_ + N, a_ + N))
-    if kind == 'kurta':
-        # short sleeves: a sleeve round each upper arm, from the shoulder seam to mid-biceps.
-        # The measured body half-width in the seam band is .259 m on a 1.785 m figure, so the
-        # arm centres sit at about .125 h out; the sleeve clears the arm at .046 h.
-        for sgn in (-1, 1):
-            _tube([(.800, .048), (.775, .050), (.730, .048), (.700, .042)],
-                  cx=sgn * .125 * h, sy=1.0)
-    elif kind == 'sari':
+    if kind == 'sari':
         # the pallu: a flat band of cloth from the right waist, across the chest, over the LEFT
         # shoulder and down the back, the way an Odia sari is worn. Built as a swept ribbon.
         base = len(V)
