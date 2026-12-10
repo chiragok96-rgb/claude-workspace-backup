@@ -44,7 +44,7 @@ for i in range(N):
         bm=blockmax(im,prev)
     stats.append((s.stddev[0],d,bm)); prev=im
 
-HOT=[3.70,9.90,12.60,61.60,68.00]   # the handover flares are meant to be featureless
+HOT=[2.95,7.96,9.99,53.9,61.6]   # handover flares in real time
 blank=[]; run=0
 def _flare(t0,n):
     return any(abs((t0+n/FPS/2)-h)<0.22 for h in HOT) and n<=6
