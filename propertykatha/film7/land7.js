@@ -144,10 +144,13 @@ export function buildLand(){
   mplate.rotation.x=-.16;
 
   // ---- camera: one slow move inside each land window
-  const WIN=[[0.00,3.70,[0,17.0,62],[0,14.2,52],[0,3.0,-2],[0,3.0,-2]],
-             [9.90,12.60,[1,22.0,40],[2,30.0,26],[1,8.0,-34],[2,14.0,-66]],
+  // One direction per window. The old second window climbed 8 units while its target fell
+  // 32, which read as the frame bouncing; the fourth pulled backwards and up, which read
+  // as a zoom out after a zoom in. Both are now a single forward push.
+  const WIN=[[0.00,3.70,[0,17.0,62],[0,14.6,50],[0,3.0,-2],[0,3.2,-4]],
+             [9.90,12.60,[1,20.0,44],[1.6,16.5,16],[1,7.0,-40],[1.6,7.6,-58]],
              [36.40,43.00,[0,25.0,37],[4,20.0,33],[0,1.6,-4],[0,2.2,-4]],
-             [61.60,68.00,[0,11.0,34],[2,15.0,46],[.5,4.6,2.0],[.6,5.0,-1]]];
+             [61.60,68.00,[0,15.0,46],[1.4,10.5,30],[.5,4.8,0],[.6,4.4,-2]]];
   function at(t){let w=WIN[0];for(const x of WIN)if(t>=x[0]-.6)w=x;
     const u=sm(0,1,clamp((t-w[0])/(w[1]-w[0])));
     return [[lerp(w[2][0],w[3][0],u),lerp(w[2][1],w[3][1],u),lerp(w[2][2],w[3][2],u)],

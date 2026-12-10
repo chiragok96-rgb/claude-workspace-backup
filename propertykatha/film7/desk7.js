@@ -8,6 +8,18 @@ import {clamp,lerp,ss,sm,rng,makeNoise,fbmOf,cnv,pix,tex,spaced,fitFont} from '.
 import {buildLand} from './land7.js';
 
 const W=1080,H=1920,DUR=83.0,HSC=1.0;
+// DUR above is AUTHORED time - every cue below was written against the old beat table.
+// RDUR is real time, and authored() warps one to the other, so the picture now lands on
+// the words WhisperX actually found in the voiceover instead of on the written script.
+const RDUR=79.97;
+const TM=[[0.03,0],[2.95,3.76],[7.96,9.99],[9.95,12.53],[12.50,16.86],[19.12,26.45],
+          [26.41,31.15],[30.89,36.62],[36.84,43.03],[41.29,51.10],[42.86,54.75],
+          [48.26,58.97],[50.96,61.90],[56.81,67.90],[61.93,72.40],[67.85,75.60],
+          [72.53,80.00],[79.97,83.00]];
+function authored(t){if(t<=TM[0][0])return TM[0][1];
+  for(let i=1;i<TM.length;i++)if(t<=TM[i][0])
+    return TM[i-1][1]+(TM[i][1]-TM[i-1][1])*(t-TM[i-1][0])/(TM[i][0]-TM[i-1][0]);
+  return TM[TM.length-1][1]}
 const out=document.getElementById('out'),O=out.getContext('2d');
 const P=new URLSearchParams(location.search);
 const GOLD='#e2b866',INK='#2a1d14',PAPER='#e7dabd',RED='#a8231c',GREEN='#1f6b43';
@@ -437,11 +449,22 @@ function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1
   const FL=[16.86,26.45,31.15,51.10,72.40,75.60];
   let fl=0;FL.forEach(f=>{if(t>f)fl=Math.max(fl,Math.exp(-(t-f)*5.5)*.12*Math.min(1,(t-f)/.03))});
   const wq=washAt(t);
-  if(wq>.004){const wa=Math.min(1,wq*1.06),g2=O.createLinearGradient(0,0,0,H);
-    g2.addColorStop(0,`rgba(255,243,218,${wa})`);g2.addColorStop(.48,`rgba(255,235,200,${wa})`);
-    g2.addColorStop(1,`rgba(255,228,190,${wa})`);O.fillStyle=g2;O.fillRect(0,0,W,H)}
+  // A whip, not a flash. The frame is smeared forward along the camera's own axis and a
+  // little warm light is lifted into it; the world changes at peak smear. The picture is
+  // never blank and the motion never reverses, so it reads as one continuous push.
+  if(wq>.004){
+    if(!st.bl){st.bl=document.createElement('canvas');st.bl.width=W;st.bl.height=H}
+    const B2=st.bl.getContext('2d');B2.clearRect(0,0,W,H);B2.drawImage(O.canvas,0,0);
+    const N=9,amt=wq*0.30;
+    O.save();O.globalCompositeOperation='lighter';
+    for(let i=1;i<=N;i++){const z=1+amt*i/N,a=(wq*0.52)/N;
+      O.globalAlpha=a;O.drawImage(st.bl,-(z-1)*W/2,-(z-1)*H/2,W*z,H*z)}
+    O.restore();
+    O.globalAlpha=1;
+    const wa=wq*wq*.46;
+    O.fillStyle=`rgba(255,238,206,${wa})`;O.fillRect(0,0,W,H)}
   if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
-window.render=async function(t){t=clamp(t,0,DUR);const w=worldAt(t);
+window.render=async function(t){t=authored(clamp(t,0,RDUR));const w=worldAt(t);
   const ac=(w==='land')?land.cam:cam;
   st.carrier.visible=false;
   if(w==='land'){land.update(t);R.toneMappingExposure=1.02}
@@ -450,5 +473,5 @@ window.render=async function(t){t=clamp(t,0,DUR);const w=worldAt(t);
   if(w==='land')R.render(land.scene,land.cam);else R.render(scene,cam);
   O.clearRect(0,0,W,H);O.globalAlpha=1;O.drawImage(gl,0,0);
   post(t);return true};
-window.DUR=DUR;
+window.DUR=RDUR;
 init().then(()=>{window.render(parseFloat(P.get('t')||'6'))}).catch(e=>{console.error(e);window.ERR=String(e&&e.stack||e)});

@@ -1,7 +1,7 @@
 // node render7.js <worker> <nworkers> [ranges]   ranges like "3.0-4.5,9.2-10.7" in seconds
 // Renders to film7/frames/f_NNNNN.png (frame index = round(t*FPS)); skips files already there.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-const FPS=30,DUR=83.0;
+const FPS=30,DUR=79.97;
 (async()=>{const [wi,nw]=process.argv.slice(2,4).map(Number);
 const rs=(process.argv[4]||`0-${DUR}`).split(',').map(r=>r.split('-').map(Number));
 const want=[];for(const [a,b] of rs)for(let i=Math.round(a*FPS);i<=Math.round(b*FPS);i++)if(!want.includes(i))want.push(i);
