@@ -138,7 +138,10 @@ def palms(mats, C, spots, seed=3):
     rnd = random.Random(seed); meshes = [palm_mesh(mats, s) for s in range(5)]; out = []
     for i, (x, y) in enumerate(spots):
         ob = bpy.data.objects.new(f'palm_{i}', meshes[i % 5]); ob.location = (x, y, ground_h(x, y) - .1); ob.rotation_euler = (0, 0, rnd.uniform(0, 6.28))
-        s = rnd.uniform(.72, 1.22); ob.scale = (s, s, s)   # five meshes at one size read as a repeat; C.objects.link(ob); out.append(ob)
+        # five meshes all scaled .85-1.15 read as one tree repeated; widen the spread.
+        # NEVER put a trailing comment on this line: it is multi-statement, and a '#' here
+        # silently swallows the link and every palm in the film disappears.
+        s = rnd.uniform(.72, 1.22); ob.scale = (s, s, s); C.objects.link(ob); out.append(ob)
     return out
 
 def palm_spots(seed=5):
