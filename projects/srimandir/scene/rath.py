@@ -181,7 +181,7 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
             'darpadalana': dict(col=(.88, .66, .14),    H=1.30, hw=.42, round_=False, arms=None)}[name]
     if 'deity_cloth' not in M:
         M['deity_cloth'] = mat_basic('deity_cloth', (.46, .06, .05), .62)
-        M['eye_red']   = mat_basic('eye_red',   (.42, .045, .035), .46)
+        M['eye_red']   = mat_basic('eye_red',   (.33, .035, .028), .46)
         M['eye_white'] = mat_basic('eye_white', (.96, .95, .91), .40)
         M['eye_black'] = mat_basic('eye_black', (.015, .015, .018), .40)
         M['tahia']     = mat_basic('tahia',     (.94, .93, .87), .78)
@@ -219,16 +219,16 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     ez = z0 + H * .775                                   # the eyes sit high on the face
     sq = 1.0 if PROP['round_'] else .66                   # round for Jagannath, oval for the other two
     for sy in (-1, 1):
-        for k, (rr_, mt) in enumerate(((.158, M['eye_red']), (.140, M['eye_white']), (.068, M['eye_black']))):
+        for k, (rr_, mt) in enumerate(((.150, M['eye_red']), (.140, M['eye_white']), (.068, M['eye_black']))):
             _paint(f'deity_eye{sy}_{k}', sy * .205, ez, rr_, mt, t0 + 1.94, sq, .004 + k * .003)
     _paint('deity_tilaka', .0, ez + H * .100, .034, M['eye_white'], t0 + 1.94, 1.9, .006)
     # The lower half of the face. Mitra, Vol. II p.203, on the Puri image: "a big, heavily hooked
     # snout. Crescent-shaped mouth." Both were missing. The nose is face-coloured and proud of the
     # plane (it is carved, not painted); the mouth is a red crescent, cut by lapping a face-
     # coloured disc over the top of a red one, so the red that survives is a smile opening down.
-    _paint('deity_nose', .0, ez - H * .085, .085, M[f'daru_{name}'], t0 + 1.94, 1.55, .013)
-    _paint('deity_mouth', .0, z0 + H * .560, .175, M['eye_red'], t0 + 1.94, .34, .006)
-    _paint('deity_mouth_cut', .0, z0 + H * .585, .168, M[f'daru_{name}'], t0 + 1.94, .34, .009)
+    _paint('deity_nose', .0, ez - H * .085, .072, M[f'daru_{name}'], t0 + 1.94, 1.85, .018)
+    _paint('deity_mouth', .0, z0 + H * .560, .200, M['eye_red'], t0 + 1.94, .34, .006)
+    _paint('deity_mouth_cut', .0, z0 + H * .582, .195, M[f'daru_{name}'], t0 + 1.94, .34, .009)
 
     if PROP['arms'] is not None:                          # stump arms, no hands; Subhadra has none
         for sy in (-1, 1):
@@ -255,7 +255,7 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     # Owner's dark face under a closed hood renders as a hole, so the hood carries a motivated warm
     # fill - the butter lamps that really do burn on the chariot deck.
     _ld = bpy.data.lights.new(f'deitykey_{name}', 'AREA'); _ld.shape = 'DISK'; _ld.size = 3.2
-    _ld.energy = 260; _ld.color = (1.0, .95, .88)
+    _ld.energy = 120   # 260 lit the daru to grey; He is black, and should read black; _ld.color = (1.0, .95, .88)
     _lo = bpy.data.objects.new(f'{name}_deitykey', _ld); C.objects.link(_lo)
     _lo.visible_camera = False      # it lights Him; it must never render as a bright slab in shot
     _lo.location = (fx + 3.4, 0, z0 + H * .82); _lo.rotation_euler = (0, 1.44, 0); _lo.parent = par

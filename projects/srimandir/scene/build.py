@@ -412,7 +412,8 @@ dv_ = ng.nodes.new('ShaderNodeMath'); dv_.operation = 'DIVIDE'; dv_.inputs[1].de
 fo = ng.nodes.new('CompositorNodeOutputFile'); fo.name = 'idxout'; fo.directory = '//idx/'; fo.file_name = 'm'
 fo.format.media_type = 'IMAGE'; fo.format.file_format = 'PNG'; fo.format.color_mode = 'BW'; fo.format.color_depth = '8'; fo.save_as_render = False
 fo.file_output_items.new('FLOAT', 'm'); ng.links.new(dv_.outputs[0], fo.inputs[0])
-bpy.ops.object.camera_add(); cam = bpy.context.object; cam.name = 'cam'; sc.camera = cam; cam.data.lens = 35; cam.data.clip_end = 6000; cam.data.sensor_width = 36
+bpy.ops.object.camera_add(); cam = bpy.context.object; cam.name = 'cam'; sc.camera = cam; cam.data.lens = 35; cam.data.clip_end = 60000   # 6000 cut the sea off 6 km out and left a black band of world
+                            # background between the water and the sky in the lowered final aerial; cam.data.sensor_width = 36
 cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 4
 tgt = bpy.data.objects.new('cam_target', None); sc.collection.objects.link(tgt)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'; cam.data.dof.focus_object = tgt
