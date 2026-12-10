@@ -30,16 +30,30 @@ function pushAt(t){for(const h of HO){const d=t-h.t;
   if(d>=0&&d<=HD)return lerp(1.12,1,ss(h.t,h.t+HD,t))}
   return 1}
 function washAt(t){let k=0;HO.forEach(h=>{const d=Math.abs(t-h.t);
-  if(d<.30)k=Math.max(k,Math.cos(d/.30*1.5708)**3)});return k}
+  if(d<.26)k=Math.max(k,Math.cos(d/.26*1.5708)**4)});return k}
 
 // ------------------------------------------------- one continuous glide down the desk.
 // The camera never jumps; the documents slide in and out beneath it, so a page is always
 // whole in frame when its line is spoken.
 const SLIDE=7.6;const F={x:0,z:0};
+// Every spoken line gets its own slow push-in: the frame opens ~12% wide on the first
+// word and closes to nominal by the last. Nominal is the framing that was measured safe,
+// and the push only ever comes from wider, so nothing can be truncated by it. Between
+// lines the camera breathes back out while the page is being swapped.
+const BT=[[0,3.40],[3.76,9.60],[9.99,12.00],[12.53,16.56],[16.86,26.09],[26.45,30.85],
+          [31.15,36.33],[36.62,42.73],[43.03,50.80],[51.10,54.75],[54.75,58.97],
+          [58.97,61.64],[61.90,67.66],[67.90,72.40],[72.40,75.60],[75.60,79.90],[80.00,83.00]];
+const ZK=(()=>{const k=[];BT.forEach(([a,b])=>{k.push([a,1.12]);k.push([Math.max(a+.45,b-.25),1.0])});
+  return k.sort((p,q)=>p[0]-q[0])})();
+function zoomAt(t){
+  if(t<=ZK[0][0])return ZK[0][1];
+  for(let i=1;i<ZK.length;i++)if(t<=ZK[i][0])
+    return lerp(ZK[i-1][1],ZK[i][1],sm(ZK[i-1][0],ZK[i][0],t));
+  return ZK[ZK.length-1][1]}
 function camAt(t){
   const fz=lerp(.9,-5.1,sm(0,1,t/DUR));
-  const fx=Math.sin(t*.13)*.10;
-  const h=lerp(9.30,8.60,ss(0,4.5,t))+Math.sin(t*.21+1.1)*.26-ss(75.6,82.0,t)*.55;
+  const fx=Math.sin(t*.13)*.17+Math.sin(t*.37+.6)*.045;
+  const h=(lerp(9.30,8.60,ss(0,4.5,t))+Math.sin(t*.21+1.1)*.26-ss(75.6,82.0,t)*.55)*zoomAt(t);
   F.x=fx;F.z=fz;
   return {pos:[fx,h,fz+h*.30],tgt:[fx,0,fz+.66],fov:40}}
 // a page slides in from the far side, holds dead centre while its line runs, then leaves
