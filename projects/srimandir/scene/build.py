@@ -478,5 +478,11 @@ for _o in bpy.context.scene.objects:
         _o.hide_render = True; _hidden_src += 1
 print('naked source template taken out of the render:', _hidden_src)
 
+# The render fleet ships ONLY scene.blend and render.py to each helper, so anything still linked
+# by a relative path (the CC0 skin photo under mhskin/) would come back as a pink sevayat on every
+# machine but this one. Pack it into the file before saving.
+bpy.ops.file.pack_all()
+_un = [i.name for i in bpy.data.images if i.source == 'FILE' and not i.packed_file]
+print('unpacked images after pack_all:', _un if _un else 'none')
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'srimandir_static.blend' if STATIC else 'srimandir.blend'))
 print('built', len(bpy.data.objects), 'objects')
