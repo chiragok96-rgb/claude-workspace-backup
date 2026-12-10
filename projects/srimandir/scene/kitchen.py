@@ -83,7 +83,7 @@ def build(M, C):
         fl = []
         for j in range(5):
             _fh = (.26, .40, .46, .36, .24)[j]
-            v, f = lathe([(.0, 0), (.085, .05 * _fh / .34), (.055, .58 * _fh / .34), (.018, .86 * _fh / .34), (.0, _fh)], 16); fx = x - .2 + j * .1
+            v, f = lathe([(.0, 0), (.085, .18 * _fh), (.055, .59 * _fh), (.018, .85 * _fh), (.0, _fh)], 16); fx = x - .2 + j * .1
             o = mesh_obj(f'flame{i}_{j}', [(a + fx, b + HY + .62, c + .04) for a, b, c in v], f, M['flame'], C, True); fl.append(o)
         bpy.ops.object.light_add(type='POINT', location=(x, HY + .9, .3)); lt = bpy.context.object; lt.name = f'firelight{i}'; lt.data.color = (1, .5, .18); lt.data.shadow_soft_size = .25
         for c_ in lt.users_collection: c_.objects.unlink(lt)
@@ -92,7 +92,7 @@ def build(M, C):
         lt.data.energy = 0; lt.data.keyframe_insert('energy', frame=F(t_on) - 1)
         rnd = random.Random(i); t = t_on
         while t < 51.5:
-            lt.data.energy = rnd.uniform(85, 165) * min(1, (t - t_on) / .4 + .05); lt.data.keyframe_insert('energy', frame=F(t)); t += rnd.uniform(.08, .2)
+            lt.data.energy = rnd.uniform(26, 52) * min(1, (t - t_on) / .4 + .05); lt.data.keyframe_insert('energy', frame=F(t)); t += rnd.uniform(.08, .2)
         for o in fl:
             hide(o, t_on)
             o.scale = (1, 1, .2); o.keyframe_insert('scale', frame=F(t_on)); o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=F(t_on + .35))
