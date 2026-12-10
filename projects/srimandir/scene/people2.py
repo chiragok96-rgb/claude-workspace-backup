@@ -38,13 +38,13 @@ def _garment_geo(h, kind, seed):
         # Owner 2026-12-10: the garment stopped at .785 of the body - a strapless tube ending at
         # the armpits, so every figure read as bare-shouldered. The sari now carries up over the
         # shoulder (the pallu) and closes at the neck.
-        prof = [(.035, .112), (.20, .106), (.40, .103), (.56, .100), (.66, .106),
-                (.73, .112), (.775, .118), (.797, .090), (.808, .056)]
+        prof = [(.035, .112), (.20, .106), (.40, .103), (.56, .104), (.66, .122),
+                (.73, .140), (.778, .152), (.802, .126), (.816, .064)]
     elif kind == 'kurta':
         # same fault, worse on the men: a kurta that ends below the shoulders is a towel. It now
         # covers the chest and shoulders and closes at the neck, which is what a kurta does.
-        prof = [(.28, .122), (.42, .116), (.55, .110), (.66, .116), (.73, .122),
-                (.772, .120), (.795, .092), (.806, .060)]
+        prof = [(.28, .122), (.42, .118), (.55, .118), (.66, .132), (.73, .146),
+                (.778, .154), (.802, .128), (.816, .066)]
     else:
         # owner 2026-12-05: the men read as naked. The dhoti ran only from mid-thigh to the waist -
         # it was a pair of shorts. A real dhoti falls below the knee, and that alone is most of
