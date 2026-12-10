@@ -200,8 +200,12 @@ KEYS = [
  # in to 11.7 m on an 85 mm, inside the Nandighosa line (picture 63.27-67.54): the face reads
  # ~250 px, the Tahia above Him, and it HOLDS to the end of the line. The hood rim crosses the
  # crown of His head, which is what it does on the real chariot. The ropes pass below the lens.
- (66.40, (237.0, -3.5, 5.40), (225.8, 0, 4.85), 85, 4.0),  # the Lord on the Nandighosa, under the hood
- (67.40, (235.4, -3.2, 5.34), (225.8, 0, 4.85), 90, 4.0),  # held to the end of the line
+ # Measured off the built blend, NOT computed: build.py places the Nandighosa at x 215 (not the 222
+ # in RATHS) and the deck sits at z 4.54, so His painted front is the plane x 218.66 and His eyes
+ # are at z 6.25. A ray from here passes UNDER the hood to His eyes and over the lintel to the
+ # Tahia; only the lintel rim crosses the Tahia's base, which is what it does on the real chariot.
+ (66.40, (229.6, -3.2, 6.70), (218.8, 0, 6.20), 85, 4.0),  # the Lord on the Nandighosa: face ~250 px
+ (67.40, (231.0, -3.0, 6.62), (218.8, 0, 6.20), 92, 4.0),  # held to the end of the line
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
  (69.95, (227, -13.5, 6.5), (205, 0, 8),    30, 8),     # past the rath's side, clear of its canopy
  (70.8, (200, -5, 10),     (150, 0, 8),     30, 8),

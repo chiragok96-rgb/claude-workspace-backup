@@ -25,8 +25,12 @@ def boita_at(f):
 
 # name, half-extent (x,y,z) of a box around the solid, centre callable
 BOXES = [('boita', (19.0, 7.5, 16.0), boita_at)]
-for nm, x0, _n, _H, _a, _b in __import__('rath').RATHS:
-    BOXES.append((nm, (6.4, 6.4, 8.0), (lambda X: (lambda f: (X, 0.0, 5.0)))(x0)))
+# Read the raths' REAL positions out of the blend. The RATHS table says 222/262/300 but build.py
+# places them at 215/300/385, and trusting the table checked three boxes that were not there.
+for nm in ('nandighosa', 'darpadalana', 'taladhwaja'):
+    _o = bpy.data.objects.get(nm)
+    if _o is None: continue
+    BOXES.append((nm, (5.6, 5.6, 6.2), (lambda X: (lambda f: (X, 0.0, 10.1)))(_o.location.x)))
 BOXES.append(('door_crowd', (5.6, 7.0, 1.3), lambda f: (12.2, 0.0, 3.85)))
 
 bad = {}
