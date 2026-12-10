@@ -158,8 +158,8 @@ function makeCard(w,h,px=768,py=512){const c=cnv(px,py),g=c.getContext('2d');con
     new THREE.MeshStandardMaterial({map:T,transparent:true,alphaTest:.5,roughness:.88,side:THREE.DoubleSide}));
   m.rotation.x=-Math.PI/2;m.castShadow=true;m.visible=false;scene.add(m);return {m,c,g,t:T,key:null}}
 function card(o,t,a,b,dz=0,dx=0,hgt=.42,px=768,py=512){
-  const vis=t>a-.5&&t<b+.5;o.m.visible=vis;if(!vis)return;
   const i=ss(a-.42,a-.02,t),e=1-ss(b+.02,b+.42,t),k=i*e;
+  const vis=t>a-.5&&t<b+.5&&k>.004;o.m.visible=vis;o.m.castShadow=k>.02;if(!vis)return;
   o.m.position.set(F.x+dx,.06+hgt*k+(1-i)*.9+(1-e)*.9,F.z+dz);
   o.m.scale.setScalar(lerp(.86,1,k));o.m.material.opacity=k;o.m.material.transparent=true}
 function cardDraw(o,key,opts){if(o.key===key)return;o.key=key;cardTex(o.g,o.c.width,o.c.height,opts);o.t.needsUpdate=true}
@@ -287,9 +287,9 @@ function update(t){
   card(st.cWhy,t,13.30,16.40,.72);
 
   // B5  the stamp comes down on the deed
-  const sk=ss(17.0,18.4,t),press=ss(18.9,19.5,t)*(1-ss(19.5,19.9,t));
-  st.stamp.visible=t>16.8&&t<20.3;
-  st.stamp.scale.setScalar(.72);st.stamp.position.set(F.x+.34,lerp(3.4,.70,sk)-.34*press+ss(19.9,20.3,t)*2.6,F.z+.30);
+  const sk=ss(16.9,18.4,t),press=ss(18.9,19.5,t)*(1-ss(19.5,19.9,t));
+  st.stamp.visible=t>16.9&&t<21.4;
+  st.stamp.scale.setScalar(.72);st.stamp.position.set(F.x+.34,lerp(9.2,.70,sk)-.34*press+ss(19.9,21.2,t)*5.0,F.z+.30);
   st.p5.visible=false;st.p5.position.set(F.x-1.02,.10,F.z+1.68);
   st.p5.scale.setScalar(lerp(.4,1,ss(20.1,20.9,t)));
 
@@ -316,10 +316,11 @@ function update(t){
 
   // B8  the ward model grows out of the rate book, one plot standing taller
   const wr=ss(36.80,38.60,t)*(1-ss(42.50,43.30,t));
-  st.ward.visible=wr>.01;st.ward.position.set(F.x+.18,.14,F.z-.04);
+  st.ward.visible=wr>.004;st.ward.position.set(F.x+.18,.14,F.z-.04);
+  st.wbase.scale.y=Math.max(wr,.001);st.wbase.position.y=.05*wr;
   st.wtiles.forEach(([m,hh,hi],i)=>{let k=wr*ss(36.80+i*.055,37.70+i*.055,t);
     if(hi)k*=1+ss(40.20,41.60,t)*1.05;
-    m.scale.y=Math.max(hh*k,.001);m.position.y=.10+hh*k/2});
+    m.scale.y=Math.max(hh*k,.001);m.position.y=.10*wr+hh*k/2});
   cardDraw(st.wplate,'wp',{od:'ଏ ପ୍ଲଟର ସରକାରୀ ଦର',en:'BENCHMARK FOR THIS PLOT',big:'\u20b9 10,00,000',
     bigFam:'CG',bigSize:112,accent:TEAL,cite:'Collector\u2019s valuation'});
   card(st.wplate,t,39.60,42.40,1.42,.00,.46,640,320);st.wplate.m.rotation.x=-Math.PI/2;
