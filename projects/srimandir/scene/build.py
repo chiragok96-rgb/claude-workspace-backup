@@ -22,7 +22,12 @@ FIGS = P2.figure_collection(M)
 # and the spectators are now the same plain clothed figures the Rosaghara crowd is made of, with
 # no bare chest among them. (crowd() hard-caps the random instance index at 4, so exactly five.)
 CLOTHED = ('kurta', 'kurta', 'sari', 'kurta', 'kurta')
-FIG_NAM = PP.figure_collection(M, 'figs_namaste', 'namaste', CLOTHED)
+# The door devotees stand FIVE METRES from the lens, so they keep the real base-mesh bodies -
+# the plain tube figures are a silhouette and at that range they read as dolls, which is the
+# 2026-12-05 complaint. P2's 'kurta' garment runs z .30-.80 of the body, so the chest is
+# covered: realistic AND clothed. The pullers, who stand where the Rosaghara crowd stands,
+# get the plain figures he asked for by name.
+FIG_NAM = P2.figure_collection(M, 'figs_namaste', 'namaste', CLOTHED)
 FIG_PULL = PP.figure_collection(M, 'figs_pull', 'pull', CLOTHED)
 FIG_WALK = P2.figure_collection(M, 'figs_walk', 'walk'); FIG_BHOGA = P2.figure_collection(M, 'figs_bhoga', 'bhoga', ('dhoti', 'kurta', 'dhoti', 'dhoti', 'kurta'))
 CW = coll('world'); CT = coll('temple'); CX = coll('extras')
