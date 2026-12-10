@@ -194,11 +194,11 @@ function card(o,t,a,b,dz=0,dx=0,hgt=.42,px=768,py=512){
   const i=ss(a-.42,a-.02,t),e=1-ss(b+.02,b+.42,t),k=i*e;
   const vis=t>a-.5&&t<b+.5&&k>.004;o.m.visible=vis;o.m.castShadow=k>.02;if(!vis)return;
   // contents build over the first part of the card's life, never longer than 1.7s
-  paint(o,ss(a,a+Math.min(1.7,(b-a)*.52),t));
+  paint(o,ss(a,a+(b-a)*.86,t));
   // and it keeps breathing afterwards, so the frame is never two seconds the same
   const ph=dz*1.7+dx*2.3,lf=clamp((t-a)/Math.max(.001,b-a),0,1);
-  o.m.position.set(F.x+dx+Math.sin(t*.41+ph)*.035,.06+hgt*k+(1-i)*.9+(1-e)*.9,
-                   F.z+dz+Math.sin(t*.29+ph+1.4)*.045);
+  o.m.position.set(F.x+dx+Math.sin(t*.41+ph)*.06,.06+hgt*k+(1-i)*.9+(1-e)*.9,
+                   F.z+dz+Math.sin(t*.29+ph+1.4)*.075);
   o.m.rotation.z=Math.sin(t*.33+ph)*.013;
   o.m.scale.setScalar(lerp(.86,1,k)*lerp(1,1.035,lf));
   o.m.material.opacity=k;o.m.material.transparent=true}
