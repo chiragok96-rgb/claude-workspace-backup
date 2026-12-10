@@ -16,13 +16,16 @@ PZ = .435                       # stacking step: the base of each sits on the li
 def clay_mats(M):
     # .40 linear is a bright orange through AgX - these are fired earthenware blackened by the fire
     M['handi'] = mat_stone('handi', (.205, .10, .058), var=.16, rough=.82, scale=7, bump=.34, dirt=.30)
-    M['chulha'] = mat_stone('chulha', (.42, .27, .17), var=.18, rough=.95, scale=4, bump=.7, dirt=.0)
+    M['chulha'] = mat_stone('chulha', (.235, .145, .092), var=.18, rough=.95, scale=4, bump=.7, dirt=.0)   # packed clay, not sandstone: it was burning out white under the fire
     M['soot'] = mat_basic('soot', (.03, .025, .02), .95)
     f = bpy.data.materials.new('flame'); f.use_nodes = True; nt = f.node_tree; N = nt.nodes; L = nt.links; nt.nodes.remove(N['Principled BSDF'])
-    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, .42, .09, 1)
+    em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, .30, .045, 1)
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 6; nz.inputs['Detail'].default_value = 4
     tc = N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'], nz.inputs['Vector'])
-    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 4; mr.inputs['To Max'].default_value = 26; L.new(nz.outputs['Fac'], mr.inputs['Value']); L.new(mr.outputs['Result'], em.inputs['Strength'])
+    # Owner 2026-12-10, f1142: with the mouth finally open the flames were there - and blown to
+    # flat white, a paper cut-out of mountains. Emission 4-26 is far past the point where AgX has
+    # any colour left. 1.4-7 keeps them orange and lets the shape read.
+    mr = N.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 1.4; mr.inputs['To Max'].default_value = 7.0; L.new(nz.outputs['Fac'], mr.inputs['Value']); L.new(mr.outputs['Result'], em.inputs['Strength'])
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .42
     L.new(nz.outputs['Fac'], gt.inputs[0]); L.new(gt.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2])
     L.new(mx.outputs[0], N['Material Output'].inputs['Surface']); M['flame'] = f
@@ -79,7 +82,8 @@ def build(M, C):
         # fire: flame tongues in the mouth, a flickering light
         fl = []
         for j in range(5):
-            v, f = lathe([(.0, 0), (.09, .06), (.07, .2), (.0, .34)], 10); fx = x - .2 + j * .1
+            _fh = (.26, .40, .46, .36, .24)[j]
+            v, f = lathe([(.0, 0), (.085, .05 * _fh / .34), (.055, .58 * _fh / .34), (.018, .86 * _fh / .34), (.0, _fh)], 16); fx = x - .2 + j * .1
             o = mesh_obj(f'flame{i}_{j}', [(a + fx, b + HY + .62, c + .04) for a, b, c in v], f, M['flame'], C, True); fl.append(o)
         bpy.ops.object.light_add(type='POINT', location=(x, HY + .9, .3)); lt = bpy.context.object; lt.name = f'firelight{i}'; lt.data.color = (1, .5, .18); lt.data.shadow_soft_size = .25
         for c_ in lt.users_collection: c_.objects.unlink(lt)
@@ -88,7 +92,7 @@ def build(M, C):
         lt.data.energy = 0; lt.data.keyframe_insert('energy', frame=F(t_on) - 1)
         rnd = random.Random(i); t = t_on
         while t < 51.5:
-            lt.data.energy = rnd.uniform(140, 260) * min(1, (t - t_on) / .4 + .05); lt.data.keyframe_insert('energy', frame=F(t)); t += rnd.uniform(.08, .2)
+            lt.data.energy = rnd.uniform(85, 165) * min(1, (t - t_on) / .4 + .05); lt.data.keyframe_insert('energy', frame=F(t)); t += rnd.uniform(.08, .2)
         for o in fl:
             hide(o, t_on)
             o.scale = (1, 1, .2); o.keyframe_insert('scale', frame=F(t_on)); o.scale = (1, 1, 1); o.keyframe_insert('scale', frame=F(t_on + .35))
