@@ -151,25 +151,41 @@ const TEAL='#17544f',RUST='#8c3a18',CARDBG='#fbf7ef',CARDINK='#2d2a26',CARDSUB='
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
   g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 // o: {od, en, big, bigOd, amt, accent, cite, rows:[[od,val]], strike, was}
-function cardTex(g,W,H,o){g.clearRect(0,0,W,H);const M=18,r=46,A=o.accent||RUST;
+// A card is not a slide that appears whole. The accent bar draws down, the heading lands,
+// the rows arrive one at a time and the figures count up to their value. p is 0..1.
+function countStr(s,p){if(p>=1||typeof s!=='string'||!/\d/.test(s))return s;
+  return s.replace(/[\d,]+/,m=>{const hc=m.indexOf(',')>=0,n=parseInt(m.replace(/,/g,''),10);
+    const t=String(Math.round(n*p));if(!hc||t.length<=3)return t;
+    let l3=t.slice(-3),rest=t.slice(0,-3),out='';
+    while(rest.length>2){out=','+rest.slice(-2)+out;rest=rest.slice(0,-2)}
+    return (rest?rest+out:out.slice(1))+','+l3})}
+function cardTex(g,W,H,o,p){p=(p===undefined)?1:p;g.clearRect(0,0,W,H);const M=18,r=46,A=o.accent||RUST;
+  const sh=(x,y)=>clamp((p-x)/y,0,1);
   g.save();roundRect(g,M,M,W-2*M,H-2*M,r);g.fillStyle=CARDBG;g.fill();
-  g.clip();g.fillStyle=A;g.fillRect(M,M,22,H);g.restore();
+  g.clip();g.fillStyle=A;g.fillRect(M,M,22,(H-2*M)*sh(.02,.20)+M);g.restore();
   g.save();roundRect(g,M,M,W-2*M,H-2*M,r);g.strokeStyle='rgba(60,45,30,.22)';g.lineWidth=4;g.stroke();g.restore();
   const cx=(W+22)/2+6;g.textAlign='center';
-  if(o.od){g.fillStyle=CARDINK;g.font='700 60px NSO';g.fillText(o.od,cx,150)}
-  if(o.en){g.fillStyle=CARDSUB;g.font='500 28px IT';spaced(g,o.en,cx,196,6)}
-  if(o.rows){o.rows.forEach(([a,v,c],i)=>{const y=290+i*140;g.textAlign='left';g.fillStyle=CARDINK;g.font='500 46px NSO';g.fillText(a,80,y);
-    g.textAlign='right';g.fillStyle=c||A;g.font='700 96px CG';g.fillText(v,W-70,y+10);
-    g.strokeStyle='rgba(60,45,30,.12)';g.lineWidth=2;g.beginPath();g.moveTo(70,y+44);g.lineTo(W-70,y+44);g.stroke()})}
+  g.save();
+  if(o.od&&p>.12){g.globalAlpha=sh(.12,.14);g.fillStyle=CARDINK;g.font='700 60px NSO';g.fillText(o.od,cx,150-8*(1-sh(.12,.14)))}
+  if(o.en&&p>.22){g.globalAlpha=sh(.22,.12);g.fillStyle=CARDSUB;g.font='500 28px IT';spaced(g,o.en,cx,196,6)}
+  g.globalAlpha=1;g.restore();
+  if(o.rows){o.rows.forEach(([a,v,c],i)=>{const rp=sh(.36+i*.20,.17);if(rp<=0)return;
+    const y=290+i*140;g.save();g.globalAlpha=rp;
+    g.textAlign='left';g.fillStyle=CARDINK;g.font='500 46px NSO';g.fillText(a,80,y);
+    g.textAlign='right';g.fillStyle=c||A;g.font='700 96px CG';g.fillText(countStr(v,rp),W-70,y+10);
+    g.strokeStyle='rgba(60,45,30,.12)';g.lineWidth=2;g.beginPath();g.moveTo(70,y+44);g.lineTo(70+(W-140)*rp,y+44);g.stroke();g.restore()})}
   else{let y=o.en?330:290;
-    if(o.was){y+=18;g.fillStyle='#b4a692';g.font='700 116px CG';const m=g.measureText(o.was).width;
+    if(o.was){y+=18;g.save();g.globalAlpha=sh(.34,.16);g.fillStyle='#b4a692';g.font='700 116px CG';const m=g.measureText(o.was).width;
       g.fillText(o.was,cx-170,y);g.strokeStyle=RUST;g.lineWidth=11;
       g.beginPath();g.moveTo(cx-170-m/2-14,y-38);g.lineTo(cx-170+m/2+14,y-38);g.stroke();
       g.fillStyle=CARDSUB;g.font='500 64px IT';g.fillText('\u2192',cx,y-28);
-      g.fillStyle=A;g.font='700 150px CG';g.fillText(o.big,cx+180,y+12)}
-    else if(o.big){g.fillStyle=A;g.font=`700 ${o.bigSize||150}px ${o.bigFam||'NSO'}`;g.fillText(o.big,cx,y+14)}
-    if(o.amt){g.fillStyle=CARDINK;g.font='600 64px CG';g.fillText(o.amt,cx,y+110)}}
-  if(o.cite){g.textAlign='center';g.fillStyle=CITE;g.font='500 26px IT';spaced(g,o.cite,cx,H-54,3)}}
+      g.globalAlpha=sh(.56,.20);g.fillStyle=A;g.font='700 150px CG';g.fillText(countStr(o.big,sh(.56,.26)),cx+180,y+12);g.restore()}
+    else if(o.big&&p>.34){g.save();g.globalAlpha=sh(.34,.16);g.fillStyle=A;
+      g.font=`700 ${o.bigSize||150}px ${o.bigFam||'NSO'}`;g.fillText(countStr(o.big,sh(.34,.30)),cx,y+14);g.restore()}
+    if(o.amt&&p>.52){g.save();g.globalAlpha=sh(.52,.18);g.fillStyle=CARDINK;g.font='600 64px CG';
+      g.fillText(countStr(o.amt,sh(.52,.28)),cx,y+110);g.restore()}}
+  if(o.cite&&p>.80){g.save();g.globalAlpha=sh(.80,.16);g.textAlign='center';g.fillStyle=CITE;
+    g.font='500 26px IT';spaced(g,o.cite,cx,H-54,3);g.restore()}}
 function makeCard(w,h,px=768,py=512){const c=cnv(px,py),g=c.getContext('2d');const T=tex(c);T.needsUpdate=true;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     new THREE.MeshStandardMaterial({map:T,transparent:true,alphaTest:.5,roughness:.88,side:THREE.DoubleSide}));
@@ -177,9 +193,18 @@ function makeCard(w,h,px=768,py=512){const c=cnv(px,py),g=c.getContext('2d');con
 function card(o,t,a,b,dz=0,dx=0,hgt=.42,px=768,py=512){
   const i=ss(a-.42,a-.02,t),e=1-ss(b+.02,b+.42,t),k=i*e;
   const vis=t>a-.5&&t<b+.5&&k>.004;o.m.visible=vis;o.m.castShadow=k>.02;if(!vis)return;
-  o.m.position.set(F.x+dx,.06+hgt*k+(1-i)*.9+(1-e)*.9,F.z+dz);
-  o.m.scale.setScalar(lerp(.86,1,k));o.m.material.opacity=k;o.m.material.transparent=true}
-function cardDraw(o,key,opts){if(o.key===key)return;o.key=key;cardTex(o.g,o.c.width,o.c.height,opts);o.t.needsUpdate=true}
+  // contents build over the first part of the card's life, never longer than 1.7s
+  paint(o,ss(a,a+Math.min(1.7,(b-a)*.52),t));
+  // and it keeps breathing afterwards, so the frame is never two seconds the same
+  const ph=dz*1.7+dx*2.3,lf=clamp((t-a)/Math.max(.001,b-a),0,1);
+  o.m.position.set(F.x+dx+Math.sin(t*.41+ph)*.035,.06+hgt*k+(1-i)*.9+(1-e)*.9,
+                   F.z+dz+Math.sin(t*.29+ph+1.4)*.045);
+  o.m.rotation.z=Math.sin(t*.33+ph)*.013;
+  o.m.scale.setScalar(lerp(.86,1,k)*lerp(1,1.035,lf));
+  o.m.material.opacity=k;o.m.material.transparent=true}
+function cardDraw(o,key,opts){o.okey=key;o.opts=opts}
+function paint(o,p){const k=o.okey+'|'+Math.round(p*26);if(o.key===k)return;o.key=k;
+  cardTex(o.g,o.c.width,o.c.height,o.opts,p);o.t.needsUpdate=true}
 // two real blocks standing on the desk: the government rate against the price written in the deed
 function bar(col){const m=new THREE.Mesh(new THREE.BoxGeometry(.62,1,.62),
     new THREE.MeshStandardMaterial({color:col,roughness:.55,metalness:.05}));m.castShadow=m.receiveShadow=true;m.visible=false;scene.add(m);return m}
