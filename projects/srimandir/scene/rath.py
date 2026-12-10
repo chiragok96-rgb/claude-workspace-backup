@@ -176,12 +176,12 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     # Real daru heights: Jagannath about 1.5 m, Balabhadra taller, Subhadra shorter. The first pass
     # made Him 2.0 m with a 1.28 m Tahia - 2.95 m of murti inside a 2.3 m chamber, so the Tahia came
     # up THROUGH the cornice. These fit under it with the Tahia whole.
-    PROP = {'nandighosa':  dict(col=(.075, .070, .078), H=1.58, hw=.46, round_=True,  arms=1.16),
-            'taladhwaja':  dict(col=(.92, .90, .86),    H=1.72, hw=.44, round_=False, arms=1.28),
-            'darpadalana': dict(col=(.90, .68, .16),    H=1.30, hw=.42, round_=False, arms=None)}[name]
+    PROP = {'nandighosa':  dict(col=(.042, .038, .046), H=1.58, hw=.46, round_=True,  arms=1.00),
+            'taladhwaja':  dict(col=(.90, .88, .84),    H=1.72, hw=.44, round_=False, arms=1.10),
+            'darpadalana': dict(col=(.88, .66, .14),    H=1.30, hw=.42, round_=False, arms=None)}[name]
     if 'deity_cloth' not in M:
         M['deity_cloth'] = mat_basic('deity_cloth', (.46, .06, .05), .62)
-        M['eye_red']   = mat_basic('eye_red',   (.58, .07, .05), .42)
+        M['eye_red']   = mat_basic('eye_red',   (.42, .045, .035), .46)
         M['eye_white'] = mat_basic('eye_white', (.96, .95, .91), .40)
         M['eye_black'] = mat_basic('eye_black', (.015, .015, .018), .40)
         M['tahia']     = mat_basic('tahia',     (.94, .93, .87), .78)
@@ -213,15 +213,15 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     ez = z0 + H * .745                                   # the eyes sit high on the face
     sq = 1.0 if PROP['round_'] else .66                   # round for Jagannath, oval for the other two
     for sy in (-1, 1):
-        for k, (rr_, mt) in enumerate(((.225, M['eye_red']), (.172, M['eye_white']), (.088, M['eye_black']))):
-            _paint(f'deity_eye{sy}_{k}', sy * .265, ez, rr_, mt, t0 + 1.94, sq, .004 + k * .003)
-    _paint('deity_tilaka', .0, ez + .20, .052, M['eye_white'], t0 + 1.94, 2.1, .006)
-    _paint('deity_mouth', .0, z0 + H * .60, .135, M['eye_red'], t0 + 1.94, .40, .006)
+        for k, (rr_, mt) in enumerate(((.158, M['eye_red']), (.140, M['eye_white']), (.068, M['eye_black']))):
+            _paint(f'deity_eye{sy}_{k}', sy * .205, ez, rr_, mt, t0 + 1.94, sq, .004 + k * .003)
+    _paint('deity_tilaka', .0, ez + .155, .034, M['eye_white'], t0 + 1.94, 1.9, .006)
+    _paint('deity_mouth', .0, z0 + H * .565, .098, M['eye_red'], t0 + 1.94, .32, .006)
 
     if PROP['arms'] is not None:                          # stump arms, no hands; Subhadra has none
         for sy in (-1, 1):
             az = z0 + PROP['arms']
-            V, Fc = _limb((fx - .22, sy * hw * .72, az), (fx + .30, sy * (hw + .34), az + .03), .165, .125, 12)
+            V, Fc = _limb((fx - .20, sy * hw * .70, az), (fx + .08, sy * (hw + .19), az + .02), .125, .092, 12)
             add(f'deity_arm{sy}', V, Fc, M[f'daru_{name}'], t0 + 1.96, True)
 
     # the Tahia: a tall inverted-heart of flowers, flat across the face - the silhouette that says
@@ -242,8 +242,8 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
 
     # Owner's dark face under a closed hood renders as a hole, so the hood carries a motivated warm
     # fill - the butter lamps that really do burn on the chariot deck.
-    _ld = bpy.data.lights.new(f'deitykey_{name}', 'AREA'); _ld.shape = 'DISK'; _ld.size = 1.8
-    _ld.energy = 900; _ld.color = (1.0, .82, .58)
+    _ld = bpy.data.lights.new(f'deitykey_{name}', 'AREA'); _ld.shape = 'DISK'; _ld.size = 3.2
+    _ld.energy = 260; _ld.color = (1.0, .95, .88)
     _lo = bpy.data.objects.new(f'{name}_deitykey', _ld); C.objects.link(_lo)
     _lo.visible_camera = False      # it lights Him; it must never render as a bright slab in shot
     _lo.location = (fx + 3.4, 0, z0 + H * .82); _lo.rotation_euler = (0, 1.44, 0); _lo.parent = par

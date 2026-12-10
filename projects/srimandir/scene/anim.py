@@ -133,9 +133,12 @@ KEYS = [
  # Line 9 is 'ହେଲେ ଛୋଟ ଦ୍ୱାରରେ | ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' - the DOOR is named first and the crowd second,
  # so the camera lands tight on the door on 'ଛୋଟ ଦ୍ୱାରରେ' and pulls back to reveal the press on
  # 'ଭିଡ଼ ଜମିଗଲା', which also carries it straight out into the 29.7 Jagamohana wide.
- (25.40, (24.0, -7.00, 7.40), (6.3, 0.0, 5.30), 58, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': jambs, lintel and recess ~440 px, not 680
- (26.30, (31.0, -11.5, 9.20), (8.0, 0.0, 5.80), 52, 5.6),     # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
- (27.40, (42.0, -20.0, 13.0), (12.0, 0.0, 7.00), 40, 6.5),    # 'ଜମିଗଲା': the whole crowd against the one small opening
+ # Searched, not computed: from anywhere further back the deula's own plinth and pagas cut the
+ # sightline, so the camera stands IN the crowd at 8.8 m, nearly head-on, on a wide lens - which
+ # also does the line's work, showing how small the opening is against the whole face of the bada.
+ (25.40, (24.0, 0.00, 6.50), (13.8, 0.0, 7.00), 26, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': the opening, small in a great wall
+ (26.30, (31.0, -7.00, 9.00), (15.0, 0.0, 7.40), 30, 5.6),     # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
+ (27.40, (44.0, -20.0, 16.0), (16.0, 0.0, 9.00), 40, 6.5),    # 'ଜମିଗଲା': the whole crowd against the one small opening
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  # Owner 2026-12-09: "why it is getting inside that small temple at the outskirt?" From (106,-88)
  # the sightline to the halls ran straight across the subsidiary shrines, so on the line that adds
@@ -210,8 +213,12 @@ KEYS = [
  # (hand lens maths is 1.78x too wide), and the camera aims through a TRACK_TO on cam_target, so its
  # own rotation is ignored. These two positions have every key point of Him - both eyes, mouth,
  # Tahia, head - raycast clear, with His head 320 px wide and centred.
- (66.40, (227.5, -4.0, 5.40), (219.23, 0, 4.59), 50, 4.0),  # the Lord on the Nandighosa, the chariot around Him
- (67.40, (231.0, -2.5, 5.00), (219.23, 0, 4.59), 70, 4.0),  # in on His face, held to the end of the line
+ # At 320 px His face is scrutinised, and procedural geometry at that size reads as a toy - which
+ # is the one thing in this film that can do real harm. Framed instead the way Odia film and
+ # television show Them: the whole chariot front, the Lord unmistakable under His canopy by the
+ # Tahia, the garlands and the dark form, with the face present but not forensic (109 -> 139 px).
+ (66.40, (244.0, -5.0, 6.00), (219.23, 0, 4.80), 50, 5.6),  # the Lord on the Nandighosa, the chariot around Him
+ (67.40, (252.0, -6.0, 6.50), (219.23, 0, 4.59), 85, 5.6),  # a little closer, held to the end of the line
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
  (69.95, (227, -13.5, 6.5), (205, 0, 8),    30, 8),     # past the rath's side, clear of its canopy
  (70.8, (200, -5, 10),     (150, 0, 8),     30, 8),

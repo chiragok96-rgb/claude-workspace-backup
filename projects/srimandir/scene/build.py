@@ -67,13 +67,26 @@ v_out, v_top, v_wt = TP.vimana(M, CT, 0, 0, 11.5, TP.TER, 6.28, 7.2, 17.4, t_sma
 # SMALL against an 11.5 m face - that smallness is the whole reason the Jagamohana gets built.
 M['doordark'] = mat_basic('doordark', (.035, .030, .028), 1.0)
 _DW, _DH, _DJ = 1.05, 3.30, .46          # half-width of the opening, its height, the jamb width
-_DX = 5.72                               # the east face of the bada
+_DX = 14.30                              # the east face of the bada, MEASURED off the built courses
+# Owner 2026-12-10, the real reason the door was never visible: it was built at TP.TER (3.0),
+# but the deula stands on a plinth - v_pitha0..4 is a solid platform +-16 m wide rising from
+# z 3.00 to z 5.39 - so the opening was buried 2.4 m INSIDE the plinth and only its top 0.9 m
+# ever showed. The devotees were sunk in the same stone, which is why only their heads read.
+# The door stands on the plinth top, where a door reached by the steps actually is.
+# And _DX was 5.72, called 'the east face of the bada' - but the saptaratha pagas carry that
+# face out to x 14.26, so the opening was also buried EIGHT AND A HALF METRES inside the wall.
+# Both numbers are now measured off the built courses, not assumed.
+_DZ = 5.39                               # the top of v_pitha4, the deula's plinth
 _dparts = []
-_dparts.append(('vdoor_recess', boxv(_DX - .95, -_DW, TP.TER, _DX - .05, _DW, TP.TER + _DH), M['doordark']))
+# 1.5 m deep, not 0.95: the courses behind the opening have faces at x 13.25-13.46 and a shallower
+# recess left one of them lit inside the doorway, reading as a white band across the dark.
+# ...and its FRONT face must stand proud of the furthest-east course: v_bada6_6 reaches x 14.262,
+# 12 mm in front of a recess ending at 14.25, so that one course stayed lit across the opening.
+_dparts.append(('vdoor_recess', boxv(_DX - 1.5, -_DW, _DZ, _DX + .06, _DW, _DZ + _DH), M['doordark']))
 for _sg in (1, -1):
-    _dparts.append((f'vdoor_jamb{_sg}', boxv(_DX - .18, _sg * _DW, TP.TER, _DX + .16, _sg * (_DW + _DJ), TP.TER + _DH + .26), M['stone']))
-_dparts.append(('vdoor_lintel', boxv(_DX - .22, -(_DW + _DJ), TP.TER + _DH, _DX + .20, _DW + _DJ, TP.TER + _DH + .34), M['stone']))
-_dparts.append(('vdoor_sill',   boxv(_DX - .30, -(_DW + _DJ), TP.TER - .16, _DX + .34, _DW + _DJ, TP.TER + .02), M['stone']))
+    _dparts.append((f'vdoor_jamb{_sg}', boxv(_DX - .18, _sg * _DW, _DZ, _DX + .16, _sg * (_DW + _DJ), _DZ + _DH + .26), M['stone']))
+_dparts.append(('vdoor_lintel', boxv(_DX - .22, -(_DW + _DJ), _DZ + _DH, _DX + .20, _DW + _DJ, _DZ + _DH + .34), M['stone']))
+_dparts.append(('vdoor_sill',   boxv(_DX - .30, -(_DW + _DJ), _DZ - .16, _DX + .34, _DW + _DJ, _DZ + .02), M['stone']))
 for _i, (_nm, _vf, _mt) in enumerate(_dparts):
     _V, _Fc = _vf
     _ob = mesh_obj(_nm, _V, _Fc, _mt, CT); bevel(_ob, .025)
@@ -166,7 +179,14 @@ CP = coll('people')
 # door, but where the fuck is the door?" The band started at x 15.8 and the door is at x 5.72, so
 # they stood TEN METRES back from it - a crowd against a blank wall. They now press right up to
 # the jambs (x 7.4, 1.7 m clear of the recess so nobody stands inside the opening).
-door = PP.scatter((7.4, -6.5, 17.0, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
+# The plinth top is only a 1.5 m ledge (x 14.3..15.76), so the crowd stands on the TERRACE below
+# it and looks up at the door - which is what a crowd at a raised temple door actually does.
+door = PP.scatter((17.2, -7.5, 23.4, 7.5), 90, 1, lambda x, y: TP.TER, minsep=.58)
+door = [p for p in door if math.hypot(p[0] - 24.0, p[1]) > 3.2]   # room for the lens, no figure on it
+# The ONLY place the door is not hidden behind the deula's own plinth and pagas is close and
+# nearly head-on - which is inside this band. So the camera stands among the devotees, and they
+# leave it room: no figure within 5 m of where it sits, or they are on the lens.
+door = [p for p in door if math.hypot(p[0] - 14.0, p[1]) > 5.0]
 for _sg in (1, -1):
     _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]
     dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 23.9, 30.5)
