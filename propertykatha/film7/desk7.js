@@ -207,9 +207,11 @@ function cardTex(g,W,H,o,p){p=(p===undefined)?1:p;g.clearRect(0,0,W,H);const M=1
     else if(o.big&&p>.34){g.save();g.globalAlpha=sh(.34,.16);g.fillStyle=A;
       g.font=`700 ${o.bigSize||150}px ${o.bigFam||'NSO'}`;g.fillText(countStr(o.big,sh(.34,.30)),cx,y+14);g.restore()}
     if(o.amt&&p>.52){g.save();g.globalAlpha=sh(.52,.18);g.fillStyle=CARDINK;g.font='600 64px CG';
-      g.fillText(countStr(o.amt,sh(.52,.28)),cx,y+110);g.restore()}}
+      g.fillText(countStr(o.amt,sh(.52,.28)),cx,y+96);g.restore()}}
   if(o.cite&&p>.80){g.save();g.globalAlpha=sh(.80,.16);g.textAlign='center';g.fillStyle=CITE;
-    g.font='500 26px IT';spaced(g,o.cite,cx,H-54,3);g.restore()}}
+    // the cite used to sit at H-54, which on a 512-high card is inside the descenders of the
+    // amount line: 'NO STAMP DUTY' and 'Mutation at the Tahsil office' printed over each other.
+    g.font='500 26px IT';spaced(g,o.cite,cx,H-30,3);g.restore()}}
 function makeCard(w,h,px=768,py=512){const c=cnv(px,py),g=c.getContext('2d');const T=tex(c);T.needsUpdate=true;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
     new THREE.MeshStandardMaterial({map:T,transparent:true,alphaTest:.5,roughness:.88,side:THREE.DoubleSide}));
@@ -224,7 +226,7 @@ function card(o,t,a,b,dz=0,dx=0,hgt=.42,px=768,py=512){
   o.m.position.set(F.x+dx+Math.sin(t*.41+ph)*.06,.06+hgt*k+(1-i)*.9+(1-e)*.9,
                    F.z+dz+Math.sin(t*.29+ph+1.4)*.075);
   o.m.rotation.z=Math.sin(t*.33+ph)*.013;
-  o.m.scale.setScalar(lerp(.86,1,k)*lerp(1,1.035,lf));
+  o.m.scale.setScalar(lerp(.86,1,k)*lerp(1,1.075,lf));
   o.m.material.opacity=k;o.m.material.transparent=true}
 function cardDraw(o,key,opts){o.okey=key;o.opts=opts}
 function paint(o,p){const k=o.okey+'|'+Math.round(p*26);if(o.key===k)return;o.key=k;
@@ -371,15 +373,17 @@ function update(t){
   card(st.cWhy,t,13.30,16.40,.72);
 
   // B5  the stamp comes down on the deed
-  const sk=ss(16.9,18.4,t),press=ss(18.9,19.5,t)*(1-ss(19.5,19.9,t));
+  const sk=ss(16.62,18.4,t),press=ss(18.9,19.5,t)*(1-ss(19.5,19.9,t));
   // The stamp used to spawn at y=9.2 with the camera at ~8.9, so it filled the lens as a
   // dark silhouette on its first frame. It now enters from 3.4, below the camera, and
   // the exit stops short of the lens too.
   // It leaves to the right rather than upward: straight up means straight into the lens.
   const sx=ss(19.90,21.30,t);
-  st.stamp.visible=t>16.9&&t<21.55;
-  st.stamp.scale.setScalar(.72);
-  st.stamp.position.set(F.x+.34+sx*3.6,lerp(3.40,.70,Math.pow(sk,.78))-.34*press+sx*.85,F.z+.30-sx*.5);
+  st.stamp.visible=t>16.62&&t<21.55;
+  // it used to switch on at full size 3.4 units above the desk - a 15.0 frame delta, the
+  // single worst pop in the film. It now grows in over a third of a second while descending.
+  st.stamp.scale.setScalar(.72*ss(16.62,16.98,t));
+  st.stamp.position.set(F.x+.34+sx*3.6,lerp(4.10,.70,Math.pow(sk,.78))-.34*press+sx*.85,F.z+.30-sx*.5);
   st.stamp.rotation.z=sx*.5;
   st.p5.visible=false;st.p5.position.set(F.x-1.02,.10,F.z+1.68);
   st.p5.scale.setScalar(lerp(.4,1,ss(20.1,20.9,t)));
