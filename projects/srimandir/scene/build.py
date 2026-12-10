@@ -162,11 +162,15 @@ CP = coll('people')
 # so the crowd is back. Kept out at the door, never close to the lens, and they now hold through the
 # whole of 'ଛୋଟ ଦ୍ୱାରରେ ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' (picture 25.0-27.7) and only part afterwards, so the
 # Jagamohana rises into ground they have just cleared instead of ground they left before the line.
-door = PP.scatter((15.8, -6.5, 22.5, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
+# Owner 2026-12-10: "where is the small door itself in the temple? Only people are crowded at the
+# door, but where the fuck is the door?" The band started at x 15.8 and the door is at x 5.72, so
+# they stood TEN METRES back from it - a crowd against a blank wall. They now press right up to
+# the jambs (x 7.4, 1.7 m clear of the recess so nobody stands inside the opening).
+door = PP.scatter((7.4, -6.5, 17.0, 6.5), 70, 1, lambda x, y: TP.TER, minsep=.62)
 for _sg in (1, -1):
     _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]
     dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 23.9, 30.5)
-    dc.keyframe_insert('location', frame=F(27.85)); dc.location.y += _sg * 16.5; dc.location.x -= 3.0; dc.keyframe_insert('location', frame=F(29.65))
+    dc.keyframe_insert('location', frame=F(27.85)); dc.location.y += _sg * 16.5; dc.location.x += 6.0; dc.keyframe_insert('location', frame=F(29.65))
 spect = PP.scatter((140, 17, 480, 34), 1500, 2, minsep=.75) + PP.scatter((140, -34, 480, -17), 1500, 3, minsep=.75); sc_ = PP.crowd('spectators', spect, FIG_NAM, CP); hide(sc_, 60.0)
 # ———————— nacha and bhoga at the Natamandapa: Odissi dancers on the terrace, servitors carrying pots of mahaprasad ————————
 # Owner 2026-12-09: 'ନୃତ୍ୟ' is spoken at picture 28.05-30.54 and the dancers did not appear until

@@ -90,13 +90,14 @@ def anchor(fi, ids):
         if m is None or m.sum() < 30: continue
         mw[0] = m.shape[1]
         ys, xs = np.nonzero(m); top = np.percentile(ys, 1.5); band = xs[ys <= top + (ys.max() - top) * .08]
-        pts.append((float(np.median(band)), float(top), float(np.percentile(ys, 99.5)), float(np.percentile(xs, 99))))
+        pts.append((float(np.median(band)), float(top), float(np.percentile(ys, 99.5)), float(np.percentile(xs, 99)),
+                    float(np.median(xs)), float(np.percentile(xs, 1))))
     if not pts: return None
     # Scale the index pass into the 1080-wide finish canvas. This was a hard-coded 1.5 from the 720p
     # era; build.py now renders 1080x1920 natively, so 1.5 put x past the right edge and the anchor
     # point half a frame BELOW the structure - the arrow into the water, the 214 ft over the beach.
     sc = 1080.0 / float(mw[0] or 1080)
-    return tuple(float(np.mean([p[i] for p in pts])) * sc for i in range(4))
+    return tuple(float(np.mean([p[i] for p in pts])) * sc for i in range(6))
 def outline(im, m, a, fill=.05, width=3, glow=9, col=GOLD):
     M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR)
     edge = Image.fromarray(np.clip(np.asarray(M_.filter(ImageFilter.MaxFilter(2 * width + 1)), np.int16) - np.asarray(M_, np.int16), 0, 255).astype(np.uint8))
@@ -282,8 +283,19 @@ def name_label(im, L, an, a, la):
     f1 = od(60, 700)
     A = int(255 * a)
     w1 = dl.textlength(odn, font=f1)
-    # centre of the part, kept inside the frame and clear of the caption safe zone
-    x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, an[0]))
+    # Owner 2026-12-10: "the Natamandapa should be on that Natamandapa temple itself. Even the
+    # Bhogamandapa should be on the Bhogamandapa temple itself, not any other temple." The placement
+    # only ever clamped x into the FRAME, so when a hall sat half off the right edge its name was
+    # pushed back inward and came to rest over its neighbour - the Bhogamandapa's name sitting on
+    # the Natamandapa. The word is now clamped into its OWN structure's horizontal extent first,
+    # and centred on the structure's median column rather than the top band's, so a tapering spire
+    # does not drag it off to one side.
+    x = an[0]
+    if len(an) > 5:
+        xlo, xhi = an[5], an[3]
+        if xhi - xlo > w1 + 30: x = min(xhi - w1 / 2 - 14, max(xlo + w1 / 2 + 14, an[4]))
+        else:                   x = an[4]            # too narrow to hold the word: centre it anyway
+    x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, x))
     y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
     if 'above' in (L[5] or ''): y = max(330, an[1] - 30)     # sit the card just clear of the part's top edge
     # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
@@ -523,7 +535,11 @@ WIPES = ((5.58, 6.02), (24.68, 25.14))
 # 104 px wide, at 214/255 alpha, fading in over 0.40 s across a span only 1.15 s long, so at the
 # frame he looked at it was sitting at 15% opacity. It is now 196 px across, opaque, snaps in over
 # 0.14 s, and runs the whole way-finding phrase (VO 22.64-24.74 -> picture 20.89-22.82).
-COMPASS_SPANS = ((21.00, 23.10),)
+# Owner 2026-12-10: "the small right side below small compass would be there, so that they are
+# able to find the thing" - the compass was correct but it DIED at 23.10, and the pagoda reveal
+# runs 23.10-25.10, so the one frame he was looking at had no compass in it. It now holds all
+# the way through the sighting and goes out with the whip to the door.
+COMPASS_SPANS = ((21.00, 25.00),)
 
 
 def compass(im, a, bearing=0.7):

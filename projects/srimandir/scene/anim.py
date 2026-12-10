@@ -110,16 +110,21 @@ KEYS = [
  # Owner 2026-12-09: she was 329 m out - standing in the shallows off the beach. She is where she
  # was on line 4, 600 m off the shore, and from there the 65 m tower clears the palm band that hid
  # the small deula. Same boita, same water: that is the whole point of the two lines.
- (21.90, (-77.0, -1947.0, 13.2), (-70.0, -1858.0, 17.0), 44, 7),  # her rig, on the same axis as line 4
- (23.30, (-77.2, -1942.0, 14.0), (-54.0, -1240.0, 28.0), 72, 7),  # the eye lifts past her bow to the shore
- (24.64, (-77.4, -1938.0, 14.6), (-10.0, -240.0, 44.0), 210, 7),  # held: the white tower standing over the palm band
+ (21.90, (-55.0, -1876.0, 11.0), (-71.0, -1852.0, 7.50), 50, 5.6), # aboard her: the crew at the rail, the compass in the corner
+ (22.70, (-57.0, -1884.0, 13.0), (-69.0, -1856.0, 12.5), 44, 6),  # one of them points north; her rig against the open sky
+ (23.10, (-71.0, -2350.0, 40.0), (-26.0, -600.0, 42.0), 150, 7),  # whip astern: she is whole in the lower frame, the shore beyond her
+ (24.64, (-71.0, -2352.0, 40.5), (-10.0, -240.0, 48.0), 210, 7),  # held 1.5 s: the White Pagoda standing above her rigging
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
  # the middle of 'ଛୋଟ ଦ୍ୱାରରେ ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା'. It is on land now, coming straight in to the front.
  (25.10, (112.0, -196.0, 54.0), (18.0, -18.0, 28.0), 34, 8),
- (25.40, (36.0, -30.0, 7.50), (15.0, 0.0, 5.50),   30, 5),     # line 9: devotees crowd the small door
- (25.6, (40, -36, 9),      (17, 0, 6),      28, 5.6),
+ # Owner 2026-12-10: at 42 m on a 30 mm lens the opening was 44 px wide behind a crowd. The camera
+ # now comes in to 19 m on an 85 mm: the jambs, lintel and dark recess read 400 px across, clear
+ # above the devotees' heads, and it HOLDS there for the whole of the line instead of pulling back.
+ (25.40, (30.0, -11.0, 9.20), (8.0, 0.0, 5.60), 50, 5),       # the press of devotees, the small door beyond them
+ (26.10, (24.0, -7.00, 7.40), (6.3, 0.0, 5.30), 85, 5.6),     # in on the door itself, over their heads
+ (26.90, (24.8, -7.60, 7.60), (6.4, 0.0, 5.30), 80, 5.6),     # held on it
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
  # Owner 2026-12-09: "why it is getting inside that small temple at the outskirt?" From (106,-88)
  # the sightline to the halls ran straight across the subsidiary shrines, so on the line that adds
@@ -133,8 +138,14 @@ KEYS = [
  # instead of passing through the side shrine.
  (28.35, (54.5, -24.0, 5.6), (48.5, -13.5, 4.3), 30, 4),  # on the dancing, at the word
  (29.40, (60.0, -30.0, 7.4), (50.0, -12.0, 5.0), 30, 5),  # widening: there is nowhere for them to go
- (35.2, (57, -21.5, 4.7),  (51, -13, 4.2),  28, 4),     # nacha again, now on the finished terrace
-(36.05, (86, -50, 20),   (60, -8, 11),    30, 6),    # line 13: both halls read as HALLS, not a wall
+ # Owner 2026-12-10: the Bhogamandapa's name was landing on the Natamandapa. Half the cause was
+ # the label placement (fixed in finish.py), the other half was here: this close terrace shot at
+ # 35.2 pulled the camera in to x=57 while BOTH names were still up (Natamandapa to 35.40,
+ # Bhogamandapa to 36.25), so the Bhogamandapa at x=71 was half out of the right edge and its name
+ # had nowhere to sit but over its neighbour. The two-hall framing is held until both names are
+ # finished; the terrace is reached afterwards.
+ (35.00, (140, -46, 20),   (64, -4, 12),    30, 8),    # both halls whole in frame, named
+ (36.30, (112, -44, 17),   (66, -5, 10),    30, 7),    # held to the end of the Bhogamandapa's name
  (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
  # Owner 2026-12-08, look-pass: this looked straight down at a bare patch of sand where the
  # kitchen was not built yet - a completely dead frame on the line that asks how you feed lakhs.
@@ -213,7 +224,7 @@ KEYS = [
 # the keys that bracket the two spray veils - the inland carry at 5.62-5.98 and the way home at
 # 24.64-25.40 - held LINEAR so the kilometres of translate inside the white do not bleed their
 # velocity back into the frames either side through Bezier handles.
-LINEAR_AT = (5.62, 5.98, 24.64, 25.10)
+LINEAR_AT = (5.62, 5.98, 22.70, 23.10, 24.64, 25.10)
 
 
 def camera(cam, tgt, sc):

@@ -324,12 +324,33 @@ def natamandapa(mats, C, cx, cy, wx, wy, h, z0=TER, t0=0., t1=1.):
     # rectangular 35 x 18 ft - exactly the family as the Jagamohana (pidha, 35 ft) and the
     # Bhogamandapa (pancharatha pidha). It was a flat-topped hall with a coloured slab, which is why
     # it read as "just like a building". It now carries a real stepped pyramidal roof.
-    D = max(t1 - t0, .01); nr = 10
+    # Owner 2026-12-10: "why there is no top shrine kind of thing on Natamandap? It's flat." He is
+    # right, and the earlier note that "it now carries a real stepped pyramidal roof" was wrong in
+    # practice: ten 0.5 m courses gave 5.2 m of rise over a hall 19 m across, which is a slope of
+    # about 29 degrees - so shallow that beside the Bhogamandapa's 11 m pidha spire it read as a
+    # flat box with a lid. The roof now rises nearly twice as far over the same footprint, in
+    # courses deep enough to throw their own shadow line, and it is finished the way a pidha deula
+    # is finished: beki, ribbed amalaka, khapuri and kalasha - the "top shrine" that was missing.
+    D = max(t1 - t0, .01); nr = 13
     for k in range(nr):
-        f = 1.04 - .094 * k
-        slab(f'nata_pidha{k}', wx * f, wy * f, zz, zz + .50, t1 - D * .26 + D * .24 * k / nr, .05); zz += .52
-    slab('nata_beki', wx * .20, wy * .34, zz, zz + .34, t1 - D * .02, .04); zz += .34
-    slab('nata_kalasa', wx * .11, wy * .19, zz, zz + .30, t1 - D * .01, .05); zz += .30
+        u = k / (nr - 1.)
+        f = 1.04 - .80 * (u ** .86)                      # holds its width low down, draws in hard at the top
+        hgt = .95 - .30 * u                              # deeper courses at the foot, finer near the crown
+        slab(f'nata_pidha{k}', wx * f, wy * f, zz, zz + hgt - .03, t1 - D * .30 + D * .26 * k / nr, .05)
+        zz += hgt
+    r0 = wx * .20
+    slab('nata_beki', r0, r0, zz, zz + .55, t1 - D * .035, .04); zz += .55
+    am = lathe([(r0 * .80, 0), (r0 * 1.14, .30), (r0 * 1.42, .80), (r0 * 1.50, 1.30),
+                (r0 * 1.42, 1.80), (r0 * 1.10, 2.25), (r0 * .74, 2.60)], 96, rib_amalaka(40, .06))
+    ob = mesh_obj('nata_amalaka', [(x + cx, y + cy, z + zz) for x, y, z in am[0]], am[1],
+                  mats['whitewash'], C, smooth=True); out.append((ob, t1 - D * .025)); zz += 2.60
+    kh = lathe([(r0 * .74, 0), (r0 * .92, .35), (r0 * .80, .70), (r0 * .40, .95)], 48)
+    ob = mesh_obj('nata_khapuri', [(x + cx, y + cy, z + zz) for x, y, z in kh[0]], kh[1],
+                  mats['whitewash'], C, smooth=True); out.append((ob, t1 - D * .015)); zz += .95
+    ka = lathe([(.0, 0), (r0 * .40, .22), (r0 * .30, .62), (r0 * .46, .92), (r0 * .18, 1.25),
+                (r0 * .10, 1.75), (.0, 2.05)], 48)
+    ob = mesh_obj('nata_kalasha', [(x + cx, y + cy, z + zz) for x, y, z in ka[0]], ka[1],
+                  mats['kalasha'], C, smooth=True); out.append((ob, t1 - D * .005)); zz += 2.05
     return out, zz
 
 def wall_ring(mats, C, name, x0, y0, x1, y1, z0, h, th, t0, t1, gates=(), mat='laterite', course_h=.6, merlons=False):
