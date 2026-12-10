@@ -57,7 +57,11 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     # Owner 2026-12-09: both names arrived two to four seconds after the voice said them. The line
     # 'ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ' is VO 35.35-37.56, i.e. picture
     # 32.62-34.65, and the two names fall in its last third. They are now named as they are spoken.
-    (33.80, 35.40, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', ''),      # VO 36.6, as the word lands
+    # Owner 2026-12-10: both halls are named in ONE line, so both names are on screen together
+    # from 34.55 to 35.40 - and clamped onto their own neighbouring structures they ran into
+    # each other. The Natamandapa's name goes ABOVE its spire, the Bhogamandapa's stays on its
+    # face, so the two read as separate words on separate buildings.
+    (33.80, 35.40, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', 'above'),  # VO 36.6, as the word lands
     (34.55, 36.25, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),     # VO 37.4
     (42.48, 45.25, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
     (56.45, 58.10, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
