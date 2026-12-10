@@ -276,7 +276,12 @@ async function init(){await fonts();
 // ---------------------------------------------------------------- per-frame
 function update(t){
   const c=camAt(t);cam.position.set(...c.pos);cam.lookAt(...c.tgt);cam.fov=c.fov;cam.updateProjectionMatrix();
-  spot.position.set(c.pos[0]+3.4,c.pos[1]+4.6,c.pos[2]-1.6);spot.target.position.set(F.x,0,F.z);
+  // The key swings across the desk on a slow cycle. A page is never lit the same way for
+  // two seconds together, so the frame keeps changing even when nothing is sliding.
+  const lx=Math.sin(t*.62)*3.0+Math.sin(t*.23+2.1)*1.1, lz=Math.cos(t*.47+.8)*2.2;
+  spot.position.set(c.pos[0]+3.4+lx,c.pos[1]+4.6+Math.sin(t*.35)*1.3,c.pos[2]-1.6+lz);
+  spot.target.position.set(F.x+lx*.16,0,F.z+lz*.14);
+  spot.intensity=1850*(1+Math.sin(t*.62+1.0)*.10);
 
   // B1-B6  the sale deed
   slide(st.mDeed,t,0.0,26.20);
