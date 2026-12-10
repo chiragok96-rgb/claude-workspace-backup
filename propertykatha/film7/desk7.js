@@ -341,9 +341,12 @@ function update(t){
   // The stamp used to spawn at y=9.2 with the camera at ~8.9, so it filled the lens as a
   // dark silhouette on its first frame. It now enters from 3.4, below the camera, and
   // the exit stops short of the lens too.
-  st.stamp.visible=t>16.9&&t<21.4;
+  // It leaves to the right rather than upward: straight up means straight into the lens.
+  const sx=ss(19.90,21.30,t);
+  st.stamp.visible=t>16.9&&t<21.55;
   st.stamp.scale.setScalar(.72);
-  st.stamp.position.set(F.x+.34,lerp(3.40,.70,Math.pow(sk,.78))-.34*press+ss(19.9,21.2,t)*2.9,F.z+.30);
+  st.stamp.position.set(F.x+.34+sx*3.6,lerp(3.40,.70,Math.pow(sk,.78))-.34*press+sx*.85,F.z+.30-sx*.5);
+  st.stamp.rotation.z=sx*.5;
   st.p5.visible=false;st.p5.position.set(F.x-1.02,.10,F.z+1.68);
   st.p5.scale.setScalar(lerp(.4,1,ss(20.1,20.9,t)));
 
