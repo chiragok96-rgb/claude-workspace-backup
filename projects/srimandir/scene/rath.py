@@ -87,6 +87,10 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
         for k in range(n + 1):
             u = -L_ / 2 + .25 + k * (L_ - .5) / n
             x, y = [(u, -Wd / 2 + .25), (u, Wd / 2 - .25), (-L_ / 2 + .25, u), (L_ / 2 - .25, u)][side]
+            # Owner 2026-12-10: a pillar stood at y=0 on the FRONT face, dead in front of the Lord,
+            # so no camera anywhere could see Him. A rath's front is open for darshan - the panels
+            # were already skipped at side 3, k 2-3; the centre pillar goes too.
+            if side == 3 and k == 3: continue
             pv_, pf_ = lathe([(.2, 0), (.24, .15), (.15, .3), (.17, hp * .5), (.13, hp * .8), (.2, hp - .15), (.24, hp)], 12); add(f'pil{side}{k}', [(a_ + x, b_ + y, c_ + zd) for a_, b_, c_ in pv_], pf_, M['wood'], t0 + .75, True)
             if k < n and not (side == 3 and k in (2, 3)):
                 v = u + (L_ - .5) / n / 2; pw = .55
@@ -169,9 +173,12 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     #   - on the chariot They wear the Tahia, a tall inverted-heart floral headgear, not a crown
     #   - Jagannath dark, Balabhadra white, Subhadra yellow
     # Everything below the chest is cloth and garlands; only the face and the arms are bare.
-    PROP = {'nandighosa':  dict(col=(.075, .070, .078), H=2.00, hw=.60, round_=True,  arms=1.50),
-            'taladhwaja':  dict(col=(.92, .90, .86),    H=2.22, hw=.58, round_=False, arms=1.58),
-            'darpadalana': dict(col=(.90, .68, .16),    H=1.66, hw=.54, round_=False, arms=None)}[name]
+    # Real daru heights: Jagannath about 1.5 m, Balabhadra taller, Subhadra shorter. The first pass
+    # made Him 2.0 m with a 1.28 m Tahia - 2.95 m of murti inside a 2.3 m chamber, so the Tahia came
+    # up THROUGH the cornice. These fit under it with the Tahia whole.
+    PROP = {'nandighosa':  dict(col=(.075, .070, .078), H=1.58, hw=.46, round_=True,  arms=1.16),
+            'taladhwaja':  dict(col=(.92, .90, .86),    H=1.72, hw=.44, round_=False, arms=1.28),
+            'darpadalana': dict(col=(.90, .68, .16),    H=1.30, hw=.42, round_=False, arms=None)}[name]
     if 'deity_cloth' not in M:
         M['deity_cloth'] = mat_basic('deity_cloth', (.46, .06, .05), .62)
         M['eye_red']   = mat_basic('eye_red',   (.58, .07, .05), .42)
@@ -221,7 +228,8 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     # at a glance that this is the Lord on His chariot
     tv, tf = lathe([(.09, .0), (.28, .20), (.47, .46), (.55, .72), (.52, .95), (.39, 1.12), (.21, 1.23), (.0, 1.28)], 24)
     tz = z0 + H * 1.00
-    add('deity_tahia', [(fx - FLAT + a * .30, b, c * .74 + tz) for a, b, c in tv], tf, M['tahia'], t0 + 1.98, True)
+    th = max(.34, min(.62, (zd + hp - .14) - tz)) / 1.28      # the Tahia stops short of the cornice
+    add('deity_tahia', [(fx - FLAT + a * .30, b, c * th + tz) for a, b, c in tv], tf, M['tahia'], t0 + 1.98, True)
 
     # heavy garlands over the chest
     gl = []
@@ -237,6 +245,7 @@ def rath(M, C, name, x0, nw, H, ca, cb, t0, horse_col=(.9, .88, .84)):
     _ld = bpy.data.lights.new(f'deitykey_{name}', 'AREA'); _ld.shape = 'DISK'; _ld.size = 1.8
     _ld.energy = 900; _ld.color = (1.0, .82, .58)
     _lo = bpy.data.objects.new(f'{name}_deitykey', _ld); C.objects.link(_lo)
+    _lo.visible_camera = False      # it lights Him; it must never render as a bright slab in shot
     _lo.location = (fx + 3.4, 0, z0 + H * .82); _lo.rotation_euler = (0, 1.44, 0); _lo.parent = par
     out.append((_lo, t0 + 1.90))
     return par, out, L_

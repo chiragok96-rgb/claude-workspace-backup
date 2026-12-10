@@ -114,10 +114,14 @@ KEYS = [
  # frame for the whole of it and only grows: the camera sits astern of her crew looking north over
  # their shoulders (85 mm, the tower a white speck), tightens to 110, then whips astern so she
  # reads whole under it at 210. The crew are lathe figures - they stand and look, they do not point.
- (21.90, (-72.0, -1890.0, 9.50), (-6.0, -240.0, 52.0), 85, 6),    # aboard, astern of the crew: the white speck already in frame
- (22.70, (-71.6, -1898.0, 10.5), (-5.0, -235.0, 52.5), 110, 6.5), # it grows; her rig against the open sky
- (23.10, (-71.0, -2350.0, 38.0), (-26.0, -600.0, 44.0), 150, 7),  # whip astern: she is whole in the lower frame, the shore beyond her
- (24.64, (-71.0, -2352.0, 38.0), (-10.0, -240.0, 48.0), 210, 7),  # held 1.5 s: the White Pagoda standing above her rigging
+ # Measured with tools/tryshot.py, not computed. Two things made the first pass wrong: the main
+ # boita is the object called shipfar_* (plain 'ship' is a decorative one 800 m east), and
+ # sensor_fit AUTO puts 20.25 mm across a 1080-wide frame, so at 40 m she overflowed it 3.8x and
+ # the shot was a wall of hull. From 250 m she reads whole with the tower clear above her rigging.
+ (21.90, (-71.0, -2100.0, 16.0), (-6.0, -240.0, 52.0), 60, 6),    # she is whole; the white speck already above her
+ (22.70, (-71.0, -2118.0, 17.0), (-14.0, -240.0, 50.0), 70, 6.5), # it grows against the open sky
+ (23.10, (-71.0, -2300.0, 30.0), (-45.0, -240.0, 22.0), 170, 7),  # whip astern into the reveal
+ (24.64, (-71.0, -2302.0, 30.0), (-45.0, -240.0, 22.0), 170, 7),  # held 1.54 s: the White Pagoda over her rigging
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
@@ -129,7 +133,7 @@ KEYS = [
  # Line 9 is 'ହେଲେ ଛୋଟ ଦ୍ୱାରରେ | ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' - the DOOR is named first and the crowd second,
  # so the camera lands tight on the door on 'ଛୋଟ ଦ୍ୱାରରେ' and pulls back to reveal the press on
  # 'ଭିଡ଼ ଜମିଗଲା', which also carries it straight out into the 29.7 Jagamohana wide.
- (25.40, (24.0, -7.00, 7.40), (6.3, 0.0, 5.30), 85, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': jambs, lintel, the dark recess, 400 px across
+ (25.40, (24.0, -7.00, 7.40), (6.3, 0.0, 5.30), 58, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': jambs, lintel and recess ~440 px, not 680
  (26.30, (31.0, -11.5, 9.20), (8.0, 0.0, 5.80), 52, 5.6),     # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
  (27.40, (42.0, -20.0, 13.0), (12.0, 0.0, 7.00), 40, 6.5),    # 'ଜମିଗଲା': the whole crowd against the one small opening
  (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
@@ -200,12 +204,14 @@ KEYS = [
  # in to 11.7 m on an 85 mm, inside the Nandighosa line (picture 63.27-67.54): the face reads
  # ~250 px, the Tahia above Him, and it HOLDS to the end of the line. The hood rim crosses the
  # crown of His head, which is what it does on the real chariot. The ropes pass below the lens.
- # Measured off the built blend, NOT computed: build.py places the Nandighosa at x 215 (not the 222
- # in RATHS) and the deck sits at z 4.54, so His painted front is the plane x 218.66 and His eyes
- # are at z 6.25. A ray from here passes UNDER the hood to His eyes and over the lintel to the
- # Tahia; only the lintel rim crosses the Tahia's base, which is what it does on the real chariot.
- (66.40, (229.6, -3.2, 6.70), (218.8, 0, 6.20), 85, 4.0),  # the Lord on the Nandighosa: face ~250 px
- (67.40, (231.0, -3.0, 6.62), (218.8, 0, 6.20), 92, 4.0),  # held to the end of the line
+ # Found by SEARCH over the built scene at this frame (tools/camsearch.py), not by arithmetic, after
+ # two wrong guesses: build.py puts the Nandighosa at x 215 (RATHS says 222), appear() leaves it
+ # 1.4 m off its rest pose, sensor_fit is AUTO so a 1080x1920 frame gives 20.25 mm across the WIDTH
+ # (hand lens maths is 1.78x too wide), and the camera aims through a TRACK_TO on cam_target, so its
+ # own rotation is ignored. These two positions have every key point of Him - both eyes, mouth,
+ # Tahia, head - raycast clear, with His head 320 px wide and centred.
+ (66.40, (227.5, -4.0, 5.40), (219.23, 0, 4.59), 50, 4.0),  # the Lord on the Nandighosa, the chariot around Him
+ (67.40, (231.0, -2.5, 5.00), (219.23, 0, 4.59), 70, 4.0),  # in on His face, held to the end of the line
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
  (69.95, (227, -13.5, 6.5), (205, 0, 8),    30, 8),     # past the rath's side, clear of its canopy
  (70.8, (200, -5, 10),     (150, 0, 8),     30, 8),
