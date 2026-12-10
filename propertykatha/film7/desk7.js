@@ -453,15 +453,21 @@ function post(t){O.save();const g=O.createRadialGradient(540,1000,480,540,1000,1
   // little warm light is lifted into it; the world changes at peak smear. The picture is
   // never blank and the motion never reverses, so it reads as one continuous push.
   if(wq>.004){
-    if(!st.bl){st.bl=document.createElement('canvas');st.bl.width=W;st.bl.height=H}
+    if(!st.bl){st.bl=document.createElement('canvas');st.bl.width=W;st.bl.height=H;
+               st.b2=document.createElement('canvas');st.b2.width=W;st.b2.height=H}
     const B2=st.bl.getContext('2d');B2.clearRect(0,0,W,H);B2.drawImage(O.canvas,0,0);
-    const N=16,amt=wq*1.05;
-    O.save();O.globalCompositeOperation='lighter';
-    for(let i=1;i<=N;i++){const z=1+amt*i/N,a=(0.30+wq*0.95)/N;
-      O.globalAlpha=a;O.drawImage(st.bl,-(z-1)*W/2,-(z-1)*H/2,W*z,H*z)}
-    O.restore();
+    // average 16 forward-scaled copies into a second buffer, then CROSSFADE that over the
+    // frame. Adding them with 'lighter' straight onto O left the sharp frame underneath,
+    // which is why the swap still read as a cut with a bright halo on it.
+    const C2=st.b2.getContext('2d');C2.clearRect(0,0,W,H);
+    C2.save();C2.globalCompositeOperation='lighter';
+    const N=16,amt=wq*1.15;
+    for(let i=1;i<=N;i++){const z=1+amt*i/N;
+      C2.globalAlpha=1/N;C2.drawImage(st.bl,-(z-1)*W/2,-(z-1)*H/2,W*z,H*z)}
+    C2.restore();
+    O.save();O.globalAlpha=Math.min(1,wq*1.25);O.drawImage(st.b2,0,0);O.restore();
     O.globalAlpha=1;
-    const wa=wq*wq*wq*.30;
+    const wa=wq*wq*wq*.26;
     O.fillStyle=`rgba(255,238,206,${wa})`;O.fillRect(0,0,W,H)}
   if(fl>.003){O.fillStyle=`rgba(255,236,200,${fl})`;O.fillRect(0,0,W,H)}O.restore()}
 window.render=async function(t){t=authored(clamp(t,0,RDUR));const w=worldAt(t);
