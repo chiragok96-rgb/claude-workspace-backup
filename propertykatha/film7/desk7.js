@@ -117,8 +117,8 @@ function namesTex(g,w,h,k,lit){paperBase(g,w,h,27);header(g,w,'IN WHOSE NAME','�
   g.textAlign='center';g.fillStyle='#5b4632';g.font='600 34px CGI';g.fillText('The buyer named in the deed',w/2,392);
   const NM=[['MOTHER','ମା'],['WIFE','ପତ୍ନୀ'],['DAUGHTER','ଝିଅ']];
   NM.forEach(([a,o],i)=>{const y=480+i*172,L=(lit&&lit[i])||0;
-    g.fillStyle=`rgba(42,29,20,${.22+.78*L})`;g.font='700 64px NSO';g.fillText(o,w/2,y);
-    g.fillStyle=`rgba(107,90,68,${.22+.78*L})`;g.font='600 32px CG';spaced(g,a,w/2,y+48,6);
+    g.fillStyle=`rgba(42,29,20,${.40+.60*L})`;g.font='700 64px NSO';g.fillText(o,w/2,y);
+    g.fillStyle=`rgba(107,90,68,${.40+.60*L})`;g.font='600 32px CG';spaced(g,a,w/2,y+48,6);
     g.strokeStyle=`rgba(226,184,102,${L})`;g.lineWidth=6;
     g.beginPath();g.moveTo(w/2-150*L,y+74);g.lineTo(w/2+150*L,y+74);g.stroke()});
   lines(g,w,1150,2)}
@@ -153,7 +153,10 @@ function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,
 // o: {od, en, big, bigOd, amt, accent, cite, rows:[[od,val]], strike, was}
 // A card is not a slide that appears whole. The accent bar draws down, the heading lands,
 // the rows arrive one at a time and the figures count up to their value. p is 0..1.
-function countStr(s,p){if(p>=1||typeof s!=='string'||!/\d/.test(s))return s;
+// Rupee totals may count up - that reads as a total accumulating. A rate must never:
+// this film's whole subject is what percentage you owe, and a viewer who pauses while
+// "2%" is passing through 1% has been told something false.
+function countStr(s,p){if(p>=1||typeof s!=='string'||!/\d/.test(s)||s.indexOf('%')>=0)return s;
   return s.replace(/[\d,]+/,m=>{const hc=m.indexOf(',')>=0,n=parseInt(m.replace(/,/g,''),10);
     const t=String(Math.round(n*p));if(!hc||t.length<=3)return t;
     let l3=t.slice(-3),rest=t.slice(0,-3),out='';
