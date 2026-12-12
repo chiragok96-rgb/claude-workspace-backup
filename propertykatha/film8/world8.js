@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 import {clamp,lerp,ss,sm,rng,makeNoise,fbmOf,cnv,pix,tex,spaced,fitFont} from '../film3/lib.js';
 
-const W=1080,H=1920,DUR=79.97;
+const SS=+(new URLSearchParams(location.search).get('ss')||2);  // supersample factor
+const W=1080*SS,H=1920*SS,DUR=79.97;
 const INK='#2a1d14',GOLD='#a87a30',TEAL='#17544f',RUST='#8c3a18',CREAM='#f4ecd8';
 
 // ---------------------------------------------------------------- textures
@@ -67,34 +68,36 @@ function pchip(xs,ys){const n=xs.length,d=[],m=[];
 // line is being spoken and moves briskly when it is not. It is still one unbroken move: the
 // knots feed a monotone cubic, so camera z only ever decreases.
 const ST=[
-  {a: 0.03,b: 2.85,l:[ -6.4,3.3,    4],d0:17,d1:10.0,cx:-1.4,cy:6.0},
-  {a: 2.95,b: 5.60,l:[-22.0,8.0,  -48],d0:56,d1:47.0,cx:-0.6,cy:8.6},
-  {a: 5.65,b: 7.96,l:[  3.6,2.7,  -30],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
-  {a: 7.96,b: 9.95,l:[-17.0,7.5,  -44],d0:25,d1:19.0,cx:-1.0,cy:9.0},
-  {a: 9.95,b:12.50,l:[  0.0,5.6,  -58],d0:21,d1:11.5,cx: 0.0,cy:6.4},
-  {a:12.50,b:16.80,l:[  3.6,2.7,  -70],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
-  {a:16.80,b:19.12,l:[ -3.6,2.7,  -82],d0:14,d1: 8.8,cx: 1.1,cy:4.8},
-  {a:19.12,b:24.25,l:[  3.6,2.7,  -95],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
-  {a:24.25,b:26.41,l:[ -3.6,2.7, -107],d0:14,d1: 8.8,cx: 1.1,cy:4.8},
-  {a:26.41,b:30.89,l:[  3.6,2.7, -121],d0:15,d1:10.5,cx:-1.1,cy:4.8},
-  {a:30.89,b:35.33,l:[-14.0,3.0, -151],d0:40,d1:34.0,cx: 1.0,cy:7.0},
-  {a:35.33,b:36.84,l:[ -3.6,2.8, -156],d0:14,d1: 9.4,cx: 1.1,cy:5.0},
-  {a:36.84,b:41.29,l:[  3.6,2.7, -168],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
-  {a:41.29,b:42.86,l:[-18.0,3.0, -206],d0:38,d1:32.0,cx: 0.4,cy:4.2},
-  {a:42.86,b:45.85,l:[  3.6,2.7, -198],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
-  {a:45.85,b:48.26,l:[ -3.6,2.7, -212],d0:14,d1: 8.8,cx: 1.1,cy:4.8},
-  {a:48.26,b:50.96,l:[  3.6,2.7, -224],d0:15,d1: 8.8,cx:-1.1,cy:4.8},
-  {a:50.96,b:56.81,l:[  3.6,2.7, -238],d0:17,d1:12.0,cx:-1.3,cy:4.8},
-  {a:56.81,b:59.23,l:[  3.6,2.7, -258],d0:14,d1: 8.8,cx:-1.1,cy:4.8},
-  {a:59.23,b:61.93,l:[ -3.6,2.7, -270],d0:15,d1: 8.8,cx: 1.1,cy:4.8},
-  {a:61.93,b:64.92,l:[ 13.0,3.2, -296],d0:35,d1:31.5,cx: 0.6,cy:5.4},
-  {a:64.92,b:67.85,l:[ -3.6,2.7, -308],d0:15,d1: 9.0,cx: 1.1,cy:4.8},
-  {a:67.85,b:72.53,l:[  3.6,3.4, -318],d0:17,d1: 9.8,cx:-1.4,cy:5.4},
-  {a:72.53,b:77.02,l:[  3.6,2.7, -334],d0:16,d1: 9.2,cx:-1.4,cy:5.2},
-  {a:77.02,b:79.97,l:[  0.0,5.0, -372],d0:42,d1:30.0,cx: 0.0,cy:20.0}];
+  {a: 0.03,b: 2.85,l:[ -6.4,3.3,    4],d0:21.5,d1:13.4,cx:-1.4,cy:6.0},
+  {a: 2.95,b: 5.60,l:[-22.0,8.0,  -48],d0:56,d1:47,cx:-0.6,cy:8.6},
+  {a: 5.65,b: 7.96,l:[  3.6,2.7,  -30],d0:19.5,d1:12.2,cx:-1.1,cy:4.8,k1:0.9},
+  {a: 7.96,b: 9.95,l:[-17.0,7.5,  -44],d0:25,d1:19,cx:-1.0,cy:9.0,k0:0.1,k1:0.9},
+  {a: 9.95,b:12.50,l:[  0.0,5.6,  -58],d0:23.5,d1:14.9,cx: 0.0,cy:6.4,k0:0.1},
+  {a:12.50,b:16.80,l:[  3.6,2.7,  -70],d0:19.5,d1:12.2,cx:-1.1,cy:4.8},
+  {a:16.80,b:19.12,l:[ -3.6,2.7,  -82],d0:18.5,d1:12.2,cx: 1.1,cy:4.8},
+  {a:19.12,b:24.25,l:[  3.6,2.7,  -95],d0:19.5,d1:12.2,cx:-1.1,cy:4.8},
+  {a:24.25,b:26.41,l:[ -3.6,2.7, -107],d0:18.5,d1:12.2,cx: 1.1,cy:4.8},
+  {a:26.41,b:30.89,l:[  3.6,2.7, -121],d0:19.5,d1:13.9,cx:-1.1,cy:4.8},
+  {a:30.89,b:35.33,l:[-14.0,3.0, -151],d0:40,d1:34,cx: 1.0,cy:7.0},
+  {a:35.33,b:36.84,l:[ -3.6,2.8, -156],d0:18.5,d1:12.8,cx: 1.1,cy:5.0},
+  {a:36.84,b:41.29,l:[  3.6,2.7, -168],d0:19.5,d1:12.2,cx:-1.1,cy:4.8,k1:0.9},
+  {a:41.29,b:42.86,l:[-18.0,3.0, -206],d0:38,d1:32,cx: 0.4,cy:4.2,k0:0.1,k1:0.6},
+  {a:42.86,b:45.85,l:[  3.6,2.7, -198],d0:17,d1:12.2,cx:-1.1,cy:4.8,k0:0.1,k1:0.22},
+  {a:45.85,b:48.26,l:[ -3.6,2.7, -212],d0:18.5,d1:12.2,cx: 1.1,cy:4.8},
+  {a:48.26,b:50.96,l:[  3.6,2.7, -224],d0:19.5,d1:12.2,cx:-1.1,cy:4.8},
+  {a:50.96,b:56.81,l:[  3.6,2.7, -238],d0:21.5,d1:15.4,cx:-1.3,cy:4.8},
+  {a:56.81,b:59.23,l:[  3.6,2.7, -258],d0:18.5,d1:12.2,cx:-1.1,cy:4.8,k1:0.22},
+  {a:59.23,b:61.93,l:[ -3.6,2.7, -270],d0:19.5,d1:12.2,cx: 1.1,cy:4.8,k1:0.9},
+  {a:61.93,b:64.92,l:[ 13.0,3.2, -296],d0:35,d1:31.5,cx: 0.6,cy:5.4,k0:0.1,k1:0.22},
+  {a:64.92,b:67.85,l:[ -3.6,2.7, -308],d0:19.5,d1:12.4,cx: 1.1,cy:4.8},
+  {a:67.85,b:72.53,l:[  3.6,3.4, -318],d0:21.5,d1:13.2,cx:-1.4,cy:5.4},
+  {a:72.53,b:77.02,l:[  3.6,2.7, -334],d0:20.5,d1:12.6,cx:-1.4,cy:5.2},
+  {a:77.02,b:79.97,l:[  0.0,5.0, -372],d0:42,d1:30,cx: 0.0,cy:20.0}];
 const KN=[];
+// k0 / k1 let a station release its subject early and take hold of the next one early,
+// so the long cross-road moves are spread over more time instead of whipping.
 for(const st of ST){const d=st.b-st.a;
-  [[st.a+d*0.22,st.d0],[st.b-d*0.06,st.d1]].forEach(([t,dist])=>{
+  [[st.a+(st.k0??0.35),st.d0],[st.b-(st.k1??0.45),st.d1]].forEach(([t,dist])=>{
     const dx=st.l[0]-st.cx, dy=st.cy-st.l[1];
     const fz=Math.sqrt(Math.max(dist*dist-dx*dx-dy*dy,4));
     KN.push({t,p:[st.cx,st.cy,st.l[2]+fz],l:st.l.slice()})})}
@@ -108,17 +111,38 @@ const CL=[0,1,2].map(i=>pchip(KT,KN.map(k=>k.l[i])));
 // ---------------------------------------------------------------- scene
 const cv=document.getElementById('out');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
-R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setSize(W,H,false);R.setPixelRatio(1);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.06;
 R.outputColorSpace=THREE.SRGBColorSpace;
 
 const scene=new THREE.Scene();
 scene.background=skyTex();scene.fog=new THREE.Fog('#f2dcbc',120,520);
-const cam=new THREE.PerspectiveCamera(34,W/H,.1,620);   // ONE focal length for the whole film
+const cam=new THREE.PerspectiveCamera(34,W/H,2.0,560);  // ONE focal length for the whole film
+// near was .1 against a far of 620: almost the whole depth buffer was spent on the first
+// metre, and the flat ground layers behind every object fought over the rest.
 scene.add(new THREE.HemisphereLight('#ffe8c6','#7d6240',.88));
 const sun=new THREE.DirectionalLight('#ffd59a',3.0);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0007;sun.shadow.radius=5;
-{const s=sun.shadow.camera;s.left=-40;s.right=40;s.top=40;s.bottom=-40;s.near=1;s.far=150}
+sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0005;sun.shadow.radius=2;
+sun.shadow.normalBias=.06;
+// The sun travels with the camera, so without this the shadow map is re-rasterised on a
+// slightly different grid every frame and every shadow edge crawls and strobes. Snapping
+// the light to whole shadow texels IN LIGHT SPACE - not in world x/z, which is not the
+// grid the map is drawn on - holds the edges perfectly still between frames.
+const SUNOFF=new THREE.Vector3(-26,24,20);
+const TEX=120/4096;
+const _z=SUNOFF.clone().normalize();
+const _x=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),_z).normalize();
+const _y=new THREE.Vector3().crossVectors(_z,_x).normalize();
+const _t=new THREE.Vector3(),_s=new THREE.Vector3();
+function sunFollow(lx,lz){
+  _t.set(lx,0,lz);
+  const a=Math.round(_t.dot(_x)/TEX)*TEX, b=Math.round(_t.dot(_y)/TEX)*TEX, c=_t.dot(_z);
+  _s.set(0,0,0).addScaledVector(_x,a).addScaledVector(_y,b).addScaledVector(_z,c);
+  sun.target.position.copy(_s);
+  sun.position.copy(_s).add(SUNOFF);
+  sun.target.updateMatrixWorld();}
+// a wider box so casters do not pop in and out at its edge as the camera moves
+{const s=sun.shadow.camera;s.left=-60;s.right=60;s.top=60;s.bottom=-60;s.near=1;s.far=200}
 scene.add(sun,sun.target);
 const fill=new THREE.PointLight('#fff0d8',120,90,2);scene.add(fill);
 
@@ -136,14 +160,15 @@ function tree(x,z,s,seed,dark,p){const g=new THREE.Group(),Rr=rng(seed);
 
 // the ground runs the whole length of the route in one piece - there is no seam to cross
 const soil=soilTex(),grass=grassTex();
-{const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({map:soil,roughness:.99}));
- g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g)}
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({map:soil,roughness:.99,
+   polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:8}));
+ g.rotation.x=-Math.PI/2;g.position.y=-.06;g.receiveShadow=true;scene.add(g)}
 const road=new THREE.Mesh(new THREE.PlaneGeometry(9.5,470),
   new THREE.MeshStandardMaterial({color:'#b08b5c',roughness:.99}));
-road.rotation.x=-Math.PI/2;road.position.set(0,.03,-176);road.receiveShadow=true;scene.add(road);
+road.rotation.x=-Math.PI/2;road.position.set(0,.08,-176);road.receiveShadow=true;scene.add(road);
 [-1.5,1.5].forEach(c=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(.5,470),
   new THREE.MeshStandardMaterial({color:'#8e6c43',roughness:.99}));
-  r.rotation.x=-Math.PI/2;r.position.set(c,.05,-176);scene.add(r)});
+  r.rotation.x=-Math.PI/2;r.position.set(c,.10,-176);scene.add(r)});
 {const Rv=rng(131);
  for(let i=0;i<620;i++){const sx=.22+Rv()*.55,side=Rv()<.5?-1:1;
    const b=new THREE.Mesh(new THREE.IcosahedronGeometry(sx,0),M(Rv()<.5?'#56713f':'#6a8248'));
@@ -160,7 +185,9 @@ road.rotation.x=-Math.PI/2;road.position.set(0,.03,-176);road.receiveShadow=true
  for(let i=0;i<40;i++){const w=30+Rv()*40,d=22+Rv()*26;
    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
      new THREE.MeshStandardMaterial({color:['#8d7a4e','#6f7f48','#9b8355','#5f7442'][i%4],roughness:.99}));
-   f.rotation.x=-Math.PI/2;f.position.set((Rv()-.5)*210,.02,10-Rv()*430);f.receiveShadow=true;scene.add(f)}
+   f.rotation.x=-Math.PI/2;f.position.set((Rv()-.5)*210,i*.0012,10-Rv()*430);
+   f.material.polygonOffset=true;f.material.polygonOffsetFactor=2-i*.04;f.material.polygonOffsetUnits=4;
+   f.receiveShadow=true;scene.add(f)}
  for(let i=0;i<10;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(54+Rv()*48,22+Rv()*22,5),
      new THREE.MeshStandardMaterial({color:'#aab49a',roughness:1}));
    h.position.set((Rv()-.5)*460,0,-450-Rv()*90);h.rotation.y=Rv()*6;scene.add(h)}}
@@ -314,7 +341,7 @@ S.lowDeed=docMesh(-121,1,1024,1408);
    const pz=-136-i*5.0, hi=(i===3);
    const pad=new THREE.Mesh(new THREE.BoxGeometry(7.0,.22,6.2),
      new THREE.MeshStandardMaterial({map:grass,roughness:.98}));
-   pad.position.set(-14,.11,pz);pad.rotation.y=.12;pad.receiveShadow=true;scene.add(pad);
+   pad.position.set(-14,.13,pz);pad.rotation.y=.12;pad.receiveShadow=true;scene.add(pad);
    for(let k=0;k<10;k++){const sx=.2+Rm()*.25;
      const b2=new THREE.Mesh(new THREE.IcosahedronGeometry(sx,0),M('#436f3e',.95));
      b2.position.set(-14+(Rm()-.5)*6,.22+sx*.3,pz+(Rm()-.5)*5.4);b2.scale.y=.55;scene.add(b2)}
@@ -476,8 +503,7 @@ window.render=async function(t){
   const px=CP[0](t),py=CP[1](t),pz=CP[2](t);
   const lx=CL[0](t),ly=CL[1](t),lz=CL[2](t);
   cam.position.set(px,py,pz);cam.lookAt(lx,ly,lz);
-  sun.position.set(lx-26,24,lz+20);
-  sun.target.position.set(lx,0,lz);
+  sunFollow(lx,lz);
   fill.position.set(px,py+2.2,pz+1.0);
 
   // ---- 2.95-7.96  the extra seventy thousand, revealed on the word (5.65)
@@ -557,6 +583,10 @@ window.render=async function(t){
   if(!ready){ready=true}
   R.render(scene,cam);
 };
+// the delivered frame is the supersampled render averaged down to 1080x1920
+{const o=document.createElement('canvas');o.width=1080;o.height=1920;
+ const oc=o.getContext('2d');oc.imageSmoothingEnabled=true;oc.imageSmoothingQuality='high';
+ window.shot=()=>{oc.drawImage(cv,0,0,1080,1920);return o.toDataURL('image/png')}}
 window.DUR=DUR;
 // one warm-up frame so every texture and shadow map exists before the first screenshot
 await window.render(0);

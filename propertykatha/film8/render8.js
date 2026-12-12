@@ -17,7 +17,7 @@ let n=0;
 for(let k=wi;k<want.length;k+=nw){const i=want[k];
   const f=path.join(dir,`f_${String(i).padStart(5,'0')}.png`);if(fs.existsSync(f))continue;
   await p.evaluate(t=>window.render(t),i/FPS);
-  const d=await p.evaluate(()=>document.getElementById('out').toDataURL('image/png'));
+  const d=await p.evaluate(()=>window.shot());
   fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'));
   if(++n%40===0)console.log('w'+wi,i)}
 console.log('w'+wi,'done',n);await br.close()})();
