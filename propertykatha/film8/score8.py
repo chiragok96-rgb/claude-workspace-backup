@@ -185,10 +185,16 @@ music*=duck
 sfx*=1-0.35*np.clip(envv*3.2,0,1)
 
 bed=music*0.34 + sfx*0.50
-bed/= max(np.abs(bed).max(),1e-9); bed*=0.80
+k=0.80/max(np.abs(bed).max(),1e-9)
+bed*=k
+# the same film without the score: voice and effects only. The effects keep exactly the
+# level they have in the scored mix (same scale factor k), so the two versions match.
+bare=sfx*0.50*k
 # gentle stereo: the bed widens, the voice stays dead centre
 dl=int(.012*SR)
-L=bed.copy(); R=np.concatenate([np.zeros(dl),bed[:-dl]])*.96
-st=np.stack([L,R],1)
-wv.write('bed.wav',SR,(np.clip(st,-1,1)*32767).astype(np.int16))
-print('bed.wav written',round(len(bed)/SR,2),'s')
+def widen(x):
+    return np.stack([x,np.concatenate([np.zeros(dl),x[:-dl]])*.96],1)
+wv.write('bed.wav',SR,(np.clip(widen(bed),-1,1)*32767).astype(np.int16))
+wv.write('bed_nomusic.wav',SR,(np.clip(widen(bare),-1,1)*32767).astype(np.int16))
+print('bed.wav + bed_nomusic.wav written',round(len(bed)/SR,2),'s',
+      ' peaks',round(float(np.abs(bed).max()),3),round(float(np.abs(bare).max()),3))
