@@ -13,6 +13,21 @@ import * as THREE from 'three';
 import {clamp,lerp,ss,sm,rng,makeNoise,fbmOf,cnv,pix,tex,spaced,fitFont} from '../film3/lib.js';
 
 const SS=+(new URLSearchParams(location.search).get('ss')||2);  // supersample factor
+// Every text texture in this film is painted once, at build time. Nothing here waited for
+// the web fonts, so a board painted before its face arrived kept the fallback glyphs - wrong
+// Odia shaping and conjuncts - while a board that happened to repaint later came out right.
+// That is why boards changed spelling mid-shot. Load every face first, then build.
+for(const [f,sample] of [
+  ['700 96px NSO','\u0B13\u0B21\u0B3C\u0B3F\u0B36\u0B3E \u0B1C\u0B2E\u0B3F \u0B26\u0B32\u0B3F\u0B32 \u0B24\u0B39\u0B38\u0B3F\u0B32 \u0B15\u0B3E\u0B30\u0B4D\u0B2F\u0B4D\u0B5F\u0B3E\u0B33\u0B5F'],
+  ['500 96px NSO','\u0B13\u0B21\u0B3C\u0B3F\u0B36\u0B3E \u0B1C\u0B2E\u0B3F'],
+  ['700 96px CG','Sale Deed'],['600 96px CG','Sale Deed'],['500 96px CG','Sale Deed'],
+  ['700 96px CG','\u20b9 10,00,000'],['600 96px CG','\u20b9 10,00,000'],
+  ['600 96px CGI','Benchmark Value'],['500 96px CGI','Benchmark Value'],
+  ['600 36px IT','STAMP DUTY'],['500 36px IT','STAMP DUTY'],
+  ['700 96px NSL','\u20b9 70,000'],['500 96px NSL','Mutation']])
+  await document.fonts.load(f,sample).catch(()=>{});
+await document.fonts.ready;
+
 const W=1080*SS,H=1920*SS,DUR=79.97;
 const INK='#2a1d14',GOLD='#a87a30',TEAL='#17544f',RUST='#8c3a18',CREAM='#f4ecd8';
 
@@ -68,39 +83,45 @@ function pchip(xs,ys){const n=xs.length,d=[],m=[];
 // line is being spoken and moves briskly when it is not. It is still one unbroken move: the
 // knots feed a monotone cubic, so camera z only ever decreases.
 const ST=[
-  {a: 0.03,b: 2.85,l:[ -6.4,3.3,    4],d0:21.5,d1:13.4,cx:-1.4,cy:6.0},
+  {a: 0.03,b: 2.85,l:[ -6.4,3.3,    4],d0:19,d1:10.9,cx:-1.4,cy:6.0},
   {a: 2.95,b: 5.60,l:[-22.0,8.0,  -48],d0:56,d1:47,cx:-0.6,cy:8.6},
-  {a: 5.65,b: 7.96,l:[  3.6,2.7,  -30],d0:19.5,d1:12.2,cx:-1.1,cy:4.8,k1:0.9},
-  {a: 7.96,b: 9.95,l:[-17.0,7.5,  -44],d0:25,d1:19,cx:-1.0,cy:9.0,k0:0.1,k1:0.9},
-  {a: 9.95,b:12.50,l:[  0.0,5.6,  -58],d0:23.5,d1:14.9,cx: 0.0,cy:6.4,k0:0.1},
-  {a:12.50,b:16.80,l:[  3.6,2.7,  -70],d0:19.5,d1:12.2,cx:-1.1,cy:4.8},
-  {a:16.80,b:19.12,l:[ -3.6,2.7,  -82],d0:18.5,d1:12.2,cx: 1.1,cy:4.8},
-  {a:19.12,b:24.25,l:[  3.6,2.7,  -95],d0:19.5,d1:12.2,cx:-1.1,cy:4.8},
-  {a:24.25,b:26.41,l:[ -3.6,2.7, -107],d0:18.5,d1:12.2,cx: 1.1,cy:4.8},
-  {a:26.41,b:30.89,l:[  3.6,2.7, -121],d0:19.5,d1:13.9,cx:-1.1,cy:4.8},
-  {a:30.89,b:35.33,l:[-14.0,3.0, -151],d0:40,d1:34,cx: 1.0,cy:7.0},
-  {a:35.33,b:36.84,l:[ -3.6,2.8, -156],d0:18.5,d1:12.8,cx: 1.1,cy:5.0},
-  {a:36.84,b:41.29,l:[  3.6,2.7, -168],d0:19.5,d1:12.2,cx:-1.1,cy:4.8,k1:0.9},
-  {a:41.29,b:42.86,l:[-18.0,3.0, -206],d0:38,d1:32,cx: 0.4,cy:4.2,k0:0.1,k1:0.6},
-  {a:42.86,b:45.85,l:[  3.6,2.7, -198],d0:17,d1:12.2,cx:-1.1,cy:4.8,k0:0.1,k1:0.22},
-  {a:45.85,b:48.26,l:[ -3.6,2.7, -212],d0:18.5,d1:12.2,cx: 1.1,cy:4.8},
-  {a:48.26,b:50.96,l:[  3.6,2.7, -224],d0:19.5,d1:12.2,cx:-1.1,cy:4.8},
-  {a:50.96,b:56.81,l:[  3.6,2.7, -238],d0:21.5,d1:15.4,cx:-1.3,cy:4.8},
-  {a:56.81,b:59.23,l:[  3.6,2.7, -258],d0:18.5,d1:12.2,cx:-1.1,cy:4.8,k1:0.22},
-  {a:59.23,b:61.93,l:[ -3.6,2.7, -270],d0:19.5,d1:12.2,cx: 1.1,cy:4.8,k1:0.9},
-  {a:61.93,b:64.92,l:[ 13.0,3.2, -296],d0:35,d1:31.5,cx: 0.6,cy:5.4,k0:0.1,k1:0.22},
-  {a:64.92,b:67.85,l:[ -3.6,2.7, -308],d0:19.5,d1:12.4,cx: 1.1,cy:4.8},
-  {a:67.85,b:72.53,l:[  3.6,3.4, -318],d0:21.5,d1:13.2,cx:-1.4,cy:5.4},
-  {a:72.53,b:77.02,l:[  3.6,2.7, -334],d0:20.5,d1:12.6,cx:-1.4,cy:5.2},
-  {a:77.02,b:79.97,l:[  0.0,5.0, -372],d0:42,d1:30,cx: 0.0,cy:20.0}];
+  {a: 5.65,b: 7.96,l:[  3.6,2.7,  -30],d0:17,d1:9.7,cx:-1.1,cy:4.8,k1:0.34},
+  {a: 7.96,b: 9.95,l:[-17.0,7.5,  -44],d0:25,d1:19,cx:-1.0,cy:9.0,k0:0.06,k1:0.40},
+  {a: 9.95,b:12.50,l:[  0.0,5.6,  -58],d0:21,d1:12.4,cx: 0.0,cy:6.4,k0:0.06},
+  {a:12.50,b:16.80,l:[  3.6,2.7,  -70],d0:17,d1:9.7,cx:-1.1,cy:4.8},
+  {a:16.80,b:19.12,l:[ -3.6,2.7,  -82],d0:16,d1:9.7,cx: 1.1,cy:4.8,k1:0.01},
+  {a:19.12,b:24.25,l:[  3.6,2.7,  -95],d0:17,d1:9.7,cx:-1.1,cy:4.8,k0:0.21},
+  {a:24.25,b:26.41,l:[ -3.6,2.7, -107],d0:16,d1:9.7,cx: 1.1,cy:4.8},
+  {a:26.41,b:30.89,l:[  3.6,2.7, -121],d0:17,d1:11.4,cx:-1.1,cy:4.8,k1:0.02},
+  {a:30.89,b:35.33,l:[-14.0,3.0, -151],d0:40,d1:34,cx: 1.0,cy:7.0,k0:0.23},
+  {a:35.33,b:36.84,l:[ -3.6,2.8, -156],d0:16,d1:10.3,cx: 1.1,cy:5.0},
+  {a:36.84,b:41.29,l:[  3.6,2.7, -168],d0:17,d1:9.7,cx:-1.1,cy:4.8,k1:0.34},
+  {a:41.29,b:42.86,l:[-18.0,3.0, -206],d0:38,d1:32,cx: 0.4,cy:4.2,k0:0.05,k1:0.34},
+  {a:42.86,b:45.85,l:[  3.6,2.7, -198],d0:14.5,d1:9.7,cx:-1.1,cy:4.8,k0:0.10,k1:0.06},
+  {a:45.85,b:48.26,l:[ -3.6,2.7, -212],d0:16,d1:9.7,cx: 1.1,cy:4.8,k0:0.22},
+  {a:48.26,b:50.96,l:[  3.6,2.7, -224],d0:17,d1:9.7,cx:-1.1,cy:4.8},
+  {a:50.96,b:56.81,l:[  3.6,2.7, -238],d0:21,d1:10.5,cx:-1.3,cy:4.8},
+  {a:56.81,b:59.23,l:[  3.6,2.7, -258],d0:16,d1:9.7,cx:-1.1,cy:4.8,k1:0.16},
+  {a:59.23,b:61.93,l:[ -3.6,2.7, -270],d0:17,d1:9.7,cx: 1.1,cy:4.8,k1:0.34},
+  {a:61.93,b:64.92,l:[ -3.6,2.7, -288],d0:17,d1:9.9,cx: 1.1,cy:4.8,k1:0.03},
+  {a:64.92,b:67.85,l:[ 13.0,3.2, -330],d0:35,d1:31.5,cx: 0.6,cy:5.4,k0:0.22},
+  {a:67.85,b:72.53,l:[  3.6,3.4, -352],d0:19,d1:10.7,cx:-1.4,cy:5.4},
+  {a:72.53,b:77.02,l:[  3.6,2.7, -368],d0:18,d1:10.1,cx:-1.4,cy:5.2},
+  {a:77.02,b:79.97,l:[  0.0,5.0, -406],d0:42,d1:30,cx: 0.0,cy:20.0}];
 const KN=[];
-// k0 / k1 let a station release its subject early and take hold of the next one early,
-// so the long cross-road moves are spread over more time instead of whipping.
+// Fixed-second offsets made a long line crawl and a short one hurry, and pchip's monotone
+// derivative collapsed to near zero where two very uneven segments met - the camera stalled
+// at every knot, which is what read as lag. Proportional offsets restore an even pace, and
+// a long hold gets intermediate knots so the push-in never flattens out in the middle.
 for(const st of ST){const d=st.b-st.a;
-  [[st.a+(st.k0??0.35),st.d0],[st.b-(st.k1??0.45),st.d1]].forEach(([t,dist])=>{
+  const t0=st.a+d*(st.k0??0.18), t1=st.b-d*(st.k1??0.10);
+  const mid=Math.max(0,Math.round((t1-t0)/1.4)-1), pts=[[t0,st.d0]];
+  for(let i=1;i<=mid;i++){const f=i/(mid+1);pts.push([t0+(t1-t0)*f,st.d0+(st.d1-st.d0)*f])}
+  pts.push([t1,st.d1]);
+  for(const [t,dist] of pts){
     const dx=st.l[0]-st.cx, dy=st.cy-st.l[1];
     const fz=Math.sqrt(Math.max(dist*dist-dx*dx-dy*dy,4));
-    KN.push({t,p:[st.cx,st.cy,st.l[2]+fz],l:st.l.slice()})})}
+    KN.push({t,p:[st.cx,st.cy,st.l[2]+fz],l:st.l.slice()})}}
 // the camera must never turn back: prove it rather than hope
 for(let i=1;i<KN.length;i++)if(KN[i].p[2]>=KN[i-1].p[2])
   console.log('CAMERA Z NOT MONOTONE at knot',i,KN[i-1].t,KN[i-1].p[2],'->',KN[i].t,KN[i].p[2]);
@@ -163,34 +184,34 @@ const soil=soilTex(),grass=grassTex();
 {const g=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({map:soil,roughness:.99,
    polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:8}));
  g.rotation.x=-Math.PI/2;g.position.y=-.06;g.receiveShadow=true;scene.add(g)}
-const road=new THREE.Mesh(new THREE.PlaneGeometry(9.5,470),
+const road=new THREE.Mesh(new THREE.PlaneGeometry(9.5,540),
   new THREE.MeshStandardMaterial({color:'#b08b5c',roughness:.99}));
-road.rotation.x=-Math.PI/2;road.position.set(0,.08,-176);road.receiveShadow=true;scene.add(road);
-[-1.5,1.5].forEach(c=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(.5,470),
+road.rotation.x=-Math.PI/2;road.position.set(0,.08,-200);road.receiveShadow=true;scene.add(road);
+[-1.5,1.5].forEach(c=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(.5,540),
   new THREE.MeshStandardMaterial({color:'#8e6c43',roughness:.99}));
-  r.rotation.x=-Math.PI/2;r.position.set(c,.10,-176);scene.add(r)});
+  r.rotation.x=-Math.PI/2;r.position.set(c,.10,-200);scene.add(r)});
 {const Rv=rng(131);
  for(let i=0;i<620;i++){const sx=.22+Rv()*.55,side=Rv()<.5?-1:1;
    const b=new THREE.Mesh(new THREE.IcosahedronGeometry(sx,0),M(Rv()<.5?'#56713f':'#6a8248'));
    b.position.set(side*(5.6+Rv()*10),sx*.5,20-Rv()*420);b.scale.y=.6;b.receiveShadow=true;scene.add(b)}
- const SZ=[4,-30,-44,-58,-70,-82,-95,-107,-121,-151,-156,-168,-198,-206,-212,-224,-238,-258,-270,-308,-318,-334];
+ const SZ=[4,-30,-44,-58,-70,-82,-95,-107,-121,-151,-156,-168,-198,-206,-212,-224,-238,-258,-270,-288,-330,-352,-368];
  // nothing may stand in a sightline. These are the corridors the camera looks down at the
  // registry, the plots, the house and the tahsil; a single tree in one of them blacks out
  // the whole frame, which is exactly what happened the first time.
- const CORR=[[-56,-2,-64,4],[-60,6,-186,-104],[-36,2,-220,-160],[-4,44,-320,-258]];
+ const CORR=[[-56,-2,-64,4],[-60,6,-186,-104],[-36,2,-220,-160],[-4,44,-356,-258]];
  const free=(x,z)=>SZ.every(q=>Math.abs(z-q)>9)&&
    !CORR.some(([x0,x1,z0,z1])=>x>x0&&x<x1&&z>z0&&z<z1);
- for(let i=0;i<260;i++){const side=Rv()<.5?-1:1,x=side*(24+Rv()*26),z=18-Rv()*410;
+ for(let i=0;i<260;i++){const side=Rv()<.5?-1:1,x=side*(24+Rv()*26),z=18-Rv()*450;
    if(!free(x,z))continue;tree(x,z,1.3+Rv()*1.7,400+i,Rv()<.4)}
  for(let i=0;i<40;i++){const w=30+Rv()*40,d=22+Rv()*26;
    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),
      new THREE.MeshStandardMaterial({color:['#8d7a4e','#6f7f48','#9b8355','#5f7442'][i%4],roughness:.99}));
-   f.rotation.x=-Math.PI/2;f.position.set((Rv()-.5)*210,i*.0012,10-Rv()*430);
+   f.rotation.x=-Math.PI/2;f.position.set((Rv()-.5)*210,i*.0012,10-Rv()*470);
    f.material.polygonOffset=true;f.material.polygonOffsetFactor=2-i*.04;f.material.polygonOffsetUnits=4;
    f.receiveShadow=true;scene.add(f)}
  for(let i=0;i<10;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(54+Rv()*48,22+Rv()*22,5),
      new THREE.MeshStandardMaterial({color:'#aab49a',roughness:1}));
-   h.position.set((Rv()-.5)*460,0,-450-Rv()*90);h.rotation.y=Rv()*6;scene.add(h)}}
+   h.position.set((Rv()-.5)*460,0,-480-Rv()*90);h.rotation.y=Rv()*6;scene.add(h)}}
 
 // ---------------------------------------------------------------- roadside boards
 // Everything the film has to say that is not a document is said on a standing board: a
@@ -379,13 +400,36 @@ S.lowDeed=docMesh(-121,1,1024,1408);
  S.savedBoard.draw('v',(g,w,h)=>numFace(g,w,h,{od:'ବଞ୍ଚିଲା',en:'SAVED ON TEN LAKH',
    big:'₹ 10,000',col:TEAL,seed:31}));}
 
+// 5b  "do you want to save money?" needs something that shows saving, not just a house.
+// A clay gullak stands by the road with coins going into it. It is here from the first
+// frame like everything else in this world; only the coins move. It stands beyond the
+// house, on the far side of the camera's line to it, so it reads on the LEFT of frame and
+// the right third stays clear for a character.
+{const Rg=rng(63);S.coins=[];
+ const GX=-13.5, GZ=-195, G=new THREE.Group();
+ G.position.set(GX,0,GZ);G.scale.setScalar(1.5);scene.add(G);
+ box(2.3,.5,2.3,M('#cdbb98',.97),0,.25,0,G).receiveShadow=true;
+ const pot=new THREE.Mesh(new THREE.SphereGeometry(1.0,22,18),M('#b5633a',.86));
+ pot.scale.set(1,.88,1);pot.position.set(0,1.38,0);pot.castShadow=true;G.add(pot);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.42,.52,.42,18),M('#9c5230',.88));
+ neck.position.set(0,2.18,0);neck.castShadow=true;G.add(neck);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.44,.055,10,26),M('#d8ae52',.45,.2));
+ rim.rotation.x=Math.PI/2;rim.position.set(0,2.38,0);G.add(rim);
+ box(.62,.07,.16,M('#3a2a1c',.9),0,2.40,0,G);                 // the slot
+ {const b=new THREE.Mesh(new THREE.TorusGeometry(.98,.07,10,30),M('#8d4a28',.9));
+  b.rotation.x=Math.PI/2;b.position.set(0,1.05,0);G.add(b)}
+ for(let i=0;i<7;i++){
+   const c=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.05,20),M('#f3c95a',.42,.18));
+   c.castShadow=true;c.visible=false;G.add(c);
+   S.coins.push([c,(Rg()-.5)*.5,(Rg()-.5)*.4,Rg()*6]);}}
+
 // 6  the gift deed and what it costs
 S.gift=docMesh(-238,1,1024,1408);
 S.giftSon=boardMesh(2.6,3.1,-258,1,null,1024,1220);
 S.giftDau=boardMesh(2.6,3.1,-270,-1,null,1024,1220);
 
 // 7  the tahsil, and the mutation record
-{const T=new THREE.Group();T.position.set(14,0,-296);T.rotation.y=-.18;scene.add(T);
+{const T=new THREE.Group();T.position.set(14,0,-330);T.rotation.y=-.18;scene.add(T);
  box(9.5,.45,9,M('#c9b58f',.97),0,.22,2,T);
  box(8.2,4.6,6.4,M('#ece0c4',.94),0,2.5,-2,T);
  const rf=new THREE.Mesh(new THREE.ConeGeometry(5.9,2.2,4),new THREE.MeshStandardMaterial({map:tileTex(),roughness:.92}));
@@ -399,17 +443,17 @@ S.giftDau=boardMesh(2.6,3.1,-270,-1,null,1024,1220);
  tg.fillText('ତହସିଲ କାର୍ଯ୍ୟାଳୟ',384,92);
  tg.fillStyle='#8a5a12';tg.font='600 22px IT';spaced(tg,'TAHSIL OFFICE',384,134,5);
  box(6.4,1.35,.14,new THREE.MeshStandardMaterial({map:tex(tc),roughness:.5}),0,5.1,2.0,T);}
-S.mut=docMesh(-308,-1,1024,1408);
+S.mut=docMesh(-288,-1,1024,1408);
 
 // 8  the cost board, before you register
-S.igr=boardMesh(2.9,3.6,-318,1,null,1024,1270);
+S.igr=boardMesh(2.9,3.6,-352,1,null,1024,1270);
 
 // 8b  the closing line has its own board, and the left of the road is deliberately empty
-S.send=boardMesh(2.6,3.1,-334,1,null,1024,1220);
+S.send=boardMesh(2.6,3.1,-368,1,null,1024,1220);
 
 // 9  the road out
 {const Rr=rng(57);
- for(let i=0;i<5;i++){const side=i%2?1:-1;tree(side*(8.5+Rr()*3),-344-i*9,1.6+Rr()*.7,700+i)}}
+ for(let i=0;i<5;i++){const side=i%2?1:-1;tree(side*(8.5+Rr()*3),-380-i*9,1.6+Rr()*.7,700+i)}}
 
 // ---------------------------------------------------------------- document faces
 function deedFace(g,w,h,o){
@@ -502,7 +546,10 @@ window.render=async function(t){
   // ---- camera: one monotone path, one focal length, no cuts anywhere in the film
   const px=CP[0](t),py=CP[1](t),pz=CP[2](t);
   const lx=CL[0](t),ly=CL[1](t),lz=CL[2](t);
-  cam.position.set(px,py,pz);cam.lookAt(lx,ly,lz);
+  cam.position.set(px+Math.sin(t*0.57)*0.14+Math.sin(t*0.23+1.1)*0.09,
+                   py+Math.sin(t*0.37+1.7)*0.10,
+                   pz);
+  cam.lookAt(lx,ly,lz);
   sunFollow(lx,lz);
   fill.position.set(px,py+2.2,pz+1.0);
 
@@ -571,11 +618,19 @@ window.render=async function(t){
   S.giftDau.draw('gd',(g,w,h)=>numFace(g,w,h,{od:'ଝିଅ ବା ବୋହୂଙ୍କୁ ଦେଲେ',en:'TO A DAUGHTER',big:'6%',col:TEAL,seed:37}));
 
   // ---- 61.93-67.85  inheritance, mutation
-  S.mut.draw('m'+Math.round(ss(65.6,66.9,t)*8),(g,w,h)=>mutFace(g,w,h,{seal:ss(65.6,66.9,t)}));
+  S.mut.draw('m'+Math.round(ss(62.6,63.9,t)*8),(g,w,h)=>mutFace(g,w,h,{seal:ss(62.6,63.9,t)}));
 
   // ---- 67.85-72.53  the cost board
   S.igr.g.visible=t>66.8;S.igr.g.scale.y=ss(67.2,68.4,t);
   S.igr.draw('i',igrFace);
+  // the coins drop while the voice asks "do you want to save money?"
+  S.coins.forEach(([c,ox,oz,ph],i)=>{
+    const k=ss(41.30+i*0.17,41.98+i*0.17,t);
+    c.visible=k>0.001&&k<0.999;
+    if(!c.visible)return;
+    const e=k*k;
+    c.position.set(ox*(1-e),lerp(5.2,2.44,e),oz*(1-e));
+    c.rotation.set(ph+k*7,ph*2+k*5,ph*.5+k*3)});
   S.send.g.visible=t>71.6;S.send.g.scale.y=ss(71.9,73.0,t);
   S.send.draw('se',(g,w,h)=>numFace(g,w,h,{od:'ଏହି ଭିଡିଓ ପଠାନ୍ତୁ',en:'SEND THIS ON',
     big:'',col:INK,send:1,note:'TO SOMEONE BUYING LAND',seed:53}));
