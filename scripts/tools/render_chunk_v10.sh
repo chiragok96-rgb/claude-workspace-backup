@@ -9,13 +9,19 @@ set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 FILM=$1; F0=$2; F1=$3; PART=$4
 BR="render/$FILM-p$PART"
-SRC=$REPO/render-jobs/$FILM; W=/home/user/render-$FILM; PY=/home/user/bpyenv/bin/python
+# 2026-12-13 BUG FIX. The whole range worker fleet died on its SECOND chunk with
+# "only 40 frames of 20": every chunk rendered into the one shared /home/user/render-<film>/frames
+# and then counted EVERY png in it, so the count check passed once and failed for ever after.
+# The idx.tar had the same fault - chunk 2 would have shipped chunk 1's object-index frames too.
+# One directory per part fixes both and keeps render.py's resume-after-crash inside a chunk.
+SRC=$REPO/render-jobs/$FILM; W=/home/user/render-$FILM/p$PART; PY=/home/user/bpyenv/bin/python
 mkdir -p $W/frames
 if [ ! -x $PY ]; then export PATH=/root/.local/bin:$PATH; uv venv -q --python 3.11 /home/user/bpyenv; uv pip install -q --python $PY bpy==5.0.1 numpy; fi
 cd $SRC
 echo "[$(date +%T)] frames $F0-$F1"
 $PY render.py scene.blend $W/frames $F0 $F1 1 100 12 > $W/render.log 2>&1 || { tail -30 $W/render.log; exit 1; }
 grep -q "ALL DONE" $W/render.log
+# this dir holds THIS part only, so the count is the count of THIS part
 N=$(ls $W/frames | grep -c '^f_.*\.png$'); [ "$N" -eq $((F1 - F0 + 1)) ] || { echo "only $N frames of $((F1 - F0 + 1))"; exit 1; }
 echo "[$(date +%T)] packing $N frames"
 OUT=$REPO/render-out/$FILM/part$PART; rm -rf $OUT; mkdir -p $OUT
