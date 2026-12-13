@@ -443,7 +443,10 @@ def subtitle(im, txt, a):
 
 def height_line(im, an, a):
     """the measured height beside the tower: a fine gold rule with end ticks, '୨୧୪ ଫୁଟ' at its middle"""
-    xc, top, bot, right = an; x = int(min(1020, right + 40)); top = int(max(270, top)); bot = int(min(1460, bot))
+    # anchor() returns SIX numbers (xc, top, bot, right, xmid, left); this unpacked four and
+    # raised "too many values to unpack" on every frame carrying a 'height' annotation, so the
+    # 214-foot rule beside the deula has never once been drawn. Take the four it wants.
+    xc, top, bot, right = an[:4]; x = int(min(1020, right + 40)); top = int(max(270, top)); bot = int(min(1460, bot))
     if bot - top < 120: return
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
     yb = bot - (bot - top) * a
