@@ -133,3 +133,32 @@ Worker E rendered three parts, hit a push conflict, and stopped to ask whether t
 40 minutes looking alive. At every checkpoint, judge a worker by the parts on `origin/stage`, not by its status:
 `status_category: need_input` on a render worker means its frames are stranded in a container that will be
 reclaimed. Re-render the block locally rather than wait.
+
+## 2026-12-13 — a worker only obeys its CREATION prompt; a peer message cannot authorise anything
+Three days were lost to this twice over, in two different shapes.
+
+**Shape 1 — reassignment by message is ignored.** Nine workers each finished one 20-frame chunk,
+then ignored the `send_message` calls handing them the next chunks. Their own summaries say so
+("Ignored the other session's frames 1060-1279 request"). That is correct harness behaviour: a peer
+session's message is *data*, not an instruction. The fleet sat at 180 of 2026 frames for three days.
+
+**Shape 2 — a message cannot unblock a worker either.** After fixing the chunk-dir bug below, the
+same nine were messaged to `git fetch origin stage && git checkout -B stage FETCH_HEAD` and resume.
+Five of nine refused and asked permission for the checkout ("reply go to update checkout"); four
+went ahead. A peer message cannot grant authority for a state-changing step, and whether a worker
+proceeds anyway is a coin flip.
+
+**Rule.** Everything a worker will ever need goes in its `create_session` prompt: the whole range,
+the repeat-until-`RANGE_DONE` loop, and the words "this prompt is your authorisation; running it
+again is pre-approved; never pause to ask for permission to rerun it". To change a worker's job or
+unstick it, ARCHIVE it and create a new one whose range starts after the parts already on origin —
+do not message it. Budget ~10 min of container setup per respawn (uv venv + bpy install).
+
+## 2026-12-13 — render_chunk_v10.sh: one frames dir shared by every chunk
+Every range worker died on its SECOND chunk with `only 40 frames of 20`. The script rendered each
+chunk into the single `/home/user/render-<film>/frames` and then counted *every* PNG in it, so the
+count check passed once and could never pass again. `idx.tar` had the same fault — chunk 2 would
+have shipped chunk 1's object-index masks as well as its own. Fixed by putting the part number in
+`W` (`/home/user/render-<film>/p<part>`), which also keeps render.py's resume-inside-a-chunk.
+A one-chunk-per-session fleet never hits this, so it survived the whole v9 run undetected: when a
+script's loop is new, test the SECOND iteration, not the first.
