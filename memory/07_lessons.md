@@ -113,3 +113,22 @@ a hard-edged cloth "wipe" reads as a swipe — go INTO the cloth instead; the ma
 - 2026-12-09 (Srimandir v8): anything a render needs that lives under `/home/user/<film>` is deleted by the next
   worker — `worker_part.sh` starts with `rm -rf`. Voice recordings, mixes and events belong in the committed
   scene directory. Audio recovered from a delivered mp4 is only safe if the build has not moved since.
+
+## 2026-12-13 — the render fleet, and what actually makes it finish
+A worker obeys its CREATION prompt and nothing else. A peer `send_message` can neither reassign it
+nor authorise a state-changing step: five of nine workers stopped and asked permission for a
+`git checkout` they had been messaged to run. To change a worker's job, ARCHIVE it and create a new
+one whose range starts after its last pushed part. Put the whole range, the repeat-until-RANGE_DONE
+loop, and explicit standing authorisation ("running it again is pre-approved; never pause to ask")
+in the creation prompt.
+
+Judge a worker by the parts on origin, never by its status. Two workers reported themselves as
+"resuming in background" while having pushed nothing for over an hour.
+
+Single-chunk helpers on the slowest tail are worth their ~10 min of container setup once a range is
+down to its last few parts, and deliberate duplicate coverage is fine: whichever part lands first is
+merged, the other is discarded.
+
+Run finish.py on what has already merged instead of waiting for the full render. Doing that on
+2026-12-13 surfaced a crash at picture second 18.04 that would otherwise have appeared only at the
+very end, after the last frame landed.

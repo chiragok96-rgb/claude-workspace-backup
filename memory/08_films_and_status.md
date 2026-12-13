@@ -74,3 +74,12 @@ if costly). The film's figurine humans and the climbing sevayat are untouched, a
   Open: iron clamps read as stuck-on H-blocks (~18 s), abstract roof-plane aerial (~41 s), Bhogamandapa layer
   cake and floating dome (~55 s), soft pidha tiers, party-hat Rath Yatra canopy, tiled sea, distant wall aerials,
   14.4 push-ins/min.
+
+## Srimandir (Odia) — v10 delivered 2026-12-13
+`deliverables/Srimandir_Odia_v10.mp4`, 91.440 s, 1080x1920, 24 fps, -14 LUFS, gate PASS.
+2026 frames at 12 spp, picture built at 84.4 s and retimed x1.083886 onto the 91.44 s Odia VO.
+New in v10: the dhwaja attached to its staff and pole from 17.5 s (it hung unattached for 57 s in
+v9), the 214-foot measuring rule drawn for the first time, the door crowd at 170 figures with an
+undyed-cotton palette, the Rosaghara fire unblocked and visible, and the Odissi score lifted 5-7 dB
+above the surrounding bed.
+Known flaws are listed in CURRENT_STATE.md — the lion gate / 22 steps beat is the one to fix first.

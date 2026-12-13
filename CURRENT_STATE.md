@@ -1,3 +1,23 @@
+## 2026-12-13 — Srimandir v10 DELIVERED
+
+`deliverables/Srimandir_Odia_v10.mp4` — 91.440 s, 1080x1920, 24 fps, h264 7.4 Mbps + 48 kHz AAC,
+measured -14.2 LUFS, 83 MB (9 Mbps put it at 100.33 MB, just over GitHub's 100 MB file limit). All 2026 frames path-traced at 12 spp on a Haiku render fleet, merged,
+finished (captions, Odia subtitles, name labels, the 214-foot rule, grade) and two-pass encoded.
+film_gate.py: PASS (fast-motion 41.8%, no empty mid-section, no blue-violet ground).
+
+Open items, in the order I would fix them:
+1. f1680 "Add the lion gate and the twenty-two steps" — a washed-out wide into the sun; the
+   Simhadwara and the Baisi Pahacha are named but not legible. Breaks the rule that every word is
+   shown as it is spoken. Needs a lower, closer camera on that beat.
+2. f780 and f1000 — the temple stands on a very large bare plaza; the "lakhs of devotees" line is
+   undersold because the figures are small and thinly spread in a wide empty foreground.
+3. The hearth flame tongues are the crudest geometry in the film (simple pale cones). They read as
+   fire at reel speed; they do not survive a pause.
+4. Gate yellow, report-only: 15.1 push-ins per minute, 61% of dolly events are push-ins. Worth one
+   pass to let some of them pull back out.
+5. Branch render/srimandir-p999 (a 5-byte test file) cannot be deleted from the container — the
+   proxy returns 403. Remove it in the GitHub web UI.
+
 # CURRENT_STATE.md — project dashboard (update after every delivery or feedback round)
 _Last updated: 2026-12-09_
 
