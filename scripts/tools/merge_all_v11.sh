@@ -8,6 +8,12 @@ export PATH=/home/user/tools/ffmpeg/bin:$PATH
 REPO=/home/user/claude-workspace-backup
 FILM=${1:-srimandir}
 FINAL=${2:-/home/user/sri_v11/frames}
+# The v10 fleet left render/srimandir-pNNN branches behind for parts 000-101, 121, 141, 142, 161
+# and 999, and the v11 fleet reuses some of those numbers. A stale branch holds v10 frames whose
+# seg_ name encodes a frame number, so merging one would quietly drop v10 pictures into the v11
+# sequence - a seam mid-shot that no frame count would catch. Only parts pushed since the v11
+# fleet was launched are taken; everything older is ignored.
+SINCE=${3:-1797426700}        # 2026-12-16 13:11:40 UTC, just before the first worker was created
 STATE=$(dirname "$FINAL")/.merged
 mkdir -p "$FINAL/idx" "$STATE"
 cd "$REPO"
@@ -16,6 +22,8 @@ for br in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/ren
   case "$br" in *"/$FILM-p"*) ;; *) continue ;; esac
   part=${br##*-p}
   [ -f "$STATE/$part" ] && continue
+  ct=$(git log -1 --format=%ct "$br")
+  if [ "$ct" -lt "$SINCE" ]; then echo "skipping stale v10 part $part ($(git log -1 --format=%ci "$br"))"; continue; fi
   T=/home/user/render-in/$FILM/part$part; rm -rf "$T"; mkdir -p "$T"
   git archive "$br" "render-out/$FILM/part$part" 2>/dev/null | tar -x -C "$T" || { echo "no payload on $br"; rm -rf "$T"; continue; }
   D=$T/render-out/$FILM/part$part
