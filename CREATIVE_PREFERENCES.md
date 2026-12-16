@@ -113,3 +113,29 @@ sevayat, and the burnt-in caption style.
 Bare-chested male figures are correct for Puri. But in a **dark, tightly packed, waist-up** framing the
 mass of bare torsos reads as nudity (the Rosaghara doorway shot in v5). Either light the foreground or
 frame wide enough that the dhoti is in shot. Do not re-dress the figures — the garments are there.
+
+
+## The pacing law (measured 2026-12-16 — why some films went viral and one did not)
+Boita Bandana and Manabasa Gurubara use nearly the same figures, palette and engines, yet
+Boita reached and Manabasa did not. Sampling all four films 4x/second and counting large
+picture-changes and frame-to-frame motion shows the difference is **tempo, not drawing**:
+
+| film | result | big picture-changes per minute | median motion |
+|---|---|---|---|
+| BaliJatra v2 | viral | **12.0** | 0.026 |
+| Radha Pada Darshan | viral | **12.2** | 0.018 |
+| Boita Bandana | viral | **20.1** | 0.014 |
+| Manabasa Gurubara | **failed** | **29.0** | **0.033** |
+
+Saturation is the same in all four (0.62 / 0.62 / 0.64 / 0.62). Edge density ("busyness") is
+HIGHER in the two best films than in Manabasa. So neither palette nor the number of elements
+explains it. Manabasa simply **changes its picture 2.4x more often** and is the most restless
+frame to frame.
+
+**The law: about ONE major visual change every 5 seconds. Roughly 12 per minute.**
+A 48 s film is 8-10 held moments, not 19. Serve the voiceover's phrases INSIDE a continuing
+move - the camera travels, a carrier becomes the next thing, objects enter and leave frame -
+never by replacing the picture when a new phrase starts. One phrase does NOT equal one beat.
+
+This is what "one shot, no cut" means in numbers, and a beat plan can be judged against it
+before a single frame is drawn.
