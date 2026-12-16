@@ -181,6 +181,59 @@ function script(c, x0, x1, y, seed, a = .9) {
     if (R(sd + 5) > .88) x += 13;
   }
 }
+
+// Dhanu is a bow with the arrow on the string; Makara is the sea-creature with a crocodile
+// head and a coiled fish tail. Drawn, not spelled: the sun visibly leaves one and enters the
+// other, which is the whole event of the day.
+function bowMark(c, x, y, s, a) {
+  incise(c, (p) => {                                   // the bow, strung
+    p.moveTo(x + 26 * s, y - 56 * s);
+    p.bezierCurveTo(x - 30 * s, y - 30 * s, x - 30 * s, y + 30 * s, x + 26 * s, y + 56 * s);
+  }, 3.4 * s, a);
+  incise(c, (p) => { p.moveTo(x + 26 * s, y - 56 * s); p.lineTo(x + 26 * s, y + 56 * s); }, 2 * s, a * .8);
+  incise(c, (p) => {                                   // the arrow across it
+    p.moveTo(x + 4 * s, y); p.lineTo(x + 78 * s, y);
+    p.moveTo(x + 78 * s, y); p.lineTo(x + 62 * s, y - 11 * s);
+    p.moveTo(x + 78 * s, y); p.lineTo(x + 62 * s, y + 11 * s);
+    p.moveTo(x + 10 * s, y); p.lineTo(x - 2 * s, y - 9 * s);
+    p.moveTo(x + 10 * s, y); p.lineTo(x - 2 * s, y + 9 * s);
+  }, 2.8 * s, a);
+}
+function makaraMark(c, x, y, s, a) {
+  // The first attempt was a tangle of thin strokes and read as a snail. A makara reads from
+  // its SILHOUETTE: one long body curving down into a raised forked tail, a blunt snout with
+  // the jaw open, one eye. Fewer marks, bigger, and the body carries weight.
+  const body = (p) => {
+    p.moveTo(x - 118 * s, y - 34 * s);                 // top of the snout
+    p.bezierCurveTo(x - 62 * s, y - 56 * s, x + 10 * s, y - 52 * s, x + 54 * s, y - 20 * s);
+    p.bezierCurveTo(x + 92 * s, y + 8 * s, x + 96 * s, y + 44 * s, x + 74 * s, y + 70 * s);
+    p.bezierCurveTo(x + 58 * s, y + 46 * s, x + 30 * s, y + 36 * s, x + 2 * s, y + 38 * s);
+    p.bezierCurveTo(x - 46 * s, y + 42 * s, x - 86 * s, y + 20 * s, x - 96 * s, y - 6 * s);
+    p.lineTo(x - 118 * s, y - 34 * s);
+  };
+  c.save(); c.globalAlpha = a * .17; c.fillStyle = SOOT;   // the body has weight, not outline
+  c.beginPath(); body(c); c.fill(); c.restore();
+  incise(c, body, 3.6 * s, a);
+  incise(c, (p) => {                                    // the jaw, open under the snout
+    p.moveTo(x - 112 * s, y - 20 * s);
+    p.bezierCurveTo(x - 86 * s, y - 2 * s, x - 56 * s, y + 2 * s, x - 34 * s, y - 4 * s);
+  }, 3 * s, a);
+  incise(c, (p) => {                                    // four teeth along it
+    for (let k = 0; k < 4; k++) {
+      p.moveTo(x - 100 * s + k * 20 * s, y - 14 * s + k * 3 * s);
+      p.lineTo(x - 94 * s + k * 20 * s, y - 2 * s + k * 3 * s); }
+  }, 2.1 * s, a * .9);
+  c.save(); c.globalAlpha = a; c.fillStyle = SOOT;       // the eye, solid so it holds
+  c.beginPath(); c.arc(x - 52 * s, y - 28 * s, 6.5 * s, 0, 7); c.fill(); c.restore();
+  incise(c, (p) => { p.arc(x - 52 * s, y - 28 * s, 13 * s, 0, 7); }, 2.4 * s, a * .8);
+  incise(c, (p) => {                                    // the tail, forked and raised
+    p.moveTo(x + 74 * s, y + 70 * s);
+    p.bezierCurveTo(x + 104 * s, y + 52 * s, x + 126 * s, y + 20 * s, x + 122 * s, y - 14 * s);
+    p.moveTo(x + 74 * s, y + 70 * s);
+    p.bezierCurveTo(x + 110 * s, y + 80 * s, x + 136 * s, y + 74 * s, x + 148 * s, y + 52 * s);
+  }, 4 * s, a);
+}
+
 function m2(c, t) {
   drawBoard(c, 1);                                    // the red silk the bundle is kept in
   const u = ss(seg(t, 0, 1));
@@ -201,7 +254,12 @@ function m2(c, t) {
   // the script: four ruled lines per leaf
   for (let i = 0; i < 5; i++) {
     const ly = LY + i * 222 + (i % 2 ? 10 : -6);
-    for (let r = 0; r < 4; r++) script(c, LX + 104, LX + LW - 104, ly + 48 + r * 42, i * 7 + r);
+    for (let r = 0; r < 4; r++) {
+      let a0 = LX + 104, a1 = LX + LW - 104;
+      if (i === 1) a0 = LX + 330;                      // the bow's leaf, kept clear on the left
+      if (i === 3) a1 = LX + LW - 430;                 // the makara's leaf, clear on the right
+      script(c, a0, a1, ly + 48 + r * 42, i * 7 + r);
+    }
   }
   // the middle leaf is the one that matters: the sun crossing out of Dhanu into Makar.
   // The crossing is the whole subject of the day, so it is the only gold on the page.
@@ -225,9 +283,10 @@ function m2(c, t) {
   for (let k = 0; k < 12; k++) { const A = k / 12 * 7;        // its rays, incised not drawn
     incise(c, (p) => { p.moveTo(sx + Math.cos(A) * 54, cy + Math.sin(A) * 54);
       p.lineTo(sx + Math.cos(A) * (72 + R(k) * 12), cy + Math.sin(A) * (72 + R(k) * 12)); }, 2, .7); }
-  // the two signs it moves between, in Odia, incised like everything else on the leaf
-  inciseText(c, '\u0B27\u0B28\u0B41', LX + 214, cy + 74, '600 46px "OdiaSans"', .95 - u * .45);
-  inciseText(c, '\u0B2E\u0B15\u0B30', LX + LW - 214, cy + 74, '600 46px "OdiaSans"', .5 + u * .5);
+  // the sign it leaves and the sign it enters, each large on its own leaf, so the crossing
+  // is something you watch rather than something you read
+  bowMark(c, LX + 214, LY + 222 + LH / 2 - 6, 1.05, .92 - u * .34);
+  makaraMark(c, LX + LW - 262, LY + 3 * 222 + LH / 2 + 2, .98, .5 + u * .46);
   caption(c, ['Today the sun changes house.'], 'leaf', 1);
 }
 
@@ -493,56 +552,82 @@ function m8(c, t) {
 // Sunrise on the lane, Lakshmi returning, and the camera carries straight back in through
 // the same door to the same plate. The last frame IS the first frame.
 function m9(c, t) {
-  const sky = c.createLinearGradient(0, 0, 0, 1300);
-  sky.addColorStop(0, '#8aa6c4'); sky.addColorStop(.46, '#e7c58e'); sky.addColorStop(1, '#d99f5c');
-  c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  // Killed the wide lane: beige blocks, a caption lying on the floor, and the four rings I
+  // had used as jhoti, which read as a car badge. This is the threshold itself, close.
+  // A house says Lakshmi is back by being lit and by having its doorstep drawn. The diya on
+  // the step is the diya M1 opened on, so the film closes where it started.
   const u = ss(seg(t, 0, 1));
-  emberGlow(c, 700, 980, 560, .4, '255,200,120');
-  // the lane: two walls in perspective, the temple at its end
-  c.save(); c.fillStyle = '#a97f4e';
-  c.beginPath(); c.moveTo(0, 480); c.lineTo(300, 900); c.lineTo(300, 1560); c.lineTo(0, 1560); c.fill();
-  c.fillStyle = '#8e6a3f';
-  c.beginPath(); c.moveTo(W, 440); c.lineTo(760, 900); c.lineTo(760, 1560); c.lineTo(W, 1560); c.fill();
+  c.fillStyle = '#120b06'; c.fillRect(0, 0, W, H);
+  // the wall, with its own grain
+  const wall = c.createLinearGradient(0, 300, 0, 1300);
+  wall.addColorStop(0, '#2a1a0d'); wall.addColorStop(.6, '#482d16'); wall.addColorStop(1, '#5a3a1d');
+  c.fillStyle = wall; c.fillRect(0, 0, W, 1300);
+  c.save(); c.globalAlpha = .1;
+  for (let i = 0; i < 900; i++) {
+    c.fillStyle = R(i) > .5 ? '#000' : '#c79a62';
+    c.fillRect(R(i + 1) * W, R(i + 2) * 1300, 1 + R(i) * 5, 1 + R(i + 3) * 3); }
   c.restore();
-  for (let k = 0; k < 4; k++) {                             // houses down both sides
-    const v = (k + 1) / 5;
-    for (const sgn of [-1, 1]) {
-      const wx = sgn < 0 ? lerp(286, 20, v) : lerp(774, W - 20, v);
-      const ey = lerp(880, 560, v), dh = lerp(260, 640, v), dw = lerp(60, 150, v);
-      c.fillStyle = sgn < 0 ? 'rgba(150,112,68,.9)' : 'rgba(126,92,54,.9)';
-      c.fillRect(wx - dw / 2, ey, dw, dh);
-      c.fillStyle = 'rgba(92,62,34,.95)';                  // a sloping tiled roof
-      c.beginPath(); c.moveTo(wx - dw * .74, ey);
-      c.lineTo(wx, ey - dw * .34); c.lineTo(wx + dw * .74, ey); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(38,24,12,.72)';                  // its door
-      c.fillRect(wx - dw * .22, ey + dh * .42, dw * .44, dh * .58);
-      c.fillStyle = 'rgba(255,196,110,.55)';               // a diya set in the wall
-      c.beginPath(); c.arc(wx + dw * .34, ey + dh * .3, 5 + v * 6, 0, 7); c.fill(); } }
-  c.fillStyle = '#c6a06c'; c.beginPath();                   // the lane floor
-  c.moveTo(300, 1560); c.lineTo(420, 900); c.lineTo(660, 900); c.lineTo(760, 1560); c.fill();
-  c.save(); c.globalAlpha = .3; c.strokeStyle = '#6d4e2a'; c.lineWidth = 3;
-  for (let i = 1; i < 9; i++) { const v = i / 9, yy = 900 + v * 660;
-    c.beginPath(); c.moveTo(lerp(420, 300, v), yy); c.lineTo(lerp(660, 760, v), yy); c.stroke(); }
+  // the doorway, open, with first light behind it
+  const DX = 300, DW = 480, DY = 190, DH = 1110;
+  const inner = c.createLinearGradient(DX, DY, DX, DY + DH);
+  inner.addColorStop(0, '#f7e3b4'); inner.addColorStop(.42, '#f0c47e');
+  inner.addColorStop(1, '#d0923f');
+  c.fillStyle = inner; c.fillRect(DX, DY, DW, DH);
+  c.save(); c.beginPath(); c.rect(DX, DY, DW, DH); c.clip();
+  c.fillStyle = 'rgba(120,78,36,.26)'; c.fillRect(DX, DY + DH * .58, DW, DH);  // the lane beyond
+  const sun = c.createRadialGradient(540, DY + DH * .56, 10, 540, DY + DH * .56, 420);
+  sun.addColorStop(0, 'rgba(255,244,210,.85)'); sun.addColorStop(1, 'rgba(255,214,140,0)');
+  c.fillStyle = sun; c.fillRect(DX, DY, DW, DH);
   c.restore();
-  // the temple at the end of the lane
-  deul(c, 540, 905, 470, t, 'rgba(96,66,42,.92)', 1);
-  // jhoti on the thresholds, because she is coming back
-  c.save(); c.strokeStyle = 'rgba(255,252,244,.8)'; c.lineWidth = 4;
-  for (let s = 0; s < 2; s++) { const bx = s ? 700 : 360, by = 1380 + s * 40;
-    for (let k = 0; k < 5; k++) {
-      c.beginPath(); c.arc(bx + k * 22 - 44, by, 16, 0, 7); c.stroke(); } }
+  // the frame of the door, carved
+  c.save(); c.strokeStyle = '#c8a877'; c.lineWidth = 30; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(DX - 15, DY + DH); c.lineTo(DX - 15, DY - 15);
+  c.lineTo(DX + DW + 15, DY - 15); c.lineTo(DX + DW + 15, DY + DH); c.stroke();
+  c.strokeStyle = 'rgba(60,36,14,.55)'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(DX - 2, DY + DH); c.lineTo(DX - 2, DY - 2);
+  c.lineTo(DX + DW + 2, DY - 2); c.lineTo(DX + DW + 2, DY + DH); c.stroke();
   c.restore();
-  // Lakshmi, walking back toward us, small in the lane
-  c.save(); const gsh = c.createRadialGradient(540, 1306, 6, 540, 1306, 160);
-  gsh.addColorStop(0, 'rgba(70,44,20,.4)'); gsh.addColorStop(1, 'rgba(70,44,20,0)');
-  c.fillStyle = gsh; c.beginPath(); c.ellipse(540, 1306, 150, 34, 0, 0, 7); c.fill(); c.restore();
-  goddess(c, 540, 1300, 420, { t, a: .96 });
-  // her footprints behind her, the Odia way of showing her arrival
-  c.save(); c.fillStyle = 'rgba(255,250,242,.75)';
-  for (let k = 0; k < 4; k++) { const v = k / 4, yy = 1330 + k * 68, xx = 540 + (k % 2 ? 30 : -30);
-    c.beginPath(); c.ellipse(xx, yy, 15 - k, 25 - k * 2, 0, 0, 7); c.fill(); }
+  // its light falling onto the step and the floor in front
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const pour = c.createLinearGradient(0, DY + DH, 0, 1760);
+  pour.addColorStop(0, 'rgba(255,214,146,.42)'); pour.addColorStop(1, 'rgba(255,214,146,0)');
+  c.fillStyle = pour;
+  c.beginPath(); c.moveTo(DX, 1300); c.lineTo(DX + DW, 1300);
+  c.lineTo(DX + DW + 200, 1760); c.lineTo(DX - 200, 1760); c.closePath(); c.fill();
   c.restore();
-  caption(c, ['Ma Lakshmi comes home.'], 'screen', 1, 1620);
+  // the step
+  const stp = c.createLinearGradient(0, 1300, 0, 1420);
+  stp.addColorStop(0, '#8a6232'); stp.addColorStop(1, '#4e3016');
+  c.fillStyle = stp; c.fillRect(0, 1300, W, 120);
+  c.fillStyle = '#2b1a0a'; c.fillRect(0, 1414, W, 10);
+  // the jhoti, drawn freehand in rice paste on the step. Petals round a centre - the lotus
+  // that is drawn for her, never a row of rings.
+  c.save(); c.strokeStyle = 'rgba(255,250,240,.9)'; c.lineWidth = 3.2; c.lineCap = 'round';
+  const jy = 1360;
+  for (const jx of [540, 190, 890]) {
+    const sc = jx === 540 ? 1 : .6;
+    for (let k = 0; k < 12; k++) { const A = k / 12 * Math.PI * 2;
+      c.beginPath(); c.moveTo(jx + Math.cos(A) * 10 * sc, jy + Math.sin(A) * 4 * sc);
+      c.quadraticCurveTo(jx + Math.cos(A + .26) * 48 * sc, jy + Math.sin(A + .26) * 20 * sc,
+                         jx + Math.cos(A) * 76 * sc, jy + Math.sin(A) * 30 * sc);
+      c.quadraticCurveTo(jx + Math.cos(A - .26) * 48 * sc, jy + Math.sin(A - .26) * 20 * sc,
+                         jx + Math.cos(A) * 10 * sc, jy + Math.sin(A) * 4 * sc); c.stroke(); }
+    c.beginPath(); c.ellipse(jx, jy, 11 * sc, 5 * sc, 0, 0, 7); c.stroke();
+  }
+  c.restore();
+  // the diya on the step - the same one the film opened on
+  c.save();
+  const bg = c.createLinearGradient(430, 0, 650, 0);
+  bg.addColorStop(0, '#4a3010'); bg.addColorStop(.38, '#c08a3a');
+  bg.addColorStop(.66, '#7d5520'); bg.addColorStop(1, '#2e1d08');
+  c.fillStyle = bg; c.beginPath(); c.ellipse(540, 1272, 92, 42, 0, 0, Math.PI); c.fill();
+  c.fillStyle = '#d3a04a'; c.beginPath(); c.ellipse(540, 1272, 92, 22, 0, 0, 7); c.fill();
+  c.fillStyle = '#2a1806'; c.beginPath(); c.ellipse(540, 1272, 72, 15, 0, 0, 7); c.fill();
+  c.fillStyle = '#9d7a36'; c.beginPath(); c.ellipse(475, 1264, 22, 8, -.26, 0, 7); c.fill();
+  c.restore();
+  flameShape(c, 475, 1246, 2.1, t, 1, 2);
+  emberGlow(c, 475, 1230, 360, .34, '255,160,60');
+  caption(c, ['Ma Lakshmi comes home.'], 'night', 1);
 }
 
 const SCENES = { 2: m2, 3: m3, 4: m4, 5: m5, 6: m6, 7: m7, 8: m8, 9: m9 };

@@ -214,7 +214,16 @@ function world(c, t) {
   c.save(); c.beginPath(); c.rect(DX, DY, DW, DH); c.clip();
   c.fillStyle = 'rgba(150,108,54,.30)';                      // the lane's far wall
   c.fillRect(DX, DY + DH * .52, DW, DH);
-  goddess(c, DX + DW * .56, DY + DH - 40, 620, { t, a: .95 });
+  // She is not drawn here either. The door stands open on the lane and her shadow is still
+  // across the threshold - she has just stepped out of frame. A figure I keep failing is
+  // worse than the empty doorway, and the empty doorway is the stronger image anyway.
+  c.save(); c.globalAlpha = .30; c.fillStyle = '#4a3418';
+  c.beginPath(); c.moveTo(DX + DW * .30, DY + DH);
+  c.bezierCurveTo(DX + DW * .40, DY + DH * .70, DX + DW * .52, DY + DH * .62,
+                  DX + DW * .58, DY + DH * .50);
+  c.bezierCurveTo(DX + DW * .70, DY + DH * .60, DX + DW * .76, DY + DH * .80,
+                  DX + DW * .80, DY + DH);
+  c.closePath(); c.fill(); c.restore();
   c.restore();
   c.strokeStyle = '#d8c69e'; c.lineWidth = 22; c.lineJoin = 'round';
   c.beginPath(); c.moveTo(DX - 11, DY + DH); c.lineTo(DX - 11, DY - 11);
