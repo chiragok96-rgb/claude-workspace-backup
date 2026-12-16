@@ -99,9 +99,18 @@ KEYS = [
  # round to the east side with the deula held in frame the whole way, shrinking until the sea takes
  # it. No reversal. It lands exactly on the 11.43 key below, which starts the move he calls good
  # and is left untouched.
- (8.90, (70.0, -330.0, 21.0),    (2.0, -50.0, 14.0),   28, 7),  # swinging to the side; it starts to go small
- (9.80, (30.0, -880.0, 34.0),    (0.0, -30.0, 16.0),   40, 8),  # held ON it, over the village roofs
- (10.60, (-30.0, -1500.0, 22.0), (-5.0, -40.0, 14.0),  55, 8),  # still on it: a mark on the dunes, and then gone
+ # Owner 2026-12-16: "the point of view from there, this angle is really pathetic. Why the fuck the
+ # camera traveled so fastly... It went so far, then it zoomed in. Only the side angle of like
+ # something like that we could have shown."  He is right on both counts. The retreat used to run
+ # straight out to 1500 m on a lens that went 28 -> 40 -> 55 -> 44, so the move read as a rocket
+ # followed by a zoom, and at 1500 m with a 55 the deula was not in the picture at all - the frame
+ # was open water. The line is 'the small deula cannot be seen by sailors from the far sea', so the
+ # temple has to be SEEN going small, not be absent. The camera now swings SIDEWAYS first, holds the
+ # deula in profile against the sea, and only then settles low onto the water, where it is a pale
+ # notch in the palm line. One lens (35 mm) the whole way: travel, not zoom.
+ (8.90, (118.0, -236.0, 20.0),   (2.0, -18.0, 13.0),   35, 7),   # swinging to the SIDE: the little deula in profile, the sea beyond it
+ (9.80, (62.0, -600.0, 16.0),    (0.0, -26.0, 12.0),   35, 7),   # still side-on, dropping toward the water; it is already small
+ (10.60, (-16.0, -1420.0, 6.5),  (-8.0, -80.0, 10.0),  35, 8),   # low ON the sea: a pale notch in the palms, nothing above them
  (11.43, (-77.2, -1944.0, 13.4), (-64.0, -1620.0, 14.0), 44, 8), # held: past her bow, palms along the shore, nothing above them
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
  (11.85, (-70.0, -1890.0, 14.0), (-40.0, -1420.0, 18.0), 44, 8),
@@ -181,13 +190,14 @@ KEYS = [
  # enough to hold the deula AND the bare site in front of it, and closes as the hall fills it.
  (28.20, (86.0, -62.0, 26.0), (24.0, 0.0, 14.0),  30, 7),    # the site, bare: the first tier lands at 28.15
  (29.30, (66.0, -46.0, 20.0), (26.0, 0.0, 11.0),  30, 7),    # the tiered roofs stacking
- (30.45, (52.0, -34.0, 16.0), (27.0, 0.0, 9.0),   30, 7),    # the last pidha: it is complete on the beat
+ (30.45, (56.0, -38.0, 17.0), (28.0, 0.0, 12.0),  32, 7),    # the last pidha: it is complete on the beat, WHOLE in frame
  # tight for its name (label 30.92-32.25). Tight is also what keeps the dancers, who arrive at
  # 31.35 at x 46-57, outside the frame until the lens goes looking for them.
- (31.30, (46.0, -30.0, 14.0), (27.0, -1.0, 9.0),  38, 5.6),
+ (31.30, (60.0, -36.0, 18.0), (28.0, 0.0, 13.0),  32, 5.6),  # settle, the whole Jagamohana held while it is named
  # Owner 2026-12-16: "when it is said ନୃତ୍ୟ ଏବଂ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ, at that period you should have
  # zoomed in the dancers and shown the creation of ନାଟ ମଣ୍ଡପ." Line 12 is picture 32.63-34.65 and
  # the word itself is at 32.89-33.21.
+ (32.00, (63.0, -38.0, 15.0), (32.0, -4.0, 11.0), 31, 5.6),  # held WHOLE while the name is on it, then the drop
  (32.60, (62.0, -26.0, 6.5), (51.0, -13.0, 3.6),  40, 4),    # down off the spire onto the floor
  (33.20, (58.0, -22.0, 5.0), (51.5, -13.0, 3.2),  50, 3.2),  # on the dancing, at the word
  (34.40, (62.0, -27.0, 6.5), (52.0, -11.0, 4.0),  42, 4),    # there is nowhere for them to go
@@ -240,9 +250,14 @@ KEYS = [
  (50.80, (85, -92, 18),     (30, -32, 24),   22, 8),    # clear of the roof, already on the temple
  (51.30, (86, -110, 34),   (22, -22, 26),   24, 8),    # off the roof, the compound coming in
  (52.20, (100, -155, 86),  (40, -22, 9),    22, 10),   # the complex opening out below
- (53.2, (130, -210, 175),  (25, 0, 10),     20, 11),   # high above: the dark ring closes on the temple
- (54.6, (118, -188, 134),  (28, -4, 9),     21, 11),   # dropping toward them, the ring tightening
- (55.6, (100, -160, 96),   (30, -6, 8),     23, 11),   # near enough that the swarm reads as men and horses
+ # Owner 2026-12-16: the compound read as an empty desert here. At 175 m, aimed straight down a
+ # 20 mm lens, the frame was 480 m of pale sand with the columns as scattered specks and no horizon
+ # to read them against. The descent now runs lower and tilted up, so the sky is in the top third
+ # and the ring crosses the frame in silhouette; by 55.6 the near arc is ~90 m out and reads as men,
+ # horses and banners. Same move, same beats - at a height where there is something to look at.
+ (53.2, (140, -262, 132),  (20, -6, 12),    22, 11),   # the ring crosses frame in silhouette under open sky, not a map of sand
+ (54.6, (128, -232, 86),   (24, -6, 10),    24, 11),   # dropping into them, the near columns coming up big
+ (55.6, (112, -196, 42),  (34, -24, 16),   21, 11),   # the nearest rank fills the bottom of frame: men, horses and banners
  # Owner 2026-12-09: "when you are building the walls, Pacheri, where the fuck is it visible?" and
  # "inside wall is kurma beda, outside wall is Meghanada Pachir - how would people know?". The two
  # names come up at picture 55.1 and 57.5, and the camera was 110-150 m up: at that height a 5 m

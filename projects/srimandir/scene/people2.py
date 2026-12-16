@@ -405,7 +405,12 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         ob.data.materials.append(M['dark_army'])
     out = []
     for k in range(n_col):
-        ang = math.radians(-15 + k * (210 / (n_col - 1)) + rnd.uniform(-4, 4))
+        # 2026-12-16: the columns used to be strung along a 210 deg arc that ran from +x round to
+        # -x, which left the whole -y quadrant - the side the camera watches this beat from - empty.
+        # Every column was therefore BEYOND the temple, 300-480 m from the lens and sitting on the
+        # horizon line, which is why the sand read as empty. A siege surrounds; they now ring the
+        # temple completely, so the near columns pass 120-190 m from the lens and read as ranks.
+        ang = math.radians(k * (360.0 / n_col) + rnd.uniform(-5, 5))
         # 2026-12-16, my own finding, which the owner authorised me to act on ("whatever you think
         # invasion in... you can fix that"). The eighteen columns ARE in the shot and converging -
         # but at r 247-265 m they sit on the very edge of a 256 m wide frame at the altitude this
@@ -415,9 +420,14 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         # about a third larger, with their 5.2 m banners clear of the ground haze.
         r0 = 720 + rnd.uniform(-60, 60)
         r1 = 150 + rnd.uniform(-10, 25)
+        # 2026-12-16, second pass. Closer was not enough: a column 43 m deep and only 11 m wide,
+        # with 42 m of bare sand between it and the next one, reads as eighteen smudges and the
+        # frame reads as empty desert. An army seen from the air is WIDE, not long. Each column is
+        # now a broad rank - 12 ranks deep, up to 22 abreast, 26 m across - so at r 150-195 m the
+        # eighteen of them very nearly touch and the ring reads as one dark tide closing in.
         pts = []
-        for row in range(24):
-            wdt = min(9, 3 + row // 2)
+        for row in range(12):
+            wdt = min(22, 6 + row * 2)
             for col in range(wdt):
                 pts.append((-row * 1.8 + rnd.uniform(-.35, .35),
                             (col - (wdt - 1) / 2) * 1.2 + rnd.uniform(-.25, .25), 0.0))
@@ -433,9 +443,10 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         # tall banners: from the camera height of this shot a 1.7 m figure is a few pixels,
         # so the columns need something vertical to read as an advancing army
         bV, bF = [], []
-        for row in range(2, 24, 6):
+        for row in range(1, 12, 4):
             for sgn in (1, -1):
-                bx, by = -row * 1.8, sgn * 2.4
+              for bank in range(3):
+                bx, by = -row * 1.8, sgn * (2.4 + bank * 4.6)
                 o0 = len(bV)
                 bV += [(bx - .05, by - .05, 0), (bx + .05, by - .05, 0), (bx + .05, by + .05, 0), (bx - .05, by + .05, 0),
                        (bx - .05, by - .05, 5.2), (bx + .05, by - .05, 5.2), (bx + .05, by + .05, 5.2), (bx - .05, by + .05, 5.2),
@@ -448,9 +459,9 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         if hide: hide(bo, 48.9, 60.2)       # hide_render does not pass to children
         # the cavalry rank, out in front of the foot column
         hV, hF = [], []
-        for j in range(12):   # a wide vanguard: at 30 m on a 34 mm lens several of them cross the frame
-            hx = 2.6 + (j % 4) * 2.7 + rnd.uniform(-.45, .45)
-            hy = (-7.0 + (j // 4) * 3.6 + (1.5 if j % 2 else 0)) + rnd.uniform(-.45, .45)
+        for j in range(18):  # a wide vanguard: at 30 m on a 34 mm lens several of them cross the frame
+            hx = 2.6 + (j % 3) * 2.7 + rnd.uniform(-.45, .45)
+            hy = (-12.0 + (j // 3) * 2.9 + (1.4 if j % 2 else 0)) + rnd.uniform(-.45, .45)
             horse_rider(hV, hF, hx, hy, rnd.uniform(-.13, .13), rnd.uniform(.88, 1.05), rnd)
         hm = bpy.data.meshes.new(f'army{k}_cav'); hm.from_pydata(hV, [], hF); hm.validate(); hm.update()
         ho = bpy.data.objects.new(f'army{k}_cav', hm); C.objects.link(ho)
