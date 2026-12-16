@@ -24,11 +24,26 @@ CAPS = [  # start, end, text (*gold*), place, size — the Odia key word in the 
     # audio/odia_vo_91s.wav: line 8 breaks into two Odia phrases with pauses at 24.74-25.02 and
     # 25.64-25.88, so the English words run VO 25.88-26.71 - picture 23.88-24.64 after /K.
     (23.88, 24.98, '“*White Pagoda*”', 'top', 82),   # VO 22.65-26.66, the sailors' line. Bigger, as the owner asked.
-    (46.0, 48.9, 'ନିଆଁ ତଳେ, ସିଝେ *ଉପର ହାଣ୍ଡି*', 'top', 60),
-    (49.4, 53.2, '*୧୮* ଥର ଆକ୍ରମଣ', 'top', 60),
+    # Owner 2026-12-16, measured off audio/odia_vo_91s.wav with a 300-900 Hz vowel-nuclei detector.
+    # Line 16 is 'କାଠ ଚୁଲିରେ ହାଣ୍ଡି ଉପରେ ହାଣ୍ଡି ଥାକ ଥାକ, ଆଉ ସବା ଉପରଟା ସବୁଠୁ ଆଗ ସିଝେ' (VO 49.45-54.67).
+    # Its payoff phrase 'ସବୁଠୁ ଆଗ ସିଝେ' runs VO 53.54-54.67, and the card used to END at VO 52.98 -
+    # half a second BEFORE the words it carries. It now holds to the end of the line.
+    (46.0, 50.56, 'ନିଆଁ ତଳେ, ସିଝେ *ଉପର ହାଣ୍ଡି*', 'top', 60),
+    # Owner 2026-12-16: "why 18 ଥର ଆକ୍ରମଣ text is so before when it has been narrated... And when
+    # exactly it is told, the text is vanished." He is exactly right. Line 17 is 'ହେଲେ ମନ୍ଦିରର
+    # ଧନସମ୍ପଦ ଲୁଟିବାକୁ ଅଠର ଥର ଆକ୍ରମଣ ହେଲା' (VO 55.09-59.29). Counting syllables against the 23
+    # detected vowel nuclei puts 'ମନ୍ଦିରର ଧନସମ୍ପଦ ଲୁଟିବାକୁ' at VO 55.83-57.56 and 'ଅଠର ଥର ଆକ୍ରମଣ'
+    # at VO 57.94-59.29. The card ran picture 49.4-53.2 = VO 53.54-57.66: it opened 4.1 s before
+    # the words and closed 0.3 s before 'ଅଠର' was even reached. Now it fades up at VO 57.80 so it
+    # is fully on by the word, and holds 0.9 s past the sentence into the start of line 18.
+    (53.33, 55.54, '*୧୮* ଥର ଆକ୍ରମଣ', 'top', 60),
     (67.90, 69.20, '*ରଥଯାତ୍ରା*', 'top', 60),   # VO 73.64-74.95; was 69.4-70.9, i.e. 1.9 s LATE
     (75.4, 79.6, 'ପ୍ରତିଦିନ *ବାନା* ବଦଳ', 'top', 60),
-    (80.2, 81.55, '*ଜଯ ଜଗନ୍ନାଥ*', 'top', 60),
+    # SPELLING. This card read 'ଜଯ' - ଜ + U+0B2F (YA), which is "Ja", not "Jay". The owner's own
+    # script and subs_v2/s24 both use ଜୟ - ଜ + U+0B5F (YYA). The film's climax card has been
+    # misspelling the sacred phrase. Also retimed: line 24 'ଜୟ ଜଗନ୍ନାଥ' is VO 87.39-88.50, and the
+    # card opened 0.46 s before it.
+    (80.62, 81.75, '*ଜୟ ଜଗନ୍ନାଥ*', 'top', 60),
 ]
 SUBS = [  # concise English subtitles, one per voice line (start, end)
     (0.15, 5.5, 'Imagine building the Lord a house of stone in Puri'), (5.55, 7.5, 'one that can be seen from the sea.'),
@@ -61,12 +76,26 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     # from 34.55 to 35.40 - and clamped onto their own neighbouring structures they ran into
     # each other. The Natamandapa's name goes ABOVE its spire, the Bhogamandapa's stays on its
     # face, so the two read as separate words on separate buildings.
-    (33.80, 35.40, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', 'above'),  # VO 36.6, as the word lands
-    (34.55, 36.25, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),     # VO 37.4
+    # Owner 2026-12-16: "when it is said ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ, at
+    # that time these two structures should have been built and shown them along with the names."
+    # The 2026-12-09 note above read the span table wrong: VO 35.35-37.56 is line 12 (ନୃତ୍ୟ ଓ ଭୋଗ
+    # ପାଇଁ ଜାଗା ନାହିଁ), NOT the line that names the halls. Line 13 is VO 37.95-42.35 = picture
+    # 35.01-39.07, and its four measured phrase runs are 37.95-38.86 (ତେଣୁ ସେଇ ଧାଡ଼ିରେ),
+    # 38.98-39.76 (ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ), 40.26-41.12 (ନାଟମଣ୍ଡପ) and 41.36-42.15 (ଆଉ ଭୋଗମଣ୍ଡପ).
+    # So the names belong at picture 37.14 and 38.16 - the cards were 3.3 s early, which is why
+    # both were gone before the voice reached either word. build.py now raises the two halls on
+    # this line as well, so each tops out as its own name is spoken.
+    (37.05, 38.60, (3,), 'ନାଟମଣ୍ଡପ', 'NATAMANDAPA', 'above'),  # ନାଟମଣ୍ଡପ: VO 40.26-41.12
+    (38.10, 39.65, (4,), 'ଭୋଗମଣ୍ଡପ', 'BHOGAMANDAPA', ''),     # ଭୋଗମଣ୍ଡପ: VO 41.36-42.15
     (42.48, 45.25, (5,), 'ରୋଷଘର', 'ROSAGHARA', ''),   # VO 46.04-49.05 "build the Rosaghara"; ends as the camera reaches the door
-    (56.45, 58.10, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
-    (58.10, 60.30, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
-    (69.51, 72.0, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
+    # Line 18 'ତେଣୁ ଦୁଇଟି ପାଚେରୀରେ ଘେରନ୍ତୁ: ଭିତରେ କୂର୍ମ ବେଢ଼ା, ବାହାରେ ମେଘନାଦ ପାଚେରୀ' is VO
+    # 59.75-64.98. Measured: 'ଭିତରେ କୂର୍ମ ବେଢ଼ା' VO 61.96-63.11, 'ବାହାରେ ମେଘନାଦ ପାଚେରୀ' VO
+    # 63.38-64.91. Both cards used to open more than a second before their names.
+    (57.45, 58.95, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
+    (58.95, 60.60, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
+    # 'ସିଂହଦ୍ୱାର' is VO 75.37-76.47 and 'ଆଉ ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ' VO 76.64-77.95, so the steps are
+    # named at picture 70.95-71.59; the card opened at 69.51, during the lion gate.
+    (70.75, 72.90, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
     (63.27, 67.54, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
     # Owner 2026-12-09: "the neelachakra is the golden one Not the flag - write the name card just
     # below the flag and above the golden circle". Mask 8 used to bundle the flags in with the
@@ -109,6 +138,34 @@ def outline(im, m, a, fill=.05, width=3, glow=9, col=GOLD):
     for lay, k in ((g, .85 * a), (edge, a), (M_, fill * a)):
         col_ = Image.new('RGBA', im.size, (*col, 0)); col_.putalpha(lay.point(lambda v, k=k: int(v * k))); im.alpha_composite(col_)
 _placed = []
+def _rule(im, xc, y, w, a, peak=200, thick=1):
+    """a hairline that fades to nothing at both ends. A flat line from edge to edge reads as a box;
+    a tapered rule reads as an engraved plate, which is what the owner means by premium."""
+    if w < 8: return
+    w = int(w); lay = Image.new('L', (w, 1), 0); px = lay.load()
+    for i in range(w):
+        u = abs(i - (w - 1) / 2) / ((w - 1) / 2 or 1)          # 0 at the centre, 1 at the ends
+        px[i, 0] = int(peak * a * max(0.0, 1.0 - u ** 1.8))
+    lay = lay.resize((w, max(1, thick)), Image.NEAREST)
+    bar = Image.new('RGBA', (w, max(1, thick)), (*GOLD, 255)); bar.putalpha(lay)
+    im.alpha_composite(bar, (int(xc - w / 2), int(y)))
+
+def _tracked(d, xc, base, text, font, fill, track=5.0, space=9.0):
+    """Latin drawn letter by letter with real tracking. ' '.join(text) - what this used to do - puts
+    a full word space between every glyph AND triples the gap between words, which is exactly the
+    look of a slide deck. Odia is never drawn this way: per-character drawing shatters its
+    conjuncts and matras into dotted circles, so the Odia name stays one RAQM-shaped run."""
+    adv = [d.textlength(c, font=font) for c in text]
+    tot = sum(adv) + sum((space if c == ' ' else track) for c in text[:-1])
+    cx = xc - tot / 2
+    for i, c in enumerate(text):
+        if c != ' ': d.text((cx, base), c, font=font, fill=fill, anchor='ls')
+        cx += adv[i] + (space if c == ' ' else track)
+
+# NOTE 2026-12-16: tag() is NOT called anywhere - name_label() below is the live renderer, and
+# has been since the owner's 2026-12-05 note that the plate and the arrowhead 'is looking
+# pathetic' and the name reads better placed on the thing it names. Kept verbatim as the
+# record of that design; the premium pass went into name_label(), which is what he sees.
 def tag(im, x, y_top, odia, eng, a, rise):
     """a premium name tag: a dark glass plate with a fine gold rule, the Odia name in gold foil, the English in spaced capitals,
     a leader line down to a gold diamond on the part. Tags never overlap (a later one moves down)."""
@@ -275,18 +332,35 @@ def label_pos(L):
             if best is None or sc < best[0]: best = (sc, x, y, box)
     _lpos[L] = ((best[3]), t0_, t1_); return _lpos[L]
 def name_label(im, L, an, a, la):
-    """The Odia name in glossy gold foil, sitting ON the structure itself. No plate, no leader, no
+    """The Odia name in gold foil, sitting ON the structure itself. No plate, no leader, no
     arrowhead - the owner's note 2026-12-05: the arrow 'is looking pathetic', and the name reads
     better placed over the thing it names. The named part is glow-outlined separately, which is what
-    actually points at it."""
+    actually points at it.
+
+    Owner 2026-12-16: "the way you are portraying all the text, right? That is good only, but that
+    should be more premium looking. Okay, this is looking like something an intern would write it
+    like this. The Rekha Deolo 214 feet... the Rekha Deolo can be more premium. And this is for all
+    the text that you are mentioning."
+
+    He is right, and the reason is specific. The name was flat GOLD stamped three times with
+    stroke_width 7, 4 and 3, plus a paler copy offset 1.6 px up as a "sheen", plus two gold blooms
+    composited twice each. A letter carrying a 7 px dark keyline and a 4 px gold halo is not
+    lettering, it is WordArt - the thick outline is the single strongest cheap-text signal there is,
+    and it was doing the job that a soft bloom should do. What replaces it:
+      - the gold is real foil now, a vertical gradient from pale cream at the top of the glyph
+        through gold to a deep bronze at the foot, which is how struck metal reads;
+      - legibility over white lime comes from one wide, very soft dark bloom BEHIND the letters,
+        not from a keyline on them, so the stone stays visible through it;
+      - the contact edge is a single 1.5 px dark stroke, enough to seat the foil, not enough to see;
+      - the two flat 24 px stubs become tapered hairlines that fade out into the air, with a small
+        gold lozenge centred under the name - the Bali Jatra setting, done properly.
+    """
     if not an: return
     odn = L[3]
-    layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    gl = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
     f1 = od(60, 700)
     A = int(255 * a)
-    w1 = dl.textlength(odn, font=f1)
+    probe = ImageDraw.Draw(Image.new('RGBA', (8, 8)))
+    w1 = probe.textlength(odn, font=f1)
     # Owner 2026-12-10: "the Natamandapa should be on that Natamandapa temple itself. Even the
     # Bhogamandapa should be on the Bhogamandapa temple itself, not any other temple." The placement
     # only ever clamped x into the FRAME, so when a hall sat half off the right edge its name was
@@ -302,25 +376,44 @@ def name_label(im, L, an, a, la):
     x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, x))
     y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
     if 'above' in (L[5] or ''): y = max(330, an[1] - 30)     # sit the card just clear of the part's top edge
-    # glossy foil: a soft dark bloom carries it over bright sky or pale stone, then the gold, then a
-    # paler sheen a pixel up so the letters catch a highlight along their top edge.
-    # The deula is limed white now, so gold-on-pale has almost no contrast where it used to sit on
-    # dark khondalite. A thin dark stroke carries the letters over white plaster and over sky alike,
-    # and the sheen is eased back because on a bright ground it only washed the gold out.
-    # Owner 2026-12-09: on white lime the names were barely there - 'just darken or do something so
-    # that the building is as well as visible as well as the name', and 'it should glow a bit more'.
-    # Three layers now: a wide dark bloom that darkens the stone behind the letters without putting a
-    # plate over the building, a gold bloom that is the glow itself, then the foil on top.
-    ds.text((x, y + 3), odn, font=f1, fill=(4, 3, 1, int(A * .98)), anchor='ms', stroke_width=7, stroke_fill=(4, 3, 1, int(A * .80)))
-    dg = ImageDraw.Draw(gl)
-    dg.text((x, y), odn, font=f1, fill=(*GOLD, int(A * .85)), anchor='ms', stroke_width=4, stroke_fill=(*GOLD, int(A * .55)))
-    dl.text((x, y), odn, font=f1, fill=(*GOLD, A), anchor='ms', stroke_width=3, stroke_fill=(26, 15, 5, int(A * .96)))
-    dl.text((x, y - 1.6), odn, font=f1, fill=(255, 246, 220, int(A * .26)), anchor='ms')
-    for sx in (-1, 1):                                  # two hairline rules, the Bali Jatra setting
-        xa = x + sx * (w1 / 2 + 16); dl.line((xa, y - 17, xa + sx * 24, y - 17), fill=(*GOLD, int(165 * a)), width=1)
-    sh = sh.filter(ImageFilter.GaussianBlur(20)); gl = gl.filter(ImageFilter.GaussianBlur(11))
-    for _ in range(3): im.alpha_composite(sh)
-    im.alpha_composite(gl); im.alpha_composite(gl); im.alpha_composite(layer)
+
+    # 1. the bloom: a wide, soft darkening of the stone behind the word. Drawn from the glyphs
+    #    themselves so it follows the word's shape instead of putting a rectangle on the building.
+    bl = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(bl).text((x, y), odn, font=f1, fill=(5, 3, 1, A), anchor='ms',
+                            stroke_width=9, stroke_fill=(5, 3, 1, A))
+    im.alpha_composite(bl.filter(ImageFilter.GaussianBlur(30)))   # the wide, shapeless one
+    im.alpha_composite(bl.filter(ImageFilter.GaussianBlur(11)))   # one tighter pass to seat it
+
+    # 2. the foil. A glyph mask, then a vertical gradient poured through it.
+    m = Image.new('L', im.size, 0)
+    ImageDraw.Draw(m).text((x, y), odn, font=f1, fill=A, anchor='ms')
+    top = y - f1.size * 0.92
+    grad = Image.new('RGBA', im.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(grad)
+    x0g, x1g = x - w1 / 2 - 20, x + w1 / 2 + 20
+    for yy in range(int(top) - 6, int(y) + 20):
+        u = (yy - top) / (f1.size * 1.0)
+        c = (248, 226, 170) if u < .30 else ((236, 193, 101) if u < .62 else ((192, 137, 52) if u < .86 else (146, 97, 34)))
+        gd.line((x0g, yy, x1g, yy), fill=(*c, 255))
+    # the contact edge: one thin dark stroke under the foil, so it seats on pale lime
+    edge = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(edge).text((x, y), odn, font=f1, fill=(0, 0, 0, 0), anchor='ms',
+                              stroke_width=2, stroke_fill=(22, 14, 5, int(A * .85)))
+    im.alpha_composite(edge.filter(ImageFilter.GaussianBlur(1.1)))
+    foil = Image.new('RGBA', im.size, (0, 0, 0, 0)); foil.paste(grad, (0, 0), m); im.alpha_composite(foil)
+
+    # 3. one tapered hairline under the word with a small lozenge at its centre. The two stubs that
+    #    used to flank the name sat at mid-glyph height and read as stray dashes; a single rule the
+    #    word stands on is the older, quieter and more expensive gesture.
+    ly = int(y + 28); lz = 6; half = max(60, w1 / 2 + 26)
+    _rule(im, x - half / 2 - lz - 7, ly, half, a, 215, 2)
+    _rule(im, x + half / 2 + lz + 7, ly, half, a, 215, 2)
+    dl = ImageDraw.Draw(im)
+    dsh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(dsh).polygon([(x, ly - lz - 1), (x + lz + 1, ly), (x, ly + lz + 1), (x - lz - 1, ly)], fill=(6, 4, 2, int(170 * a)))
+    im.alpha_composite(dsh.filter(ImageFilter.GaussianBlur(3)))
+    dl.polygon([(x, ly - lz), (x + lz, ly), (x, ly + lz), (x - lz, ly)], fill=(*GOLD, int(215 * a)))
+
 def _sub_words(txt):
     """[(word, is_gold, is_latin)] — gold runs survive the split so an accent can be mid-sentence"""
     out = []
@@ -448,14 +541,32 @@ def height_line(im, an, a):
     # 214-foot rule beside the deula has never once been drawn. Take the four it wants.
     xc, top, bot, right = an[:4]; x = int(min(1020, right + 40)); top = int(max(270, top)); bot = int(min(1460, bot))
     if bot - top < 120: return
+    # 2026-12-16: brought into the same system as name_label - a 1 px rule instead of 2 px, serif
+    # end ticks instead of blunt crossbars, and the figure in the same struck foil rather than flat
+    # gold under a 2 px keyline. The owner's note was that the NAME wanted to be premium and the
+    # height readout was "somewhat okay"; two different treatments side by side is what made the
+    # pair read as a draft.
     layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); sh = Image.new('RGBA', im.size, (0, 0, 0, 0)); dl, ds = ImageDraw.Draw(layer), ImageDraw.Draw(sh)
     yb = bot - (bot - top) * a
-    dl.line((x, bot, x, yb), fill=(*GOLD, 235), width=2); dl.line((x - 12, bot, x + 12, bot), fill=(*GOLD, 235), width=2)
-    if a > .97: dl.line((x - 12, top, x + 12, top), fill=(*GOLD, 235), width=2)
+    dl.line((x, bot, x, yb), fill=(*GOLD, 225), width=1)
+    for ty_, on in ((bot, True), (top, a > .97)):
+        if not on: continue
+        dl.line((x - 11, ty_, x + 11, ty_), fill=(*GOLD, 235), width=1)
+        dl.line((x - 4, ty_ - 4, x - 4, ty_ + 4), fill=(*GOLD, 150), width=1)
+        dl.line((x + 4, ty_ - 4, x + 4, ty_ + 4), fill=(*GOLD, 150), width=1)
     f = od(40, 600); ym = (top + bot) // 2
     if a > .5:
-        al = int(255 * ss((a - .5) / .4)); dl.text((x - 14, ym), '୨୧୪ ଫୁଟ', font=f, fill=(*GOLD, al), anchor='rm', stroke_width=2, stroke_fill=(30, 18, 6, int(al * .94))); ds.text((x - 14, ym + 2), '୨୧୪ ଫୁଟ', font=f, fill=(6, 4, 2, int(al * .8)), anchor='rm')
-    sh = sh.filter(ImageFilter.GaussianBlur(7)); im.alpha_composite(sh); im.alpha_composite(layer)
+        al = int(255 * ss((a - .5) / .4)); txt = '୨୧୪ ଫୁଟ'
+        tw = dl.textlength(txt, font=f); tx = x - 16
+        ds.text((tx, ym + 2), txt, font=f, fill=(6, 4, 2, int(al * .92)), anchor='rm', stroke_width=7, stroke_fill=(6, 4, 2, int(al * .92)))
+        m = Image.new('L', im.size, 0); ImageDraw.Draw(m).text((tx, ym), txt, font=f, fill=al, anchor='rm')
+        grad = Image.new('RGBA', im.size, (0, 0, 0, 0)); gd = ImageDraw.Draw(grad)
+        for yy in range(ym - 30, ym + 24):
+            u = (yy - (ym - 26)) / 44.
+            c = (248, 226, 170) if u < .30 else ((236, 193, 101) if u < .62 else ((192, 137, 52) if u < .86 else (146, 97, 34)))
+            gd.line((tx - tw - 8, yy, tx + 8, yy), fill=(*c, 255))
+        foil = Image.new('RGBA', im.size, (0, 0, 0, 0)); foil.paste(grad, (0, 0), m); layer.alpha_composite(foil)
+    sh = sh.filter(ImageFilter.GaussianBlur(16)); im.alpha_composite(sh); im.alpha_composite(sh); im.alpha_composite(layer)
 def halo(im, m, a):
     M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR).filter(ImageFilter.MaxFilter(5))
     for r, k in ((80, .12), (30, .06)):
