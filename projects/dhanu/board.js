@@ -4,6 +4,7 @@ import { ribbon } from './steam.js';
 import { goddess } from './fig.js';
 import { jag } from './jag.js';
 import { dark, glow, lamp } from './sc_temple.js';
+import { initLeaf, drawBoard, drawLeaf } from './sc_leaf.js';
 
 const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
@@ -134,51 +135,100 @@ function deul(c, x, base, h, t, col = 'rgba(58,40,30,.9)', flag = 1) {
 }
 
 // ═══════════════════════════════════════════════════════════ M2 · the panjika
-// Carried in by the doorway's light: that light IS this leaf. Carried out by the bottom
-// ruled line, which keeps going and becomes the horizon of M3.
-function m2(c, t) {
-  leafGround(c);
-  const u = ss(seg(t, 0, 1));
-  // the three bound leaves of a panjika, the cord through their drilled holes
-  for (let i = 0; i < 3; i++) {
-    const yy = 300 + i * 440, hh = 400;
-    c.save(); c.globalAlpha = .9;
-    c.fillStyle = 'rgba(255,248,226,.30)'; c.fillRect(74, yy, W - 148, hh);
-    c.strokeStyle = 'rgba(90,68,32,.55)'; c.lineWidth = 2; c.strokeRect(74, yy, W - 148, hh);
-    c.fillStyle = '#2d2111';
-    c.beginPath(); c.arc(300, yy + hh / 2, 9, 0, 7); c.fill();
-    c.beginPath(); c.arc(780, yy + hh / 2, 9, 0, 7); c.fill();
-    c.restore();
-    for (let r = 0; r < 6; r++)                         // the ruled lines
-      cut(c, [[104, yy + 46 + r * 62], [W - 104, yy + 46 + r * 62]], 2, .32);
-    for (let r = 0; r < 6; r++)                         // stylus script along them
-      for (let k = 0; k < 16; k++) {
-        const gx = 122 + k * 54 + R(i * 97 + r * 13 + k) * 8;
-        const gy = yy + 40 + r * 62;
-        const sd = i * 97 + r * 13 + k, hh = 9 + R(sd) * 9;
-        const g1 = [[gx, gy], [gx + 6, gy - hh], [gx + 15, gy - hh * .5], [gx + 20, gy]];
-        const g2 = R(sd + 1) > .5
-          ? [[gx + 22, gy], [gx + 30, gy - hh * .8], [gx + 38, gy]]
-          : [[gx + 22, gy - hh * .6], [gx + 34, gy - hh * .6]];
-        cut(c, g1, 2.2, .42 + R(sd + 2) * .2);
-        cut(c, g2, 2.2, .42 + R(sd + 3) * .2);
-        if (R(sd + 4) > .72) cut(c, [[gx + 4, gy - hh - 7], [gx + 18, gy - hh - 7]], 2, .4);
+// Built on Panchuka's own palm-leaf engine, not an imitation of it: real leaves with fibre,
+// mottling, burnt ends and cord holes, lying on the red silk bastani they are kept in. Every
+// mark is INCISED - a soot groove with a pale lip under it, the way a stylus cuts a leaf.
+// Nothing is drawn below y 1300, so the caption band stays empty.
+const SOOT = '#2a1b10', LIP = 'rgba(255,240,205,.55)';
+function incise(c, path, w = 2.4, a = 1) {
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = a;
+  c.strokeStyle = LIP; c.lineWidth = w * .9;
+  c.translate(.9, 1.1); c.beginPath(); path(c); c.stroke(); c.translate(-.9, -1.1);
+  c.strokeStyle = SOOT; c.lineWidth = w; c.beginPath(); path(c); c.stroke(); c.restore();
+}
+function inciseText(c, txt, x, y, font, a = 1) {
+  c.save(); c.globalAlpha = a; c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = LIP; c.fillText(txt, x + 1, y + 1.4);
+  c.fillStyle = SOOT; c.fillText(txt, x, y); c.restore();
+}
+// a line of script, incised: real stroke shapes, not one zigzag repeated
+function script(c, x0, x1, y, seed, a = .9) {
+  let x = x0;
+  for (let k = 0; x < x1 - 34; k++) {
+    const sd = seed * 131 + k, h = 13 + R(sd) * 7, w = 19 + R(sd + 1) * 13;
+    const kind = Math.floor(R(sd + 6) * 4);
+    incise(c, (p) => {
+      if (kind === 0) {                                  // a bowl under the head-line
+        p.moveTo(x, y - h); p.bezierCurveTo(x - 3, y, x + w + 3, y, x + w, y - h);
+      } else if (kind === 1) {                           // a closed loop with a stem
+        p.moveTo(x + w * .5, y - h);
+        p.bezierCurveTo(x - 4, y - h * .6, x + 2, y + 3, x + w * .5, y);
+        p.bezierCurveTo(x + w - 2, y + 3, x + w + 4, y - h * .6, x + w * .5, y - h);
+        p.moveTo(x + w, y - h); p.lineTo(x + w, y + h * .35);
+      } else if (kind === 2) {                           // a bowl with a leg
+        p.moveTo(x, y - h); p.bezierCurveTo(x - 3, y, x + w * .7, y, x + w * .62, y - h * .5);
+        p.moveTo(x + w * .62, y - h * .5); p.lineTo(x + w, y + h * .4);
+      } else {                                           // two small bowls joined
+        p.moveTo(x, y - h); p.bezierCurveTo(x - 2, y - 1, x + w * .42, y - 1, x + w * .44, y - h);
+        p.bezierCurveTo(x + w * .46, y - 1, x + w + 2, y - 1, x + w, y - h);
       }
+    }, 2.4, a);
+    incise(c, (p) => { p.moveTo(x - 2, y - h - 1); p.lineTo(x + w + 2, y - h - 1); }, 2.2, a);
+    if (R(sd + 3) > .8) incise(c, (p) => {               // an occasional vowel sign below
+      p.moveTo(x + w * .5, y + 3); p.bezierCurveTo(x + w * .3, y + 9, x + w * .7, y + 11,
+        x + w * .5, y + h * .55); }, 1.9, a * .85);
+    x += w + 8 + R(sd + 4) * 6;
+    if (R(sd + 5) > .88) x += 13;
   }
-  // the cord
-  cut(c, [[300, 180], [300, H - 180]], 5, .5); cut(c, [[780, 180], [780, H - 180]], 5, .5);
-  // the sun leaving Dhanu for Makar: it travels the middle leaf's own ruled line
-  const sx = lerp(180, 900, u), sy = 952;
-  emberGlow(c, sx, sy, 190, .55, '226,140,40');
-  c.save(); c.fillStyle = '#c4531d'; c.beginPath(); c.arc(sx, sy, 40, 0, 7); c.fill();
-  c.strokeStyle = 'rgba(196,83,29,.55)'; c.lineWidth = 3;
-  for (let k = 0; k < 16; k++) { const A = k / 16 * 7;
-    c.beginPath(); c.moveTo(sx + Math.cos(A) * 50, sy + Math.sin(A) * 50);
-    c.lineTo(sx + Math.cos(A) * (66 + R(k) * 14), sy + Math.sin(A) * (66 + R(k) * 14)); c.stroke(); }
-  c.restore();
-  label(c, 'ଧନୁ', 180, 1086, 46, '#3a2a12', 'rgba(255,248,226,.8)', .92);
-  label(c, 'ମକର', 900, 1086, 46, '#3a2a12', 'rgba(255,248,226,.8)', .55 + .45 * u);
-  caption(c, ['The almanac turns a page.'], 'paper', 1);
+}
+function m2(c, t) {
+  drawBoard(c, 1);                                    // the red silk the bundle is kept in
+  const u = ss(seg(t, 0, 1));
+  const LX = 90, LW = 900, LH = 206, LY = 300;
+  for (let i = 0; i < 5; i++) {                       // five leaves, fanned slightly
+    const ly = LY + i * 222;
+    drawLeaf(c, LX + (i % 2 ? 10 : -6), ly, LW, LH, 11 + i * 3, (i - 2) * .006);
+  }
+  // the cord through both cord-holes, running the whole bundle
+  for (const hx of [LX + 70, LX + LW - 70]) {
+    incise(c, (p) => { p.moveTo(hx, LY - 20); p.lineTo(hx, LY + 1010); }, 5, .5);
+    c.save(); c.strokeStyle = '#c2a371'; c.lineWidth = 7; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(hx, LY + 1000);                 // the cord runs on and is tied off
+    c.bezierCurveTo(hx + 26, 1460, hx - 70, 1640, hx + (hx < 540 ? 40 : -40), 1930);
+    c.stroke();
+    c.strokeStyle = 'rgba(70,40,14,.3)'; c.lineWidth = 2; c.setLineDash([4, 5]); c.stroke();
+    c.restore(); }
+  // the script: four ruled lines per leaf
+  for (let i = 0; i < 5; i++) {
+    const ly = LY + i * 222 + (i % 2 ? 10 : -6);
+    for (let r = 0; r < 4; r++) script(c, LX + 104, LX + LW - 104, ly + 48 + r * 42, i * 7 + r);
+  }
+  // the middle leaf is the one that matters: the sun crossing out of Dhanu into Makar.
+  // The crossing is the whole subject of the day, so it is the only gold on the page.
+  const my = LY + 2 * 222 - 6, cy = my + LH / 2;
+  const sx = lerp(LX + 250, LX + LW - 250, u);
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const gl = c.createRadialGradient(sx, cy, 2, sx, cy, 210);
+  gl.addColorStop(0, 'rgba(255,214,120,.5)'); gl.addColorStop(1, 'rgba(255,214,120,0)');
+  c.fillStyle = gl; c.fillRect(sx - 220, cy - 220, 440, 440); c.restore();
+  const gd = c.createRadialGradient(sx - 14, cy - 14, 1, sx, cy, 46);
+  gd.addColorStop(0, '#fff3c0'); gd.addColorStop(.5, '#e9b949'); gd.addColorStop(1, '#9a6a14');
+  c.fillStyle = gd; c.beginPath(); c.arc(sx, cy, 46, 0, 7); c.fill();
+  c.save(); c.beginPath(); c.arc(sx, cy, 46, 0, 7); c.clip();
+  c.strokeStyle = 'rgba(120,80,14,.3)'; c.lineWidth = 1.6;
+  for (let k = 0; k < 9; k++) {                              // beaten, not cast
+    c.beginPath(); c.arc(sx - 10 + R(k) * 20, cy - 10 + R(k + 4) * 20, 10 + k * 5,
+      R(k + 7) * 6, R(k + 7) * 6 + 2.2); c.stroke(); }
+  c.fillStyle = 'rgba(255,248,214,.45)';
+  c.beginPath(); c.ellipse(sx - 15, cy - 17, 17, 11, -.5, 0, 7); c.fill(); c.restore();
+  incise(c, (p) => { p.arc(sx, cy, 46, 0, 7); }, 2.6, .8);
+  for (let k = 0; k < 12; k++) { const A = k / 12 * 7;        // its rays, incised not drawn
+    incise(c, (p) => { p.moveTo(sx + Math.cos(A) * 54, cy + Math.sin(A) * 54);
+      p.lineTo(sx + Math.cos(A) * (72 + R(k) * 12), cy + Math.sin(A) * (72 + R(k) * 12)); }, 2, .7); }
+  // the two signs it moves between, in Odia, incised like everything else on the leaf
+  inciseText(c, '\u0B27\u0B28\u0B41', LX + 214, cy + 74, '600 46px "OdiaSans"', .95 - u * .45);
+  inciseText(c, '\u0B2E\u0B15\u0B30', LX + LW - 214, cy + 74, '600 46px "OdiaSans"', .5 + u * .5);
+  caption(c, ['Today the sun changes house.'], 'leaf', 1);
 }
 
 // ═══════════════════════════════════════════════════════════ M3 · the hearth gone cold
@@ -499,6 +549,7 @@ const SCENES = { 2: m2, 3: m3, 4: m4, 5: m5, 6: m6, 7: m7, 8: m8, 9: m9 };
 (async () => {
   await document.fonts.load('italic 500 46px "CormorantG"');
   await document.fonts.load('600 46px "OdiaSans"');
+  initLeaf();
   window.render = (t) => {
     const k = Math.round(t); ctx.clearRect(0, 0, W, H);
     (SCENES[k] || m2)(ctx, (t - k) + .5);
