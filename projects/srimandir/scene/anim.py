@@ -314,9 +314,17 @@ KEYS = [
  # holds back at 35-45 m, slightly up, so the whole flight is in shot for the whole build, and only
  # pushes in over it once the twenty-second course has landed.
  (70.80, (148.0, -26.0, 16.0), (104.0, 0.0, 4.0), 30, 8),   # through the Singhadwara, the step site ahead
- (71.60, (140.0, -22.0, 13.0), (102.0, 0.0, 3.0), 30, 8),   # held: the 22 courses come up, all of them in frame
- (72.30, (134.0, -18.0, 10.0), (101.0, 0.0, 3.2), 30, 7),   # the flight complete
- (72.80, (118.0, -10.0, 6.0),  (99.0, 0.0, 4.2),  28, 7),   # push in over it, on toward the spire
+ (71.60, (140.0, -14.0, 14.0), (112.0, 0.0, 7.0), 30, 8),   # held: the 22 courses come up, all of them in frame
+ # 2026-12-16, caught by the pop scan on the finished v11 picture: at picture 72.46-72.63 the
+ # frame goes BLACK. The lens was flying straight through the Meghanada Pacheri, whose east face
+ # stands at x 129.2 and whose coping tops out at z 7.2 - the camera crossed it at y -13.5, z 6.3,
+ # which is solid laterite, four metres south of the Singhadwara's south jamb. The line being
+ # spoken is 'add the Lion Gate and the twenty-two steps', so the move now goes THROUGH the gate:
+ # the doorway is x 124.5-131.5, y -4.0..+4.0, lintel at z 9, and the lens threads it at y -2.5
+ # to -1.0 and z 5.4 to 4.6, swinging onto the axis a third of a second earlier to line up.
+ (72.05, (139.0, -3.0, 9.0),   (116.0, 0.0, 6.0), 28, 7),   # already on the gate axis, the Lion Gate dead ahead
+ (72.40, (132.5, -3.5, 6.2),  (108.0, 0.0, 4.5), 27, 7),    # dropping onto the gate axis at the mouth of the opening
+ (72.70, (125.5, -1.0, 4.6), (99.6, 0.0, 4.0),  27, 7),   # through the Lion Gate, the flight of steps ahead
  # Owner 2026-12-09: "ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ ... at least keep it there for few
  # milliseconds". The line runs 72.69-74.85 and the camera used to reach the wheel only at 74.7,
  # as the line ended, then sweep straight off it. The rise is now quicker, the wheel is in frame
