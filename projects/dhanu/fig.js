@@ -150,24 +150,24 @@ export function figure(c, x, y, h, o = {}) {
     for (let i = 0; i < 3; i++) { BX.strokeStyle = [gold, '#f2e7d2', '#c0281c'][i]; BX.lineWidth = 4;
       BX.beginPath(); BX.arc(hd[0], hd[1] + 12 - i * 9, 14, -.9, 3.1); BX.stroke(); }   // her bangles
   }
-  // the crown, for a goddess
+  // No crown. Every shape tried here - spikes, then a dome - read at this size as a piece of
+  // metal set on her head. A married Odia woman is shown by the pallu over her hair, a gold
+  // edge to it, and sindoor at the parting. That is dignity without an object.
   if (o.crown) {
     BX.save();
-    // A mukuta is a smooth tapering dome. The zigzag of spikes that was here read, at the
-    // size she is seen from across a lane, as a piece of metal set on her head.
-    const cr = new Path2D();
-    cr.moveTo(-50, -944);
-    cr.bezierCurveTo(-54, -986, -40, -1028, -4, -1050);
-    cr.bezierCurveTo(32, -1028, 46, -986, 42, -944);
-    cr.bezierCurveTo(4, -958, -24, -955, -50, -944); cr.closePath();
-    const cgd = BX.createLinearGradient(-50, -1050, 42, -944);
-    cgd.addColorStop(0, '#8a5e19'); cgd.addColorStop(.3, '#f3dfa8');
-    cgd.addColorStop(.62, '#cf9c37'); cgd.addColorStop(1, '#7d5416');
-    BX.fillStyle = cgd; BX.fill(cr);
-    BX.strokeStyle = 'rgba(40,24,6,.6)'; BX.lineWidth = 2; BX.stroke(cr);
-    BX.fillStyle = '#b8902f';                                     // the finial, not a spike
-    BX.beginPath(); BX.ellipse(-4, -1056, 6, 9, 0, 0, 7); BX.fill();
-    BX.fillStyle = '#c4201a'; BX.beginPath(); BX.arc(-4, -1012, 6, 0, 7); BX.fill();
+    const vg = BX.createLinearGradient(-60, -1010, 40, -930);
+    vg.addColorStop(0, '#8d1a14'); vg.addColorStop(.45, '#c0291f'); vg.addColorStop(1, '#75120d');
+    BX.fillStyle = vg; BX.beginPath();
+    BX.moveTo(-56, -938);
+    BX.bezierCurveTo(-62, -982, -44, -1012, -4, -1020);
+    BX.bezierCurveTo(32, -1014, 48, -984, 44, -940);
+    BX.bezierCurveTo(6, -952, -28, -950, -56, -938); BX.closePath(); BX.fill();
+    BX.strokeStyle = '#d9b05a'; BX.lineWidth = 3.4;    // the pallu's gold edge
+    BX.beginPath(); BX.moveTo(-56, -938);
+    BX.bezierCurveTo(-62, -982, -44, -1012, -4, -1020);
+    BX.bezierCurveTo(32, -1014, 48, -984, 44, -940); BX.stroke();
+    BX.strokeStyle = '#b4151a'; BX.lineWidth = 5;       // sindoor at the parting
+    BX.beginPath(); BX.moveTo(2, -1012); BX.lineTo(14, -968); BX.stroke();
     BX.restore();
   }
 
