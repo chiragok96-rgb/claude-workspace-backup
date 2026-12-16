@@ -406,8 +406,15 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
     out = []
     for k in range(n_col):
         ang = math.radians(-15 + k * (210 / (n_col - 1)) + rnd.uniform(-4, 4))
+        # 2026-12-16, my own finding, which the owner authorised me to act on ("whatever you think
+        # invasion in... you can fix that"). The eighteen columns ARE in the shot and converging -
+        # but at r 247-265 m they sit on the very edge of a 256 m wide frame at the altitude this
+        # beat is shot from, so they read as scrub on the sand rather than as armies. The shot
+        # cannot be widened without shrinking the temple to nothing, so the columns come in closer
+        # instead: at the line's own seconds they now stand at 170-200 m, well inside the frame and
+        # about a third larger, with their 5.2 m banners clear of the ground haze.
         r0 = 720 + rnd.uniform(-60, 60)
-        r1 = 205 + rnd.uniform(-10, 25)
+        r1 = 150 + rnd.uniform(-10, 25)
         pts = []
         for row in range(24):
             wdt = min(9, 3 + row // 2)
@@ -419,7 +426,7 @@ def army(M, C, PP, hide=None, seed=18, n_col=18):
         cx, cy = 25, 0
         d = (math.cos(ang), math.sin(ang))
         fps = bpy.context.scene.render.fps
-        for t, r in ((49.0, r0), (53.4, r1 + 60), (56.0, r1)):
+        for t, r in ((49.0, r0), (53.4, r1 + 45), (56.0, r1)):
             ob.location = (cx + d[0] * r, cy + d[1] * r, .2)
             ob.keyframe_insert('location', frame=int(fps * t))
         if hide: hide(ob, 48.9, 60.2)

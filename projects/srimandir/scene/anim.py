@@ -30,19 +30,34 @@ KEYS = [
  # line 3 (5.51-6.09), and the camera is standing on the site before the first block lands.
  # The move is continuously northward (inland) on both sides of the veil, so it reads as a journey
  # away from the sea and not as a cut.
+ # Owner 2026-12-16: "at the fifth or the sixth second... what the fuck is the transition to the
+ # next scene? The transition is really pathetic. It should be feel like one shot."
+ # The stills say why. At picture 5.83 the frame is a FLAT WHITE WASH corner to corner: finish.py's
+ # spray veil filled the whole frame at full opacity with no texture and no direction, which is a
+ # dissolve to white, i.e. a cut. Note what he did NOT object to - the move he calls good (11.43 ->
+ # 13.81) covers 1848 m in 2.38 s, 777 m/s. Speed is not the fault. The fault is that nothing
+ # carries through the change. So: the veil becomes a thin, partial, streaked curtain you can see
+ # through (finish.py), it holds only over the fastest 0.5 s, and the lens emerges 400 m short of
+ # the site STILL RUNNING INLAND, closing at 325 m/s - less than half the speed he approved - with
+ # the site growing in frame the whole way.
  (5.62, (21.6, -1155.0, 9.33), (15.6, -1166.0, 3.13), 26, 6),  # the water drags back and takes the camera with it
- (5.80, (24.0, -1085.0, 30.0), (12.0, -960.0, 13.0), 28, 7),   # up and over the dune crest, the palm band below
- (5.98, (30.0, -520.0, 34.0), (5.0, -220.0, 9.0),  30, 7),     # carried inland on the blown spray, thinning as it goes
- # line 3 (6.09-8.09) "So build it on the high stone platform". The ucca pathara mancha is ALREADY
- # standing - it is what the line sends us inland to find - and the white stone stacks on top of it.
- (6.09, (36.0, -74.0, 12.0),  (3.0, -18.0, 5.20),  30, 6),     # out of the white: the platform, already there
- # Owner 2026-12-08, second pass. Looking DOWN onto limed stone from close made a blown-out white
- # mass against brown ground - "floating plates", no sky, no scale. The lens now sits BELOW the
- # rising courses and looks slightly up, so the stack is silhouetted against the sky and each
- # course reads as a lip of stone about 23 px deep instead of a white slab seen from above.
- (6.60, (38.0, -56.0, 10.0), (1.0, -6.0, 8.0),    30, 6),
- (7.25, (24.0, -43.0, 12.0),  (0.5, -5.0, 13.0),   28, 6),     # the bada stands: 17 m of stacked courses
- (7.80, (34.0, -60.0, 19.0),  (0.0, -3.0, 22.0),   28, 6),     # the short gandi rises above it
+ (5.80, (26.0, -1040.0, 19.0), (14.0, -900.0, 8.0),  28, 7),   # up over the dune crest, the palm band below
+ (5.98, (58.0, -690.0, 25.0),  (8.0, -420.0, 8.0),   30, 7),   # inside the spray, carried inland
+ (6.14, (112.0, -402.0, 25.0), (9.0, -84.0, 6.0),    34, 7),   # out of it, still running: the bare site ahead
+ # line 3 (6.09-8.09) "So raise it on a high stone platform."
+ # Owner 2026-12-16: "where is that Uccha Patha Mancha? Where is even that? It did not feel like
+ # there is a stage or anything like that." The platform used to be finished and seen from ABOVE by
+ # the time the lens settled, which makes a 92 m slab read as a crate. build.py now completes it at
+ # 7.20 and the lens drops to z 2.6 at its foot - BELOW its 3 m top edge - so the lift is against
+ # the sky with the dressed stones on the sand at its base for scale, and it reads as a stage.
+ (6.70, (72.0, -205.0, 14.0),  (6.0, -40.0, 4.0),    32, 6),   # closing hard over the wet sand
+ (7.28, (40.0, -80.0, 2.2),    (2.0, -20.0, 3.6),    30, 5.6), # at its foot, looking UP the edge. 7.28, not
+                                                               # 7.15: the terrace tops out at 7.20 and the
+                                                               # first course of the deula lands at 7.43, so
+                                                               # this is the one window where the mancha is
+                                                               # finished and still bare - the stage itself.
+ (7.55, (36.0, -70.0, 6.0),    (0.5, -10.0, 7.5),    28, 6),   # craning as the first courses land on it
+ (7.90, (38.0, -68.0, 19.0),   (0.0, -4.0, 18.0),    28, 6),   # the bada stacking above the mancha
  (8.09, (44.0, -78.0, 26.0),  (0.0, -2.0, 24.0),   26, 7),     # a COMPLETE small deula, whole in frame
  # line 4 (8.48-11.43) "but the small deula cannot be seen from the far sea by the sailors" - answer
  # it from the NABIKA's own eye. v6 flew on past the boita, which is the owner's "the POV dived past
@@ -74,9 +89,19 @@ KEYS = [
  # thousand km/h, sustained, which reads as a missile rather than a camera. The carry out to the
  # open sea is now done by the whip at 8.09, and from 8.60 the camera simply closes on the boita
  # from astern at 83 then 100 m/s, on the one side she is seen from for the rest of the film.
- (8.60, (-96.0, -2130.0, 34.0), (-71.0, -1850.0, 14.0), 42, 7),  # far astern of her, open water all round
- (9.70, (-86.0, -2040.0, 22.0), (-71.0, -1856.0, 15.0), 44, 8),  # down to the water, closing on her
- (10.60, (-77.0, -1951.0, 13.0), (-70.0, -1862.0, 17.0), 44, 8), # her hull and rig, against the low sun
+ # Owner 2026-12-16: "the transition and the point of view from there, this angle is really
+ # pathetic... why the fuck the camera traveled so fastly... It went so far, then it zoomed in. Why
+ # the fuck? Only the side angle of like something like that we could have shown."
+ # The old move jumped 2 km out to sea in 0.51 s to a point BEHIND the boita, crawled forward onto
+ # her, then turned round to look back at the shore. That reversal - out, then in, then about face
+ # - is the "it went so far, then it zoomed in". The line is that the small deula is NOT visible to
+ # sailors from the far sea, so the shot is now one unbroken retreat: the lens drifts back and
+ # round to the east side with the deula held in frame the whole way, shrinking until the sea takes
+ # it. No reversal. It lands exactly on the 11.43 key below, which starts the move he calls good
+ # and is left untouched.
+ (8.90, (70.0, -330.0, 21.0),    (2.0, -50.0, 14.0),   28, 7),  # swinging to the side; it starts to go small
+ (9.80, (30.0, -880.0, 34.0),    (0.0, -30.0, 16.0),   40, 8),  # held ON it, over the village roofs
+ (10.60, (-30.0, -1500.0, 22.0), (-5.0, -40.0, 14.0),  55, 8),  # still on it: a mark on the dunes, and then gone
  (11.43, (-77.2, -1944.0, 13.4), (-64.0, -1620.0, 14.0), 44, 8), # held: past her bow, palms along the shore, nothing above them
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
  (11.85, (-70.0, -1890.0, 14.0), (-40.0, -1420.0, 18.0), 44, 8),
@@ -126,49 +151,53 @@ KEYS = [
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
  # the middle of 'ଛୋଟ ଦ୍ୱାରରେ ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା'. It is on land now, coming straight in to the front.
- (25.10, (112.0, -196.0, 54.0), (18.0, -18.0, 28.0), 34, 8),
- # Owner 2026-12-10: at 42 m on a 30 mm lens the opening was 44 px wide behind a crowd. The camera
- # now comes in to 19 m on an 85 mm: the jambs, lintel and dark recess read 400 px across, clear
- # above the devotees' heads, and it HOLDS there for the whole of the line instead of pulling back.
- # Line 9 is 'ହେଲେ ଛୋଟ ଦ୍ୱାରରେ | ଭକ୍ତଙ୍କ ଭିଡ଼ ଜମିଗଲା' - the DOOR is named first and the crowd second,
- # so the camera lands tight on the door on 'ଛୋଟ ଦ୍ୱାରରେ' and pulls back to reveal the press on
- # 'ଭିଡ଼ ଜମିଗଲା', which also carries it straight out into the 29.7 Jagamohana wide.
- # Searched, not computed: from anywhere further back the deula's own plinth and pagas cut the
- # sightline, so the camera stands IN the crowd at 8.8 m, nearly head-on, on a wide lens - which
- # also does the line's work, showing how small the opening is against the whole face of the bada.
- # Owner 2026-12-10, f610: the nearest devotees stood five metres from the lens at 487 px tall,
- # and at that size a crowd figure is a tube of cloth however the profile is cut. The owner's own
- # note on the Rosaghara crowd applies here too - "just figures, no need to define them at all" -
- # so the lens backs off to about thirteen metres and lengthens to hold the same framing on the
- # door. The devotees come down to ~240 px: a press of people at a small door, which is the line.
- (25.40, (34.0, 0.00, 9.50), (14.5, 0.0, 7.20), 34, 5.6),     # 'ଛୋଟ ଦ୍ୱାରରେ': the opening, small in a great wall
- (26.30, (39.0, -9.00, 12.00), (15.5, 0.0, 7.60), 36, 5.6),    # 'ଭକ୍ତଙ୍କ ଭିଡ଼': the press fills in around it
+ # Owner 2026-12-16: "From the um, white pagoda scene to the next scene, it just abruptly lands on
+ # the front door. Why the fuck? We know the people are not properly looking good and the face is
+ # black. So maybe at a distance, or maybe we can blur a bit at the people."
+ # It came out of the spray at 2.3 km and 210 mm, then fell from z 54 to z 9.5 and from 196 m out
+ # to 34 m in 0.30 s - a landing, not a move. It now emerges already low and near the east face
+ # with the door and the crowd in frame, and closes on them over 1.2 s as a push-in. The crowd is
+ # held at f/3.5 and f/3.2 with focus on the doorway behind them, so the faces go soft rather than
+ # being read one by one; build.py also lifts the skin and hair out of the black they crushed to.
+ (25.10, (68.0, -104.0, 32.0), (16.0, -6.0, 13.0), 30, 7),
+ (25.50, (48.0, -50.0, 16.0),  (15.0, 0.0, 8.2),   32, 3.5),   # 'ଛୋଟ ଦ୍ୱାରରେ' lands here
+ (26.30, (40.0, -20.0, 11.0),  (14.8, 0.0, 7.4),   36, 3.2),   # in on the crowd, faces soft
  (27.40, (44.0, -20.0, 16.0), (16.0, 0.0, 9.00), 40, 6.5),    # 'ଜମିଗଲା': the whole crowd against the one small opening
- (29.7, (78, -84, 34),     (26, 0, 18),     30, 8),     # Jagamohana
- # Owner 2026-12-09: "why it is getting inside that small temple at the outskirt?" From (106,-88)
- # the sightline to the halls ran straight across the subsidiary shrines, so on the line that adds
- # the Natamandapa and the Bhogamandapa the frame was full of a small outlying deula instead. The
- # camera swings round to the EAST front, where the four stand in one line - tower, Jagamohana,
- # Natamandapa, Bhogamandapa - which is both the clean sightline and the real Srimandir profile.
- (31.3, (122, -72, 30),    (44, -4, 15),    30, 8),     # coming round to the front, clear of the shrines
- (33.4, (152, -50, 23),    (62, -3, 13),    32, 8),     # the row in line, the two halls rising in front
- # Owner 2026-12-09: the camera reached the dancing four seconds after the word. It is on them
- # while 'ନୃତ୍ୟ' is being spoken (picture 28.05-30.54), and it comes round the halls on open ground
- # instead of passing through the side shrine.
- # Owner 2026-12-10 sweep: 'zoom into their dances at that same wording'. At 8.8 m on a 30 mm
- # lens a dancer was 142 px of a 1920 px frame - five small figures on an empty floor, not a
- # zoom. 42 mm at the same stand-off puts her at about 415 px, and 29.40 still widens away.
- (28.35, (52.0, -20.0, 4.2), (47.6, -12.6, 2.8), 42, 3.2),  # on the dancing, at the word
- (29.40, (58.0, -28.0, 7.0), (49.0, -12.5, 4.2), 34, 5),  # widening: there is nowhere for them to go
- # Owner 2026-12-10: the Bhogamandapa's name was landing on the Natamandapa. Half the cause was
- # the label placement (fixed in finish.py), the other half was here: this close terrace shot at
- # 35.2 pulled the camera in to x=57 while BOTH names were still up (Natamandapa to 35.40,
- # Bhogamandapa to 36.25), so the Bhogamandapa at x=71 was half out of the right edge and its name
- # had nowhere to sit but over its neighbour. The two-hall framing is held until both names are
- # finished; the terrace is reached afterwards.
- (35.00, (140, -46, 20),   (64, -4, 12),    30, 8),    # both halls whole in frame, named
- (36.30, (112, -44, 17),   (66, -5, 10),    30, 7),    # held to the end of the Bhogamandapa's name
- (37.3, (96, -40, 15),     (70, -6, 6),     28, 8),     # the Bhogamandapa
+ # Owner 2026-12-16, two faults in one beat:
+ #   "at the 30th second exactly, how the fuck the next building has already been created? ଆଗରେ
+ #    ଥାକ ଥାକ ଛାତର ହଲ୍ ଯୋଡ଼ନ୍ତୁ. At that period, the Jagamohan structure should be built, right?
+ #    Why the fuck are there people and there are dancers when it is not even mentioned? Why are
+ #    you showing them and then removing them?"
+ # The Jagamohana's BUILD was already right - it assembles 28.15-30.45 and line 10 is picture
+ # 28.04-30.38. The camera was the fault: keys 28.35 and 29.40 were pointed at the dancers for
+ # exactly those seconds (a 2026-12-09 note put the dance at picture 28.05-30.54, which is line 10,
+ # not the dance line), so the hall stacked itself off-screen and the lens came back at 29.70 to
+ # find it finished. The dancers are moved to line 12 where they belong, in build.py and here, and
+ # the lens now watches the Jagamohana go up course by course on its own line.
+ # Stand-off matters here: sensor_fit AUTO on a 1080x1920 frame puts the 36 mm sensor on the LONG
+ # axis, so frame width is d*20.25/lens. At 34 m on a 35 mm lens that is 20 m of width, and since
+ # the deula's 34 m bada stands directly behind the Jagamohana on this sightline, the first pass
+ # at these keys rendered as a flat wall of masonry with no building in it. The shot opens wide
+ # enough to hold the deula AND the bare site in front of it, and closes as the hall fills it.
+ (28.20, (86.0, -62.0, 26.0), (24.0, 0.0, 14.0),  30, 7),    # the site, bare: the first tier lands at 28.15
+ (29.30, (66.0, -46.0, 20.0), (26.0, 0.0, 11.0),  30, 7),    # the tiered roofs stacking
+ (30.45, (52.0, -34.0, 16.0), (27.0, 0.0, 9.0),   30, 7),    # the last pidha: it is complete on the beat
+ # tight for its name (label 30.92-32.25). Tight is also what keeps the dancers, who arrive at
+ # 31.35 at x 46-57, outside the frame until the lens goes looking for them.
+ (31.30, (46.0, -30.0, 14.0), (27.0, -1.0, 9.0),  38, 5.6),
+ # Owner 2026-12-16: "when it is said ନୃତ୍ୟ ଏବଂ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ, at that period you should have
+ # zoomed in the dancers and shown the creation of ନାଟ ମଣ୍ଡପ." Line 12 is picture 32.63-34.65 and
+ # the word itself is at 32.89-33.21.
+ (32.60, (62.0, -26.0, 6.5), (51.0, -13.0, 3.6),  40, 4),    # down off the spire onto the floor
+ (33.20, (58.0, -22.0, 5.0), (51.5, -13.0, 3.2),  50, 3.2),  # on the dancing, at the word
+ (34.40, (62.0, -27.0, 6.5), (52.0, -11.0, 4.0),  42, 4),    # there is nowhere for them to go
+ # line 13 (35.01-39.07): the two halls are raised on the line that names them. ନାଟମଣ୍ଡପ is spoken
+ # at picture 37.14, ଭୋଗମଣ୍ଡପ at 38.16; build.py tops them out at 37.10 and 38.10.
+ (35.30, (74.0, -40.0, 13.0), (54.0, -6.0, 8.0),  32, 7),    # widening off the dancers as the Natamandapa breaks ground
+ (36.60, (84.0, -46.0, 18.0), (58.0, -4.0, 11.0), 30, 8),    # it rises behind them; the Bhogamandapa starts at 36.20
+ (37.60, (94.0, -48.0, 20.0), (62.0, -3.0, 12.0), 30, 8),    # Natamandapa whole, named
+ (38.70, (100.0, -44.0, 20.0), (72.0, -4.0, 11.0), 30, 8),   # Bhogamandapa whole, named
+ (39.60, (102.0, -36.0, 23.0), (78.0, -10.0, 10.0), 28, 8),  # the row of four in line, turning away to the compound
  # Owner 2026-12-08, look-pass: this looked straight down at a bare patch of sand where the
  # kitchen was not built yet - a completely dead frame on the line that asks how you feed lakhs.
  # Turned to look NW across that empty ground so the temple stands behind it: the question and
@@ -221,9 +250,20 @@ KEYS = [
  # lift AWAY now goes DOWN to wall height, stands between the two rings for the inner name, then
  # crosses the gap and stands outside the outer one - the same continuous move, re-aimed.
  (56.45, (62, -104, 34),   (28, -52, 9),    26, 10),   # the dive: down the gap between the two rings
- (57.30, (52, -64.0, 12.5),(-6, -44.0, 6.5), 26, 6),  # KURMA BEDHA (label 56.45-58.10): the ring, the tower over it
- (58.40, (44, -94, 20.0),  (-6, -97.5, 5.0), 28, 6),   # over the gap, the outer wall swings in
- (59.40, (40, -131, 22.5), (2, -98.5, 5.2),  28, 7),   # MEGHANADA PACHERI (label 58.10-60.30): merlons, tower behind
+ # Owner 2026-12-16: "the building of the Pacheri, the Kurmabeda and Meghanatha Pacheri, zoom, the
+ # camera movement, the zooming should be good, should be just above it, not like exactly uh, so
+ # close that we are not even able to see the pacheris or the walls getting built. It should be bit
+ # above, right?"
+ # He is exactly right about the geometry. The Kurma Bedha ring is 92 x 90 m and the Meghanada
+ # Pacheri 128 x 196 m, and the lens was sitting at z 12.5 INSIDE the inner ring and then z 22.5
+ # beside the outer one - from there a wall is a flat face filling the frame and you cannot tell a
+ # ring is closing at all. The builds themselves are correctly timed (kurma 55.25-57.40, megha
+ # 57.0-59.6, against line 18 at picture 55.13-59.95); only the altitude was wrong. The lens now
+ # rises with each ring as it runs out, holding it in plan but still at an angle - "bit above", not
+ # a map - so you watch each course chase itself round the corner and close.
+ (57.30, (66.0, -104.0, 42.0), (6.0, -26.0, 6.0),  28, 10),  # above the Kurma Bedha as it runs out
+ (58.40, (80.0, -140.0, 58.0), (2.0, -18.0, 5.0),  26, 11),  # climbing as the Meghanada Pacheri starts
+ (59.50, (86.0, -164.0, 64.0), (4.0, -14.0, 5.0),  26, 11),  # both rings closed, one inside the other
  # Owner 2026-12-09: "at 1 minute 6 second, at least properly show the walls". VO 1:06 is picture
  # 60.9, and the old cut had left the wall line at 59.8. The camera now runs the whole gap between
  # the two rings to the Singhadwara, so both walls are still in frame at 61.5 - and at an even
@@ -251,10 +291,17 @@ KEYS = [
  (67.40, (252.0, -6.0, 6.50), (219.23, 0, 4.59), 85, 5.6),  # a little closer, held to the end of the line
  (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
  (69.95, (227, -13.5, 6.5), (205, 0, 8),    30, 8),     # past the rath's side, clear of its canopy
- (70.8, (200, -5, 10),     (150, 0, 8),     30, 8),
- (71.7, (127, -.5, 3.4),    (100, 0, 4.5),   26, 8),     # through the middle of the gate opening
- (72.15, (113.5, -4.5, 2.6), (100, 0, 4.2),  26, 8),
- (72.7, (110.5, -3.6, 3.0), (99, 0, 4.6),    26, 8),     # back through the gate: the 22 steps
+ # Owner 2026-12-16: "when Baisi Pahacha Chodantu is told, at that time, so properly that it's
+ # been created, the steps are being created, right? You are not showing that properly."
+ # ବାଇଶି ପାହାଚ is spoken at picture 70.95-71.59 and build.py raises the flight 71.1-72.2, so the
+ # timing was already right - but the lens was rushing in from x 200 and by 72.15 stood 13.5 m off,
+ # where a 13.2 m flight of 22 courses overflows the frame completely and you see two steps. It now
+ # holds back at 35-45 m, slightly up, so the whole flight is in shot for the whole build, and only
+ # pushes in over it once the twenty-second course has landed.
+ (70.80, (148.0, -26.0, 16.0), (104.0, 0.0, 4.0), 30, 8),   # through the Singhadwara, the step site ahead
+ (71.60, (140.0, -22.0, 13.0), (102.0, 0.0, 3.0), 30, 8),   # held: the 22 courses come up, all of them in frame
+ (72.30, (134.0, -18.0, 10.0), (101.0, 0.0, 3.2), 30, 7),   # the flight complete
+ (72.80, (118.0, -10.0, 6.0),  (99.0, 0.0, 4.2),  28, 7),   # push in over it, on toward the spire
  # Owner 2026-12-09: "ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ ... at least keep it there for few
  # milliseconds". The line runs 72.69-74.85 and the camera used to reach the wheel only at 74.7,
  # as the line ended, then sweep straight off it. The rise is now quicker, the wheel is in frame
@@ -265,7 +312,14 @@ KEYS = [
  (73.95, (34, -38, 69.5),  (0, 0, 68.4),    52, 5.6),   # the Nilachakra comes into frame, on its word
  (74.45, (28.5, -31.5, 68.7), (0, 0, 68.2), 60, 5.6),   # settling onto the eight-metal wheel
  (75.30, (27, -30, 68.5),  (0, 0, 68.2),    60, 5.6),   # held through the end of the line
- (76.2, (21, -13, 54.0),   (9.7, .3, 55.1),  50, 5.6),   # the sevayat climbing, close
+ # Owner 2026-12-16: "why he is like flying on the air... until he has reached the Patitapavana
+ # near, it is looking good. No need to change after 1 minute 24 or 25 second." VO 84-85 is picture
+ # 77.5-78.4, so this key, and only this key, moves: 77.6 downward is left exactly as it was.
+ # build.py now puts him ON the stone instead of 2.5-3.4 m clear of it (the old clamp used the
+ # corner diagonal, not the face he actually climbs) and at 1.5 m/s instead of 5.3, so at 76.2 he
+ # is at z 54.4 and x 7.3, not z 55.1 and x 9.7. The lens follows him there.
+ (75.80, (24, -22, 60.0),  (7.0, .3, 55.2),  42, 5.6),  # coming off the wheel to find him on the gandi
+ (76.2, (19, -12, 53.6),   (7.3, .3, 54.4),  50, 5.6),   # the sevayat climbing, close
  (77.6, (19, -14, 57.0),   (7.9, .3, 57.6),  50, 5.6),
  (78.8, (14, -12, 61.5),   (3.6, .3, 62.3),  45, 5.6),
  (79.9, (7, -9.5, 69.5),   (0.2, -.5, 69.2), 40, 5.6),   # the flag changed
@@ -293,7 +347,7 @@ KEYS = [
 # the keys that bracket the two spray veils - the inland carry at 5.62-5.98 and the way home at
 # 24.64-25.40 - held LINEAR so the kilometres of translate inside the white do not bleed their
 # velocity back into the frames either side through Bezier handles.
-LINEAR_AT = (5.62, 5.98, 22.70, 23.10, 24.64, 25.10)
+LINEAR_AT = (5.62, 5.98, 6.14, 22.70, 23.10, 24.64, 25.10)   # 6.14 added with the new veil exit
 
 
 def camera(cam, tgt, sc):

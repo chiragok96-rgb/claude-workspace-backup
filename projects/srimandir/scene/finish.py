@@ -1,7 +1,7 @@
 # Upscale the path-traced frames to 1080x1920, draw the captions (key words only, Odia, one gold accent, no bands, adaptive ink),
 # the end title, and write JPEG frames for encoding.  Run: $LIB/.venv/bin/python finish.py <in_dir> <out_dir> [first] [last]
 import os, sys, math
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 IN, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True); FPS = 24
 F0 = int(sys.argv[3]) if len(sys.argv) > 3 else 0; F1 = int(sys.argv[4]) if len(sys.argv) > 4 else 99999
 FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
@@ -635,7 +635,12 @@ RAIN_T0, RAIN_T1 = 3.50, 5.55
 # stone platform; in v6 it sat at 6.40-6.78, which buried the whole bada stacking behind white. It
 # now lives in the GAP between line 2 and line 3. The second carries the lens the 4.1 km back from
 # the sailors' boita to the small door, in the gap between line 8 and line 9.
-WIPES = ((5.58, 6.02), (24.68, 25.14))
+# Owner 2026-12-16: "what the fuck is the transition to the next scene? The transition is really
+# pathetic. It should be feel like one shot." At picture 5.83 the frame was white corner to corner,
+# which is a dissolve to white - a cut with extra steps. The first veil now holds only over the
+# fastest half second and is drawn as weather rather than as a wash (see storm() below); the
+# second, off the pagoda sighting, is unchanged in shape but gets the same treatment.
+WIPES = ((5.60, 6.16), (24.68, 25.20))
 
 # ———————— the navigator's compass, only while we are aboard the boita ————————
 # Owner 2026-12-07: "keep it as it is, and you can add a small compass at the right side."
@@ -735,11 +740,32 @@ def storm(im, fi, t):
     # the spray curtain: the physical carrier off the beach and onto the temple site
     w_ = max(ss((t - wa) / .17) * (1 - ss((t - wb) / .15)) for wa, wb in WIPES)
     if w_ > 0:
-        veil = Image.new('RGBA', im.size, (224, 231, 237, 0))
-        g = Image.new('L', im.size, 0); dg = ImageDraw.Draw(g)
-        for yy in range(0, 1920, 8):
-            dg.rectangle((0, yy, 1080, yy + 8), fill=int(255 * min(1., w_ * 1.18) * (.86 + .14 * math.sin(yy * .013 + fi * .3))))
-        veil.putalpha(g.filter(ImageFilter.GaussianBlur(7))); im.alpha_composite(veil)
+        # A curtain of blown spray, not a wash. Three things make the difference, and all three
+        # were missing: it never goes fully opaque, so the land keeps streaming past underneath and
+        # the eye has something to follow through the change; it is DENSER ON ONE SIDE and the
+        # dense edge travels, so the veil itself has a direction and that direction is the one the
+        # camera is going; and it is made of torn horizontal streaks, which is what wind-driven
+        # spray looks like, instead of a flat fill with a sine ripple in it.
+        W, H = im.size
+        cap = .82 * min(1., w_ * 1.18)                      # never opaque: you can always see through it
+        sweep = (fi * .055) % 2.6 - .8                      # the dense edge, crossing left to right
+        g = Image.new('L', im.size, 0); px = np.zeros((H, W), np.float32)
+        xs = np.linspace(0., 1., W, dtype=np.float32)
+        band = np.clip(1.25 - np.abs(xs - sweep) * 1.35, .34, 1.)       # across: the travelling front
+        ys = np.arange(H, dtype=np.float32)
+        vert = (.88 + .12 * np.sin(ys * .011 + fi * .31))[:, None]      # along: a slow swell
+        px[:] = band[None, :] * vert
+        r = _rnd.Random(fi * 48611)
+        g = Image.fromarray((np.clip(px, 0, 1) * 255 * cap).astype(np.uint8))
+        st = Image.new('L', im.size, 0); ds = ImageDraw.Draw(st)
+        for _ in range(130):                                 # torn streaks of spray, nearly flat, fast
+            yy = r.uniform(-40, H + 40); xx = r.uniform(-500, W + 200)
+            L = r.uniform(260, 1100); th = r.uniform(3, 15)
+            ds.line((xx, yy, xx + L, yy + r.uniform(-26, 26)), fill=int(190 * r.uniform(.35, 1.)), width=int(th))
+        st = st.filter(ImageFilter.GaussianBlur(9))
+        g = ImageChops.lighter(g, st.point(lambda v, m=cap: int(v * m)))
+        veil = Image.new('RGBA', im.size, (226, 233, 239, 0))
+        veil.putalpha(g.filter(ImageFilter.GaussianBlur(5))); im.alpha_composite(veil)
     return im
 
 

@@ -86,11 +86,23 @@ def people_mats(M):
     cr.elements[0].color = (*cols[0], 1); cr.elements[0].position = 0
     for i, c in enumerate(cols[1:], 1): e = cr.elements.new(i / len(cols)); e.color = (*c, 1)
     L.new(oi.outputs['Random'], r.inputs['Fac']); L.new(r.outputs['Color'], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .8
-    s = mat_basic('skin', (.36, .21, .13), .55)
-    try: s.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .15
+    # Owner 2026-12-16: "we know the people are not looking good over here... the face is black. So
+    # maybe at a distance, or maybe we can blur a bit at the people, or the blackness we can remove."
+    # The crowd at the small door stands in the temple's own shadow with the sun low behind it, and
+    # at 0.36/0.21/0.13 linear under AgX that skin crushes to near black in shade - these heads are
+    # smooth lathes with no features, so once they go dark there is nothing left of a face at all.
+    # The albedo is lifted about a third of a stop and the subsurface doubled, so shaded skin keeps
+    # some blood in it; the hair comes off 0.02, which was a hole rather than black hair, to a value
+    # that still reads black in sun but does not become a void in shadow. anim.py does the other
+    # half of what he asked, holding the crowd at f/3.5 and f/3.2 with focus behind them.
+    s = mat_basic('skin', (.47, .29, .19), .52)
+    try: s.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value = .30
     except Exception: pass
-    M['garment'] = g; M['skin'] = s; M['hair'] = mat_basic('hair', (.02, .018, .016), .5)
-    M['dark_army'] = mat_basic('army', (.115, .082, .058), .80)   # iron and oiled leather, not a black silhouette
+    try: s.node_tree.nodes['Principled BSDF'].inputs['Subsurface Radius'].default_value = (.9, .32, .22)
+    except Exception: pass
+    M['garment'] = g; M['skin'] = s; M['hair'] = mat_basic('hair', (.055, .043, .036), .5)
+    M['dark_army'] = mat_basic('army', (.175, .130, .092), .78)   # iron and oiled leather, not a black silhouette;
+    # lifted 2026-12-16 so the columns separate from the sand they stand on at the altitude of their shot
 
 def figure_collection(M, name='figures', pose='stand', kinds=('dhoti', 'sari', 'kurta', 'dhoti', 'sari')):
     c = bpy.data.collections.new(name)   # not linked to the scene: used only by instancing

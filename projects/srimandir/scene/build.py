@@ -66,9 +66,14 @@ SHORE = SH.build(M, CX)
 V, Fc = boxv(-38, -45, -1, 92, 45, TP.TER - .01); terr = mesh_obj('terrace', V, Fc, M['stone'], CT); bevel(terr, .08)
 V, Fc = boxv(-38.6, -45.6, -1, 92.6, 45.6, .5); terrb = mesh_obj('terrace_base', V, Fc, M['laterite'], CT)
 for _o in (terr, terrb):
-    _o.location.z = -5.6; _o.keyframe_insert('location', frame=F(6.2))
-    _o.location.z = 0; _o.keyframe_insert('location', frame=F(7.3))
-    hide(_o, 6.2)
+    # Owner 2026-12-16: "where is that Uccha Patha Mancha? Where is even that? It did not feel
+    # like there is a stage or anything like that." It rose 6.2-7.3 while the camera was still
+    # arriving, and by the time the lens settled it was a finished pale block seen from above, which
+    # reads as a crate. It now finishes at 7.20, and anim.py puts the lens at z 2.8 at its foot from
+    # 7.10 - below the 3 m top edge, so the lift is against the sky and the thing reads as a stage.
+    _o.location.z = -5.6; _o.keyframe_insert('location', frame=F(6.5))
+    _o.location.z = 0; _o.keyframe_insert('location', frame=F(7.2))
+    hide(_o, 6.5)
 # paving of the outer compound — laid with the outer wall, not at dawn
 V, Fc = boxv(-75, -98, -.3, 128, 98, .02); pav = mesh_obj('outer_paving', V, Fc, M['steps'], CT); hide(pav, 57.0)
 
@@ -168,8 +173,14 @@ BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 7.2, 7.5, 2.8, 'flagcloth
 j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.15, 30.45); BUILD += j_out
 # Owner 2026-12-09: 'ଯୋଡ଼ନ୍ତୁ' is spoken at picture 32.62 and both halls used to start going up a
 # full 2.5 s later, so the word landed on finished buildings. They rise together, from the word.
-n_out, n_top = TP.natamandapa(M, CT, 51.5, 0, 9.5, 9.0, 11, TP.TER, 32.70, 34.55); BUILD += n_out
-b_out, b_top = TP.pidha_deul(M, CT, 'bhoga', 71, 0, 7.6, 8, (4, 3, 2), .95, TP.TER, 33.55, 35.40); BUILD += b_out
+# Owner 2026-12-16: "when it is said ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ ନାଟ ମଣ୍ଡପ ଆଉ ଭୋଗ ମଣ୍ଡପ, at
+# that time it should have built, these two structures should have been built and shown them
+# along with the names." They were rising 32.70-35.40, i.e. during line 12 (the dance line) and
+# finished BEFORE line 13 - the line that names them - had begun. Line 13 is VO 37.95-42.35 =
+# picture 35.01-39.07, and the two names land at picture 37.14 and 38.16. Each hall now tops
+# out as its own name is spoken.
+n_out, n_top = TP.natamandapa(M, CT, 51.5, 0, 9.5, 9.0, 11, TP.TER, 35.20, 37.10); BUILD += n_out   # see the LABELS note in finish.py: line 13 names them
+b_out, b_top = TP.pidha_deul(M, CT, 'bhoga', 71, 0, 7.6, 8, (4, 3, 2), .95, TP.TER, 36.20, 38.10); BUILD += b_out
 # subsidiary shrines on the terrace
 rnd = random.Random(4)
 SPOTS = [(-26, -30, 2.2, 'rekha'), (-26, 30, 2.2, 'rekha'), (-12, -34, 1.6, 'pidha'), (-12, 34, 1.6, 'pidha'), (8, -34, 2.6, 'rekha'), (8, 34, 2.0, 'rekha'), (40, -36, 1.8, 'pidha'), (40, 36, 1.8, 'pidha'),
@@ -251,7 +262,16 @@ spect = PP.scatter((140, 17, 480, 34), 1500, 2, minsep=.75) + PP.scatter((140, -
 # Owner 2026-12-09: 'ନୃତ୍ୟ' is spoken at picture 28.05-30.54 and the dancers did not appear until
 # 32.8 - four and a half seconds after the word. They are dancing on the open ground in front of the
 # Jagamohana while the line is spoken, which is the point of it: there is nowhere for them to go yet.
-PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) * .45 + math.pi * .15) for i in range(8)], 27.80, 38.6)
+# Owner 2026-12-16: "Why the fuck are there people and there are dancers when it is not even
+# mentioned? Why are you showing them and then removing them?" He is right, and the 2026-12-09
+# note above read the span table wrong. Picture 28.05-30.54 is line 10 - 'add a hall of tiered
+# roofs in front' - not the dance line. The dance is line 12, VO 35.35-37.56 = picture
+# 32.63-34.65, with the word itself at VO 35.65-36.00 = picture 32.89-33.21. They came on at
+# 27.80, danced through the whole Jagamohana beat and left again. They now arrive at 31.35,
+# while the lens is tight on the Jagamohana for its name and they are outside the frame, and
+# they stay to 41.0 - the Natamandapa is built for them, so they do not vanish the moment it
+# is finished.
+PP.dancers(M, CP, [(46.0 + i * 1.6, -12.4 - (i % 2) * 1.5, TP.TER, (i % 3 - 1) * .45 + math.pi * .15) for i in range(8)], 31.35, 41.0)
 # removed (owner 2026-12-06: no close figures anywhere) -- bh = [(60.5 + k * 1.15 + random.Random(k).uniform(-.2, .2), -14.0 - (k % 2) * .9, TP.TER) 
 # removed (owner 2026-12-06: no close figures anywhere) -- bc = PP.crowd('bhoga_carriers', bh, FIG_BHOGA, CP, bob=.04, face=-math.pi / 2, spread=.12)
 # removed with its crowd (owner 2026-12-06) -- bc.keyframe_insert('location', frame=F(33.0)); bc.location.x += 4.5; bc.keyframe
@@ -293,8 +313,25 @@ z_rel = lambda z: z - TP.TER
 def east_x(z):
     zr = z - TP.TER; u = (zr - TP.H_BADA) / (TP.H_GANDI - TP.H_BADA); w = TP.gandi_w(zr, 11.5); return w * (1 + .17 * (1 - .45 * u)) + .42
 wt = v_wt; T_ = TP.TER
-path = [(74.9 + i * .3, east_x(T_ + 44 + i * 1.6), .3, T_ + 44 + i * 1.6, math.pi / 2) for i in range(6)]          # up the gandi
-path += [(77.2, wt * .78 + .45, .3, T_ + 52.4, math.pi / 2), (77.8, wt * .75 + .35, .3, T_ + 54.4, math.pi / 2),           # the beki
+# Owner 2026-12-16: "the Sebayata who is climbing to the top of the temple at around 1 minute 20
+# to 22 second, why he is like flying on the air... until he has reached the Patitapavana near, it
+# is looking good. No need to change after 1 minute 24 or 25 second. But before that, it feels
+# clumsy." VO 80-85 is picture 73.8-78.4, so the stretch he means is the gandi, and there were two
+# separate faults in it, both measured off the built mesh at a risen frame:
+#
+#   1. HE WAS NOT TOUCHING THE BUILDING. _silh() below takes the maximum radius over all vertices
+#      in a z band, and on a square-plan gandi that maximum is the CORNER diagonal. He climbs the
+#      face centre at y=0.3. Ray-cast along -x at y=0.3 against the v_* meshes, the stone is at
+#      x 9.54 at z=46 and 6.97 at z=54, while the corner clamp put him at 12.96 and 9.48. He was
+#      hanging 2.5 to 3.4 m clear of a flat wall. That alone is the whole look of flying.
+#   2. HE WAS CLIMBING AT 5.3 m/s. The six gandi points stepped 1.6 m every 0.3 s while
+#      sevayat_hero.climber cycles his reach every 0.45 s - about 2.4 m of rise per hand-over-hand,
+#      four times a human arm. 0.45 m per 0.3 s is 1.5 m/s, a 0.68 m pull, which is a climb.
+#
+# The points from 77.8 on, and the camera keys from 77.6 on, are deliberately left exactly as they
+# were: the owner says that part is good, and the amalaka clearances there were hand-measured.
+path = [(74.9 + i * .3, east_x(T_ + 49.6 + i * .45), .3, T_ + 49.6 + i * .45, math.pi / 2) for i in range(6)]          # up the gandi, 1.5 m/s
+path += [(77.2, wt * .78 + .45, .3, T_ + 52.0, math.pi / 2), (77.8, wt * .75 + .35, .3, T_ + 54.4, math.pi / 2),           # the beki
          (78.3, wt * 1.25 + .4, .3, T_ + 56.0, math.pi / 2), (78.7, wt * .52 + .35, .3, T_ + 58.0, math.pi / 2),          # over the amalaka, the khapuri
          (79.0, 1.6, .3, T_ + 60.5, math.pi / 2), (79.25, .2, -.5, z_pole - 2.2, 0.), (82.0, .2, -.5, z_pole - 2.2, 0.)]     # past the kalasha to the wheel
 # The hand-written radii put him INSIDE the amalaka at 77.8 (it bulges to about 5.1 m there and he
@@ -311,7 +348,36 @@ for _o in bpy.data.objects:
 def _silh(z, band=2):
     _c = [_rad[k] for k in range(int(z * 2) - band, int(z * 2) + band + 1) if k in _rad]
     return max(_c) if _c else 0.
-path = [(t, (max(x, _silh(z) + .46) if t < 79.2 else x), y, z, rz) for t, x, y, z, rz in path]
+def _face(y, z, x_from=40.0):
+    """the real surface under his hands: a ray at HIS y, not the corner diagonal _silh() returns."""
+    from mathutils import Vector
+    best = None
+    for _o2 in bpy.data.objects:
+        if not _o2.name.startswith('v_') or _o2.name.startswith('v_clamp') or _o2.type != 'MESH': continue
+        mi = _o2.matrix_world.inverted()
+        ok, loc, _n, _i = _o2.ray_cast(mi @ Vector((x_from, y, z)), mi.to_3x3() @ Vector((-1., 0., 0.)))
+        if ok:
+            wx = (_o2.matrix_world @ loc).x
+            if best is None or wx > best: best = wx
+    return best
+# The ray has to be cast on a RISEN frame: at frame 1 the beki, amalaka and khapuri are still
+# stacked at z 30-40 where the small deula left them, so anything measured there describes a tower
+# that no longer exists by the time he climbs it. (_silh's _rad table above is still the frame-1
+# read, and is deliberately left that way - the beki and amalaka clearances were hand-tuned against
+# it and the owner says that part of the climb looks good. Only the gandi changes here.)
+_fr0 = bpy.context.scene.frame_current
+bpy.context.scene.frame_set(F(79.0)); bpy.context.view_layer.update()
+_clamped = []
+for t, x, y, z, rz in path:
+    if t < 77.6:                       # the gandi: sit him on the measured face, 0.34 m of body clearance
+        fx = _face(y, z)
+        x = (fx + .34) if fx is not None else x
+    elif t < 79.2:                     # the beki and above: the hand-measured clearances he approved
+        x = max(x, _silh(z) + .46)
+    _clamped.append((t, x, y, z, rz))
+path = _clamped
+bpy.context.scene.frame_set(_fr0); bpy.context.view_layer.update()
+print('sevayat climb: ' + ' '.join('%.1f/z%.1f/x%.2f' % (t, z, x) for t, x, y, z, rz in path[:9]))
 
 # he was a black silhouette against the sky. A small warm lamp rides with him for this shot only.
 _sl = bpy.data.lights.new('sevayat_key', 'AREA'); _sl.shape = 'DISK'; _sl.size = 2.6
