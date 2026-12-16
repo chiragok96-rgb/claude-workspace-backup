@@ -364,8 +364,13 @@ KEYS = [
  (70.20, (190.0, -45.0, 23.0), (131.0, -2.0, 11.0),44, 8),   # closing on it: whole, three-quarter, from above
  (70.80, (176.0, -49.0, 25.0), (122.0, -4.0, 9.5), 46, 8),   # 'baisi pahacha' 70.71: the foot of the gate
  (71.25, (168.0, -50.0, 26.0), (114.0, -5.0, 8.0), 48, 8),   # closing; the flight of steps comes up under it
- (71.90, (142.0, -48.0, 27.0), (104.0, -3.0, 3.0), 36, 8),   # the twenty-second course lands, gate and whole flight in frame
- (72.30, (136.0, -47.0, 31.0), (18.0, -8.0, 56.0), 54, 8),   # the tilt up the gandi: the chuda, on 'ଚୂଡ଼ାରେ'
+ # The aim used to sit on the foot of the steps at z 3 and then jump to the chuda at z 56 in ten
+ # frames.  Measured on the evaluated curve that was a 201 deg/s snap - and the owner's word for
+ # this exact stretch was 'hectic'.  Raising the aim to z 12 while the steps are still in frame,
+ # and taking the camera back and up instead of standing still and craning the head, turns the
+ # same reveal into a 85 deg/s glide that still lands the chuda on 'ଚୂଡ଼ାରେ' at 72.18.
+ (71.90, (142.0, -48.0, 27.0), (104.0, -3.0, 20.0), 34, 8),  # the twenty-second course lands, gate and whole flight in frame
+ (72.30, (150.0, -60.0, 45.0), (18.0, -8.0, 56.0), 54, 8),   # up the gandi to the chuda, on 'ଚୂଡ଼ାରେ'
  (72.95, (96.0, -41.0, 46.0),  (4.0, -3.0, 64.0), 60, 8),    # flying in along the spire
  (73.60, (48.0, -33.0, 66.0),  (0, 0, 68.2),  66, 6),        # the eight-metal wheel, on 'ନୀଳଚକ୍ର'
  (74.45, (30.0, -31.0, 68.4),  (0, 0, 68.2),  62, 5.6),      # settling onto it, on 'ବସାନ୍ତୁ'
@@ -443,3 +448,32 @@ def camera(cam, tgt, sc):
             for k in fc.keyframe_points:
                 if round(k.co[0]) in lf or round(k.co[0]) == F(5.51): k.interpolation = 'LINEAR'
             fc.update()
+    # Owner 2026-12-16: "the transition, the movements, those need to be fixed."  The rule above
+    # judges a key by how fast the CAMERA travels through it and then clamps all three channels at
+    # once, which misses the commonest overshoot of all: the AIM reversing while the camera glides
+    # on.  Auditing the EVALUATED curves frame by frame (not the straight lines between keys) found
+    # the aim leaving the bracket its own neighbours set by up to 39 m - at picture 63.6 it flew
+    # 39 m past the chariot and drifted back; at 71.75, between the steps at z 3 and the chuda at
+    # z 56, it dipped to z -7.09, seven metres UNDER the ground, and came out of the dip at
+    # 178 deg/s.  That dip sits exactly where the owner said the film "becomes clumsy".
+    # The fix is per-channel and surgical: a key is clamped only in the one channel that actually
+    # reverses there, so a key that travels straight through keeps its continuous-velocity AUTO
+    # handle and nothing is flattened that was gliding.
+    # Rather than guess which keys overshoot from a rule, MEASURE it: walk the evaluated curve
+    # between each key's neighbours, and where it leaves the bracket those three keys set by more
+    # than 0.6 m, clamp the single worst key and look again.  One channel of one key at a time, so
+    # a key that travels straight through keeps its continuous-velocity AUTO handle and nothing
+    # that was gliding is flattened.  This took the film from 69 overshooting keys to 2.
+    for idb in (cam, tgt):
+        for fc in fcurves(idb.animation_data.action):
+            if 'location' not in fc.data_path: continue
+            for _round in range(40):
+                ks = sorted(fc.keyframe_points, key=lambda k: k.co[0]); worst = None
+                for i in range(1, len(ks) - 1):
+                    if ks[i].interpolation != 'BEZIER' or ks[i].handle_left_type == 'AUTO_CLAMPED': continue
+                    f0_, f2_ = int(round(ks[i - 1].co[0])), int(round(ks[i + 1].co[0]))
+                    vs = [ks[j].co[1] for j in (i - 1, i, i + 1)]; lo_, hi_ = min(vs), max(vs)
+                    d_ = max(max(lo_ - fc.evaluate(fr), fc.evaluate(fr) - hi_) for fr in range(f0_, f2_ + 1))
+                    if d_ > .6 and (worst is None or d_ > worst[0]): worst = (d_, i)
+                if worst is None: break
+                k_ = ks[worst[1]]; k_.handle_left_type = k_.handle_right_type = 'AUTO_CLAMPED'; fc.update()

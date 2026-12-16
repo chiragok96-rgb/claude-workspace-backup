@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
-# Final assembly, v11. finish.py has already written 2026 finished JPEG frames (captions, Odia
+# Final assembly, v12. finish.py has already written 2026 finished JPEG frames (captions, Odia
 # subtitles, name labels, the 214-foot rule, grade), so there are no per-part mp4 chunks to concat
 # any more: the picture is encoded straight from the frame sequence. Everything else follows v8.
-#   usage: bash assemble_v11.sh [FIN_DIR] [OUT_MP4] [EXPECT_FRAMES]
+#   usage: bash assemble_v12.sh [FIN_DIR] [OUT_MP4] [EXPECT_FRAMES]
+# 2026-12-16: the v11 copy of this script defaulted FIN to /home/user/sri_final/fin, which still
+# holds v11's 2026 finished jpgs.  Run unchanged it would have encoded v11 pictures under the v12
+# mix - the mirror of the bug that shipped v11 with v10's audio - and EXPECT=2026 would have
+# passed.  The default is now a v12-only directory and the script refuses a directory it cannot see.
 set -euo pipefail
 export PATH=/home/user/tools/ffmpeg/bin:$PATH
 REPO=/home/user/claude-workspace-backup
-FIN=${1:-/home/user/sri_final/fin}
+FIN=${1:-/home/user/sri_v12/fin}
 OUT=${2:-$REPO/deliverables/Srimandir_Odia_v12.mp4}
 EXPECT=${3:-2026}
-WORK=/home/user/sri_assembly_v11          # outside /home/user/srimandir, which workers rm -rf
+WORK=/home/user/sri_assembly_v12          # outside /home/user/srimandir, which workers rm -rf
 VO=$REPO/projects/srimandir/mix_91s_v12.wav
 mkdir -p "$WORK" "$(dirname "$OUT")"
 
+[ -d "$FIN" ] || { echo "no finished-frame directory at $FIN - run finish.py first"; exit 70; }
 echo "=== frame inventory ==="
 N=$(ls "$FIN" | grep -c '^f_[0-9]*\.jpg$')
 echo "frames: $N / $EXPECT"

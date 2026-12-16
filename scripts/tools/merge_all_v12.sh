@@ -13,7 +13,7 @@ FINAL=${2:-/home/user/sri_v12/frames}
 # seg_ name encodes a frame number, so merging one would quietly drop v10 pictures into the v11
 # sequence - a seam mid-shot that no frame count would catch. Only parts pushed since the v11
 # fleet was launched are taken; everything older is ignored.
-SINCE=${3:-1797461254}        # launch of the v12 fleet; every older render/ branch holds v10 or v11 frames
+SINCE=${3:-1797462584}        # the v12 camera-overshoot fix; every branch pushed before this holds a stale camera
 STATE=$(dirname "$FINAL")/.merged
 mkdir -p "$FINAL/idx" "$STATE"
 cd "$REPO"
