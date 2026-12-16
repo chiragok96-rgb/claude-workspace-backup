@@ -12,7 +12,7 @@ if fo: os.makedirs(os.path.join(out, 'idx'), exist_ok=True); fo.directory = os.p
 for f in range(f0, f1 + 1, st):
     p = os.path.join(out, f'f_{f:05d}.png')
     if os.path.exists(p): continue
-    t = f / fps; sc.cycles.samples = 24 if 47.1 < t < 51.8 else spp
+    t = f / fps; sc.cycles.samples = 24 if 47.1 < t < 52.4 else spp
     sc.frame_set(f); sc.render.filepath = p + '.tmp.png'; t0 = time.time()
     if fo: fo.file_name = f'f_{f:05d}_'
     bpy.ops.render.render(write_still=True)
