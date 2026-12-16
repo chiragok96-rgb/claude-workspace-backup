@@ -1,0 +1,23 @@
+P1    0.11-  1.74  रामो बाबूद जोमी किडिले।
+P2    2.03-  2.95  रेजिस्ट्री भी कले।
+P3    3.34-  6.02  यहले बैंक लोन देवा को मोना कर दला.
+P4    6.33-  6.81  कर दो नॉ
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (62 tokens for 10.35 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+P5    7.07-  9.24  પટ्ट्ट्पारे એબે ભી પૂરુરુણા
+P6    9.64- 10.94  रामो बाबु भाबु थिले,
+P7   11.33- 14.22  रेजिस्ट्री सरीलामाने पोट्टारे भी ना बदली गला।
+P8   14.53- 15.85  हेले सेमिती हुए नहीं।
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (84 tokens for 14.13 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+P9   16.14- 22.09  रेजिस्ट्री तो के बड़ो आरंभ हो, ता परे सब रेजिस्ट्रार अफिस ताहा सिलकु Form 3 पठाए
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (89 tokens for 14.97 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+P10  22.37- 29.16  सेठी म्यूटेशन केस खोले, पट्टारे ना बदली बार केस, किन्तु केस खोली बामाने ना बदली जिवा
+P11  29.42- 35.09  कागजरे भूल बा कहरो अपत्ति थिले केस मासो मासो अटकी पारे, खारजमत्य होई पारे.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (78 tokens for 13.11 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+P12  35.38- 40.31  आउ पट्टारे ना नथिले जौमी बिकीवा बेलेबी असुविधा, तेनु रेजिस्ट्री
+P13  40.61- 45.33  प्रथम, भूलेख्रे Mutation Case Status खोली निजग Case देखन्तु।
+P14  45.63- 46.17  दितियो
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (99 tokens for 16.62 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+P15  46.61- 55.05  केस अटकी थिले, डीड र कपी नेई तहसिल रे कारण पचारूंतु। तुरूतिय, केस सरीले, नुआ पट्टारे नि
+P16  55.34- 59.03  लोन बेले नुहें, रेजिस्ट्री परे ही पट्टा जान्च करन्तुु।
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (88 tokens for 14.78 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+P17  59.36- 65.96  एही रिल्टी भविश्यत पाईं सेव करी रखन्तु। आउ प्रापटी विश्यरे एमी ती जरूरी तथ्
