@@ -13,23 +13,28 @@ const RED = '#b0211a', CREAM = '#f8f2df';
 function silhouette(gx, s) {
   const P = (f) => { gx.beginPath(); f(); gx.closePath(); gx.fill(); };
 
-  // torso first, so it sits behind — flat base, shoulders a touch narrower
+  // The torso. It was as tall and as wide as the head, which made the whole figure read as
+  // two stacked rectangles. The daru's body is NARROWER than the head and shorter: it draws
+  // in below the shoulders and flares again at the seat.
   P(() => {
-    // top half-width MUST equal the head's (300) or a ledge appears where they meet —
-    // that ledge is the "face and body lines overlapping". It flares gently to the base.
     gx.moveTo(-300 * s, 120 * s);
-    gx.bezierCurveTo(-304 * s, 360 * s, -312 * s, 520 * s, -318 * s, 640 * s);
-    gx.lineTo(318 * s, 640 * s);
-    gx.bezierCurveTo(312 * s, 520 * s, 304 * s, 360 * s, 300 * s, 120 * s);
+    gx.bezierCurveTo(-286 * s, 240 * s, -262 * s, 300 * s, -258 * s, 360 * s);
+    gx.bezierCurveTo(-254 * s, 450 * s, -278 * s, 520 * s, -296 * s, 566 * s);
+    gx.lineTo(296 * s, 566 * s);
+    gx.bezierCurveTo(278 * s, 520 * s, 254 * s, 450 * s, 258 * s, 360 * s);
+    gx.bezierCurveTo(262 * s, 300 * s, 286 * s, 240 * s, 300 * s, 120 * s);
   });
 
-  // the stumps. They lift slightly, taper, and end blunt — he cannot hold anything.
+  // The arms. They were two blunt horizontal bars standing off the body. A daru's arms rise
+  // from the shoulder, lift as they go out, and are thick where they leave the body so the
+  // silhouette stays ONE mass instead of a trunk with sticks attached.
   for (const d of [-1, 1]) P(() => {
     const o = d * 1;
-    gx.moveTo(o * 220 * s, 250 * s);
-    gx.bezierCurveTo(o * 360 * s, 244 * s, o * 470 * s, 236 * s, o * 556 * s, 214 * s);
-    gx.bezierCurveTo(o * 592 * s, 206 * s, o * 596 * s, 290 * s, o * 558 * s, 298 * s);
-    gx.bezierCurveTo(o * 470 * s, 316 * s, o * 360 * s, 330 * s, o * 224 * s, 338 * s);
+    gx.moveTo(o * 250 * s, 196 * s);
+    gx.bezierCurveTo(o * 352 * s, 168 * s, o * 452 * s, 140 * s, o * 528 * s, 112 * s);
+    gx.bezierCurveTo(o * 572 * s, 96 * s, o * 600 * s, 150 * s, o * 586 * s, 186 * s);
+    gx.bezierCurveTo(o * 576 * s, 214 * s, o * 540 * s, 222 * s, o * 512 * s, 220 * s);
+    gx.bezierCurveTo(o * 430 * s, 238 * s, o * 340 * s, 268 * s, o * 254 * s, 300 * s);
   });
 
   // the head: wide, almost square, domed. No neck — the daru has none.
@@ -207,5 +212,43 @@ export function jag(c, x, y, s, o = {}) {
   c.fill(); c.restore();
 
   garland(c, x, y, s, lit);
+
+  // ─ 9. the pitambara. The lower body was bare wood, which is what made it read as a flat
+  // rectangle. He is draped: silk across the seat, a gold border, folds that catch the lamp.
+  c.save(); c.globalAlpha *= lit;
+  const silk = c.createLinearGradient(x - 300 * s, 0, x + 300 * s, 0);
+  silk.addColorStop(0, '#6d1c16'); silk.addColorStop(.34, '#c8352a');
+  silk.addColorStop(.62, '#9e2419'); silk.addColorStop(1, '#5e1710');
+  c.fillStyle = silk; c.beginPath();
+  c.moveTo(x - 272 * s, y + 352 * s);
+  c.bezierCurveTo(x - 120 * s, y + 386 * s, x + 120 * s, y + 386 * s, x + 272 * s, y + 352 * s);
+  c.lineTo(x + 296 * s, y + 566 * s); c.lineTo(x - 296 * s, y + 566 * s);
+  c.closePath(); c.fill();
+  c.save(); c.clip();                                   // folds, clipped INTO the silk
+  c.strokeStyle = 'rgba(40,8,4,.34)'; c.lineWidth = 3 * s;
+  for (let k = -4; k <= 4; k++) {
+    c.beginPath(); c.moveTo(x + k * 62 * s, y + 366 * s);
+    c.quadraticCurveTo(x + k * 66 * s, y + 470 * s, x + k * 74 * s, y + 570 * s); c.stroke(); }
+  c.restore();
+  const bord = c.createLinearGradient(0, y + 500 * s, 0, y + 566 * s);
+  bord.addColorStop(0, '#f0d78e'); bord.addColorStop(.5, '#c9a243'); bord.addColorStop(1, '#8a6a1e');
+  c.fillStyle = bord; c.fillRect(x - 296 * s, y + 506 * s, 592 * s, 60 * s);
+  c.fillStyle = 'rgba(60,34,4,.45)';
+  for (let k = -7; k <= 7; k++) {
+    c.beginPath(); c.arc(x + k * 38 * s, y + 536 * s, 7 * s, 0, 7); c.fill(); }
+  c.restore();
+
+  // ─ 10. the simhasana he sits on, so the body ends ON something
+  c.save(); c.globalAlpha *= lit;
+  const ped = c.createLinearGradient(0, y + 566 * s, 0, y + 700 * s);
+  ped.addColorStop(0, '#5f4418'); ped.addColorStop(.42, '#8d6726'); ped.addColorStop(1, '#3a2910');
+  c.fillStyle = ped; c.fillRect(x - 340 * s, y + 566 * s, 680 * s, 56 * s);
+  c.fillStyle = '#9d7430'; c.fillRect(x - 372 * s, y + 566 * s, 744 * s, 18 * s);
+  c.fillStyle = '#563c14'; c.fillRect(x - 318 * s, y + 622 * s, 636 * s, 44 * s);
+  c.strokeStyle = 'rgba(226,190,120,.4)'; c.lineWidth = 2.5 * s;
+  for (let k = -3; k <= 3; k++) {
+    c.beginPath(); c.moveTo(x + k * 92 * s, y + 622 * s);
+    c.lineTo(x + k * 92 * s, y + 666 * s); c.stroke(); }
+  c.restore();
   c.restore();
 }
