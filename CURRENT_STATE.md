@@ -1,3 +1,55 @@
+## 2026-12-16 — Srimandir v11 DELIVERED (supersedes v10)
+
+`deliverables/Srimandir_Odia_v11.mp4` — 91.440 s, 1080x1920, 24 fps, h264 7.4 Mbps + 48 kHz AAC,
+-14 LUFS, 86.9 MB. Full re-render of all 2026 frames at 12 spp on a Haiku fleet (9 workers plus
+reinforcements), merged, finished and two-pass encoded. film_gate.py: PASS (fast-motion 41.5 %,
+no empty mid-section, no blue-violet ground). popscan: no isolated pops.
+
+What v11 fixes, against the owner's 2026-12-16 notes:
+- **The sea retreat (picture 8.5-11.4).** Ran straight out to 1500 m on a lens that went
+  28 -> 40 -> 55 -> 44, so it read as a rocket followed by a zoom, and at the far end the deula
+  was not in frame at all. Now a sideways swing that holds the deula in profile, then a settle
+  low onto the water where it is a pale notch behind the palms. One lens, 35 mm, throughout.
+- **The stage beat (picture 7.3).** The key moved to the one window where the mancha is finished
+  and still bare, at z 2.2 looking up its edge.
+- **The crowd at the small door (picture 24.7-27.4).** The 0.42 s cut from a 400 m wide to a 20 m
+  close is now a descent; skin albedo .36->.47 with SSS .15->.30 and hair .02->.055, so the faces
+  are no longer black.
+- **The Jagamohana (picture 28.2-32.3).** It was named while the frame held one corner of
+  masonry. The lens backs off to 32 mm at 48 m and a key at 32.00 holds the whole hall - plinth
+  to kalasa, deula behind - for as long as the name is up.
+- **Natamandapa and Bhogamandapa** now build on their own words (35.20-37.10 and 36.20-38.10),
+  and the dancers come in at 31.35 instead of 27.80, so they are not on screen during line 10.
+- **The captions.** Seven of eleven CAPS/LABELS were out of sync against the measured voice; all
+  retimed off a 300-900 Hz vowel-nuclei detector on the VO. `୧୮ ଥର ଆକ୍ରମଣ` now sits on the words.
+- **Spelling.** The climax card read `ଜଯ` (U+0B2F). It is `ଜୟ` (U+0B5F), as in the owner's script.
+- **The name plates.** Flat gold stamped three times -> struck-foil gradient through a glyph mask,
+  soft bloom, one contact edge, a tapered hairline and a lozenge.
+- **The siege (picture 52-56).** Two causes, both mine to find. The columns were strung along a
+  210 degree arc that left the quadrant the camera watches from empty, so every column sat
+  300-480 m out on the horizon line; and each column was 43 m deep but only 11 m wide with 42 m
+  of sand between it and the next. They now ring the temple completely, twelve deep and
+  twenty-two abreast, and by 55.6 the nearest rank fills the bottom of frame at 77 m.
+- **The two wall rings** are shot from above as they close, not from inside them.
+- **The 22 steps** are held at 35-45 m so the whole flight is in frame while it is built.
+- **The sevayat** climbs at 1.5 m/s on the measured face of the gandi (0.34 m clearance), not at
+  5.3 m/s two to three metres clear of it.
+- **The Lion Gate.** Found by the pop scan on the finished v11 picture, present in v10 too: two
+  completely black frames at picture 72.5, because the lens crossed the Meghanada Pacheri four
+  metres south of the Singhadwara's jamb, through solid laterite. The move now threads the gate
+  opening (x 124.5-131.5, y -4..+4, lintel z 9) and comes out on the Baisi Pahacha.
+
+Open items:
+1. Gate yellow, report-only: 19 push-ins per minute, 15.1 of them inside 0.5 s, 60 % of dolly
+   events. Inherent to a single continuous build-the-temple move; worth one pass to let some of
+   them pull back out.
+2. The hearth flame tongues are still simple pale cones. They read as fire at reel speed; they do
+   not survive a pause.
+3. The last beach shot was left as it is - the owner said "it looks good only".
+4. Branch render/srimandir-p999 (a 5-byte test file) cannot be deleted from the container; the
+   proxy returns 403. Remove it in the GitHub web UI.
+5. Render branches render/srimandir-p0xx..p4xx hold temporary frame payloads and can be deleted.
+
 ## 2026-12-13 — Srimandir v10 DELIVERED
 
 `deliverables/Srimandir_Odia_v10.mp4` — 91.440 s, 1080x1920, 24 fps, h264 7.4 Mbps + 48 kHz AAC,
@@ -30,7 +82,7 @@ Owner said build it; full video render + score (`mix.py`) in progress.
 ## Latest delivered films (repo ground truth)
 | Film | Deliverable | Status |
 |---|---|---|
-| **Srimandir 3D** | `Srimandir_Odia_v8.mp4` | delivered 2026-12-09; v8 = the look-pass. Open items in the v8 section below |
+| **Srimandir 3D** | `Srimandir_Odia_v11.mp4` | delivered 2026-12-16; full re-render against the owner's 12-16 notes. Open items in the v11 section above |
 | Plot · Right of Way | `Plot_RightOfWay_v2.mp4` | delivered 2026-11-25; open: channel name for end card, patta owner name to confirm |
 | Manabasa Gurubara | `Manabasa_Gurubara_final_v7.mp4` | done unless owner sends more notes |
 | Aa Ka Ma Bai / Danga | `AaKaMaBai_BoitaBandana_final_v2.mp4` | done |

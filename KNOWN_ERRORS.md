@@ -162,3 +162,41 @@ have shipped chunk 1's object-index masks as well as its own. Fixed by putting t
 `W` (`/home/user/render-<film>/p<part>`), which also keeps render.py's resume-inside-a-chunk.
 A one-chunk-per-session fleet never hits this, so it survived the whole v9 run undetected: when a
 script's loop is new, test the SECOND iteration, not the first.
+
+## 2026-12-16 — Srimandir v11 lessons
+
+**A camera key can put the lens inside a wall, and nothing in the pipeline says so.**
+Two frames of the finished v11 picture were pure black: the lens crossed the Meghanada Pacheri at
+y -13.5, z 6.3, four metres south of the Singhadwara's jamb. The frame count was right, the gate
+passed, and only `scripts/tools/popscan.py` on the encoded file caught it — as an isolated
+frame-to-frame jump, not as "black". Before trusting any new camera leg near built geometry, run a
+six-direction ray test from the camera at every frame of the leg:
+
+```python
+lp = o.matrix_world.inverted() @ cam.matrix_world.translation
+inside = sum(1 for d in ((1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1))
+             if o.ray_cast(lp, mathutils.Vector(d))[0]) >= 6
+```
+
+**An army strung along an arc reads as scrub; an army that surrounds reads as an army.**
+Eighteen columns on a 210 degree arc left the whole quadrant the camera watches from empty, so
+every column sat 300-480 m out, on the horizon line. Two fixes together, not one: ring the subject
+completely so the near columns pass 120-190 m from the lens, and make each column WIDE (twelve
+ranks deep, twenty-two abreast) rather than long and thin, so the columns nearly touch.
+
+**Stale render branches silently poison a re-render.** The v10 fleet left
+`render/srimandir-pNNN` branches behind and the v11 fleet reused some of those numbers. A merge by
+branch name alone would have dropped v10 frames into the v11 sequence — a seam mid-shot that no
+frame count catches. `merge_all_v11.sh` now takes a part only if its commit is newer than the
+fleet's launch time.
+
+**Haiku render workers stop and ask instead of looping.** Three of twelve workers ended their turn
+with "reply go to continue" even though the prompt said to repeat until RANGE_DONE. Add
+"Never stop to ask for permission or for a go" to the worker prompt, check the parts list roughly
+every forty minutes, and split a stalled range across fresh workers rather than nursing the stuck
+one — a peer message cannot reassign a worker's range.
+
+**Cycles is not bit-deterministic across machines.** The same frame re-rendered on another
+container differed by max 24 / mean 0.85 of 255 — denoising and tile scheduling, not content. That
+is invisible and the whole fleet-rendered film already carries it, so it is not a reason to
+re-render a range.
