@@ -131,7 +131,7 @@ for k, t in enumerate(list(np.arange(6.1, 8.1, .37)) + list(np.arange(11.9, 17.4
 for t in (9.7, 10.6, 22.6, 23.8): creak(t, .6, -.5)            # the boita's rigging, at the deck shots
 flap(9.3, 2.2, .5, -.5); flap(22.4, 2.4, .5, -.5)
 surf(81.0, 84.4, .35)
-crowd(23.6, 27.6, .7)
+crowd(23.6, 28.1, .7)      # the door crowd: it presses to the threshold until 26.9 and has parted by 28.10
 hiss(42.4, .9, .5); stereo(amb, fade(X.lp(nz(7.5), 200) * .018, .8, 1), 43.0, 1, 0)   # into the kitchen: room tone
 for t in (45.95, 46.02, 46.1, 46.2, 46.3): ignite(t, 1.0 if t == 45.95 else .35)
 crackle(45.95, 51.2, 1.0); hiss(47.3, 3.6, 1.0)
@@ -141,11 +141,11 @@ rumble(54.2, 3.2, 1.0); rumble(57.0, 2.8, 1.2)
 crowd(61.0, 72.5, 1.4)
 for t in np.arange(65.6, 71.0, .55): stereo(fx, X.lp(nz(.6), 180) * .06, t, 1, R.uniform(-.3, .3))       # wheels rolling
 for t in (66.0, 67.3, 68.6, 70.1): creak(t, .8, .3)
-for k, t in enumerate(np.arange(63.0, 72.0, .45)):                                               # ghanta, mardala
+for k, t in enumerate(np.arange(62.7, 72.0, .45)):                                               # ghanta, mardala
     hit('frame_drum', 'large' if k % 4 == 0 else 'small', t, .22, .35, (k % 2 - .5) * .4)
 for t in (64.2, 66.5, 68.8, 70.2): ghanta(t, .8, .3)
 shankha(69.45, 1.6, 1.2)
-wind(72.4, 80.5, 1.6, 300, 3000)                                                                 # at the top of the spire
+wind(72.3, 80.5, 1.6, 300, 3000)                                                                 # at the top of the spire (the camera reaches the chuda at 72.30)
 for t in np.arange(75.0, 79.4, .55): stereo(fx, X.lp(nz(.12), 900) * np.exp(-tt(.12) * 30) * .03, t, 1, .2)   # hands and feet on stone
 flap(75.5, 4.0, 1.2, .3); flap(79.3, 1.6, 1.6, .2)
 
@@ -158,15 +158,19 @@ while t0 < DUR - 1:
     t0 += 2.8
 ghanta(18.10, .9); note('harp', 'D4', 18.15, 3, .2, .3, -.2); note('harp', 'A4', 18.30, 3, .2, .3, .2)   # 'This is the Rekha Deula, 214 feet' is picture 18.04-20.51; in v6 this chimed at 14.4, on the wrong line
 note('glass', 'A5', 23.90, 2.4, .16, .28, .2)                                                       # "White Pagoda": the words are picture 23.88-24.64, not 20.65
-ghanta(28.55, .7, -.2)                                                                              # Jagamohana
+ghanta(31.55, .7, -.2)   # Jagamohana: the bell was on the first tier (28.55); the NAME is spoken at picture 31.62
 # Owner 2026-12-10, "fix every fucking thing": the dancers are on the terrace from picture 27.80 to
 # 38.60 and the score gave them SIX drum taps at 30.4. 'ନୃତ୍ୟ' is the word being spoken; Odissi is
 # danced to the mardala with ghungroo on the ankles, and this stretch was otherwise the quietest in
 # the film - one bell at 28.55, one at 35.25, one at 40.75 across thirteen seconds of picture.
-for k, t_ in enumerate(np.arange(27.95, 38.40, .295)):                                   # mardala
+# Owner 2026-12-16: "the sound effects of structuring is not syncing and all." Caught here too -
+# the mardala and the ghungroo opened at 27.95/28.10 while PP.dancers() does not put a dancer on
+# the terrace until 31.35, so for three and a half seconds ankle bells rang over an empty floor.
+# They now start with the dancers and run to the end of their shot.
+for k, t_ in enumerate(np.arange(31.35, 38.40, .295)):                                   # mardala
     _v = .26 if k % 8 == 0 else (.185 if k % 4 == 0 else (.130 if k % 2 else .100))
     hit('frame_drum', 'large' if k % 8 == 0 else 'small', t_, _v, .30, ((k % 3) - 1) * .22)
-for k, t_ in enumerate(np.arange(28.10, 38.30, .1475)):                                  # ghungroo
+for k, t_ in enumerate(np.arange(31.42, 38.30, .1475)):                                  # ghungroo
     _tm = tt(.09)
     _y = sum(np.sin(2 * np.pi * f * _tm) for f in (3100, 4150, 5300, 6400)) * np.exp(-_tm * 52) * .006
     stereo(fx, _y * (1.0 if k % 2 else .55), t_, 1.8, ((k % 5) - 2) * .18)
@@ -179,7 +183,7 @@ X.add(music, S.note('cellos', 'D2', 3.0, .25, attack=1.0, release=1.6), 81.4, .4
 for t_ in np.arange(1.5, DUR - 3, 7.5):
     X.add(music, S.note('cellos', 'D2', 8.4, .11, attack=2.2, release=2.5), t_, .35, -.15); X.add(music, S.note('violins', 'A3' if int(t_ / 7.5) % 2 else 'F#4', 8.4, .06, attack=2.6, release=2.5), t_ + .4, .25, .2)
 for k, t_ in enumerate(np.arange(11.9, 17.4, .55)): hit('frame_drum', 'small', t_, .08 + .1 * k / 10, .3, -.1)   # the raising, 11.9-17.4
-for k, t_ in enumerate(np.arange(64.6, 72.0, .33)): hit('frame_drum', 'small' if k % 2 else None, t_, .16 if k % 4 == 0 else .09, .3, .15)
+for k, t_ in enumerate(np.arange(63.2, 72.0, .33)): hit('frame_drum', 'small' if k % 2 else None, t_, .16 if k % 4 == 0 else .09, .3, .15)   # with the raths, which now start at 62.70
 
 # ———————— mix ————————
 def stretch(buf):

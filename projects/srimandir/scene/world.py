@@ -30,7 +30,14 @@ def ground_h(x, y):
         drop = 0. if u < 0 else (1.6 * u if u < 1 else 1.6 + (u - 1) * 6.0)
         beach = dh - drop
         d *= max(0., 1. - max(0., u))
-    if y > -150: d = .35 + .5 * (d + 1.2) / 2.4 if not ((-90 < x < 140 and -110 < y < 110) or (120 < x < 1500 and -45 < y < 45)) else d
+    # Owner 2026-12-16: "in between the houses and the temple, why is there water also? Those should
+    # not be there as well." Found: the raw dune noise runs +-0.87 m about zero, and 'far_sea' is an
+    # 80 km plane at z = -0.45, so every hollow inland of the dune crest cut through it and read as a
+    # pool of open water lying between the town's houses - about one sample in six across the whole
+    # lane band y -330..-958. The inland remap that already lifted the noise into +0.39..+0.81 was
+    # only applied north of y = -150; it now starts just inland of the dune crest, which is the last
+    # ground that is MEANT to fall into the sea. The beach seaward of the crest is untouched.
+    if y > DUNE_Y + 20: d = .35 + .5 * (d + 1.2) / 2.4 if not ((-90 < x < 140 and -110 < y < 110) or (120 < x < 1500 and -45 < y < 45)) else d
     return d + beach
 
 def terrain(mats, C):
@@ -61,6 +68,18 @@ def sea(mats, C):
     # the simulated tile is 2250 m deep, so seat its NORTH edge exactly on the shoreline - at
     # SHORE_Y-1200 it stopped 75 m short and a flat band of far_sea showed through at the water's edge
     ob.location = (-1500, SHORE_Y - 1170, -.2)
+    # Owner 2026-12-16: "in between the houses and the temple, why is there water also? Those should
+    # not be there as well." The suspect looked like 'far_sea'; it was not. Blender's OCEAN modifier
+    # in GENERATE mode does NOT centre its grid on the object origin, so seating the origin by hand
+    # at SHORE_Y - 1170 put the simulated tile's north edge at y = -209 - a kilometre INLAND of the
+    # shoreline, with wave crests reaching z +2.7 over ground that is only +0.4 to +0.8. Every crest
+    # that cleared the sand was a pool of open sea lying between the houses and the temple, which is
+    # exactly what he saw. Measured here instead of guessed: evaluate the mesh, read its real north
+    # edge, and slide the object so that edge lands on the shoreline.
+    _dg = bpy.context.evaluated_depsgraph_get(); _ev = ob.evaluated_get(_dg); _me = _ev.to_mesh()
+    _north = max((ob.matrix_world @ v.co).y for v in _me.vertices); _ev.to_mesh_clear()
+    ob.location.y += SHORE_Y - _north
+    print('sea: north edge was y=%.0f, moved to the shoreline at y=%.0f' % (_north, SHORE_Y))
     # beyond the simulated tiles: a far sea to the horizon, and the far land to the north
     bpy.ops.mesh.primitive_plane_add(size=80000, location=(0, -40000 - 200, -.45)); far = bpy.context.object; far.name = 'far_sea'; far.data.materials.append(mats['water'])
     bpy.ops.mesh.primitive_plane_add(size=80000, location=(0, 40000 + 880, .35)); fl = bpy.context.object; fl.name = 'far_land'; fl.data.materials.append(mats['farland'])

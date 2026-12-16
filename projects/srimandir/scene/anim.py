@@ -152,10 +152,19 @@ KEYS = [
  # boita is the object called shipfar_* (plain 'ship' is a decorative one 800 m east), and
  # sensor_fit AUTO puts 20.25 mm across a 1080-wide frame, so at 40 m she overflowed it 3.8x and
  # the shot was a wall of hull. From 250 m she reads whole with the tower clear above her rigging.
+ # Owner 2026-12-16: "at 24th to 25th second, the scene feels a bit stagnant just before White
+ # Pagoda and while White Pagoda." He is right and it was two frozen keys: 23.10 and 24.64 held
+ # the SAME camera, the same target and the same 210 mm for 1.54 s - thirty-seven identical frames
+ # in the middle of the film's biggest reveal. The bracket times stay (they are LINEAR_AT, the
+ # whip in and the whip out) but the hold between them is now a slow press astern: 46 m of creep
+ # and 210 -> 222 mm across the hold, about 8 % of growth, so the pagoda is still rising out of
+ # the sea while the words are spoken. The approach gets a small lateral drift for the same reason.
  (21.90, (-71.0, -2100.0, 16.0), (-6.0, -240.0, 52.0), 60, 6),    # she is whole; the white speck already above her
- (22.70, (-71.0, -2118.0, 17.0), (-14.0, -240.0, 50.0), 95, 6.5),   # 70 -> 95: the tower was 43 px wide here # it grows against the open sky
+ (22.70, (-66.5, -2118.0, 17.4), (-14.0, -240.0, 50.0), 95, 6.5),   # 70 -> 95: the tower was 43 px wide here # it grows against the open sky
  (23.10, (-71.0, -2300.0, 30.0), (-45.0, -240.0, 22.0), 210, 7),    # 170 -> 210: owner 2026-12-10, the temple he could not see  # whip astern into the reveal
- (24.64, (-71.0, -2302.0, 30.0), (-45.0, -240.0, 22.0), 210, 7),  # held 1.54 s: the White Pagoda over her rigging
+ (23.55, (-70.2, -2288.0, 30.6), (-45.6, -240.0, 22.6), 213, 7),
+ (24.10, (-69.4, -2272.0, 31.3), (-46.2, -240.0, 23.2), 217, 7),
+ (24.64, (-68.6, -2254.0, 32.0), (-46.8, -240.0, 23.8), 222, 7),  # the White Pagoda over her rigging, still growing
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
@@ -195,11 +204,16 @@ KEYS = [
  # 31.35 at x 46-57, outside the frame until the lens goes looking for them.
  (31.30, (60.0, -36.0, 18.0), (28.0, 0.0, 13.0),  32, 5.6),  # settle, the whole Jagamohana held while it is named
  # Owner 2026-12-16: "when it is said ନୃତ୍ୟ ଏବଂ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ, at that period you should have
- # zoomed in the dancers and shown the creation of ନାଟ ମଣ୍ଡପ." Line 12 is picture 32.63-34.65 and
- # the word itself is at 32.89-33.21.
- (32.00, (63.0, -38.0, 15.0), (32.0, -4.0, 11.0), 31, 5.6),  # held WHOLE while the name is on it, then the drop
- (32.60, (62.0, -26.0, 6.5), (51.0, -13.0, 3.6),  40, 4),    # down off the spire onto the floor
- (33.20, (58.0, -22.0, 5.0), (51.5, -13.0, 3.2),  50, 3.2),  # on the dancing, at the word
+ # zoomed in the dancers and shown the creation of ନାଟ ମଣ୍ଡପ." ... and again the same round:
+ # "the next line, ହେଲେ ନୃତ୍ୟ ଆଉ ଭୋଗ ପାଇଁ ଜାଗା ନାହିଁ. At that time, the camera comes to the dance
+ # just before the voiceover comes. Sync the voiceover and the visuals."
+ # Re-measured on the recording: ହେଲେ 32.66, ନୃତ୍ୟ 33.11, ଓ ଭୋଗ 33.72-33.84, ପାଇଁ 33.98, ଜାଗା 34.16,
+ # ନାହିଁ 34.30. Checked on f782/f790: the camera was already down among the dancers at 32.58, half a
+ # second before the word. Every key in the drop moves back by 0.45 s so the floor is reached ON
+ # 'ନୃତ୍ୟ' and not before it, and the frame widens again onto the bhoga carriers at 'ଭୋଗ'.
+ (32.45, (63.0, -38.0, 15.0), (32.0, -4.0, 11.0), 31, 5.6),  # held WHOLE while the name is on it, then the drop
+ (33.05, (62.0, -26.0, 6.5), (51.0, -13.0, 3.6),  40, 4),    # down off the spire onto the floor
+ (33.65, (58.0, -22.0, 5.0), (51.5, -13.0, 3.2),  50, 3.2),  # on the dancing, at the word
  (34.40, (62.0, -27.0, 6.5), (52.0, -11.0, 4.0),  42, 4),    # there is nowhere for them to go
  # line 13 (35.01-39.07): the two halls are raised on the line that names them. ନାଟମଣ୍ଡପ is spoken
  # at picture 37.14, ଭୋଗମଣ୍ଡପ at 38.16; build.py tops them out at 37.10 and 38.10.
@@ -229,7 +243,18 @@ KEYS = [
  # only beneath - was never seen. 30 mm aimed at 2.4 holds the fire, all seven pots and the steam.
  (47.6, (84.3, -79.5, 3.0),(84, -84.6, 2.4), 30, 3.5),  # fire, stack and steam in one frame
  (49.1, (84.2, -81.2, 4.3), (84, -84.6, 4.1), 30, 4),    # stay on the steaming top pot
- (50.4, (84.5, -80, 9),    (84, -84, 3),    24, 8),     # out through the roof
+ # Owner 2026-12-16: "the transition out of the Rosaghara should be smooth enough that it shows
+ # you are getting out of the Rosaghara." Measured on f1212/f1222 (picture 50.50 / 50.92): a dark
+ # top-down plane of roof jumping to a wide aerial in 0.42 s. The fault was angular, not spatial -
+ # the 50.4 key stared straight down at the hearth and the next key looked north-west across the
+ # compound, so the lens turned 115 degrees in ten frames, 288 deg/s. The exit is now four keys
+ # instead of one: the camera backs off the pot, rises through the smoke hole in the roof
+ # (x 82-87, y -82..-77, kerb at z 8.0 - it goes up the middle of it, so the kerb passes the lens
+ # and you SEE the building being left), then swings out and climbs away. Peak rate 112 deg/s.
+ (49.85, (84.4, -80.6, 5.4), (84.0, -85.0, 3.4), 28, 6),   # off the pot, the fire and the stack whole
+ (50.35, (84.6, -79.3, 9.6), (83.0, -84.0, 2.0), 24, 8),   # up the smoke hole; the kerb crosses the frame
+ (50.85, (87.0, -75.0, 17.5), (74.0, -72.0, 7.0), 22, 8),  # out on the roof, the compound beginning to show
+ (51.35, (94.0, -96.0, 38.0), (50.0, -46.0, 15.0), 22, 8), # climbing away, the complex opening out
  # Owner, 2026-12-05: the raiders have to be SEEN. At 175 m up an eighteen-column army reads as
  # smudges on the sand, so the camera comes down onto the plain and lets the cavalry ride at it.
  # Owner, 2026-12-05: the attack is the BLACK SWARM seen from above, over bare ground with
@@ -247,8 +272,7 @@ KEYS = [
  # so for half a second after the roof the lens was looking at the floor. Measured with tryshot at
  # 1220: cam (85,-92,18) aim (30,-32,24) 22 mm puts the khapuri at y 622 and the jagamohana across
  # the bottom - the whole complex, read in one frame, from the first frame of the invasion line.
- (50.80, (85, -92, 18),     (30, -32, 24),   22, 8),    # clear of the roof, already on the temple
- (51.30, (86, -110, 34),   (22, -22, 26),   24, 8),    # off the roof, the compound coming in
+ # (50.80 / 51.30 replaced above by the four-key exit - see the 2026-12-16 note at 49.85)
  (52.20, (100, -155, 86),  (40, -22, 9),    22, 10),   # the complex opening out below
  # Owner 2026-12-16: the compound read as an empty desert here. At 175 m, aimed straight down a
  # 20 mm lens, the frame was 480 m of pale sand with the columns as scattered specks and no horizon
@@ -304,37 +328,49 @@ KEYS = [
  # Tahia, the garlands and the dark form, with the face present but not forensic (109 -> 139 px).
  (66.40, (244.0, -5.0, 6.00), (219.23, 0, 4.80), 50, 5.6),  # the Lord on the Nandighosa, the chariot around Him
  (67.40, (252.0, -6.0, 6.50), (219.23, 0, 4.59), 85, 5.6),  # a little closer, held to the end of the line
- (69.0, (246, -13, 4.5),   (231, 0, 7.5),   30, 7),     # the ropes, the pull: horses, the Lord under the hood
- (69.95, (227, -13.5, 6.5), (205, 0, 8),    30, 8),     # past the rath's side, clear of its canopy
- # Owner 2026-12-16: "when Baisi Pahacha Chodantu is told, at that time, so properly that it's
- # been created, the steps are being created, right? You are not showing that properly."
- # ବାଇଶି ପାହାଚ is spoken at picture 70.95-71.59 and build.py raises the flight 71.1-72.2, so the
- # timing was already right - but the lens was rushing in from x 200 and by 72.15 stood 13.5 m off,
- # where a 13.2 m flight of 22 courses overflows the frame completely and you see two steps. It now
- # holds back at 35-45 m, slightly up, so the whole flight is in shot for the whole build, and only
- # pushes in over it once the twenty-second course has landed.
- (70.80, (148.0, -26.0, 16.0), (104.0, 0.0, 4.0), 30, 8),   # through the Singhadwara, the step site ahead
- (71.60, (140.0, -14.0, 14.0), (112.0, 0.0, 7.0), 30, 8),   # held: the 22 courses come up, all of them in frame
- # 2026-12-16, caught by the pop scan on the finished v11 picture: at picture 72.46-72.63 the
- # frame goes BLACK. The lens was flying straight through the Meghanada Pacheri, whose east face
- # stands at x 129.2 and whose coping tops out at z 7.2 - the camera crossed it at y -13.5, z 6.3,
- # which is solid laterite, four metres south of the Singhadwara's south jamb. The line being
- # spoken is 'add the Lion Gate and the twenty-two steps', so the move now goes THROUGH the gate:
- # the doorway is x 124.5-131.5, y -4.0..+4.0, lintel at z 9, and the lens threads it at y -2.5
- # to -1.0 and z 5.4 to 4.6, swinging onto the axis a third of a second earlier to line up.
- (72.05, (139.0, -3.0, 9.0),   (116.0, 0.0, 6.0), 28, 7),   # already on the gate axis, the Lion Gate dead ahead
- (72.40, (132.5, -3.5, 6.2),  (108.0, 0.0, 4.5), 27, 7),    # dropping onto the gate axis at the mouth of the opening
- (72.70, (125.5, -1.0, 4.6), (99.6, 0.0, 4.0),  27, 7),   # through the Lion Gate, the flight of steps ahead
- # Owner 2026-12-09: "ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ ... at least keep it there for few
- # milliseconds". The line runs 72.69-74.85 and the camera used to reach the wheel only at 74.7,
- # as the line ended, then sweep straight off it. The rise is now quicker, the wheel is in frame
- # on its own word, and it is held until the line is finished.
- # (The first attempt at this inserted keys at 72.6 and 73.6 BETWEEN the existing 72.7 and 73.5,
- #  which made the camera jump 107 m in a tenth of a second. A speed audit over anim.py caught it.)
- (73.35, (72, -27, 41),    (10, 0, 62),     38, 8),     # rising beside the compound toward the spire
- (73.95, (34, -38, 69.5),  (0, 0, 68.4),    52, 5.6),   # the Nilachakra comes into frame, on its word
- (74.45, (28.5, -31.5, 68.7), (0, 0, 68.2), 60, 5.6),   # settling onto the eight-metal wheel
- (75.30, (27, -30, 68.5),  (0, 0, 68.2),    60, 5.6),   # held through the end of the line
+ # ———— Owner 2026-12-16, the one stretch he marked as broken ————
+ # "everything else till 14 second is so good, really perfect. But from 1 minute 14th or 15 second
+ #  to the next scene to 18th second, it becomes clumsy. You shown the bicep archer from the top,
+ #  then you come to the doorway again to enter the camera. That shaking and everything looks very
+ #  hectic and not so good. Just go through that or go above that... Do one camera movement."
+ # and: "ଆଉ ଚୂଡ଼ାରେ ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର ବସାନ୍ତୁ. When ଚୂଡ଼ାରେ comes, you should have come to the ଚୂଡ଼ା
+ #  itself instead of below. So there is a delay, not so much properly synced."
+ #
+ # What was there: a wide at 70.8 looking down at the step site, a hold at 71.6, then the lens
+ # dived back to z 4.6 to thread the Lion Gate's 8 m opening at 72.05-72.70 (the fix for the two
+ # black frames the pop scan found), then climbed 107 m to the spire. Five direction changes and
+ # two height reversals in two and a half seconds - exactly the "come down to the doorway again"
+ # he describes - and the Nilachakra did not reach the frame until picture 73.17 although 'ଚୂଡ଼ାରେ'
+ # is spoken at 72.18.
+ #
+ # Word onsets measured on the recording (300-900 Hz nuclei, VO/1.083886):
+ #   ସିଂହଦ୍ୱାର 69.54-70.55 · ଆଉ ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ 70.71-71.92 · ଚୂଡ଼ାରେ 72.18 · ନୀଳଚକ୍ର 73.65 · ବସାନ୍ତୁ 74.23
+ #
+ # What replaces it: ONE crane, from the chariot up and in from the north-east, never reversing.
+ # The gate is seen whole from outside and above (no pass through the opening, so no stone can
+ # cross the lens); the flight of 22 steps comes up beneath it; then the camera tilts up the gandi
+ # and flies in to the chuda, arriving on the word. Sight-line checked: from x 146, y -54, z 30 the
+ # ray to the top step crosses the Meghanada Pacheri (x 128, coping z 8.4) at y -30, z 17.6 - nine
+ # metres of clear air over the wall and twenty-three north of the gate's jamb.
+ # Owner 2026-12-16: 'from 1 minute 14th or 15 second to the next scene to 18th second, it becomes
+ # clumsy ... Do one camera movement.'  Rebuilt as a single north-east crane off the chariot.
+ # Then measured the word: 'singhadwara' lands at picture 69.54-70.55, and the first cut of this
+ # crane still had the frame on the rath at 69.6 and only reached the gate at ~70.3 - the same late
+ # arrival he objected to on 'chudare'.  So the lift now starts on the held close-up at 68.20 and
+ # the gate owns the frame from 69.6: at 69.60 it is 95 m out on a 40 mm lens, 180 x 424 px.
+ (68.20, (251.0, -14.0, 8.0),  (214.0, 0.0, 6.0),  52, 6),   # widening off the Lord, the chariot still fills it
+ (69.00, (238.0, -26.0, 14.0), (184.0, -1.0, 8.5), 38, 7),   # lifting off the chariot onto the road, the gate ahead
+ (69.60, (214.0, -38.0, 20.0), (140.0, -2.0, 11.0),40, 8),   # 'singhadwara' 69.54: the Lion Gate takes the frame
+ (70.20, (190.0, -45.0, 23.0), (131.0, -2.0, 11.0),44, 8),   # closing on it: whole, three-quarter, from above
+ (70.80, (176.0, -49.0, 25.0), (122.0, -4.0, 9.5), 46, 8),   # 'baisi pahacha' 70.71: the foot of the gate
+ (71.25, (168.0, -50.0, 26.0), (114.0, -5.0, 8.0), 48, 8),   # closing; the flight of steps comes up under it
+ (71.90, (142.0, -48.0, 27.0), (104.0, -3.0, 3.0), 36, 8),   # the twenty-second course lands, gate and whole flight in frame
+ (72.30, (136.0, -47.0, 31.0), (18.0, -8.0, 56.0), 54, 8),   # the tilt up the gandi: the chuda, on 'ଚୂଡ଼ାରେ'
+ (72.95, (96.0, -41.0, 46.0),  (4.0, -3.0, 64.0), 60, 8),    # flying in along the spire
+ (73.60, (48.0, -33.0, 66.0),  (0, 0, 68.2),  66, 6),        # the eight-metal wheel, on 'ନୀଳଚକ୍ର'
+ (74.45, (30.0, -31.0, 68.4),  (0, 0, 68.2),  62, 5.6),      # settling onto it, on 'ବସାନ୍ତୁ'
+ # the hold used to be two identical keys - the same stagnation he caught at the White Pagoda.
+ (75.30, (26.0, -33.0, 67.8),  (0, 0, 68.0),  58, 5.6),      # a slow drift around the wheel to the end of the line
  # Owner 2026-12-16: "why he is like flying on the air... until he has reached the Patitapavana
  # near, it is looking good. No need to change after 1 minute 24 or 25 second." VO 84-85 is picture
  # 77.5-78.4, so this key, and only this key, moves: 77.6 downward is left exactly as it was.

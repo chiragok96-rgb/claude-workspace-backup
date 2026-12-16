@@ -45,7 +45,27 @@ for _t, _e, _b in ((3.35, 2.90, .080), (4.15, 1.75, .055), (4.90, 1.32, .044),
     sun.data.energy = _e; sun.data.keyframe_insert('energy', frame=F(_t))
     _bg.default_value = _b; _bg.keyframe_insert('default_value', frame=F(_t))
 _bg.default_value = .08
-WD.palms(M, CW, WD.palm_spots()); WD.town(M, CW)
+WD.palms(M, CW, WD.palm_spots())
+# Owner 2026-12-16: "the camera movement from the seashore to that involves buildings and all. But
+# you know what? In that time, there were no buildings, no houses, right? ... And at the last scene,
+# it is good. The houses are there. It should be like that only. But previously, earlier scenes, it
+# should not be there." He is right about the story we are telling: the film opens on empty sand
+# with one fisherman's house, the temple is raised, and the town of Puri grows around it afterwards
+# - so a full quarter of lime-washed houses standing along Bada Danda before the first stone is laid
+# contradicts the line being spoken. The town is now switched on at picture 76.0, deep inside the
+# sevayat's climb, where the camera is 15 m off the gandi at 50 mm and the lanes 600 m south cannot
+# be in frame; it is present for the closing aerial, which is the one place the owner wants it.
+# Checked, not guessed: scripts/tools/town_visible.py samples 76 098 real vertices of the four
+# merged town meshes against world_to_camera_view at every frame. The town is heavily in shot at
+# picture 5.67-6.33, 9.25-12.92 and 20.83-25.00 (the three beats he named), in shot again for the
+# Rath Yatra at 61.42-66.42 and for the closing aerial at 81.58-84.33, and COMPLETELY out of frame
+# from picture 53.67 to 61.38 - 186 consecutive frames with not one vertex in view. The quarter is
+# switched on in the middle of that gap, at 57.0, which is also the second the Meghanada Pacheri
+# starts going up: the city appears as the enclosure that defines it is drawn, it is absent from
+# every shot the owner complained about, and the Rath Yatra and the final aerial - the two he
+# called perfect - keep their houses. Nothing can pop, because nothing is on screen to pop.
+TOWN_T = 57.0
+for _t in WD.town(M, CW): hide(_t, TOWN_T)
 # Owner 2026-12-09: the near boita used to sit at (-52, -290), squarely in the sight line the
 # camera flies down on line 4 - a second ship that can plainly see the tower, which contradicts
 # the very line being spoken. It is moved far to the east, well off that line, and kept small.
@@ -161,7 +181,10 @@ for k in range(6):
 # 14.25 s - fifty-five seconds before the line that names it - so by the time the voice said
 # ଅଷ୍ଟଧାତୁର ନୀଳଚକ୍ର there was nothing left to show. It is now set in place on its own line
 # (22: 69.51-74.65), after the twenty-two steps, with the camera already holding on it at 74.7.
-ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 17.50), (pole, 17.58), (ch, 72.95)]
+# Measured: 'ଚୂଡ଼ାରେ' is at picture 72.18, 'ନୀଳଚକ୍ର' at 73.65 and 'ବସାନ୍ତୁ' at 74.23. The wheel used
+# to appear at 72.95, a full second before its own name; it is now set on the summit at 73.45,
+# so it arrives between the word and the instruction to install it.
+ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 17.50), (pole, 17.58), (ch, 73.45)]
 # ...but the staff and the pole go up WITH the tower, not at 72.6. Measured on f470
 # (picture 19.58 s): flag_big and flag_small were in frame and flag_pole, chakra_staff and
 # nilachakra were not, so for fifty-seven seconds the dhwaja hung in clear sky attached to
@@ -170,7 +193,11 @@ ch, st, pole, z_pole = TP.nilachakra(M, CT, 0, 0, v_top); BUILD += [(st, 17.50),
 # the vimana does not top out until t_rise1 = 17.4, so the dhwaja used to go up two seconds
 # before the khapuri it hangs over existed. Staff 17.50, pole 17.58, flags 17.80/17.95.
 BUILD += [(TP.flag(M, CT, 'flag_big', .08, 0, z_pole + 7.2, 7.5, 2.8, 'flagcloth'), 17.80), (TP.flag(M, CT, 'flag_small', .08, 0, z_pole + 4.25, 5.2, 1.7, 'flag2'), 17.95)]
-j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.15, 30.45); BUILD += j_out
+# Measured on the recording: line 10 is 'ତେଣୁ ଆଗରେ ଥାକ ଥାକ ଛାତର ହଲ୍ ଯୋଡ଼ନ୍ତୁ' - ତେଣୁ at picture 28.05,
+# ଆଗରେ 28.56, ଥାକ ଥାକ ('tier upon tier') 29.09-29.50, ଛାତର 29.67, ହଲ୍ 29.93, ଯୋଡ଼ନ୍ତୁ 30.16. The hall
+# starts on ଆଗରେ, which is 0.35 s after the door crowd has finished parting, and its tiers are still
+# stacking while the words 'ଥାକ ଥାକ' are spoken.
+j_out, j_top = TP.pidha_deul(M, CT, 'jaga', 27, 0, 10.5, 12, (5, 4, 3), 1.05, TP.TER, 28.45, 30.45); BUILD += j_out
 # Owner 2026-12-09: 'ଯୋଡ଼ନ୍ତୁ' is spoken at picture 32.62 and both halls used to start going up a
 # full 2.5 s later, so the word landed on finished buildings. They rise together, from the word.
 # Owner 2026-12-16: "when it is said ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ ନାଟ ମଣ୍ଡପ ଆଉ ଭୋଗ ମଣ୍ଡପ, at
@@ -210,10 +237,13 @@ BUILD += TP.wall_ring(M, CT, 'kurma', -38, -45, 92, 45, TP.TER, 5.0, 1.6, 55.25,
 BUILD += TP.wall_ring(M, CT, 'megha', -75, -98, 128, 98, 0, 6.0, 2.4, 57.0, 59.6, gates=[('E', 0, 8), ('W', 0, 6), ('N', 20, 6), ('S', 20, 6)], mat='laterite', merlons=True)   # Meghanada pacheri: 6.1 m
 # Owner: line 22 is ସିଂହଦ୍ୱାର ଆଉ ବାଇଶି ପାହାଚ - the lion gate is placed THERE, not quietly with
 # the outer wall eleven seconds earlier. The wall is built with its opening and the gate fills it.
-BUILD += TP.gate_tower(M, CT, 'singhadwara', 128, 0, 8, True, 0, 69.70, 71.00, 'sandstone')
+# Measured: 'ସିଂହଦ୍ୱାର' is spoken at picture 69.54-70.55 and 'ଆଉ ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ' at 70.71-71.92.
+# The gate rises across its own word and the flight tops out on the last syllable of the next, so
+# the camera can hold the finished steps for the two tenths before it tilts up the gandi.
+BUILD += TP.gate_tower(M, CT, 'singhadwara', 128, 0, 8, True, 0, 69.45, 70.60, 'sandstone')
 for nm, (x, y, ax) in (('gateW', (-75, 0, True)), ('gateN', (20, 98, False)), ('gateS', (20, -98, False))): BUILD += TP.gate_tower(M, CT, nm, x, y, 6, ax, 0, 58.8, 59.9, 'laterite')
 BUILD += TP.gate_tower(M, CT, 'innerE', 92, 0, 6, True, TP.TER, 56.4, 57.4, 'laterite')
-BUILD += TP.steps22(M, CT, 92 + 3.5, 92 + 3.5 + 13.2, 0, 8, TP.TER, 71.1, 72.2)
+BUILD += TP.steps22(M, CT, 92 + 3.5, 92 + 3.5 + 13.2, 0, 8, TP.TER, 70.75, 71.85)
 M['diya'] = mat_basic('diya', (1, .6, .25), 1.0); _bd = M['diya'].node_tree.nodes['Principled BSDF']; _bd.inputs['Emission Color'].default_value = (1, .62, .28, 1); _bd.inputs['Emission Strength'].default_value = 8
 for _i in range(0, 22, 3):
     for _s in (1, -1):
@@ -255,8 +285,17 @@ for _k, _n in ((0, 3), (1, 3), (2, 2), (3, 2), (4, 1), (5, 1)):
                      _rr.uniform(-_hw, _hw), TP.TER + (_k + 1) * _SR))
 for _sg in (1, -1):
     _pts = [p for p in door if (p[1] >= 0) == (_sg > 0)]
-    dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 23.9, 30.5)
-    dc.keyframe_insert('location', frame=F(27.85)); dc.location.y += _sg * 16.5; dc.location.x += 6.0; dc.keyframe_insert('location', frame=F(29.65))
+    dc = PP.crowd(f'devotees_door{_sg}', _pts, FIG_NAM, CP, face=math.pi / 2, spread=.45, bob=.04); hide(dc, 23.9, 28.35)
+    # Owner 2026-12-16: "before sliding the people from the doorway, you started creating the
+    # building itself. That sliding does afterwards. So slide a bit more ... first slide the people
+    # from the doorway, then only start building the Jagamohan structure." The slide ran 27.85-29.65
+    # while the Jagamohana's first tier landed at 28.15, so for a second and a half the hall grew
+    # straight through the crowd. The slide is pulled forward to end at 28.10, which is the instant
+    # line 10 ('ତେଣୁ ଆଗରେ ...') begins, and the hall now starts 0.35 s later, on 'ଆଗରେ'.
+    # He also asked that the crowd not read as a stagnant clump: it now drifts up to the threshold
+    # through the whole shot before it parts, so the figures are moving every frame they are on.
+    dc.keyframe_insert('location', frame=F(24.00)); dc.location.x += 1.15; dc.location.y += _sg * .5    # pressing up to the threshold
+    dc.keyframe_insert('location', frame=F(26.90)); dc.location.y += _sg * 16.5; dc.location.x += 6.0; dc.keyframe_insert('location', frame=F(28.10))
 spect = PP.scatter((140, 17, 480, 34), 1500, 2, minsep=.75) + PP.scatter((140, -34, 480, -17), 1500, 3, minsep=.75); sc_ = PP.crowd('spectators', spect, FIG_NAM, CP); hide(sc_, 60.0)
 # ———————— nacha and bhoga at the Natamandapa: Odissi dancers on the terrace, servitors carrying pots of mahaprasad ————————
 # Owner 2026-12-09: 'ନୃତ୍ୟ' is spoken at picture 28.05-30.54 and the dancers did not appear until
@@ -297,11 +336,20 @@ ros_c = PP.scatter((58, -62, 126, -40), 300, 41, minsep=1.35) + PP.scatter((114,
 rc = PP.crowd('rosei_crowd', ros_c, FIG_PLAIN, CP, bob=.015); hide(rc, 34.6, 45.5)
 # ———————— the raths, their ropes and the pullers; they roll east together ————————
 CR = coll('raths'); RX = {'taladhwaja': 385, 'darpadalana': 300, 'nandighosa': 215}
+# Owner 2026-12-16: "at 1 minute 9th second, you could have created the other Ratha ... It is very
+# empty from 1 minute 7th second to 1 minute 9th second. The road, everything is very empty. You
+# could have just started structuring or building something." Checked on f1485/f1510/f1530: the
+# road reads full at picture 61.88, half empty at 62.92 and bare sand at 63.75, because all three
+# chariots only began at 64.0-64.7. Measured on the recording, line 20 runs ତେଣୁ 63.28, ବର୍ଷକେ 63.76,
+# ଥରେ 64.31, ମହାପ୍ରଭୁ 64.60, ନିଜେ 65.58, ନୂଆ 66.04, ରଥରେ 66.32. Each rath takes ~1.95 s to assemble,
+# so they are started in turn down the road - nearest first - and the last one, the Taladhwaja at
+# the far end, tops out on the word 'ରଥରେ'. The empty stretch is now the three of them going up.
+RT_T = {'nandighosa': 62.70, 'darpadalana': 63.45, 'taladhwaja': 64.25}
 for i, (nm, x, nw, Hh, ca, cb) in enumerate(RT.RATHS):
-    par, parts, L_ = RT.rath(M, CR, nm, RX[nm], nw, Hh, ca, cb, 64.0 + .35 * (2 - i), {'taladhwaja': (.05, .045, .04), 'darpadalana': (.55, .08, .05), 'nandighosa': (.9, .88, .84)}[nm])
+    par, parts, L_ = RT.rath(M, CR, nm, RX[nm], nw, Hh, ca, cb, RT_T[nm], {'taladhwaja': (.05, .045, .04), 'darpadalana': (.55, .08, .05), 'nandighosa': (.9, .88, .84)}[nm])
     for ob, t in parts: BUILD.append((ob, t))
     rp = RT.ropes(M, CR, nm, L_ / 2 + .2, 72)
-    for r in rp: r.parent = par; hide(r, 65.0 + .1 * i)
+    for r in rp: r.parent = par; hide(r, RT_T[nm] + 2.15)
     pull = PP.scatter((L_ / 2 + 4, -5.2, L_ / 2 + 72, 5.2), 640, 10 + i, minsep=.6)
     # spread was .15 - 8 degrees of facing variation made 640 men read as one stamped figure
     pc = PP.crowd(nm + '_pullers', pull, FIG_PULL, CP, bob=.06, face=-math.pi / 2, spread=.32, lean=-.25)
@@ -483,7 +531,11 @@ SH.destroy(SHORE)     # the thatch lifts, the courses go inland with the water, 
 # script. Owner, 2026-12-05: it has no line to belong to and it is gone.)
 
 # ———————— label masks: pass index per named part ————————
-IDX = [(('v_',), 1), (('jaga',), 2), (('nata',), 3), (('bhoga',), 4), (('ros_', 'chulha', 'handi'), 5), (('megha', 'singhadwara', 'gateW', 'gateN', 'gateS'), 6), (('kurma', 'innerE'), 7), (('nilachakra', 'chakra_staff'), 8), (('flag_pole', 'flag_big', 'flag_small', 'flag_new'), 11), (('nandighosa_',), 9), (('step',), 10)]
+# Owner 2026-12-16: "the writing should be on the outer wall, not the interior wall, because the
+# interior wall is Kurmaveda". The Singhadwara shared index 6 with the Meghanada Pacheri, so the
+# outer-wall mask included the gate tower and the gate could not be named on its own. It gets
+# index 12; 6 is now the outer wall and its lesser gateways alone.
+IDX = [(('v_',), 1), (('jaga',), 2), (('nata',), 3), (('bhoga',), 4), (('ros_', 'chulha', 'handi'), 5), (('megha', 'gateW', 'gateN', 'gateS'), 6), (('kurma', 'innerE'), 7), (('singhadwara',), 12), (('nilachakra', 'chakra_staff'), 8), (('flag_pole', 'flag_big', 'flag_small', 'flag_new'), 11), (('nandighosa_',), 9), (('step',), 10)]
 for ob in bpy.data.objects:
     for pre, k_ in IDX:
         if ob.name.startswith(pre) and 'rope' not in ob.name: ob.pass_index = k_

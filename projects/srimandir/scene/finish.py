@@ -68,7 +68,9 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     # that names them (Rekha Deula overlapped it by nothing at all). Picture second = VO second /
     # K_RETIME, because assembly stretches the picture to meet the 91.44 s recording.
     (18.04, 20.51, (1,), 'ରେଖା ଦେଉଳ', 'REKHA DEULA', 'height'),   # VO 19.55-22.23 "this is the Rekha Deula, two hundred and fourteen feet"
-    (30.92, 32.25, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # VO 33.51-34.95 "this is the Jagamohana"
+    # Re-measured 2026-12-16: 'ଏଇଟା' is at picture 30.92 and the word 'ଜଗମୋହନ' itself at
+    # 31.62-32.20, so the card opened on the pronoun and was gone a tenth after the name.
+    (31.50, 32.60, (2,), 'ଜଗମୋହନ', 'JAGAMOHANA', ''),   # ଜଗମୋହନ: VO 34.27-34.95
     # Owner 2026-12-09: both names arrived two to four seconds after the voice said them. The line
     # 'ସେଇ ଧାଡ଼ିରେ ଆଉ ଦୁଇଟି ଯୋଡ଼ନ୍ତୁ: ନାଟମଣ୍ଡପ ଆଉ ଭୋଗମଣ୍ଡପ' is VO 35.35-37.56, i.e. picture
     # 32.62-34.65, and the two names fall in its last third. They are now named as they are spoken.
@@ -91,18 +93,32 @@ LABELS = [  # start, end, mask indices, Odia name, English, extras
     # Line 18 'ତେଣୁ ଦୁଇଟି ପାଚେରୀରେ ଘେରନ୍ତୁ: ଭିତରେ କୂର୍ମ ବେଢ଼ା, ବାହାରେ ମେଘନାଦ ପାଚେରୀ' is VO
     # 59.75-64.98. Measured: 'ଭିତରେ କୂର୍ମ ବେଢ଼ା' VO 61.96-63.11, 'ବାହାରେ ମେଘନାଦ ପାଚେରୀ' VO
     # 63.38-64.91. Both cards used to open more than a second before their names.
-    (57.45, 58.95, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
-    (58.95, 60.60, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', ''),
+    # Owner 2026-12-16: "the writing should be on the outer wall, not the interior wall, because
+    # the interior wall is Kurmaveda, right? ... keep the writings that you have done just a bit
+    # side or this way. But it should not overlap with the subtitle and all."
+    # Measured on f1428 (picture 59.50): the id-6 mask spans y 773-1697 because it is a RING -
+    # the far wall near the horizon and the near wall at the bottom of frame are one object - so
+    # the standard placement, y = top + .32*(bot-top), landed the name at y 1069, which is the
+    # middle of the id-7 Kurma Bedha band (y 854-1199). The name was literally written on the
+    # inner wall. The 'onwall' extra below places it from the mask itself instead.
+    (57.17, 58.40, (7,), 'କୂର୍ମବେଢ଼ା', 'KURMA BEDHA · INNER WALL', ''),
+    (58.85, 59.95, (6,), 'ମେଘନାଦ ପାଚେରି', 'MEGHANADA PACHERI · OUTER WALL', 'onwall'),
     # 'ସିଂହଦ୍ୱାର' is VO 75.37-76.47 and 'ଆଉ ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ' VO 76.64-77.95, so the steps are
     # named at picture 70.95-71.59; the card opened at 69.51, during the lion gate.
-    (70.75, 72.90, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),
+    (69.60, 70.70, (12,), 'ସିଂହଦ୍ୱାର', 'SINGHADWARA · LION GATE', ''),   # ସିଂହଦ୍ୱାର: VO 75.37-76.47
+    (70.85, 72.10, (10,), 'ବାଇଶି ପାହାଚ', 'BAISI PAHACHA · 22 STEPS', ''),   # ଆଉ ବାଇଶି ପାହାଚ ଯୋଡ଼ନ୍ତୁ: VO 76.64-77.95
     (63.27, 67.54, (9,), 'ନନ୍ଦିଘୋଷ', 'NANDIGHOSA', ''),
     # Owner 2026-12-09: "the neelachakra is the golden one Not the flag - write the name card just
     # below the flag and above the golden circle". Mask 8 used to bundle the flags in with the
     # wheel, so the anchor found the FLAG's top edge and the name landed across the cloth. Mask 8
     # is the wheel and its staff alone now, and 'above' lifts the card clear of the rim into the
     # gap between the flag and the chakra.
-    (72.0, 74.65, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', 'above'),
+    # Owner 2026-12-16: "when ଚୂଡ଼ାରେ comes, you should have come to the ଚୂଡ଼ା itself instead of
+    # below. So there is a delay, not so much properly synced." The card opened at 72.0 while the
+    # wheel itself did not reach the frame until 73.17, so for a second it named empty sky and it
+    # also ran on top of the Baisi Pahacha card. Measured: 'ନୀଳଚକ୍ର' is picture 73.65, 'ବସାନ୍ତୁ'
+    # 74.23; build.py now sets the wheel at 73.45 and the camera is on the chuda from 72.30.
+    (73.55, 75.25, (8,), 'ନୀଳଚକ୍ର', 'NILACHAKRA · ASHTADHATU', 'above'),
 ]
 HALO = (79.6, 81.9, (8, 11))   # a short, soft glow as the new flag rises   # the flag and the wheel glow in the evening light
 GOLD = (240, 198, 104)
@@ -131,6 +147,47 @@ def anchor(fi, ids):
     # point half a frame BELOW the structure - the arrow into the water, the 214 ft over the beach.
     sc = 1080.0 / float(mw[0] or 1080)
     return tuple(float(np.mean([p[i] for p in pts])) * sc for i in range(6))
+
+# ———— placing a name ON a wall ring instead of inside its bounding box ————
+# Owner 2026-12-16, on the Meghanada Pacheri: "the writing should be on the outer wall, not the
+# interior wall". anchor() returns percentiles of the mask's pixel cloud, which is the right thing
+# for a tower - a compact blob - and the wrong thing for a 203 x 196 m rectangle of wall seen from
+# the air, where the far run sits near the horizon and the near run fills the bottom of the frame
+# and the percentiles put the name in the empty courtyard between them. This walks UP the frame
+# from just above the subtitle and takes the lowest (= nearest) horizontal run of the part's own
+# mask that is wide enough to carry the word, so the name is written on stone that belongs to it.
+SUB_TOP = 1270          # the two-line subtitle's glyph tops sit at ~1340; the rule under a name is y+28
+def wall_spot(fi, ids, w, gh, ylo=420, yhi=SUB_TOP):
+    """(x, y) on the nearest run of this part's own mask, averaged over +-4 frames like anchor()"""
+    def _run(b):
+        best = run = 0; bs = st = 0
+        for i, v in enumerate(b):
+            if v:
+                if run == 0: st = i
+                run += 1
+                if run > best: best, bs = run, st
+            else: run = 0
+        return bs, best
+    need = int(w * .62); floor = 110; out = []
+    for g in range(fi - 4, fi + 5):
+        m = mask(g, ids)
+        if m is None or m.sum() < 30: continue
+        if m.shape[1] != 1080:
+            m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).resize((1080, 1920), Image.NEAREST)) > 127
+        hi = int(gh * .78); lo = int(gh * .10); alt = None
+        for y in range(yhi, ylo, -10):
+            band = m[max(0, y - hi):y + lo, :]
+            if band.shape[0] < 4: continue
+            st, ln = _run(band.mean(0) > .70)
+            if ln >= need: out.append((st + ln / 2.0, float(y))); break
+            # Nothing wide enough yet. Keep only the LOWEST row that holds a real band of wall,
+            # never the widest: taking the widest walked the name back up the frame and onto the
+            # neighbouring ring at the two ends of the card, which is the bug being fixed.
+            if alt is None and ln >= floor: alt = (st + ln / 2.0, float(y))
+        else:
+            if alt: out.append(alt)
+    if not out: return None
+    return (float(np.mean([p[0] for p in out])), float(np.mean([p[1] for p in out])))
 def outline(im, m, a, fill=.05, width=3, glow=9, col=GOLD):
     M_ = Image.fromarray((m * 255).astype(np.uint8)).resize(im.size, Image.BILINEAR)
     edge = Image.fromarray(np.clip(np.asarray(M_.filter(ImageFilter.MaxFilter(2 * width + 1)), np.int16) - np.asarray(M_, np.int16), 0, 255).astype(np.uint8))
@@ -331,7 +388,7 @@ def label_pos(L):
             sc = cov * 10 + clash * 50 + abs(dx) / 600 + (0 if y < 900 else 1.2)
             if best is None or sc < best[0]: best = (sc, x, y, box)
     _lpos[L] = ((best[3]), t0_, t1_); return _lpos[L]
-def name_label(im, L, an, a, la):
+def name_label(im, L, an, a, la, fi=None):
     """The Odia name in gold foil, sitting ON the structure itself. No plate, no leader, no
     arrowhead - the owner's note 2026-12-05: the arrow 'is looking pathetic', and the name reads
     better placed over the thing it names. The named part is glow-outlined separately, which is what
@@ -376,6 +433,9 @@ def name_label(im, L, an, a, la):
     x = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, x))
     y = max(330, min(1430, an[1] + .32 * (an[2] - an[1])))   # upper third, clear of the height bracket's own text
     if 'above' in (L[5] or ''): y = max(330, an[1] - 30)     # sit the card just clear of the part's top edge
+    if 'onwall' in (L[5] or '') and fi is not None:
+        sp = wall_spot(fi, L[2], w1, f1.size)
+        if sp: x, y = min(1080 - w1 / 2 - 40, max(w1 / 2 + 40, sp[0])), sp[1]
 
     # 1. the bloom: a wide, soft darkening of the stone behind the word. Drawn from the glyphs
     #    themselves so it follows the word's shape instead of putting a rectangle on the building.
@@ -817,7 +877,7 @@ for fn in files:
         if m is None or m.sum() < 30: continue
         # (no outline flash: it traced the silhouette of anything standing in front of the
         #  structure, people included. Owner 2026-12-05: "looking pathetic". The glossy name carries it.)
-        an = anchor(fi, ids); name_label(im, (t0_, t1_, ids, odn, eng, ex), an, k, ss((t - t0_ - .15) / .5))
+        an = anchor(fi, ids); name_label(im, (t0_, t1_, ids, odn, eng, ex), an, k, ss((t - t0_ - .15) / .5), fi)
         if an and ex == 'height': height_line(im, an, ss((t - t0_ - .2) / 1.2) * (1 - ss((t - t1_ + .35) / .35)))
     k = 0 if CLEAN else .6 * ss((t - HALO[0]) / .5) * (1 - ss((t - HALO[1] + .8) / .8))
     if k > 0:
