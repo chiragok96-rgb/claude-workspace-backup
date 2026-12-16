@@ -16,13 +16,22 @@ function silhouette(f, o) {
   p.bezierCurveTo(112, -190, 94, -330, 80, -430);                // the saree, falling to her feet
   p.bezierCurveTo(70, -500, 66, -548, 68, -600);                 // her waist
   p.bezierCurveTo(70, -666, 76, -706, 72, -760);                 // her shoulder, in front
-  p.bezierCurveTo(68, -778, 54, -782, 46, -792);                 // the neck
-  p.bezierCurveTo(40, -806, 52, -820, 62, -828);                 // the chin
-  p.bezierCurveTo(70, -838, 70, -842, 74, -850);                 // the lip
-  p.bezierCurveTo(78, -858, 88, -864, 84, -874);                 // the nose
-  p.bezierCurveTo(80, -886, 68, -888, 64, -896);                 // its bridge
-  p.bezierCurveTo(62, -906, 58, -916, 50, -928);                 // brow, forehead
-  p.bezierCurveTo(38, -950, 18, -964, -4, -962);                 // the crown of her head
+  // The profile, by its real landmarks. Without a brow ridge, a projecting nose, a philtrum,
+  // two lips, a chin point and a jaw angle there is no structure, and no structure reads as
+  // no face however carefully the rest is drawn.
+  p.bezierCurveTo(68, -776, 56, -780, 48, -790);                 // the neck, in front
+  p.bezierCurveTo(44, -800, 46, -807, 54, -811);                 // under the jaw
+  p.bezierCurveTo(64, -815, 75, -816, 79, -822);                 // the chin, with a point to it
+  p.bezierCurveTo(81, -827, 75, -830, 70, -833);                 // the crease under the lip
+  p.bezierCurveTo(76, -836, 83, -838, 82, -842);                 // the lower lip
+  p.bezierCurveTo(81, -845, 76, -847, 73, -848);                 // the mouth
+  p.bezierCurveTo(77, -851, 82, -853, 81, -856);                 // the upper lip
+  p.bezierCurveTo(79, -860, 73, -862, 71, -865);                 // the philtrum, to the nose base
+  p.bezierCurveTo(81, -868, 92, -871, 95, -877);                 // the nose, properly projecting
+  p.bezierCurveTo(91, -889, 68, -895, 58, -903);                 // the bridge, dipping in
+  p.bezierCurveTo(61, -908, 64, -911, 65, -916);                 // the brow ridge
+  p.bezierCurveTo(63, -927, 59, -935, 54, -945);                 // the forehead, near vertical
+  p.bezierCurveTo(44, -961, 22, -975, -2, -973);                 // the crown of her head
   p.bezierCurveTo(-34, -958, -52, -928, -54, -892);              // the back of her head
   p.bezierCurveTo(-56, -858, -46, -838, -38, -824);              // her nape
   p.bezierCurveTo(-58, -802, -82, -792, -94, -768);              // the far shoulder
@@ -71,16 +80,35 @@ export function figure(c, x, y, h, o = {}) {
   const fgd = BX.createLinearGradient(-10, 0, 84, 0);
   fgd.addColorStop(0, '#8d5733'); fgd.addColorStop(.7, skin); fgd.addColorStop(1, '#e0ad7c');
   BX.fillStyle = fgd; BX.fill();
-  BX.fillStyle = '#1d120a';
-  BX.beginPath(); BX.ellipse(54, -890, 7, 4.4, -.1, 0, 7); BX.fill();          // the eye
-  BX.strokeStyle = 'rgba(32,20,10,.75)'; BX.lineWidth = 2.6;
-  BX.beginPath(); BX.moveTo(43, -902); BX.quadraticCurveTo(54, -908, 63, -900); BX.stroke();
-  BX.fillStyle = '#8e2a21';
-  BX.beginPath(); BX.ellipse(66, -844, 9, 4.4, -.3, 0, 7); BX.fill();          // the lip
+  // the socket: a soft shadow so the eye sits IN the head rather than on it
+  BX.save(); BX.globalAlpha *= .4; BX.fillStyle = '#6b3d22';
+  BX.beginPath(); BX.ellipse(41, -898, 20, 11, -.12, 0, 7); BX.fill(); BX.restore();
+  BX.fillStyle = '#f4e6d2';                                                    // the white of it
+  BX.beginPath(); BX.ellipse(43, -897, 13.5, 7.4, -.13, 0, 7); BX.fill();
+  BX.fillStyle = '#2a1a0e';                                                    // iris, set forward
+  BX.beginPath(); BX.ellipse(48, -897, 5.9, 6.1, 0, 0, 7); BX.fill();
+  BX.fillStyle = '#0d0805';
+  BX.beginPath(); BX.ellipse(49, -897, 2.8, 2.9, 0, 0, 7); BX.fill();
+  BX.fillStyle = 'rgba(255,246,228,.85)';
+  BX.beginPath(); BX.ellipse(46, -900, 1.6, 1.6, 0, 0, 7); BX.fill();          // a catchlight
+  BX.strokeStyle = 'rgba(26,14,6,.92)'; BX.lineWidth = 3.0; BX.lineCap = 'round';
+  BX.beginPath(); BX.moveTo(30, -899);                                         // the upper lid
+  BX.quadraticCurveTo(43, -907, 56, -896); BX.stroke();
+  BX.strokeStyle = 'rgba(26,14,6,.45)'; BX.lineWidth = 1.8;
+  BX.beginPath(); BX.moveTo(32, -893);                                         // the lower lid
+  BX.quadraticCurveTo(43, -888, 55, -895); BX.stroke();
+  BX.strokeStyle = 'rgba(30,18,8,.8)'; BX.lineWidth = 4.2;                     // the brow
+  BX.beginPath(); BX.moveTo(19, -911); BX.quadraticCurveTo(39, -921, 56, -913); BX.stroke();
+  BX.strokeStyle = 'rgba(96,44,26,.55)'; BX.lineWidth = 2.2;                   // the mouth line
+  BX.beginPath(); BX.moveTo(74, -848); BX.quadraticCurveTo(62, -846, 52, -849); BX.stroke();
+  BX.save(); BX.globalAlpha *= .5; BX.strokeStyle = '#6b3d22'; BX.lineWidth = 2;
+  BX.beginPath(); BX.moveTo(66, -864);                                         // the nostril
+  BX.quadraticCurveTo(74, -861, 78, -866); BX.stroke();
+  BX.restore();
   BX.fillStyle = '#c4201a';
-  BX.beginPath(); BX.ellipse(30, -922, 7, 7, 0, 0, 7); BX.fill();              // sindoor
+  BX.beginPath(); BX.ellipse(34, -946, 6, 6, 0, 0, 7); BX.fill();              // sindoor, at the parting
   BX.strokeStyle = gold; BX.lineWidth = 2.4;
-  BX.beginPath(); BX.arc(80, -866, 9, -1.4, 2.2); BX.stroke();                 // the nose ring
+  BX.beginPath(); BX.arc(88, -869, 8, -1.4, 2.2); BX.stroke();                 // the nose ring
   BX.restore();
 
   // the pallu drawn over her crown and down behind her — one gold edge frames the face
@@ -105,7 +133,10 @@ export function figure(c, x, y, h, o = {}) {
   if (o.arm !== 0) {
     // Shorter, with a real elbow, the hand at her waist — not a tube down to the hip.
     // Upper arm and forearm are drawn separately so the limb TAPERS to the wrist.
-    const sh = [34, -754], el = o.elbow || [86, -650], hd = o.hand || [62, -576];
+    // She faces +x. A resting arm hangs with the elbow slightly BEHIND the shoulder line and
+    // the forearm angling FORWARD to the hand at her waist. Putting the elbow in front and
+    // bringing the hand back bends the joint backwards - that is the inverted hand.
+    const sh = [34, -754], el = o.elbow || [26, -636], hd = o.hand || [84, -556];
     BX.lineCap = 'round'; BX.lineJoin = 'round';
     BX.strokeStyle = skin; BX.lineWidth = 32;                        // upper arm
     BX.beginPath(); BX.moveTo(sh[0], sh[1]); BX.lineTo(el[0], el[1]); BX.stroke();
@@ -122,16 +153,21 @@ export function figure(c, x, y, h, o = {}) {
   // the crown, for a goddess
   if (o.crown) {
     BX.save();
+    // A mukuta is a smooth tapering dome. The zigzag of spikes that was here read, at the
+    // size she is seen from across a lane, as a piece of metal set on her head.
     const cr = new Path2D();
-    cr.moveTo(-52, -944); cr.lineTo(-44, -1024); cr.lineTo(-22, -992);
-    cr.lineTo(-4, -1060); cr.lineTo(16, -990); cr.lineTo(36, -1018); cr.lineTo(44, -936);
-    cr.bezierCurveTo(4, -960, -26, -956, -52, -944); cr.closePath();
-    const cgd = BX.createLinearGradient(-52, -1058, 44, -936);
-    cgd.addColorStop(0, '#8a5e19'); cgd.addColorStop(.3, '#fbeec0');
-    cgd.addColorStop(.62, '#d3a13a'); cgd.addColorStop(1, '#7d5416');
+    cr.moveTo(-50, -944);
+    cr.bezierCurveTo(-54, -986, -40, -1028, -4, -1050);
+    cr.bezierCurveTo(32, -1028, 46, -986, 42, -944);
+    cr.bezierCurveTo(4, -958, -24, -955, -50, -944); cr.closePath();
+    const cgd = BX.createLinearGradient(-50, -1050, 42, -944);
+    cgd.addColorStop(0, '#8a5e19'); cgd.addColorStop(.3, '#f3dfa8');
+    cgd.addColorStop(.62, '#cf9c37'); cgd.addColorStop(1, '#7d5416');
     BX.fillStyle = cgd; BX.fill(cr);
-    BX.strokeStyle = 'rgba(40,24,6,.7)'; BX.lineWidth = 2.4; BX.stroke(cr);
-    BX.fillStyle = '#c4201a'; BX.beginPath(); BX.arc(-4, -1016, 7, 0, 7); BX.fill();
+    BX.strokeStyle = 'rgba(40,24,6,.6)'; BX.lineWidth = 2; BX.stroke(cr);
+    BX.fillStyle = '#b8902f';                                     // the finial, not a spike
+    BX.beginPath(); BX.ellipse(-4, -1056, 6, 9, 0, 0, 7); BX.fill();
+    BX.fillStyle = '#c4201a'; BX.beginPath(); BX.arc(-4, -1012, 6, 0, 7); BX.fill();
     BX.restore();
   }
 

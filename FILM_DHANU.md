@@ -36,31 +36,28 @@ carrier, so every transition is a camera move along one object — never a cut, 
   centred 540, English only. **y 1320–1480 is a reserved band — stage no artwork inside it.**
 - Vary the shot scale beat to beat. Never the same framing twice running.
 
-## The seventeen beats
-| # | t | caption (English, accent word italic gold) | picture | the steam is… |
-|---|---|---|---|---|
-| B1 | 0.00 | From today — for *Mahaprabhu*. | the shrine, small and far, lamps at its feet | rising off the plate set before him |
-| B2 | 2.09 | From today, *Ma Lakshmi* will not cook. | her kitchen: hearth, vessels, niche lamp | lifting off the hearth as it dies |
-| B3 | 3.99 | She is going to *her father's house*. | the lane out of the village at dusk | the road itself, winding away |
-| B4 | 6.76 | For one *whole month*. | a field of nights | coiled into thirty small moons |
-| B5 | 8.63 | From Dhanu Sankranti to *Makar Sankranti*. | palm-leaf almanac, camera travelling down | the line between the two marks |
-| B6 | 11.51 | Then — *who will cook*? | the cold hearth, the empty leaf plate | thinning, almost gone |
-| B7 | 14.52 | Tradition says — *Ma Yashoda*. | a second kitchen waking, lamp lit | thickening again, from a new fire |
-| B8 | 17.07 | Just as in our own homes — | a row of village doorways, lamps in each | passing door to door |
-| B9 | 18.59 | when the daughter-in-law goes to her mother's, | one doorway, a threshold, cloth at the edge of frame | crossing the threshold |
-| B10 | 20.16 | the son eats his *mother's* cooking again. | two vessels, one old one new, side by side | joining the two |
-| B11 | 22.80 | And a mother is always a *mother*. | hands-free: a lamp sheltered from wind | steady, unbent |
-| B12 | 24.23 | Before the son ever feels *hunger* — | an empty plate, waiting, lit | reaching toward the plate |
-| B13 | 27.42 | so all month long, | the month as a band of small marks | a long horizontal run |
-| B14 | 29.35 | every day before *dawn*, | the sky before light, one star | a pale vertical column |
-| B15 | 30.91 | before even the *crow* calls, | the crow on a bare branch, dark | its breath in the cold |
-| B16 | 32.36 | a special bhoga is offered. Its name — *Pahili Bhoga*. | the temple finial against the sky | becoming the finial |
-| B17a| 37.26 | Ghia khechudi. Garam pitha. And Dhanu *muan*. | the three dishes, each on leaf | three ribbons braiding into one |
-| B17b| 41.51 | On Makar Sankranti, *Ma Lakshmi* returns. | the lane again, now at sunrise, coming back | the road, reversed |
-| B18 | 45.25 | Until then, the Lord of the universe | the shrine again, as in B1 | settling back onto the plate |
-| B19 | 46.70 | is only *his mother's son*. | the plate, full, steam rising — loops to B1 | begins again |
+## The nine moments (rewritten 2026-12-16 to the measured pacing law)
+The previous plan had 19 beats in 48.17 s = 24 changes/minute, which is Manabasa's failure
+rate, not Radha's or BaliJatra's. See CREATIVE_PREFERENCES.md "The pacing law". Nine moments
+is 11.2/minute, matching the two films that worked.
 
-(The VO has 28 phrases; several beats above cover two. Timings are the ASR phrase starts.)
+Inside each moment the picture NEVER gets replaced. It develops: the camera travels, the
+ribbon of steam becomes the next thing, objects enter and leave frame. Every voiceover phrase
+still gets its own visual - it just arrives inside a continuous move.
+
+| # | t | VO phrases | one continuous move | what carries into the next |
+|---|---|---|---|---|
+| M1 | 0.00-6.27 | P1-P3 | the sanctum: Mahaprabhu, lamps, the bhoga plate. Steam lifts; the camera FOLLOWS it out of the sanctum, along the wall, into Lakshmi's kitchen, where her hearth is dying and her door stands open on the lane | the steam itself |
+| M2 | 6.27-11.51 | P4-P5 | the steam coils and settles into the ruled lines of a palm-leaf almanac; the camera travels down it from Dhanu to Makar | the ruled line becomes a horizon |
+| M3 | 11.51-14.52 | P6-P7 | ink wash: the cold hearth low-left, an empty leaf plate, one vermilion coal. The thread of smoke thins almost to nothing | the thread, about to go out |
+| M4 | 14.52-18.10 | P8-P10 | a second fire catches from it. The thread thickens into a new plume. Yashoda's kitchen wakes around it | the plume |
+| M5 | 18.10-22.80 | P11-P13 | the plume crosses a threshold; a son's plate fills under it | steam off the full plate |
+| M6 | 22.80-27.42 | P14-P15 | a lamp sheltered from the wind; the waiting plate; the steam steady and unbent | the steady column |
+| M7 | 27.42-34.64 | P16-P19 | watercolour: the column pales into the sky before dawn, becomes the crow's breath, then rises into the temple finial | the finial's line |
+| M8 | 34.64-41.51 | P20-P24 | gold leaf: the name **Pahili Bhoga**; the line unwinds into three ribbons - khechudi, pitha, muan - braiding back into one | the braided ribbon |
+| M9 | 41.51-48.17 | P25-P28 | the lane again at sunrise, Lakshmi returning; the camera carries back into the sanctum; the steam settles onto the plate - **the first frame of M1** | loops |
+
+Nine moments, 11.2 changes/minute. Each 3.0-7.2 s long.
 
 ## Styles — taken from STYLE_INDEX.md with the owner's verdicts, NOT written from scratch
 The regression on 2026-12-16 happened because new engines were written from a blank file
