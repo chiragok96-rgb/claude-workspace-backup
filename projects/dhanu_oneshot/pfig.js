@@ -169,11 +169,14 @@ export function child(c, x, y, s, o = {}) {
     k.quadraticCurveTo(0, -494, 48, -470); k.bezierCurveTo(64, -432, 70, -372, 62, -300); k.closePath(); }, SK, { lw: 2 });
   paint(c, k => { k.moveTo(-60, -332); k.quadraticCurveTo(0, -352, 58, -332);
     k.lineTo(60, -300); k.quadraticCurveTo(0, -320, -62, -300); k.closePath(); }, YEL, { lw: 1.6 });
-  // the arm reaching up for the butter
-  paint(c, k => { k.moveTo(44, -462); k.bezierCurveTo(96, -486, 126, -552, 132, -614);
-    k.lineTo(96, -624); k.bezierCurveTo(88, -568, 64, -516, 22, -492); k.closePath(); }, SK, { lw: 2 });
-  paint(c, k => k.ellipse(116, -638, 22, 18, -.3, 0, 7), SK, { lw: 1.6 });
-  if (o.butter !== false) paint(c, k => k.ellipse(126, -664, 21, 18, 0, 0, 7), PIG.white, { lw: 1.8 });
+  // the raised arm — up for the butter, or bent in to his own mouth
+  const h2 = o.hand2 || [132, -614];
+  paint(c, k => { k.moveTo(44, -462);
+    k.bezierCurveTo(96, -486, h2[0] - 10, h2[1] + 60, h2[0], h2[1]);
+    k.lineTo(h2[0] - 36, h2[1] - 10);
+    k.bezierCurveTo(h2[0] - 44, h2[1] + 46, 64, -516, 22, -492); k.closePath(); }, SK, { lw: 2 });
+  paint(c, k => k.ellipse(h2[0] - 16, h2[1] - 24, 22, 18, -.3, 0, 7), SK, { lw: 1.6 });
+  if (o.butter !== false) paint(c, k => k.ellipse(h2[0] - 6, h2[1] - 50, 21, 18, 0, 0, 7), PIG.white, { lw: 1.8 });
   paint(c, k => { k.moveTo(-50, -458); k.bezierCurveTo(-86, -430, -98, -378, -96, -330);
     k.lineTo(-64, -326); k.bezierCurveTo(-68, -374, -58, -416, -26, -436); k.closePath(); }, SK, { lw: 2 });
   paint(c, k => k.ellipse(-80, -310, 18, 14, .1, 0, 7), SK, { lw: 1.6 });

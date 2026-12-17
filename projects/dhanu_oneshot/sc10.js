@@ -1,105 +1,75 @@
-// ── 10. ଘିଅ ଖେଚେଡ଼ି, ଗରମ ପିଠା, ଧନୁ ମୁଆଁ.  (37.26 – 40.99)
-// The one scene where the food must be food. A brass thali, and the three things named, each
-// arriving on its own word so you see what you hear. THE ARC IS THE RIM, NOW REAL METAL.
-import { W, H, clamp, lerp, seg, ss, eo, hh, mk, glow, vignette } from './common.js';
+// ── 10. ଘିଅ ଖେଚୁଡ଼ି, ପିଠା, ଧନୁ ମୁଆଁ.  (37.26 – 40.99)
+// Straight down onto the plate. Three foods, named in the line and separated on the brass so
+// each one is its own thing. The cover's rim comes down and becomes THE RIM OF THE THALI.
+import { W, H, clamp, lerp, seg, ss, eo, hh, glow, vignette } from './common.js';
 import * as K from './arc.js';
+import { PIG, cloth, texOver, paint, line, dots, border, rosette, creeper, along } from './patta.js';
 
-const R = s => { const x = Math.sin(s * 91.7 + 7.3) * 43758.5; return x - Math.floor(x); };
+const TX = 540, TY = 900;
 
 export function sc10(c, t, a) {
-  const tha = ss(seg(t, 37.1, 38.1));
-  const kh  = ss(seg(t, 37.9, 38.9));                      // ghee khechudi
-  const pi  = ss(seg(t, 38.9, 39.8));                      // hot pitha
-  const mu  = ss(seg(t, 39.8, 40.7));                      // Dhanu Muan
-  const g = c.createRadialGradient(540, 1060, 40, 540, 1060, 1100);
-  g.addColorStop(0, '#2b1a0c'); g.addColorStop(.46, '#150c05'); g.addColorStop(1, '#070301');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  glow(c, 540, 980, 820, .5 * tha, '255,186,96');
+  const pl = ss(seg(t, 36.80, 37.90));
+  const f1 = ss(seg(t, 37.10, 38.00));
+  const f2 = ss(seg(t, 37.80, 38.70));
+  const f3 = ss(seg(t, 38.50, 39.50));
 
-  // ── THE RIM, now beaten brass: the carrier arc given thickness and a lit edge
-  const cx = a.cx, cy = a.cy, rx = a.rx * (.6 + .4 * tha), ry = a.ry * (.6 + .4 * tha);
-  c.save();
-  const bg = c.createLinearGradient(cx - rx, 0, cx + rx, 0);
-  bg.addColorStop(0, '#4a3011'); bg.addColorStop(.26, '#c89a3e');
-  bg.addColorStop(.52, '#8a6020'); bg.addColorStop(.78, '#e0b45c'); bg.addColorStop(1, '#3e280d');
-  c.fillStyle = bg; c.beginPath(); c.ellipse(cx, cy + 30, rx * 1.06, ry * 1.06, 0, 0, 7); c.fill();
-  c.fillStyle = '#9d7430'; c.beginPath(); c.ellipse(cx, cy + 16, rx, ry, 0, 0, 7); c.fill();
-  const in2 = c.createLinearGradient(0, cy - ry, 0, cy + ry);
-  in2.addColorStop(0, '#6b4e1e'); in2.addColorStop(.5, '#a8803a'); in2.addColorStop(1, '#815d22');
-  c.fillStyle = in2; c.beginPath(); c.ellipse(cx, cy + 16, rx * .88, ry * .84, 0, 0, 7); c.fill();
-  c.save(); c.beginPath(); c.ellipse(cx, cy + 16, rx, ry, 0, 0, 7); c.clip();
-  // Beaten brass has scattered hammer dishes, not concentric grooves - the grooves made it
-  // read as a record. Each dish is a shallow lens with its own highlight.
-  for (let k = 0; k < 190; k++) {
-    const A2 = R(k) * 6.28, d = Math.sqrt(R(k + 5)) * .92;
-    const px = cx + Math.cos(A2) * rx * d, py = cy + 16 + Math.sin(A2) * ry * d;
-    const rr = 12 + R(k + 2) * 20;
-    const hg = c.createRadialGradient(px - rr * .3, py - rr * .3, 1, px, py, rr);
-    hg.addColorStop(0, `rgba(255,236,186,${.05 + R(k + 7) * .09})`);
-    hg.addColorStop(.6, 'rgba(120,86,30,.05)'); hg.addColorStop(1, 'rgba(60,40,12,0)');
-    c.fillStyle = hg; c.beginPath(); c.ellipse(px, py, rr, rr * .42, 0, 0, 7); c.fill(); }
-  c.strokeStyle = 'rgba(70,46,14,.3)'; c.lineWidth = 3;    // one engraved line inside the rim
-  c.beginPath(); c.ellipse(cx, cy + 16, rx * .9, ry * .88, 0, 0, 7); c.stroke();
-  c.restore();
-  c.strokeStyle = 'rgba(255,238,190,.55)'; c.lineWidth = 4;   // the lit edge
-  c.beginPath(); c.ellipse(cx, cy + 16, rx, ry, 0, Math.PI * 1.08, Math.PI * 1.95); c.stroke();
-  c.restore();
+  cloth(c, '#e8d6ae');
+  border(c, 44, 150, W - 88, 1080, {});
 
-  // ── ghee khechudi: a heap, with ghee catching the lamp and steam still coming off it
-  if (kh > .01) {
-    c.save(); c.globalAlpha = Math.min(1, kh * 1.3);
-    const hx = cx - 148, hy = cy - 18, s = eo(kh);
-    c.fillStyle = '#e4c069';
-    c.beginPath(); c.ellipse(hx, hy + 26, 186 * s, 52 * s, 0, 0, 7); c.fill();
-    c.fillStyle = '#efd484';
-    c.beginPath(); c.ellipse(hx, hy + 10, 176 * s, 76 * s, 0, Math.PI, 0); c.fill();
-    for (let k = 0; k < 150; k++) {                         // the grains, so it is rice not paste
-      const A = R(k) * 6.28, rr = Math.sqrt(R(k + 3)) * 164 * s;
-      const gx = hx + Math.cos(A) * rr, gy = hy + 8 - Math.abs(Math.sin(A)) * 54 * s + R(k + 7) * 20;
-      c.fillStyle = R(k + 9) > .6 ? '#fbeab2' : '#d9b65c';
-      c.save(); c.translate(gx, gy); c.rotate(R(k + 11) * 3);
-      c.beginPath(); c.ellipse(0, 0, 9.5, 4.2, 0, 0, 7); c.fill(); c.restore(); }
-    c.fillStyle = 'rgba(255,246,206,.55)';                 // the pool of ghee on top
-    c.beginPath(); c.ellipse(hx - 22, hy - 26, 50 * s, 22 * s, -.3, 0, 7); c.fill();
-    c.restore();
-    c.save(); c.globalAlpha = .3 * kh; c.lineCap = 'round';   // it is hot
-    for (let k = 0; k < 4; k++) { const ph = t * 1.4 + k * 1.7;
-      c.strokeStyle = 'rgba(255,244,222,.6)'; c.lineWidth = 9 - k;
-      c.beginPath(); c.moveTo(hx - 30 + k * 22, hy - 40);
-      c.quadraticCurveTo(hx - 30 + k * 22 + Math.sin(ph) * 30, hy - 150,
-                         hx - 30 + k * 22 + Math.sin(ph * .7) * 18, hy - 250); c.stroke(); }
+  if (pl > .01) {
+    c.save(); c.globalAlpha = Math.min(1, pl * 1.3);
+    paint(c, k => { k.ellipse(TX, TY, 372, 300, 0, 0, 7); }, '#c08b33', { lw: 3 });
+    paint(c, k => { k.ellipse(TX, TY, 318, 256, 0, 0, 7); }, '#d8b878', { lw: 2.2 });
+    paint(c, k => { k.ellipse(TX, TY, 286, 230, 0, 0, 7); }, '#e3c58e', { lw: 1.8 });
+    dots(c, Array.from({ length: 24 }, (_, i) => { const an = i / 24 * Math.PI * 2;
+      return [TX + Math.cos(an) * 344, TY + Math.sin(an) * 277]; }), 4, PIG.red);
     c.restore();
   }
-  // ── pitha: two of them, stacked, with the scorch of the pan on their faces
-  if (pi > .01) {
-    c.save(); c.globalAlpha = Math.min(1, pi * 1.3);
-    const px = cx + 186, py = cy - 6, s = eo(pi);
-    for (let n = 1; n >= 0; n--) {
-      const oy = py - n * 38, rr = (96 - n * 5) * s;
-      c.fillStyle = n ? '#d79c48' : '#c98f3e';
-      c.beginPath(); c.ellipse(px + n * 8, oy, rr, rr * .42, -.1, 0, 7); c.fill();
-      c.fillStyle = 'rgba(120,70,20,.3)';
-      for (let k = 0; k < 7; k++) { c.beginPath();
-        c.ellipse(px + n * 8 - rr * .5 + R(k + n * 9) * rr, oy - 4 + R(k + 2) * 8,
-          5 + R(k) * 9, 3 + R(k + 1) * 4, 0, 0, 7); c.fill(); }
-      c.strokeStyle = 'rgba(255,230,180,.4)'; c.lineWidth = 2;
-      c.beginPath(); c.ellipse(px + n * 8, oy, rr, rr * .42, -.1, Math.PI * 1.1, Math.PI * 1.9); c.stroke();
+
+  // ── GHEE KHECHUDI, in the middle, with the ghee pooled on it.
+  if (f1 > .01) {
+    c.save(); c.globalAlpha = Math.min(1, f1 * 1.3);
+    paint(c, k => { k.moveTo(TX - 150, TY + 54); k.bezierCurveTo(TX - 164, TY - 40, TX - 80, TY - 104, TX - 10, TY - 92);
+      k.bezierCurveTo(TX + 70, TY - 118, TX + 150, TY - 42, TX + 140, TY + 48);
+      k.quadraticCurveTo(TX, TY + 102, TX - 150, TY + 54); k.closePath(); }, '#f0e2b4', { lw: 2.4 });
+    for (let i = 0; i < 220; i++) { const u = hh(i * 3.1), v = hh(i * 7.7);
+      const px = TX - 136 + u * 272, py = TY - 76 + v * 150;
+      if (Math.hypot((px - TX) / 146, (py - TY + 14) / 88) > 1) continue;
+      line(c, k => { k.moveTo(px - 7, py); k.lineTo(px + 7, py - 3); }, 2.4, '#cdb078'); }
+    paint(c, k => { k.ellipse(TX + 4, TY - 44, 32, 14, -.2, 0, 7); }, '#f3e0a6', { lw: 0 });
+    c.restore();
+  }
+
+  // ── PITHA, two of them, at the left.
+  if (f2 > .01) {
+    c.save(); c.globalAlpha = Math.min(1, f2 * 1.3);
+    for (const [px, py, r] of [[TX - 236, TY + 92, 64], [TX - 196, TY - 118, 58]]) {
+      paint(c, k => { k.ellipse(px, py, r, r * .72, -.2, 0, 7); }, '#f4ead2', { lw: 2.4 });
+      paint(c, k => { k.ellipse(px, py - 4, r * .64, r * .44, -.2, 0, 7); }, '#e8d6ae', { lw: 1.6 });
+      dots(c, along([px - r * .5, py + r * .3], [px + r * .5, py + r * .22], 5), 2.6, '#c08b33');
     }
     c.restore();
   }
-  // ── Dhanu Muan: the sweet ball of puffed rice and jaggery, its grains showing
-  if (mu > .01) {
-    c.save(); c.globalAlpha = Math.min(1, mu * 1.3);
-    const mx = cx + 14, my = cy + 124, s = eo(mu), rr = 84 * s;
-    c.fillStyle = '#a2651f'; c.beginPath(); c.arc(mx, my, rr, 0, 7); c.fill();
-    for (let k = 0; k < 190; k++) {                        // the puffed rice it is pressed from
-      const A = R(k) * 6.28, d = Math.sqrt(R(k + 5)) * rr;
-      c.fillStyle = R(k + 8) > .5 ? '#e4c07a' : '#c08a3a';
-      c.save(); c.translate(mx + Math.cos(A) * d, my + Math.sin(A) * d); c.rotate(R(k + 2) * 3);
-      c.beginPath(); c.ellipse(0, 0, 8, 4.4, 0, 0, 7); c.fill(); c.restore(); }
-    c.fillStyle = 'rgba(255,230,170,.3)';
-    c.beginPath(); c.ellipse(mx - rr * .32, my - rr * .34, rr * .3, rr * .2, -.5, 0, 7); c.fill();
+
+  // ── DHANU MUAN, the ball, at the right.
+  if (f3 > .01) {
+    c.save(); c.globalAlpha = Math.min(1, f3 * 1.3);
+    paint(c, k => { k.ellipse(TX + 224, TY + 28, 86, 86, 0, 0, 7); }, '#c68a33', { lw: 2.6 });
+    for (let i = 0; i < 70; i++) { const an = hh(i * 2.3) * 6.3, rr = Math.sqrt(hh(i * 5.1)) * 74;
+      dots(c, [[TX + 224 + Math.cos(an) * rr, TY + 28 + Math.sin(an) * rr]], 4.4, i % 3 ? '#e0a94e' : '#f2e6c8'); }
     c.restore();
   }
-  vignette(c, .78, true);
+
+  {
+    const q = K.pts(a, 96);
+    c.save(); c.globalAlpha = Math.min(1, pl * 1.3); c.lineCap = 'round';
+    c.strokeStyle = PIG.yel; c.lineWidth = Math.max(3, a.w);
+    c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.restore();
+  }
+
+  glow(c, TX, TY, 520, .18, '255,206,140');
+  creeper(c, 96, W - 96, 1216, 12);
+  texOver(c, .5);
+  vignette(c, .46);
 }
