@@ -135,6 +135,7 @@ for i in range(4):
         ROPE.append((o, i * seg + k))
 
 # ------------------------------------------------------------------ 2. three stepping slabs
+SLABS_ON = False
 SLABS, SLAB_CAPS, SLAB_Y = [], [], [CY - 6.4, CY, CY + 6.4]
 SLAB_T = 0.40
 for i, sy in enumerate(SLAB_Y):
@@ -263,7 +264,7 @@ TZT = [(0.00, 2.6), (9.40, 3.2), (18.60, 2.4), (29.20, 2.2), (40.40, 2.8), (50.9
        (59.20, 3.0), (66.30, 3.0)]
 # the look-at drifts a little toward the far edge while the two offices are the subject, then
 # eases back to the plot centre. One continuous re-aim, never a cut.
-TOFF = [(0.00, 0.0), (17.20, 0.0), (20.20, 1.8), (26.00, 1.8), (33.00, 0.0), (66.30, 0.0)]
+TOFF = [(0.00, 0.0), (15.40, 0.0), (18.60, 1.8), (26.00, 1.8), (33.00, 0.0), (66.30, 0.0)]
 SWEEP, CAM_H, CAM_LENS = 0.34, 24.0, 32.0
 def _tab(tab, t):
     if t <= tab[0][0]: return tab[0][1]
@@ -309,14 +310,14 @@ def state(t):
         k = pulse(16.10 + i * 1.95, 16.90 + i * 1.95, 34.50, 34.95, t) + \
             pulse(39.00 + i * 0.10, 39.80 + i * 0.10, 58.80, 59.40, t)
         if i == 1: k *= (1 - gap)
-        k = cl(k)
-        s.hide_render = k < 0.02
+        k = cl(k) if SLABS_ON else 0.0
+        s.hide_render = True
         z = -0.34 + 0.46 * k
         s.location = (PX, SLAB_Y[i], z)
-        c = SLAB_CAPS[i]; c.hide_render = s.hide_render; c.location = (PX, SLAB_Y[i], z + SLAB_T)
+        c = SLAB_CAPS[i]; c.hide_render = True; c.location = (PX, SLAB_Y[i], z + SLAB_T)
     # 4. the two offices
-    grow(REG, REG_B, cl(pulse(18.05, 19.00, 58.80, 59.60, t) / 0.8), REG_XY[0], REG_XY[1])
-    grow(TAH, TAH_B, cl(pulse(18.40, 19.35, 58.80, 59.60, t) / 0.8), TAH_XY[0], TAH_XY[1])
+    grow(REG, REG_B, cl(pulse(16.30, 17.45, 58.80, 59.60, t) / 0.8), REG_XY[0], REG_XY[1])
+    grow(TAH, TAH_B, cl(pulse(18.30, 19.30, 58.80, 59.60, t) / 0.8), TAH_XY[0], TAH_XY[1])
     # 5. the sale board is pushed back out of the soil, and the chain lies across the front rope
     sb = pulse(37.00, 37.70, 38.40, 38.90, t)
     grow(SALE, SALE_B, cl(sb / 0.9), PX + 3.2, CY - HD + 1.3)

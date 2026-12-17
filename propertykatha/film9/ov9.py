@@ -4,7 +4,7 @@ composited over the Cycles frames and anchored with the projected points Blender
 Everything is drawn here, nothing is a pre-baked image, so a line can be re-cut without re-rendering."""
 import os, sys, math, json, glob
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FD = os.path.join(HERE, "..", "film2", "fonts")
@@ -40,6 +40,7 @@ SER_R   = LIB + "LiberationSerif-Regular.ttf"
 SER_B   = LIB + "LiberationSerif-Bold.ttf"
 SER_I   = LIB + "LiberationSerif-Italic.ttf"
 SER_BI  = LIB + "LiberationSerif-BoldItalic.ttf"
+LOGO    = os.path.join(HERE, "..", "deliverables", "propertykatha_logo.png")
 DOC     = (248, 243, 226)      # the cream of a real office sheet
 DOCINK  = (26, 22, 18)
 DOCSUB  = (96, 82, 62)
@@ -396,6 +397,31 @@ def office_mark(im, x, y, r=44):
         d.line([(x - r + 16, y - 10 + i * 10), (x + r - 16, y - 10 + i * 10)],
                fill=(130, 110, 76, 74), width=3)
     im.alpha_composite(v)
+
+def wipe(tile, k, soft=26):
+    """reveal a tile left to right - a pen moving across the paper, not a cross-fade"""
+    if k >= 0.999: return tile
+    if k <= 0.001: return None
+    w, h = tile.size
+    g = Image.new("L", (w, h), 0); gd = ImageDraw.Draw(g)
+    edge = int(w * k)
+    gd.rectangle([0, 0, max(0, edge - soft), h], fill=255)
+    for i in range(soft):
+        x = edge - soft + i
+        if 0 <= x < w: gd.line([(x, 0), (x, h)], fill=int(255 * (1 - i / soft)))
+    out = tile.copy()
+    out.putalpha(ImageChops.multiply(tile.split()[3], g))
+    return out
+
+def ink_line(d, x0, x1, y, k, col, w=4, wob=2.4):
+    """a pen stroke across a word: drawn, slightly wobbly, never a clean rectangle"""
+    if k <= 0.01: return
+    n = 16; pl = []
+    for i in range(n + 1):
+        u = i / n
+        if u > k: break
+        pl.append((x0 + (x1 - x0) * u, y + wob * math.sin(u * 9.0 + 1.3)))
+    if len(pl) > 1: d.line(pl, fill=col, width=w, joint="curve")
 
 def ruled(d, x0, x1, y, n, step=34, col=(205, 193, 170)):
     for i in range(n): d.line([(x0, y + i * step), (x1, y + i * step)], fill=col, width=2)
