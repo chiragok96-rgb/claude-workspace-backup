@@ -700,7 +700,17 @@ RAIN_T0, RAIN_T1 = 3.50, 5.55
 # which is a dissolve to white - a cut with extra steps. The first veil now holds only over the
 # fastest half second and is drawn as weather rather than as a wash (see storm() below); the
 # second, off the pagoda sighting, is unchanged in shape but gets the same treatment.
-WIPES = ((5.60, 6.16), (24.68, 25.20))
+# (start, end, rise, fall) in PICTURE seconds. Owner 2026-12-17 asked twice about the same
+# transition -- "when it is said NABIKA MANE EHAKU CHIHNILE WHITE PAGODA the transition that is
+# there, is it correct?" and "at 26th second exactly, the transition, is it good? I'm not sure."
+# Measured on the delivered v12 file, mean abs frame-to-frame difference over the carry: the local
+# baseline is 4.6, and frames 592 and 593 jump 17.93 and 14.19 while this curtain is still at 0.00
+# and 0.07. The camera key hands over at picture 24.64 (frame 591) but the veil did not start until
+# 24.68 and was not half-opaque until 24.78, so the first two frames of a 4 km jump played in the
+# clear. The curtain now leads the cut by a tenth of a second and rises a little more slowly, so it
+# is already 28% at frame 592 and 63% at 593. The far side is untouched: it still clears at 25.20
+# over .15, which measured as a clean reveal (22.6 then 17.6, both inside the veil).
+WIPES = ((5.60, 6.16, .17, .15), (24.58, 25.20, .22, .15))
 
 # ———————— the navigator's compass, only while we are aboard the boita ————————
 # Owner 2026-12-07: "keep it as it is, and you can add a small compass at the right side."
@@ -766,7 +776,7 @@ def compass(im, a, bearing=0.7):
         dd.text((cx, cy - R - 7 * k + dy_), 'N', font=f, fill=col, anchor='ms')
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(max(1, 4 * k))))
     im.alpha_composite(lay)
-WIPE_A, WIPE_B = WIPES[0]
+WIPE_A, WIPE_B = WIPES[0][:2]
 LIGHTNING = (4.33, 5.17)
 
 
@@ -788,7 +798,7 @@ def storm(im, fi, t):
     # he called stagnant) sits far past the rain and so had NEVER drawn a single pixel in any
     # version. Both envelopes are now computed before the guard and gate their own block.
     k = ss((t - RAIN_T0) / .55) * (1 - ss((t - RAIN_T1) / .5))
-    w_ = max(ss((t - wa) / .17) * (1 - ss((t - wb) / .15)) for wa, wb in WIPES)
+    w_ = max(ss((t - wa) / ri) * (1 - ss((t - wb) / fa)) for wa, wb, ri, fa in WIPES)
     if k <= 0 and w_ <= 0: return im
     if k <= 0:
         im = im.convert('RGBA')
