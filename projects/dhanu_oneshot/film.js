@@ -47,10 +47,10 @@ const A = K.A;
 export const SHAPE = [
   A(253,  862,  15, 212,  PI * 1.5,  PI * .5,   0,   7),    //  1 the gold edge of her pallu
   A(140,  500, 840, 620,  0,         PI * .5,   0,  12),    //  2 the road she walks out on
-  A(700,  980, 330, 330,  PI * .62,  PI * 1.38, 0,  13),    //  3 the bow of Dhanu
-  A(540,  314,  76,  19,  0,         PI * 2,    0,   7),    //  4 the rim of the topmost pot
-  A(540, 1090, 430, 430,  PI,        PI * 2,    0,  15),    //  5 the appliqué arch
-  A(540,  778, 172, 172,  PI,        PI * 2,    0,  13),    //  6 the lane doorway
+  A(520,  830, 250, 250,  PI * .62,  PI * 1.38, 0,  16),    //  3 the bow of Dhanu
+  A(420,  764,  27,  8,   0,         PI * 2,    0,   6),    //  4 the rim of the topmost pot
+  A(580,  956,  70, 21,   0,         PI * 2,    0,   7),    //  5 the rim of Yashoda's butter pot
+  A(700,  920, 112, 112,  PI,        PI * 2,    0,  11),    //  6 the arch of the house door
   A(540, 1064, 288,  92,  0,         PI * 2,     0,  11),   //  7 the rim of the plate on the floor
   A(540,  120,1420, 1080, PI * .30,  PI * .70,  0,   6),    //  8 the sag of the wire
   A(540,  930, 304, 304,  0,        PI * 2,    0,    8),    //  9 the thali's rim

@@ -5,7 +5,8 @@ import { PIG, paint, line, dots, rosette, petal, along, bez, face } from './patt
 // ── MA LAKSHMI. Standing, facing right, towards him. Red sari with a gold border, the pallu
 // over her far shoulder, a lotus in her raised hand, the mukuta of a goddess.
 export function lakshmi(c, x, y, s, o = {}) {
-  const SK = o.skin || '#d9a05c', RED = PIG.red, YEL = PIG.yel;
+  const SK = o.skin || '#d9a05c', RED = o.cloth || PIG.red, YEL = PIG.yel;
+  const crown = o.crown !== false, lotus = o.lotus !== false;
   const hand = o.hand || [150, -560];                      // where her near hand is
   c.save(); c.translate(x, y); c.scale(s, s);
 
@@ -51,6 +52,7 @@ export function lakshmi(c, x, y, s, o = {}) {
       k.quadraticCurveTo(ex - 16, ey + 18, 18, -700); k.closePath(); }, SK, { lw: 2 });
   }
   paint(c, k => k.ellipse(hand[0] - 16, hand[1] + 2, 17, 12, .4, 0, 7), SK, { lw: 1.6 });
+  if (lotus) {
   // the far arm, bent at the elbow and held OUT to the side, the lotus resting in the open
   // palm at waist height. It was up beside her crown before and read as a flower growing out
   // from behind her head, which is not what a hand holding a lotus looks like.
@@ -60,6 +62,11 @@ export function lakshmi(c, x, y, s, o = {}) {
   line(c, k => { k.moveTo(-160, -604); k.lineTo(-186, -642); }, 3.4, PIG.greenD || '#2f5d2a');
   rosette(c, -196, -664, 42, 8, PIG.white, RED, { lw: 1.6 });
   rosette(c, -196, -664, 22, 6, RED, YEL, { lw: 1.3 });
+  } else {                                                 // the arm simply down at her side
+    paint(c, k => { k.moveTo(-72, -716); k.bezierCurveTo(-112, -686, -124, -600, -120, -524);
+      k.lineTo(-88, -522); k.bezierCurveTo(-92, -596, -80, -672, -44, -694); k.closePath(); }, SK, { lw: 2 });
+    paint(c, k => k.ellipse(-104, -500, 17, 13, .1, 0, 7), SK, { lw: 1.6 });
+  }
   dots(c, [[16, -700], [26, -694], [36, -690]], 2.6, YEL);
   dots(c, [[-48, -700], [-58, -694], [-68, -690]], 2.6, YEL);
 
@@ -74,6 +81,15 @@ export function lakshmi(c, x, y, s, o = {}) {
     k.lineTo(-58, -732); k.bezierCurveTo(-70, -776, -60, -828, -38, -858); k.closePath(); }, PIG.black, { lw: 1.4 });
   c.save(); c.translate(6, -836); c.scale(.94, .94); face(c, { skin: SK, tilak: RED }); c.restore();
   paint(c, k => k.arc(-32, -812, 10, 0, 7), YEL, { lw: 1.4 });
+  if (!crown) {                                            // a married woman's bun, not a mukuta
+    paint(c, k => { k.moveTo(-60, -846);                   // hair over the crown of the head
+      k.bezierCurveTo(-58, -896, -22, -920, 12, -914);
+      k.bezierCurveTo(34, -910, 44, -884, 42, -856);
+      k.quadraticCurveTo(-8, -874, -60, -846); k.closePath(); }, PIG.black, { lw: 1.6 });
+    paint(c, k => { k.ellipse(-84, -860, 40, 36, -.3, 0, 7); }, PIG.black, { lw: 1.6 });
+    dots(c, [[-84, -860], [-102, -838], [-66, -836]], 3.4, PIG.red);
+    c.restore(); return;
+  }
   // the mukuta
   paint(c, k => { k.moveTo(-56, -904); k.bezierCurveTo(-58, -946, -38, -998, -12, -1036);
     k.lineTo(6, -1036); k.bezierCurveTo(32, -998, 40, -946, 38, -904); k.closePath(); }, YEL);
@@ -135,5 +151,41 @@ export function jagannath(c, x, y, s) {
     line(c, p => { p.moveTo(-122, yy); p.bezierCurveTo(-70, dp, 70, dp, 122, yy); }, 2.4);
     dots(c, bez([-122, yy], [-70, dp], [70, dp], [122, yy], 13), 8, r ? PIG.white : PIG.yel);
   }
+  c.restore();
+}
+
+// ── the child, reaching. Dark blue, a yellow dhoti, a small mukuta with one peacock feather.
+export function child(c, x, y, s, o = {}) {
+  const SK = '#3b4a7a', YEL = PIG.yel;
+  c.save(); c.translate(x, y); c.scale(s, s);
+  paint(c, k => { k.moveTo(-46, -12); k.quadraticCurveTo(-54, 4, -30, 6); k.lineTo(14, 6);
+    k.quadraticCurveTo(22, -2, 2, -14); k.closePath(); }, SK, { lw: 1.8 });
+  paint(c, k => { k.moveTo(8, -12); k.quadraticCurveTo(0, 4, 24, 6); k.lineTo(68, 6);
+    k.quadraticCurveTo(76, -2, 56, -14); k.closePath(); }, SK, { lw: 1.8 });
+  paint(c, k => { k.moveTo(-74, -300); k.bezierCurveTo(-92, -200, -94, -96, -82, -18);
+    k.quadraticCurveTo(0, -36, 84, -18); k.bezierCurveTo(94, -96, 92, -200, 74, -300); k.closePath(); }, YEL, { lw: 2 });
+  for (let i = 0; i < 5; i++) line(c, k => { k.moveTo(-50 + i * 26, -288); k.lineTo(-58 + i * 30, -34); }, 1.5);
+  paint(c, k => { k.moveTo(-66, -300); k.bezierCurveTo(-78, -372, -70, -432, -54, -468);
+    k.quadraticCurveTo(0, -494, 48, -470); k.bezierCurveTo(64, -432, 70, -372, 62, -300); k.closePath(); }, SK, { lw: 2 });
+  paint(c, k => { k.moveTo(-60, -332); k.quadraticCurveTo(0, -352, 58, -332);
+    k.lineTo(60, -300); k.quadraticCurveTo(0, -320, -62, -300); k.closePath(); }, YEL, { lw: 1.6 });
+  // the arm reaching up for the butter
+  paint(c, k => { k.moveTo(44, -462); k.bezierCurveTo(96, -486, 126, -552, 132, -614);
+    k.lineTo(96, -624); k.bezierCurveTo(88, -568, 64, -516, 22, -492); k.closePath(); }, SK, { lw: 2 });
+  paint(c, k => k.ellipse(116, -638, 22, 18, -.3, 0, 7), SK, { lw: 1.6 });
+  if (o.butter !== false) paint(c, k => k.ellipse(126, -664, 21, 18, 0, 0, 7), PIG.white, { lw: 1.8 });
+  paint(c, k => { k.moveTo(-50, -458); k.bezierCurveTo(-86, -430, -98, -378, -96, -330);
+    k.lineTo(-64, -326); k.bezierCurveTo(-68, -374, -58, -416, -26, -436); k.closePath(); }, SK, { lw: 2 });
+  paint(c, k => k.ellipse(-80, -310, 18, 14, .1, 0, 7), SK, { lw: 1.6 });
+  // head, in profile to the right
+  paint(c, k => { k.moveTo(-18, -468); k.lineTo(-16, -508); k.lineTo(14, -508); k.lineTo(16, -468); k.closePath(); }, SK);
+  paint(c, k => { k.moveTo(-46, -578); k.bezierCurveTo(-76, -542, -78, -500, -64, -470);
+    k.lineTo(-44, -482); k.bezierCurveTo(-54, -512, -46, -546, -30, -568); k.closePath(); }, PIG.black, { lw: 1.4 });
+  c.save(); c.translate(4, -548); c.scale(.74, .74); face(c, { skin: SK, tilak: PIG.yel }); c.restore();
+  paint(c, k => { k.moveTo(-42, -598); k.quadraticCurveTo(-4, -624, 34, -598);
+    k.quadraticCurveTo(-4, -608, -42, -586); k.closePath(); }, YEL, { lw: 1.6 });
+  line(c, k => { k.moveTo(-2, -612); k.quadraticCurveTo(24, -676, 10, -722); }, 3.4, '#2f5d2a');
+  paint(c, k => { k.ellipse(8, -736, 15, 24, .2, 0, 7); }, '#2f7d8a', { lw: 1.6 });
+  paint(c, k => { k.ellipse(8, -738, 7, 11, .2, 0, 7); }, PIG.yel, { lw: 1.2 });
   c.restore();
 }

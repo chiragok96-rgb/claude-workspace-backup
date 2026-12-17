@@ -1,121 +1,94 @@
-// ── 3. ଧନୁ → ମକର — the month, on a palm-leaf panji.  (8.63 – 10.81)
-// The almanac the month is actually measured in: an incised, soot-filled palm leaf. The carrier
-// stands up off the ground and becomes THE BOW OF DHANU; the arrow it looses flies the month and
-// lands in the Makara. The two Odia words are cut into the leaf, not typed on it.
-import { W, H, clamp, lerp, seg, ss, eo, ei, hh, mk } from './common.js';
+// ── 3. ଧନୁ → ମକର — the month the sun walks.  (8.63 – 10.81)
+// Still the same painted cloth and the same border: the first twenty seconds are one shot, so
+// the material does not change here, only what is painted on it. The road she walked stands up
+// off the ground and becomes THE BOW OF DHANU; the arrow it looses is the sun, and it crosses
+// thirty marks to land in the Makara. Sankranti means exactly that crossing.
+import { W, H, clamp, lerp, seg, ss, eo, ei } from './common.js';
 import * as K from './arc.js';
+import { PIG, cloth, texOver, paint, line, dots, border, rosette, creeper, along } from './patta.js';
 
-let LEAF;
-function leaf() {
-  if (LEAF) return LEAF;
-  LEAF = mk(1080, 1920); const c = LEAF.getContext('2d');
-  const g = c.createLinearGradient(0, 0, 0, 1920);
-  g.addColorStop(0, '#c9ab6e'); g.addColorStop(.3, '#dcc289'); g.addColorStop(.62, '#d3b67c'); g.addColorStop(1, '#bb9a5f');
-  c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
-  for (let i = 0; i < 1500; i++) {                                        // the fibre runs the length of the leaf
-    const y = hh(i * 3.1) * 1920, w = .5 + hh(i * 7.7) * 1.9, v = hh(i * 1.9);
-    c.strokeStyle = v > .5 ? `rgba(240,224,180,${.05 + .12 * v})` : `rgba(118,88,44,${.04 + .12 * v})`;
-    c.lineWidth = w; c.beginPath(); c.moveTo(-10, y); c.bezierCurveTo(300, y + (hh(i) - .5) * 5, 760, y + (hh(i + 3) - .5) * 5, 1090, y); c.stroke();
+const BAND = 1096, X0 = 176, X1 = 904;
+
+// the makara curl: the scroll that ends a Kalinga torana. A drawn crocodile was tried here
+// three times and never read as anything but a sticker of a fish, so the animal is gone and the
+// ornament that stands for it in the stone itself is what closes the month.
+function curl(c, x, y, r, turns, col) {
+  const q = [];
+  for (let i = 0; i <= 150; i++) {
+    const u = i / 150, th = u * turns * Math.PI * 2, rr = r * (1 - u * .82);
+    q.push([x + Math.cos(th - Math.PI / 2) * rr, y + Math.sin(th - Math.PI / 2) * rr]);
   }
-  for (let i = 0; i < 90; i++) {                                           // age blotches
-    const x = hh(i * 2.3) * 1080, y = hh(i * 5.1) * 1920, r = 20 + 90 * hh(i * 1.7);
-    const b = c.createRadialGradient(x, y, 0, x, y, r);
-    b.addColorStop(0, `rgba(104,74,32,${.05 + .07 * hh(i)})`); b.addColorStop(1, 'rgba(104,74,32,0)');
-    c.fillStyle = b; c.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  // the ruled bands and the two cord holes of a real pothi
-  c.strokeStyle = 'rgba(86,58,22,.3)'; c.lineWidth = 2;
-  for (const y of [250, 1540]) { c.beginPath(); c.moveTo(40, y); c.lineTo(1040, y); c.stroke(); }
-  for (const x of [300, 780]) { c.fillStyle = '#3a2810'; c.beginPath(); c.ellipse(x, 1690, 19, 19, 0, 0, 7); c.fill();
-    c.fillStyle = 'rgba(255,240,206,.35)'; c.beginPath(); c.ellipse(x - 3, 1686, 19, 19, 0, 0, 7); c.fill();
-    c.fillStyle = '#3a2810'; c.beginPath(); c.ellipse(x, 1690, 15, 15, 0, 0, 7); c.fill(); }
-  return LEAF;
-}
-// an incised line: the stylus cuts, the soot settles in the cut, the edge of the cut catches light
-function incise(c, build, w = 7, amt = 1) {
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  c.globalAlpha = .5 * amt; c.strokeStyle = 'rgba(255,242,208,.9)'; c.lineWidth = w + 3.4; c.translate(-1.6, -1.6); build(c); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0);
-  c.globalAlpha = .9 * amt; c.strokeStyle = '#22170a'; c.lineWidth = w; build(c); c.stroke();
-  c.globalAlpha = .34 * amt; c.strokeStyle = '#5c431f'; c.lineWidth = w * 2.3; c.filter = 'blur(3px)'; build(c); c.stroke(); c.filter = 'none';
+  for (const [w, cl] of [[14, col], [5, PIG.black]]) {
+    c.strokeStyle = cl; c.lineWidth = w;
+    c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  }
+  dots(c, q.filter((_, i) => i % 26 === 8), 3.2, PIG.red);
   c.restore();
 }
-function odia(c, s, x, y, px, amt, align = 'center') {
-  c.save(); c.textAlign = align; c.textBaseline = 'alphabetic'; c.font = `600 ${px}px "Odia"`;
-  c.globalAlpha = .45 * amt; c.fillStyle = 'rgba(255,244,214,.95)'; c.fillText(s, x - 2, y - 2);
-  c.globalAlpha = .95 * amt; c.fillStyle = '#20150a'; c.fillText(s, x, y);
-  c.restore();
-}
-// the sea-beast at the end of the month: a Makara, cut the way a scribe cuts one
-function makara(c, x, y, s, amt) {
-  const B = cc => { cc.beginPath();
-    cc.moveTo(x - 150 * s, y + 10 * s);
-    cc.bezierCurveTo(x - 90 * s, y - 58 * s, x + 10 * s, y - 70 * s, x + 74 * s, y - 34 * s);   // snout and brow
-    cc.bezierCurveTo(x + 116 * s, y - 8 * s, x + 128 * s, y + 36 * s, x + 96 * s, y + 70 * s);
-    cc.bezierCurveTo(x + 52 * s, y + 108 * s, x - 34 * s, y + 104 * s, x - 86 * s, y + 66 * s); // belly
-    cc.bezierCurveTo(x - 124 * s, y + 38 * s, x - 150 * s, y + 26 * s, x - 150 * s, y + 10 * s);
-  };
-  incise(c, B, 6, amt);
-  const T = cc => { cc.beginPath(); cc.moveTo(x + 96 * s, y + 56 * s);                          // the curling tail — the carrier's next job
-    cc.bezierCurveTo(x + 176 * s, y + 70 * s, x + 214 * s, y + 6 * s, x + 178 * s, y - 40 * s);
-    cc.bezierCurveTo(x + 150 * s, y - 74 * s, x + 110 * s, y - 60 * s, x + 118 * s, y - 24 * s); };
-  incise(c, T, 5, amt);
-  const J = cc => { cc.beginPath(); cc.moveTo(x - 146 * s, y + 16 * s);                          // the open jaw
-    cc.bezierCurveTo(x - 110 * s, y + 44 * s, x - 56 * s, y + 52 * s, x - 14 * s, y + 42 * s); };
-  incise(c, J, 4, amt);
-  for (let k = 0; k < 6; k++) { const u = k / 5, jx = lerp(x - 132 * s, x - 26 * s, u), jy = lerp(y + 24 * s, y + 42 * s, u);
-    incise(c, cc => { cc.beginPath(); cc.moveTo(jx, jy); cc.lineTo(jx + 3 * s, jy - 17 * s); }, 3, amt); }
-  incise(c, cc => { cc.beginPath(); cc.ellipse(x + 18 * s, y - 24 * s, 9 * s, 9 * s, 0, 0, 7); }, 4, amt);
-  for (let k = 0; k < 7; k++) { const u = k / 6;                                                 // scales along the back
-    incise(c, cc => { cc.beginPath(); cc.arc(lerp(x - 56 * s, x + 84 * s, u), lerp(y - 48 * s, y + 14 * s, u), 15 * s, Math.PI * .9, Math.PI * 2.05); }, 3, amt); }
-}
-export function sc3(c, t, a) {
-  const draw = ss(seg(t, 8.55, 9.55));                                    // the bow is cut
-  const fly  = ss(seg(t, 9.55, 10.75));                                   // the arrow crosses the month
-  const mk2  = ss(seg(t, 9.95, 10.80));                                   // the Makara is cut
-  c.drawImage(leaf(), 0, 0);
-  for (let r = 0; r < 4; r++) incise(c, cc => { cc.beginPath();   // the scribe's text above the band
-    cc.moveTo(132, 206 + r * 44); cc.lineTo(132 + 540 + (r % 2) * 150, 206 + r * 44); }, 9, .13);
-  // the month as a ruled band of 30 marks — the distance the arrow has to cross
-  for (let k = 0; k <= 30; k++) {
-    const u = k / 30, x = lerp(150, 930, u), y = 1186 + Math.sin(u * 3.1) * 5, big = k % 10 === 0;
-    const vis = clamp((draw * 1.3) - u * .3);
-    if (vis <= .02) continue;
-    incise(c, cc => { cc.beginPath(); cc.moveTo(x, y); cc.lineTo(x, y - (big ? 40 : 20)); }, big ? 5 : 3, vis * .8);
-  }
-  incise(c, cc => { cc.beginPath(); cc.moveTo(150, 1190); cc.lineTo(930, 1190); }, 4, draw * .8);
-  // ── THE BOW. the carrier, stood up and strung
-  const bw = { ...a };
-  incise(c, cc => { const q = K.pts(bw, 90); cc.beginPath(); q.forEach((p, i) => i ? cc.lineTo(p[0], p[1]) : cc.moveTo(p[0], p[1])); }, 13, draw);
-  const [e0x, e0y] = K.at(bw, 0), [e1x, e1y] = K.at(bw, 1);
-  const pull = (1 - fly) * .22 * draw;                                     // the string, drawn back then released
-  const mx = (e0x + e1x) / 2 + (bw.cx - (e0x + e1x) / 2) * -pull, my = (e0y + e1y) / 2 + (bw.cy - (e0y + e1y) / 2) * -pull;
-  incise(c, cc => { cc.beginPath(); cc.moveTo(e0x, e0y); cc.quadraticCurveTo(mx, my, e1x, e1y); }, 4, draw);
-  // the arrow: nocked on the string, then across the leaf
-  if (draw > .5) {
-    const ax = lerp(mx, 980, ei(fly)), ay = lerp(my, 1030, ei(fly)) - Math.sin(Math.PI * fly) * 330;
-    const an = Math.atan2((1030 - my) - Math.cos(Math.PI * fly) * 330 * Math.PI, 980 - mx);
-    incise(c, cc => { cc.beginPath(); cc.moveTo(ax - Math.cos(an) * 150, ay - Math.sin(an) * 150); cc.lineTo(ax, ay); }, 4, draw);
-    incise(c, cc => { cc.beginPath(); cc.moveTo(ax, ay); cc.lineTo(ax - Math.cos(an - .38) * 34, ay - Math.sin(an - .38) * 34);
-      cc.moveTo(ax, ay); cc.lineTo(ax - Math.cos(an + .38) * 34, ay - Math.sin(an + .38) * 34); }, 4, draw);
-    if (fly > .04) {                                                       // the track it leaves: the sun's own path this month
-      incise(c, cc => { cc.beginPath();
-        for (let i = 0; i <= 40; i++) { const u = (i / 40) * fly, x = lerp(mx, 980, ei(u)), y = lerp(my, 1030, ei(u)) - Math.sin(Math.PI * u) * 330;
-          i ? cc.lineTo(x, y) : cc.moveTo(x, y); } }, 2.4, .5);
-    }
-  }
-  // the sun at each end of the band: where it stands on Dhanu Sankranti, and where it will
-  // stand on Makar Sankranti. The month is the distance between them. A drawn Makara was tried
-  // here and never read as anything but a fish, so it is gone.
-  for (const [sx, sy, al] of [[150, 1052, draw], [930, 1052, mk2]]) {
-    if (al <= .02) continue;
-    incise(c, cc => { cc.beginPath(); cc.arc(sx, sy, 44, 0, 7); }, 5, al);
-    incise(c, cc => { cc.beginPath(); for (let k = 0; k < 14; k++) { const g2 = k / 14 * 6.283 + .1;
-      cc.moveTo(sx + Math.cos(g2) * 56, sy + Math.sin(g2) * 56);
-      cc.lineTo(sx + Math.cos(g2) * (k % 2 ? 74 : 90), sy + Math.sin(g2) * (k % 2 ? 74 : 90)); } }, 3, al * .85);
-    incise(c, cc => { cc.beginPath(); cc.moveTo(sx, sy + 92); cc.lineTo(sx, sy + 128); }, 4, al * .7);
-  }
-  // red pothi cord, and the leaf's edge shadow
 
-  const e = c.createLinearGradient(0, 0, 0, H); e.addColorStop(0, 'rgba(70,48,18,.5)'); e.addColorStop(.12, 'rgba(70,48,18,0)');
-  e.addColorStop(.88, 'rgba(70,48,18,0)'); e.addColorStop(1, 'rgba(70,48,18,.5)'); c.fillStyle = e; c.fillRect(0, 0, W, H);
+const qb = (u) => {                                // the sun's path across the month
+  const p0 = [430, 822], cp = [676, 402], p1 = [864, 742], v = 1 - u;
+  return [v * v * p0[0] + 2 * v * u * cp[0] + u * u * p1[0],
+          v * v * p0[1] + 2 * v * u * cp[1] + u * u * p1[1]];
+};
+
+export function sc3(c, t, a) {
+  const stand = ss(seg(t, 7.90, 9.30));           // the road stands up and becomes the bow
+  const mark  = ss(seg(t, 8.90, 9.80));           // the thirty days are ruled across the sky
+  const mkr   = ss(seg(t, 9.00, 9.90));           // the Makara is painted at the far end
+  const fly   = ss(seg(t, 9.55, 10.80));          // and the sun crosses
+
+  cloth(c, '#e8d6ae');
+  border(c, 44, 150, W - 88, 1080, {});
+
+  // ── THE MONTH: thirty marks ruled along the path the sun has to walk.
+  if (mark > .01) {
+    c.save();
+    for (let k2 = 0; k2 <= 30; k2++) {
+      const u = k2 / 30, vis = clamp(mark * 1.3 - u * .3);
+      if (vis < .02) continue;
+      const [x, y] = qb(u), [ax, ay] = qb(Math.max(0, u - .02)), [bx, by] = qb(Math.min(1, u + .02));
+      let dx = bx - ax, dy = by - ay; const L = Math.hypot(dx, dy) || 1;
+      const nx = dy / L, ny = -dx / L, big = k2 % 10 === 0, h = big ? 26 : 13;
+      c.globalAlpha = vis;
+      line(c, p => { p.moveTo(x - nx * h, y - ny * h); p.lineTo(x + nx * h, y + ny * h); },
+        big ? 5 : 2.6, big ? PIG.red : PIG.black);
+    }
+    c.globalAlpha = mark * .65;
+    dots(c, Array.from({ length: 31 }, (_, k2) => qb(k2 / 30)), 2.2, PIG.black);
+    c.restore();
+  }
+
+  // ── THE BOW. The carrier itself: the road she walked, stood on end and strung.
+  {
+    const q = K.pts(a, 90);
+    c.save(); c.globalAlpha = Math.min(1, stand * 1.2); c.lineCap = 'round';
+    c.strokeStyle = '#7a4a22'; c.lineWidth = Math.max(3, a.w);
+    c.beginPath(); q.forEach((p, i2) => i2 ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.strokeStyle = PIG.black; c.lineWidth = 2.4;
+    c.beginPath(); q.forEach((p, i2) => i2 ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    const [e0x, e0y] = K.at(a, 0), [e1x, e1y] = K.at(a, 1), [mx] = K.at(a, .5);
+    line(c, k => { k.moveTo(e0x, e0y); k.lineTo(e1x, e1y); }, 3);
+    paint(c, k => { k.ellipse(mx + 8, (e0y + e1y) / 2, 14, 46, 0, 0, 7); }, PIG.red, { lw: 2 });
+    dots(c, [[e0x, e0y], [e1x, e1y]], 6, PIG.yel);
+    c.restore();
+  }
+
+  // ── THE FAR END of the month: the makara scroll of a temple torana, curling shut.
+  if (mkr > .01) { c.save(); c.globalAlpha = mkr; curl(c, 878, 772, 62, 2.2, PIG.yel); c.restore(); }
+
+  // ── THE SUN. Sankranti IS the crossing: it leaves the bow and enters the Makara's mouth.
+  if (stand > .05) {
+    const [sx, sy] = qb(eo(fly) * .97);
+    c.save(); c.globalAlpha = Math.min(1, stand * 1.4);
+    for (let i2 = 0; i2 < 12; i2++) { const an = i2 / 12 * Math.PI * 2;
+      line(c, k => { k.moveTo(sx + Math.cos(an) * 40, sy + Math.sin(an) * 40);
+        k.lineTo(sx + Math.cos(an) * 60, sy + Math.sin(an) * 60); }, 3, PIG.red); }
+    rosette(c, sx, sy, 38, 12, PIG.yel, PIG.red, { lw: 2.2 });
+    c.restore();
+  }
+
+  creeper(c, 96, W - 96, 1216, 12);
+  texOver(c, .5);
 }
