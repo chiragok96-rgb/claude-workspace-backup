@@ -45,7 +45,7 @@ export const LINES = [
 // ── THE ARC, scene by scene. Each row is the shape the carrier takes in that scene.
 const A = K.A;
 export const SHAPE = [
-  A(648, 1150, 158,  46,  0,        PI * 2,    0,    6),    //  1 the lid's rim
+  A(976, 1502, 765, 950,  PI * 1.27, PI * 1.46, 0,  10),    //  1 the handle of the ladle she puts down
   A(540, 2100, 980, 760, -PI * .95, -PI * .05, 0,   10),    //  2 the bend of the road
   A(700,  980, 330, 330,  PI * .62,  PI * 1.38, 0,  13),    //  3 the bow of Dhanu
   A(540,  314,  76,  19,  0,         PI * 2,    0,   7),    //  4 the rim of the topmost pot
@@ -139,24 +139,25 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
     const h = handAt(t), i = sceneAt(t);
     if (h < 0) paint(ctx, i, t, SHAPE[i]);
     else {
-      // ── ONE SPACE, ONE MOVE. Both scenes are painted live, laid next to each other in the
-      // direction of travel, and the camera slides across. Nothing wipes, nothing dissolves.
-      const e = eio(seg(t, HAND[h][0], HAND[h][1])), [dx, dy] = MOVE[h];
-      const ax = -W * dx * e, ay = -H * dy * e, bx2 = W * dx * (1 - e), by = H * dy * (1 - e);
-      clear(bx); paint(bx, h, t, SHAPE[h]);
-      clear(b2); paint(b2, h + 1, t, SHAPE[h + 1]);
-      ctx.drawImage(BUF, ax, ay);
-      ctx.drawImage(BUF2, bx2, by);
-      // ── and the carrier spans the seam: one unbroken line drawn in the combined space, its
-      // two halves the real arc of each scene, joined tangent to tangent. This is the thread.
-      // It is drawn into a buffer and its bottom is erased there, because nothing — least of
-      // all the thread — is allowed to cross the caption band. (destination-out on the main
-      // canvas would punch a hole straight through the film to the page.)
-      clear(b2); carry(b2, SHAPE[h], [ax, ay], SHAPE[h + 1], [bx2, by], e);
-      b2.save(); b2.globalCompositeOperation = 'destination-out';
-      const fg = b2.createLinearGradient(0, 1252, 0, 1332);
-      fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
-      b2.fillStyle = fg; b2.fillRect(0, 1252, W, H - 1252); b2.restore();
+      // ── ONE OBJECT, HELD. The two scenes are NOT laid side by side and slid past each other
+      // any more — that only ever looked like a line being dragged. Both are painted in the
+      // SAME space, around the SAME carrier, and that carrier is tweened from the shape it has
+      // in the outgoing scene to the shape it has in the incoming one. So the ladle's handle
+      // becomes the road, the road becomes the sun's path, the ladle becomes the plate's rim:
+      // one thing changing into the next thing, with the world growing out of it.
+      const e = eio(seg(t, HAND[h][0], HAND[h][1]));
+      const am = K.mix(SHAPE[h], SHAPE[h + 1], e);
+      clear(bx); paint(bx, h, t, am);
+      clear(b2); paint(b2, h + 1, t, am);
+      ctx.drawImage(BUF, 0, 0);
+      // the new world is not dissolved in — it opens out FROM the carrier, which is the only
+      // thing on screen that does not change.
+      const [mx, my] = K.at(am, .5), R = Math.max(1, eio(seg(t, HAND[h][0], HAND[h][1] - .04)) * 2600);
+      b2.save(); b2.globalCompositeOperation = 'destination-in';
+      const og = b2.createRadialGradient(mx, my, Math.max(0, R - 420), mx, my, R);
+      og.addColorStop(0, 'rgba(0,0,0,1)'); og.addColorStop(.55, 'rgba(0,0,0,.72)');
+      og.addColorStop(1, 'rgba(0,0,0,0)');
+      b2.fillStyle = og; b2.fillRect(0, 0, W, H); b2.restore();
       ctx.drawImage(BUF2, 0, 0);
     }
     grain(ctx, t); captions(ctx, t);
