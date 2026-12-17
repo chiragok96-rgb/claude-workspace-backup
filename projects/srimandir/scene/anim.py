@@ -162,9 +162,17 @@ KEYS = [
  (21.90, (-71.0, -2100.0, 16.0), (-6.0, -240.0, 52.0), 60, 6),    # she is whole; the white speck already above her
  (22.70, (-66.5, -2118.0, 17.4), (-14.0, -240.0, 50.0), 95, 6.5),   # 70 -> 95: the tower was 43 px wide here # it grows against the open sky
  (23.10, (-71.0, -2300.0, 30.0), (-45.0, -240.0, 22.0), 210, 7),    # 170 -> 210: owner 2026-12-10, the temple he could not see  # whip astern into the reveal
- (23.55, (-70.2, -2288.0, 30.6), (-45.6, -240.0, 22.6), 213, 7),
- (24.10, (-69.4, -2272.0, 31.3), (-46.2, -240.0, 23.2), 217, 7),
- (24.64, (-68.6, -2254.0, 32.0), (-46.8, -240.0, 23.8), 222, 7),  # the White Pagoda over her rigging, still growing
+ # Owner 2026-12-17: "at 23rd second it feels like it's stuck or something". Measured on the v12
+ # file, whole-frame movement runs 4.1-5.0 up to out 25.1 s and then drops to a flat 2.1-2.3 and
+ # holds there for 1.3 s. The cause: across picture 23.10-24.64 the camera creeps 46 m at 2.05 km,
+ # i.e. 2% closer, and the lens went 210 -> 222, a 6% growth over a second and a half. The boita's
+ # rigging slides across the foreground, so the frame is not still - but the PAGODA, which is the
+ # subject and the thing being named, does not move at all. The lens now carries 210 -> 250, so the
+ # tower grows about a fifth through the hold and the name lands on something arriving rather than
+ # on a photograph. Nothing else about the shot changes.
+ (23.55, (-70.2, -2288.0, 30.6), (-45.6, -240.0, 22.6), 220, 7),
+ (24.10, (-69.4, -2272.0, 31.3), (-46.2, -240.0, 23.2), 234, 7),
+ (24.64, (-68.6, -2254.0, 32.0), (-46.8, -240.0, 23.8), 250, 7),  # the White Pagoda over her rigging, still growing
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
