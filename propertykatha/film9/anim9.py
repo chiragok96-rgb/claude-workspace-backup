@@ -96,13 +96,17 @@ M_BAND  = B.mat("band9",  (0.50, 0.36, 0.15), rough=0.55)
 M_GOLD  = B.mat("gold9",  (0.74, 0.54, 0.20), rough=0.30, metal=0.90)
 M_IRON  = B.mat("iron9",  (0.12, 0.12, 0.13), rough=0.45, metal=0.80)
 M_RED   = B.mat("red9",   (0.42, 0.07, 0.05), rough=0.60)
+M_CREAM = B.mat("cream9", (0.69, 0.64, 0.54), rough=0.88)
+M_DADO  = B.mat("dado9",  (0.46, 0.31, 0.15), rough=0.86)
+M_FRAME = B.mat("frm9",   (0.75, 0.73, 0.69), rough=0.56)
+M_STEP  = B.mat("step9",  (0.355, 0.300, 0.238), rough=0.86)
 
 def m_soil():
     """a band of lifted earth: laterite, broken so the top never flattens into a grey lid"""
     m = bpy.data.materials.new("soil9"); m.use_nodes = True; nt, ns, L = nodes(m); bs = ns["Principled BSDF"]
     nz = N(nt, "ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 20.0
     nz.inputs["Detail"].default_value = 5.0; nz.inputs["Roughness"].default_value = 0.65
-    rp = ramp(nt, [(0.35, (0.21, 0.085, 0.045)), (0.62, (0.30, 0.135, 0.070)), (1.0, (0.37, 0.19, 0.10))])
+    rp = ramp(nt, [(0.35, (0.35, 0.165, 0.090)), (0.62, (0.47, 0.250, 0.140)), (1.0, (0.58, 0.345, 0.200))])
     L.new(nz.outputs["Fac"], rp.inputs["Fac"]); L.new(rp.outputs["Color"], bs.inputs["Base Color"])
     bs.inputs["Roughness"].default_value = 0.95
     bm_ = N(nt, "ShaderNodeBump"); bm_.inputs["Strength"].default_value = 0.30
@@ -131,24 +135,52 @@ for i in range(4):
         ROPE.append((o, i * seg + k))
 
 # ------------------------------------------------------------------ 2. three stepping slabs
-SLABS, SLAB_Y = [], [CY - 6.4, CY, CY + 6.4]
+SLABS, SLAB_CAPS, SLAB_Y = [], [], [CY - 6.4, CY, CY + 6.4]
+SLAB_T = 0.40
 for i, sy in enumerate(SLAB_Y):
-    SLABS.append(boxb((5.6, 3.4, 0.34), (PX, sy, 0.0), M_SOIL, name="slab%d" % i, bev=0.03))
+    SLABS.append(boxb((5.6, 3.4, SLAB_T), (PX, sy, 0.0), M_SOIL, name="slab%d" % i, bev=0.03))
+    SLAB_CAPS.append(boxb((5.0, 2.8, 0.09), (PX, sy, 0.0), M_STEP, name="slabc%d" % i, bev=0.02))
 
 # ------------------------------------------------------------------ 3. two offices on the land
 def office(cx, cy, w, d, h, name, flip=False):
+    """a small revenue office read at 60 m: plinth and two steps, an ochre dado, a waist band,
+    framed windows with a mullion and a transom, a teak leaf in a door frame, a slab roof on an
+    overhang with a parapet, a nameplate on the parapet face, a downpipe at the far corner."""
     objs = []
-    objs.append(boxb((w + 0.5, d + 0.5, 0.30), (cx, cy, 0.0), M_PLIN, name=name + "_pl"))
-    objs.append(boxb((w, d, h), (cx, cy, 0.30), M_PLAS, name=name + "_w"))
-    objs.append(boxb((w + 0.46, d + 0.46, 0.20), (cx, cy, 0.30 + h), M_RCC, name=name + "_r"))
-    objs.append(boxb((w + 0.10, 0.12, 0.34), (cx, cy - d / 2 - 0.05 if not flip else cy + d / 2 + 0.05, 0.30 + h - 0.62), M_BAND, name=name + "_b"))
     sgn = -1 if not flip else 1
-    objs.append(boxb((1.05, 0.10, 2.10), (cx, cy + sgn * (d / 2 + 0.02), 0.30), M_TEAK, name=name + "_d"))
+    fy = cy + sgn * (d / 2.0)
+    objs.append(boxb((w + 0.60, d + 0.60, 0.34), (cx, cy, 0.0), M_PLIN, name=name + "_pl"))
+    objs.append(boxb((w, d, h), (cx, cy, 0.34), M_CREAM, name=name + "_w"))
+    objs.append(boxb((w + 0.05, d + 0.05, 0.58), (cx, cy, 0.34), M_DADO, name=name + "_dd"))
+    objs.append(boxb((w + 0.13, d + 0.13, 0.14), (cx, cy, 0.34 + h - 0.40), M_BAND, name=name + "_bd"))
+    objs.append(boxb((w + 0.52, d + 0.52, 0.15), (cx, cy, 0.34 + h), M_RCC, name=name + "_r"))
+    for ux, uy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        if ux:
+            objs.append(boxb((0.11, d + 0.44, 0.22), (cx + ux * (w / 2 + 0.20), cy, 0.49 + h), M_RCC, name=name + "_pa"))
+        else:
+            objs.append(boxb((w + 0.48, 0.11, 0.22), (cx, cy + uy * (d / 2 + 0.20), 0.49 + h), M_RCC, name=name + "_pa"))
+    objs.append(boxb((w * 0.64, 0.07, 0.17), (cx, fy + sgn * 0.27, 0.52 + h), M_BAND, name=name + "_sg"))
+    for si in range(2):
+        objs.append(boxb((1.80 - si * 0.16, 0.30, 0.115), (cx, fy + sgn * (0.42 - si * 0.17), si * 0.113), M_PLIN, name=name + "_st"))
     for ux in (-1, 1):
-        objs.append(boxb((0.92, 0.10, 0.95), (cx + ux * (w / 2 - 1.1), cy + sgn * (d / 2 + 0.02), 0.30 + 1.05), M_GLASS, name=name + "_win"))
+        objs.append(boxb((0.10, 0.13, 2.00), (cx + ux * 0.62, fy + sgn * 0.06, 0.34), M_FRAME, name=name + "_dj"))
+    objs.append(boxb((1.34, 0.13, 0.11), (cx, fy + sgn * 0.06, 2.34), M_FRAME, name=name + "_dh"))
+    objs.append(boxb((1.06, 0.09, 1.98), (cx, fy + sgn * 0.015, 0.34), M_TEAK, name=name + "_d"))
+    for ux in (-1, 1):
+        wx = cx + ux * (w / 2.0 - 1.02)
+        objs.append(boxb((1.00, 0.08, 1.08), (wx, fy + sgn * 0.02, 1.02), M_GLASS, name=name + "_win"))
+        for vx in (-1, 1):
+            objs.append(boxb((0.09, 0.12, 1.26), (wx + vx * 0.545, fy + sgn * 0.06, 0.93), M_FRAME, name=name + "_wj"))
+        objs.append(boxb((1.22, 0.16, 0.09), (wx, fy + sgn * 0.08, 0.93), M_FRAME, name=name + "_ws"))
+        objs.append(boxb((1.22, 0.14, 0.09), (wx, fy + sgn * 0.07, 2.10), M_FRAME, name=name + "_wh"))
+        objs.append(boxb((0.065, 0.13, 1.08), (wx, fy + sgn * 0.065, 1.02), M_FRAME, name=name + "_wm"))
+        objs.append(boxb((1.00, 0.13, 0.065), (wx, fy + sgn * 0.065, 1.52), M_FRAME, name=name + "_wt"))
+    objs.append(cylb(0.055, h + 0.26, (cx + (w / 2 - 0.16), cy - sgn * (d / 2 - 0.20), 0.34), M_IRON, v=10, name=name + "_dp"))
     return objs
-REG = office(PX - 3.7, CY + HD + 2.2, 4.0, 3.2, 2.5, "reg")
-TAH = office(PX + 4.1, CY + HD + 2.4, 4.6, 3.6, 2.55, "tah", flip=False)
+REG_XY = (PX - 3.7, CY + HD + 2.2)
+TAH_XY = (PX + 4.1, CY + HD + 2.4)
+REG = office(REG_XY[0], REG_XY[1], 4.0, 3.2, 2.26, "reg")
+TAH = office(TAH_XY[0], TAH_XY[1], 4.6, 3.6, 2.26, "tah", flip=False)
 REG_B = [tuple(o.location) for o in REG]
 TAH_B = [tuple(o.location) for o in TAH]
 
@@ -161,6 +193,12 @@ BANK.append(boxb((5.0, 1.52, 0.08), (_bx, _by, 1.24), M_TEAK, name="bk_top"))
 for i in range(9):
     BANK.append(cylb(0.026, 0.62, (_bx - 2.0 + i * 0.50, _by - 0.52, 1.32), M_IRON, v=8, name="bk_g"))
 BANK.append(boxb((4.3, 0.08, 0.09), (_bx, _by - 0.52, 1.94), M_IRON, name="bk_gt"))
+# end posts, a canopy and a blank fascia board, so the counter reads as a bank window and not a bench
+for ux in (-1, 1):
+    BANK.append(boxb((0.14, 0.14, 2.26), (_bx + ux * 2.46, _by - 0.50, 0.24), M_IRON, name="bk_po"))
+BANK.append(boxb((5.40, 1.30, 0.13), (_bx, _by - 0.18, 2.26), M_RCC, name="bk_cn"))
+BANK.append(boxb((4.90, 0.09, 0.46), (_bx, _by - 0.80, 1.78), M_CREAM, name="bk_fa"))
+BANK.append(boxb((5.02, 0.06, 0.07), (_bx, _by - 0.83, 1.74), M_BAND, name="bk_fl"))
 BANK_B = [tuple(o.location) for o in BANK]
 
 # ------------------------------------------------------------------ 5. the sale board + chain
@@ -223,6 +261,9 @@ RADT = [(0.00, 23.5), (9.40, 22.4), (18.60, 24.6), (22.10, 25.4), (29.20, 24.2),
         (40.40, 22.6), (50.90, 24.4), (55.20, 25.0), (59.20, 24.0), (66.30, 22.2)]
 TZT = [(0.00, 2.6), (9.40, 3.2), (18.60, 2.4), (29.20, 2.2), (40.40, 2.8), (50.90, 2.6),
        (59.20, 3.0), (66.30, 3.0)]
+# the look-at drifts a little toward the far edge while the two offices are the subject, then
+# eases back to the plot centre. One continuous re-aim, never a cut.
+TOFF = [(0.00, 0.0), (17.20, 0.0), (20.20, 1.8), (26.00, 1.8), (33.00, 0.0), (66.30, 0.0)]
 SWEEP, CAM_H, CAM_LENS = 0.34, 24.0, 32.0
 def _tab(tab, t):
     if t <= tab[0][0]: return tab[0][1]
@@ -235,7 +276,7 @@ def camera_at(t):
     a = -math.pi / 2 + _tab(AZT, t) * SWEEP; R_ = _tab(RADT, t)
     loc = Vector((PX + R_ * math.cos(a), CY + R_ * math.sin(a), CAM_H))
     loc += Vector((0.05 * math.sin(t * .5), 0.03 * math.sin(t * .4), 0.03 * math.sin(t * .7)))
-    return loc, Vector((PX, CY, _tab(TZT, t))), CAM_LENS
+    return loc, Vector((PX, CY + _tab(TOFF, t), _tab(TZT, t))), CAM_LENS
 SCN = bpy.context.scene
 cd = bpy.data.cameras.new("cam"); cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36
 CAM = bpy.data.objects.new("cam", cd); B.link(CAM); SCN.camera = CAM
@@ -270,10 +311,12 @@ def state(t):
         if i == 1: k *= (1 - gap)
         k = cl(k)
         s.hide_render = k < 0.02
-        s.location = (PX, SLAB_Y[i], -0.30 + 0.32 * k)
+        z = -0.34 + 0.46 * k
+        s.location = (PX, SLAB_Y[i], z)
+        c = SLAB_CAPS[i]; c.hide_render = s.hide_render; c.location = (PX, SLAB_Y[i], z + SLAB_T)
     # 4. the two offices
-    grow(REG, REG_B, cl(pulse(18.60, 19.60, 58.80, 59.60, t) / 0.8), PX - 3.7, CY + HD + 2.2)
-    grow(TAH, TAH_B, cl(pulse(20.20, 21.30, 58.80, 59.60, t) / 0.8), PX + 4.1, CY + HD + 2.4)
+    grow(REG, REG_B, cl(pulse(18.05, 19.00, 58.80, 59.60, t) / 0.8), REG_XY[0], REG_XY[1])
+    grow(TAH, TAH_B, cl(pulse(18.40, 19.35, 58.80, 59.60, t) / 0.8), TAH_XY[0], TAH_XY[1])
     # 5. the sale board is pushed back out of the soil, and the chain lies across the front rope
     sb = pulse(37.00, 37.70, 38.40, 38.90, t)
     grow(SALE, SALE_B, cl(sb / 0.9), PX + 3.2, CY - HD + 1.3)
@@ -282,7 +325,7 @@ def state(t):
         o.hide_render = chv < 0.03
         o.scale = (max(chv, 1e-3),) * 3
     # 6. the five people
-    vis = {"A": pulse(0.40, 0.95, 6.60, 7.00, t),
+    vis = {"A": pulse(0.40, 0.95, 5.60, 5.98, t),
            "B": pulse(9.70, 10.25, 15.60, 16.10, t),
            "D": pulse(47.90, 48.45, 50.80, 51.30, t),
            "E": pulse(56.40, 56.95, 59.00, 59.50, t)}
@@ -303,12 +346,16 @@ def state(t):
 def anchors():
     out = {}
     pts = {"plot": (PX, CY, 1.2), "hi": (PX, CY, 6.2), "front": (PX, CY - HD + 1.0, 1.0),
-           "back": (PX, CY + HD - 1.0, 1.0), "reg": (PX - 3.7, CY + HD + 2.2, 2.9),
-           "tah": (PX + 4.1, CY + HD + 2.4, 3.2), "bank": (_bx, _by, 1.9),
+           "back": (PX, CY + HD - 1.0, 1.0), "reg": (REG_XY[0], REG_XY[1], 2.9),
+           "tah": (TAH_XY[0], TAH_XY[1], 3.0), "bank": (_bx, _by, 1.9),
+           "regd": (REG_XY[0], REG_XY[1] - 1.7, 1.3), "tahd": (TAH_XY[0], TAH_XY[1] - 1.9, 1.3),
            "sale": (PX + 3.2, CY - HD + 1.3, 2.2)}
-    for i, sy in enumerate(SLAB_Y): pts["s%d" % i] = (PX, sy, 0.34)
+    for i, sy in enumerate(SLAB_Y): pts["s%d" % i] = (PX, sy, 0.40)
+    # the four plot corners at two heights give the 2D pass a ground homography, so a sheet of paper
+    # can be laid on the land in true perspective instead of pasted on as a flat card.
     for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
         pts["w%d" % i] = (PX + sx * HW, CY + sy * HD, 0.02)
+        pts["v%d" % i] = (PX + sx * HW, CY + sy * HD, 1.52)
     for k, p in pts.items():
         v = world_to_camera_view(SCN, CAM, Vector(p)); out[k] = [round(v.x, 5), round(1.0 - v.y, 5)]
     for k, xy in FEET.items():
@@ -351,10 +398,10 @@ if os.environ.get("FIT", "0") == "1":
         pts += [("plot", (PX + sx * HW, CY + sy * HD, z)) for sx in (-1, 1) for sy in (-1, 1) for z in (0.0, 1.05)]
         for i, sy in enumerate(SLAB_Y):
             if not SLABS[i].hide_render:
-                pts += [("slab%d" % i, p) for p in bbox(PX, sy, 5.6, 3.4, 0.36)]
-        if not REG[1].hide_render: pts += [("reg", p) for p in bbox(PX - 3.7, CY + HD + 2.2, 4.5, 3.7, 3.0)]
-        if not TAH[1].hide_render: pts += [("tah", p) for p in bbox(PX + 4.1, CY + HD + 2.4, 5.1, 4.1, 3.05)]
-        if not BANK[1].hide_render: pts += [("bank", p) for p in bbox(_bx, _by, 5.2, 1.7, 2.05)]
+                pts += [("slab%d" % i, p) for p in bbox(PX, sy, 5.6, 3.4, 0.52)]
+        if not REG[1].hide_render: pts += [("reg", p) for p in bbox(REG_XY[0], REG_XY[1] - 0.16, 4.6, 4.03, 2.98)]
+        if not TAH[1].hide_render: pts += [("tah", p) for p in bbox(TAH_XY[0], TAH_XY[1] - 0.16, 5.2, 4.43, 2.98)]
+        if not BANK[1].hide_render: pts += [("bank", p) for p in bbox(_bx, _by - 0.25, 5.5, 2.3, 2.42)]
         if not SALE[2].hide_render: pts += [("sale", p) for p in bbox(PX + 3.2, CY - HD + 1.3, 2.3, 0.4, 2.0)]
         for k, v in VIS.items():
             if v > 0.03:
@@ -382,9 +429,9 @@ if os.environ.get("FIT", "0") == "1":
         state(t); bpy.context.view_layer.update()
         ps = []
         for i, sy in enumerate(SLAB_Y):
-            if not SLABS[i].hide_render: ps += [("slab%d" % i, p) for p in bbox(PX, sy, 5.6, 3.4, 0.36)]
+            if not SLABS[i].hide_render: ps += [("slab%d" % i, p) for p in bbox(PX, sy, 5.6, 3.4, 0.52)]
         if not SALE[2].hide_render: ps += [("sale", p) for p in bbox(PX + 3.2, CY - HD + 1.3, 2.3, 0.4, 2.0)]
-        if not BANK[1].hide_render: ps += [("bank", p) for p in bbox(_bx, _by, 5.2, 1.7, 2.05)]
+        if not BANK[1].hide_render: ps += [("bank", p) for p in bbox(_bx, _by - 0.25, 5.5, 2.3, 2.42)]
         if CHAIN[0].hide_render is False: ps += [("chain", (PX + 0.4 + i * 0.40, CY - HD - 0.05, 0.12)) for i in range(11)]
         for nm, p in ps:
             v = world_to_camera_view(SCN, CAM, Vector(p))

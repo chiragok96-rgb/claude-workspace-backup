@@ -34,7 +34,7 @@ if __name__ == "__main__":
             hits = int((sub > 10).sum())
             if hits > 400:
                 ys, xs = np.where(sub > 10)
-                bad.append((round(t, 2), k, hits, x0 + int(xs.min()), y0 + int(ys.min()),
-                            x0 + int(xs.max()), y0 + int(ys.max())))
+                bad.append((round(t, 2), k, hits, x0 + int(xs.min()), x0 + int(xs.max()),
+                            y0 + int(ys.min()), y0 + int(ys.max())))
     print("frames checked", seen, " collisions", len(bad))
     for b in bad[:30]: print("   t=%-6s %-7s %6d px  at x %d..%d  y %d..%d" % b)

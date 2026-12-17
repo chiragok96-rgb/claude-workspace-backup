@@ -1,37 +1,26 @@
-# Where your green-screen people go
+# Where your green-screen people go — film 9 (Mutation / Patta / Bhulekh)
 
-Five windows. Four are people standing *in* the land, mid-ground. One is the hero talking to camera.
-Every number below is in the pixels of the delivered 1080x1920 frame, and `placement_marks.csv` has a
-row every half second so you can key the position rather than eyeball it.
+Five windows. Nothing of ours (no caption, no paper, no card) is ever drawn inside these boxes —
+that is already checked frame by frame in code, so you can paste straight in without pushing anything around.
 
-**The sizes are not life size, and that is deliberate.** I measured your published four-measures cut:
-you pasted a 1.74 m man 460 px tall on a plot that is only 52 px per metre — about five times life size.
-It reads as a presenter standing in a model of the land, and it is a large part of why that film worked.
-So these marks are built to that scale, not to where a real person would project (about 90 px from this
-camera).
+The frame is 1080 x 1920. "Feet" is the exact pixel where the soles touch the ground; the little gold dot
+on the storyboard panel is that point. Scale your cutout to the size given and put the soles on the dot.
 
-Under every slot I have baked a **soft contact pool** sized to the cutout. In your last cut the people
-floated a few centimetres off the soil because nothing was under them. Paste the figure with its feet on
-the marked point and it will sit on the ground.
+| # | who | from | to | length | paste size (w x h px) | where in the frame |
+|---|-----|------|----|--------|----------------------|--------------------|
+| 1 | Ram Babu, standing on his new land, looking around | 0.9 s | 5.9 s | 5.0 s | 181 x 430 | left of centre, feet at about (377, 1198) |
+| 2 | Ram Babu, holding the papers, a little nearer | 10.2 s | 15.8 s | 5.6 s | 197 x 470 | left of centre, feet at about (338, 1344) |
+| 3 | **Ram Babu close to camera — the hero shot** | 35.0 s | 39.0 s | 4.0 s | 484 x 795 | lower-left; waist up is fine, the legs run off the bottom edge |
+| 4 | a clerk at the tahasil counter, half-turned | 48.4 s | 51.0 s | 2.6 s | 143 x 340 | right side, feet at about (808, 1018) |
+| 5 | a surveyor squatting on the plot | 56.9 s | 59.2 s | 2.3 s | 168 x 400 | left of centre, feet at about (244, 1374) |
 
-| slot | in | out | hold | who it is | size | feet land at | box |
-|---|---|---|---|---|---|---|---|
-| **A** | 0.40 | 6.90 | 6.5 s | Ram Babu, standing on the land he just bought | 181 x 430 | x 376, y 1170 → 1198 | x 286–467, y 740–1198 |
-| **B** | 9.70 | 15.80 | 6.1 s | Ram Babu again, looking at the paper, thinking it is done | 197 x 470 | x 337, y 1311 → 1344 | x 225–450, y 841–1344 |
-| **C** | 35.00 | 39.00 | 4.0 s | **the hero, straight to camera** — cropped at the frame bottom | 484 x 795 | bottom-left corner | x 16–500, y 1118–1913 |
-| **D** | 47.90 | 51.00 | 3.1 s | a man at the tahasil counter, holding the deed copy | 143 x 340 | x 808, y 1013 | x 736–880, y 673–1018 |
-| **E** | 56.90 | 59.20 | 2.3 s | Ram Babu at the payoff, patta in hand | 168 x 400 | x 244, y 1354 | x 156–332, y 954–1374 |
+Notes
 
-Total 21.9 s of 66.3 — the four-measures film ran 21 s of 73. Its two dead stretches (40–47 s and
-62–72 s, where nothing but a caption changed) are gone.
-
-## What I keep clear for you
-- Slot **C** is the one that matters. For those four seconds **everything of mine is in the upper right**:
-  the patta sits at x 539–985, y 663–1088 and the caption is at y 300–490. The whole lower-left quadrant
-  is empty soil. I checked this frame by frame — see `check9.py`.
-- For every other slot I ran the same check: **zero** overlay pixels fall inside any cutout box, at any
-  sampled moment. If you move a figure from the marked point, keep it inside its box and it stays clear.
-
-## Fade
-Each slot fades in over about 0.55 s and out over 0.45 s. If you prefer a cut, cut on the slot's in and
-out times above — the camera is moving continuously, so neither reads as an edit.
+- **1, 2 and 5 are mid-ground.** Keep them around 350–470 px tall. That is the size that worked in the
+  Guntha/Maana film — bigger than life next to the land, and that is deliberate, it is what makes it read.
+- **3 is the hero.** It is the only time a person comes to camera. Nothing else is in the lower-left for
+  those four seconds; the patta sheet sits upper-right, clear of him.
+- A soft contact shadow is already painted under every one of these boxes, at the right size and angle for
+  the sun in the shot, so your cutouts sit on the soil instead of floating. You do not have to add one.
+- If a clip you have is a different length, use the middle of it; the window can lose up to half a second at
+  either end without hurting anything.
