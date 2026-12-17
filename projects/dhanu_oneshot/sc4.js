@@ -1,89 +1,80 @@
-// ── 4. ତା'ହେଲେ ରାନ୍ଧିବେ କିଏ? — the Rosaghara, cold.  (11.51 – 13.80)
-// The temple's kitchen cooks in earthen pots stacked one on another over the fire. Here the
-// whole stack is up and not one of them is on a flame: the question is the picture.
-// Ink on paper, one vermilion. THE ARC IS THE RIM OF THE TOPMOST POT.
-import { W, H, clamp, lerp, seg, ss, eo, hh, mk } from './common.js';
+// ── 4. ରୋଷଘର — the kitchen with nobody in it.  (11.51 – 13.80)
+// "Then who will cook for Mahaprabhu?" The question is asked by what is missing: the pots of the
+// Rosaghara stacked and cold, the ladle hung up on its peg, the hearth grey — and him still
+// sitting there with an empty plate in front of him. The makara scroll unwinds into the mouth
+// of the topmost pot: THE ARC IS THAT RIM.
+import { W, H, clamp, lerp, seg, ss, eo } from './common.js';
 import * as K from './arc.js';
+import { PIG, cloth, texOver, paint, line, dots, border, rosette, creeper, along } from './patta.js';
+import { jagannath } from './pfig.js';
 
-let PAPER = null; export function initSc4(img) { PAPER = img; }
-function wash(c, build, o = {}) {
-  const { a = .5, blur = 18, col = '26,24,26' } = o;
-  c.save(); c.filter = `blur(${blur}px)`; c.globalAlpha = a; c.fillStyle = `rgba(${col},1)`;
-  build(c); c.fill(); c.filter = 'none'; c.restore();
-}
-function brush(c, pts, w, a, col = '28,26,28', wob = 1) {
-  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-  for (let i = 1; i < pts.length; i++) {
-    const p = i / pts.length, e = Math.min(1, Math.min(p, 1 - p) / .22);
-    c.globalAlpha = a * (.45 + .55 * e); c.strokeStyle = `rgba(${col},1)`;
-    c.lineWidth = Math.max(.6, w * (.3 + .7 * e) * (1 + .16 * Math.sin(i * 1.7) * wob));
-    c.beginPath(); c.moveTo(pts[i - 1][0], pts[i - 1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke();
-  }
+export function initSc4() {}
+const GX = 1148;
+
+function pot(c, x, y, r, a = 1) {
+  c.save(); c.globalAlpha *= a;
+  paint(c, k => { k.moveTo(x - r * .52, y - r * .46);
+    k.bezierCurveTo(x - r * 1.06, y - r * .14, x - r, y + r * .48, x - r * .54, y + r * .7);
+    k.bezierCurveTo(x - r * .2, y + r * .86, x + r * .2, y + r * .86, x + r * .54, y + r * .7);
+    k.bezierCurveTo(x + r, y + r * .48, x + r * 1.06, y - r * .14, x + r * .52, y - r * .46);
+    k.closePath(); }, '#b3762f', { lw: 2.2 });
+  paint(c, k => { k.ellipse(x, y - r * .46, r * .6, r * .17, 0, 0, 7); }, '#2a1b10', { lw: 2 });
+  dots(c, along([x - r * .86, y + r * .16], [x + r * .86, y + r * .16], 5), 2.8, PIG.red);
   c.restore();
 }
-// one kudua: belly, shoulder, short neck, a rim that reads from across the room
-function pot(c, x, y, s, a, k) {
-  const bw = 96 * s, bh = 86 * s, nw = 40 * s;
-  const body = cc => { cc.beginPath();
-    cc.moveTo(x - nw, y - bh * .88);
-    cc.bezierCurveTo(x - bw, y - bh * .46, cc && x - bw * 1.04, y + bh * .30, x - bw * .52, y + bh * .80);
-    cc.bezierCurveTo(x - bw * .22, y + bh, x + bw * .22, y + bh, x + bw * .52, y + bh * .80);
-    cc.bezierCurveTo(x + bw * 1.04, y + bh * .30, x + bw, y - bh * .46, x + nw, y - bh * .88);
-    cc.closePath(); };
-  wash(c, body, { a: .22 * a, blur: 14, col: '58,48,42' });
-  c.save(); c.globalAlpha = a; c.strokeStyle = 'rgba(26,22,22,.92)'; c.lineWidth = 4.4 * s;
-  c.lineJoin = 'round'; body(c); c.stroke();
-  c.globalAlpha = a * .9; c.lineWidth = 3.6 * s;                      // the rim
-  c.beginPath(); c.ellipse(x, y - bh * .9, nw * 1.26, 12 * s, 0, 0, 7); c.stroke();
-  c.globalAlpha = a * .45; c.lineWidth = 2.4 * s;                     // the throwing rings
-  for (let r = 0; r < 3; r++) { c.beginPath();
-    c.ellipse(x, y - bh * .3 + r * 22 * s, bw * (.92 - r * .06), 9 * s, 0, .2, Math.PI - .2); c.stroke(); }
-  c.globalAlpha = a * .18; c.fillStyle = '#1a1614';                   // the mouth, dark and empty
-  c.beginPath(); c.ellipse(x, y - bh * .9, nw * 1.1, 9 * s, 0, 0, 7); c.fill();
-  c.restore();
-}
+
 export function sc4(c, t, a) {
-  const up = ss(seg(t, 11.45, 13.10));
-  c.fillStyle = '#eae5d9'; c.fillRect(0, 0, W, H);
-  if (PAPER) { c.save(); c.globalAlpha = .4; c.drawImage(PAPER, 0, 0, W, H); c.restore(); }
-  // the soot of the kitchen wall behind it
-  wash(c, cc => { cc.beginPath(); cc.moveTo(-60, -40); cc.lineTo(1140, -40); cc.lineTo(1140, 760);
-    cc.bezierCurveTo(760, 830, 340, 780, -60, 850); cc.closePath(); }, { a: .30, blur: 52, col: '48,46,52' });
-  // ── THE STACK. five courses, cold, the smallest on top.
-  const ROW = [[1, 452, 1.52], [2, 672, 1.0], [3, 840, 1.04], [4, 1012, 1.06], [5, 1192, 1.08]];
-  let n = 0;
-  for (const [cnt, y, s] of ROW) {
-    for (let i = 0; i < cnt; i++) {
-      const x = 540 + (i - (cnt - 1) / 2) * 196 * s;
-      const vis = clamp(up * 6 - (4 - n) * .8);
-      if (vis > .02) pot(c, x, y, s, Math.min(1, vis), n * 7 + i);
+  const pile = ss(seg(t, 11.20, 12.70));          // the pots come up, course by course
+  const him  = ss(seg(t, 11.90, 13.10));          // and he is still sitting there
+  
+  cloth(c, '#e8d6ae');
+  border(c, 44, 150, W - 88, 1080, {});
+  c.save(); c.globalAlpha = .5; line(c, k => { k.moveTo(96, GX); k.lineTo(W - 96, GX); }, 3); c.restore();
+
+  // ── THE PEG AND THE LADLE, hung up. Nobody has taken it down today.
+  {
+    c.save(); c.globalAlpha = Math.min(1, pile * 1.4);
+    line(c, k => { k.moveTo(150, 436); k.lineTo(W - 150, 436); }, 4);
+    for (const [px, L, rr] of [[214, 128, 36], [330, 92, 27], [446, 150, 31]]) {
+      line(c, k => { k.moveTo(px, 440); k.lineTo(px, 440 + L); }, 9, '#2a1b10');
+      line(c, k => { k.moveTo(px, 440); k.lineTo(px, 440 + L); }, 4, PIG.yel);
+      paint(c, k => { k.ellipse(px, 440 + L + rr * .84, rr, rr * .88, 0, 0, 7); }, PIG.yel, { lw: 2.4 });
+      paint(c, k => { k.ellipse(px, 440 + L + rr * .78, rr * .64, rr * .54, 0, 0, 7); }, '#8a5a2a', { lw: 1.4 });
     }
-    n++;
+    c.restore();
   }
-  // the oven mouths under the lowest course — all of them dark
-  for (let i = 0; i < 4; i++) { const x = 540 + (i - 1.5) * 246;
-    wash(c, cc => { cc.beginPath(); cc.moveTo(x - 96, 1292); cc.bezierCurveTo(x - 92, 1216, x - 54, 1186, x, 1186);
-      cc.bezierCurveTo(x + 54, 1186, x + 92, 1216, x + 96, 1292); cc.closePath(); }, { a: .82 * up, blur: 7, col: '16,14,17' }); }
-  brush(c, [[-40, 1294], [320, 1288], [760, 1292], [1120, 1286]], 16, .5 * up, '40,36,34', .5);
-  // cold ash drifting out of them
-  for (let i = 0; i < 44; i++) { const u = hh(i * 3.3);
-    c.save(); c.globalAlpha = (.09 + .12 * hh(i * 7)) * up; c.fillStyle = '#8d8a86';
-    c.beginPath(); c.ellipse(140 + u * 800, 1240 + hh(i * 5.1) * 56, 3 + 9 * hh(i), 2 + 4 * hh(i * 2.7), 0, 0, 7); c.fill(); c.restore(); }
-  // the ladle, hung up and still, because no hand is on it
-  const bx = 160;
-  brush(c, [[-40, 318], [300, 308], [760, 312], [1120, 302]], 22, .5, '40,36,34', .6);
-  brush(c, [[bx, 316], [bx + 6, 520], [bx + 9, 690]], 13, .78 * up, '24,22,24', .4);
-  c.save(); c.globalAlpha = .88 * up; c.strokeStyle = 'rgba(24,20,20,.95)'; c.lineWidth = 5; c.lineJoin = 'round';
-  c.beginPath(); c.ellipse(bx + 9, 724, 64, 24, .04, 0, 7); c.stroke();
-  c.beginPath(); c.moveTo(bx - 53, 724); c.bezierCurveTo(bx - 44, 782, bx + 62, 782, bx + 73, 724); c.stroke();
-  c.restore();
-  // ── THE ARC is the rim of the topmost pot — the pot draws it itself, no extra line.
-  // the one vermilion: the mark the cook puts on the first pot of the day. It is still on it.
-  c.save(); c.globalAlpha = .92 * ss(seg(t, 12.2, 13.2));
-  const vg = c.createRadialGradient(540, 392, 2, 540, 392, 26);
-  vg.addColorStop(0, '#c23320'); vg.addColorStop(.6, '#a5250f'); vg.addColorStop(1, 'rgba(165,37,15,0)');
-  c.fillStyle = vg; c.beginPath(); c.ellipse(540, 392, 26, 23, 0, 0, 7); c.fill(); c.restore();
-  for (let i = 0; i < 26; i++) { const u = hh(i * 2.9); c.save(); c.globalAlpha = .05 + .09 * hh(i * 5);
-    c.fillStyle = '#2a2830'; c.beginPath(); c.arc(120 + u * 860, 420 + hh(i * 3.7) * 760, 1.4 + 5 * hh(i * 1.3), 0, 7); c.fill(); c.restore(); }
-  if (PAPER) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .26; c.drawImage(PAPER, 0, 0, W, H); c.restore(); }
+
+  // ── THE POTS OF THE ROSAGHARA, stacked and cold. Five courses, nothing on the fire.
+  const ROW = [[5, 1092, 52], [4, 1012, 50], [3, 934, 48], [2, 858, 46], [1, 784, 44]];
+  ROW.forEach(([n, y, r], ri) => {
+    const vis = clamp(pile * 1.5 - ri * .22);
+    if (vis < .02) return;
+    for (let i = 0; i < n; i++) pot(c, 420 + (i - (n - 1) / 2) * (r * 2.1), y, r, Math.min(1, vis));
+  });
+
+  // ── MAHAPRABHU, still sitting there. The plate in front of him is still empty.
+  if (him > .01) {
+    c.save(); c.globalAlpha = Math.min(1, him * 1.25);
+    paint(c, k => { k.moveTo(700, 1104); k.lineTo(944, 1104); k.lineTo(934, GX); k.lineTo(710, GX); k.closePath(); }, '#b3762f', { lw: 2 });
+    paint(c, k => { k.rect(686, 1084, 272, 22); }, '#c99445', { lw: 2 });
+    jagannath(c, 822, 836, .52);
+    rosette(c, 822, 606, 26, 8, PIG.yel, PIG.red);
+    paint(c, k => k.ellipse(822, 1080, 74, 23, 0, 0, 7), '#c08b33', { lw: 2.2 });
+    paint(c, k => k.ellipse(822, 1076, 50, 15, 0, 0, 7), '#e8d6ae', { lw: 1.6 });
+    c.restore();
+  }
+
+  // ── THE ARC: the rim of the topmost pot, which the makara scroll unwound into.
+  {
+    const q = K.pts(a, 80);
+    c.save(); c.globalAlpha = Math.min(1, pile * 1.3); c.lineCap = 'round';
+    c.strokeStyle = PIG.yel; c.lineWidth = Math.max(2, a.w * .7);
+    c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.strokeStyle = '#2a1b10'; c.lineWidth = 2.4;
+    c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.restore();
+  }
+
+  creeper(c, 96, W - 96, 1216, 12);
+  texOver(c, .5);
 }

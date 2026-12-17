@@ -1,69 +1,143 @@
-// ── 1. ରୋଷଘର — the Srimandir kitchen, the night she stops.  (0.00 – 3.42)
-// The pot and its lid are real brass (three.js PBR); the woman is only her shadow thrown on the
-// laterite by the dying chulha — dignified, and no anatomy to get wrong. THE ARC IS THE LID'S RIM.
+// ── 1. ରୋଷଘର — the night Ma Lakshmi STOPS cooking.  (0.00 – 3.42)
+// The line is a negative: "ମା ଲକ୍ଷ୍ମୀ ରାନ୍ଧିବେ ନାହିଁ". A woman standing at a lit chulha reads as
+// cooking, so the scene is built as the act of stopping and the picture ends on its evidence:
+//   the fire is grey ash · the pot is covered · the ladle is laid down on the floor
+//   her hand is empty and drawn back · and the bhoga plate in front of Mahaprabhu is EMPTY.
+// THE ARC IS THE GOLD EDGE OF HER PALLU — it becomes the road she walks out on.
 import { W, H, clamp, lerp, seg, ss, eo, hh, mk, glow, vignette } from './common.js';
-import { motherKneeling, setLook } from './sc_people.js';
-import * as B3 from './brass3d.js';
 import * as K from './arc.js';
+import { PIG, cloth, texOver, paint, line, dots, border, rosette, creeper, pedestal, along } from './patta.js';
+import { lakshmi, jagannath } from './pfig.js';
 
-let WALL, SHA, sx;
-function wall() {
-  if (WALL) return WALL;
-  WALL = mk(1120, 1240); const c = WALL.getContext('2d');
-  c.fillStyle = '#2a150b'; c.fillRect(0, 0, 1120, 1240);
-  for (let r = 0; r < 11; r++) for (let q = -1; q < 7; q++) {
-    const bw = 196, bh = 118, x = q * bw + (r % 2 ? bw / 2 : 0) + 4, y = r * bh + 4, n = hh(r * 7.3 + q * 3.1);
-    const g = c.createLinearGradient(x, y, x + bw * .3, y + bh);
-    g.addColorStop(0, `rgb(${70 + n * 20},${38 + n * 13},${24 + n * 9})`);
-    g.addColorStop(1, `rgb(${40 + n * 14},${21 + n * 8},${13 + n * 5})`);
-    c.fillStyle = g; c.fillRect(x, y, bw - 7, bh - 7);
-    c.fillStyle = `rgba(18,7,3,${.14 + .18 * hh(q * 9 + r)})`;
-    for (let i = 0; i < 26; i++) c.fillRect(x + hh(i * 3.7 + r * 11 + q * 5) * bw, y + hh(i * 5.1 + q) * bh, 2 + 7 * hh(i * 2.2 + r), 2 + 5 * hh(i * 1.9));
-  }
-  return WALL;
-}
-// her shadow on the wall: the figure engine, flattened to one dark shape and blurred
-function shadow(c, t, seat, a) {
-  if (!SHA) { SHA = mk(1080, 1400); sx = SHA.getContext('2d'); }
-  sx.setTransform(1, 0, 0, 1, 0, 0); sx.globalCompositeOperation = 'source-over'; sx.globalAlpha = 1; sx.filter = 'none'; sx.clearRect(0, 0, 1080, 1400);
-  setLook({ saree: '#000', sareeD: '#000', border: '#000', crown: true, skin: '#000' });
-  const hy = lerp(-548, -388, seat), hx = lerp(188, 300, seat);
-  motherKneeling(sx, 250, 1350, 1.18, { hands: [[hx, hy], [hx + 24, hy + 9]], lean: .2 + .4 * seat, rim: 0, shade: 0 });
-  sx.globalCompositeOperation = 'source-in'; sx.fillStyle = '#000'; sx.fillRect(0, 0, 1080, 1400);
-  c.save(); c.globalAlpha = .82 - .08 * seat; c.filter = 'blur(13px)';
-  c.setTransform(1, 0, 0, 1, 0, 0); c.translate(-186, -150); c.scale(1.16, 1.12); c.drawImage(SHA, 0, 0);
-  c.restore(); c.filter = 'none';
-}
+const GX = 1148;                                  // the ground; the floor strip runs below it
+
 export function sc1(c, t, a) {
-  const seat = ss(seg(t, 1.25, 2.95));
-  const live = 1 - .9 * ss(seg(t, 2.5, 3.45));
-  c.fillStyle = '#0a0402'; c.fillRect(0, 0, W, H);
-  c.save(); c.globalAlpha = .95; c.drawImage(wall(), -20, 60, 1120, 1240); c.restore();
-  const dk = c.createLinearGradient(0, 0, 0, H);
-  dk.addColorStop(0, 'rgba(7,3,1,.95)'); dk.addColorStop(.46, 'rgba(7,3,1,.6)'); dk.addColorStop(1, 'rgba(7,3,1,.3)');
-  c.fillStyle = dk; c.fillRect(0, 0, W, H);
-  glow(c, 236, 1000, 820, 1.05 * live, '255,146,56');
-  glow(c, 300, 1220, 520, .55 * live, '255,176,86');
-  const plate = B3.render({ t, lift: (1 - seat) * 1.25, live, cam: [-3.1, 3.9, 19.4], look: [-.35, -.6, 0], fov: 26 });
-  c.drawImage(plate, 0, 0, W, H);
-  // the last steam, thinning as the lid seats
-  const sm = (1 - seat) * (1 - ss(seg(t, 2.85, 3.4)));
-  if (sm > .01) {
-    c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (let i = 0; i < 7; i++) {
-      const ph = i * 1.9 + t * .5, x0 = 612 + (i - 3) * 26;
-      c.beginPath();
-      for (let k = 0; k <= 26; k++) {
-        const u = k / 26, y = 980 - u * 760, x = x0 + Math.sin(ph + u * 3.4) * (10 + u * 74) + Math.sin(ph * 2.1 + u * 7) * u * 22;
-        k ? c.lineTo(x, y) : c.moveTo(x, y);
-      }
-      c.strokeStyle = `rgba(255,224,182,${.055 * sm})`; c.lineWidth = 16; c.stroke();
-      c.strokeStyle = `rgba(255,236,206,${.05 * sm})`; c.lineWidth = 5; c.stroke();
+  const bd   = ss(seg(t, 0.00, 0.70));
+  const him  = ss(seg(t, 0.25, 1.05));
+  const her  = ss(seg(t, 0.60, 1.40));
+  const down = eo(ss(seg(t, 0.95, 1.95)));        // her hand comes down with the ladle
+  const live = 1 - ss(seg(t, 1.70, 2.60));        // the fire goes out: "ଆଜିଠାରୁ" — from today
+  const lid  = eo(ss(seg(t, 1.95, 2.45)));        // the pot is covered
+  const drop = eo(ss(seg(t, 2.30, 2.80)));        // the ladle is laid down on the lid
+  const back = eo(ss(seg(t, 2.45, 2.98)));        // and her hand comes away EMPTY
+
+  cloth(c, '#e8d6ae');
+  if (bd > .01) { c.save(); c.globalAlpha = bd; border(c, 44, 150, W - 88, 1080, {}); c.restore(); }
+  c.save(); c.globalAlpha = bd * .5;
+  line(c, k => { k.moveTo(96, GX); k.lineTo(W - 96, GX); }, 3); c.restore();
+
+  // ── MAHAPRABHU, on the ratnavedi. The cooking is for him, so he is in the frame from the
+  // first second — and the plate in front of him stays empty for all three seconds.
+  if (him > .01) {
+    c.save(); c.globalAlpha = Math.min(1, him * 1.3);
+    // the ratnavedi — a built seat he stands ON, not a plank he floats above
+    paint(c, k => { k.moveTo(684, 1100); k.lineTo(936, 1100); k.lineTo(926, GX); k.lineTo(694, GX); k.closePath(); }, '#b3762f');
+    paint(c, k => { k.rect(668, 1078, 280, 24); }, '#c99445', { lw: 2 });
+    dots(c, along([700, 1124], [920, 1124], 9), 3.4, PIG.red);
+    jagannath(c, 808, 802, .60);
+    rosette(c, 808, 548, 30, 8, PIG.yel, PIG.red);              // the chakra over him
+    line(c, k => { k.moveTo(808, 522); k.lineTo(808, 434); }, 5);
+    paint(c, k => { k.moveTo(808, 436); k.lineTo(884, 458); k.lineTo(808, 480); k.closePath(); }, PIG.red);
+    // THE EMPTY BHOGA PLATE, set on the vedi at his feet. This is the sentence: a plate put
+    // before the Lord with nothing on it.
+    paint(c, k => k.ellipse(808, 1074, 84, 26, 0, 0, 7), '#c08b33', { lw: 2.4 });
+    paint(c, k => k.ellipse(808, 1070, 58, 17, 0, 0, 7), '#e8d6ae', { lw: 1.8 });
+    c.restore();
+  }
+
+  // ── MA LAKSHMI, standing before him. Her near hand carries the ladle down, then comes away.
+  if (her > .01) {
+    const hy = lerp(lerp(-500, -372, down), -548, back);
+    c.save(); c.globalAlpha = Math.min(1, her * 1.3);
+    lakshmi(c, 360, GX, .72, { hand: [lerp(176, 132, back), hy] });
+    c.restore();
+  }
+
+  // ── THE CHULHA. Alive for one second, then ash.
+  const cx = 556, cy = 1000;
+  {
+    c.save(); c.globalAlpha = Math.min(1, her * 1.3);
+    paint(c, k => { k.moveTo(cx - 100, GX); k.lineTo(cx - 80, cy + 6);
+      k.lineTo(cx + 80, cy + 6); k.lineTo(cx + 100, GX); k.closePath(); }, PIG.ochre || '#b3762f');
+    paint(c, k => { k.moveTo(cx - 54, GX); k.bezierCurveTo(cx - 50, cy + 56, cx - 24, cy + 38, cx, cy + 38);
+      k.bezierCurveTo(cx + 24, cy + 38, cx + 50, cy + 56, cx + 54, GX); k.closePath(); }, PIG.black);
+    // the pot
+    paint(c, k => { k.moveTo(cx - 52, cy - 46);
+      k.bezierCurveTo(cx - 106, cy - 14, cx - 100, cy + 48, cx - 54, cy + 70);
+      k.bezierCurveTo(cx - 20, cy + 86, cx + 20, cy + 86, cx + 58, cy + 70);
+      k.bezierCurveTo(cx + 100, cy + 48, cx + 106, cy - 14, cx + 52, cy - 46); k.closePath(); }, '#8a5a2a');
+    paint(c, k => { k.ellipse(cx, cy - 46, 62, 17, 0, 0, 7); }, '#2a1b10', { lw: 2 });
+    dots(c, along([cx - 82, cy + 16], [cx + 82, cy + 16], 9), 3, PIG.yel);
+    // the flames, in front of the pot's foot, shrinking to nothing
+    for (let k2 = 0; k2 < 5; k2++) {
+      const u = (k2 - 2) / 2, fh = (82 + Math.sin(t * 7 + k2) * 12) * live;
+      if (fh < 5) continue;
+      paint(c, p => { const bx2 = cx + u * 34;
+        p.moveTo(bx2 - 15, GX - 4);
+        p.bezierCurveTo(bx2 - 12, GX - fh * .55, bx2 - 7, GX - fh, bx2, GX - fh - 10);
+        p.bezierCurveTo(bx2 + 7, GX - fh, bx2 + 12, GX - fh * .55, bx2 + 15, GX - 4);
+        p.closePath(); }, k2 % 2 ? PIG.red : PIG.yel, { lw: 1.4 });
+    }
+    // and what is left of them: cold grey ash in the mouth of the chulha
+    if (live < .9) {
+      c.save(); c.globalAlpha = Math.min(1, (1 - live) * 1.4) * Math.min(1, her * 1.3);
+      paint(c, k => { k.moveTo(cx - 46, GX - 2);
+        k.bezierCurveTo(cx - 30, GX - 26, cx - 8, GX - 18, cx + 6, GX - 30);
+        k.bezierCurveTo(cx + 22, GX - 20, cx + 32, GX - 28, cx + 46, GX - 2); k.closePath(); }, '#9b9389', { lw: 1.6 });
+      dots(c, [[cx - 22, GX - 14], [cx + 2, GX - 20], [cx + 26, GX - 14]], 2.6, '#6d665e');
+      c.restore();
     }
     c.restore();
   }
-  // the rim catches the last of the fire — this is the carrier, lit
-  K.stroke(c, a, { col: 'rgba(255,236,196,.55)', w: 4, taper: 0, u0: .52, u1: .96, alpha: .8 * (1 - .4 * (1 - live)) });
-  glow(c, 540, 1360, 520, .26 * live, '255,132,44');
-  vignette(c, .84, true);
+
+  // ── THE LADLE. Down to the pot while she finishes, then laid across the lid and left there.
+  // Her hand comes away empty: that, with the ash and the lid, is "ରାନ୍ଧିବେ ନାହିଁ".
+  if (down > .02) {
+    const hx = 360 + lerp(176, 132, back) * .72;
+    const hy = GX + lerp(lerp(-500, -372, down), -548, back) * .72;
+    const bX = lerp(cx + 44, cx + 62, drop), bY = lerp(cy - 48, cy - 62, drop);
+    const eX = lerp(hx - 2, cx - 100, drop),  eY = lerp(hy + 2, cy - 80, drop);
+    c.save(); c.globalAlpha = Math.min(1, down * 1.6) * Math.min(1, her * 1.3);
+    line(c, k => { k.moveTo(eX, eY); k.lineTo(lerp(bX + 26, bX - 24, drop), bY - 4); }, 11, '#2a1b10');
+    line(c, k => { k.moveTo(eX, eY); k.lineTo(lerp(bX + 26, bX - 24, drop), bY - 4); }, 5, PIG.yel);
+    paint(c, k => { k.ellipse(bX, bY, 33, lerp(17, 14, drop), lerp(-.12, .14, drop), 0, 7); }, PIG.yel, { lw: 2.4 });
+    paint(c, k => { k.ellipse(bX, bY - 2, 21, lerp(10, 8, drop), lerp(-.12, .14, drop), 0, 7); }, '#8a5a2a', { lw: 1.4 });
+    c.restore();
+  }
+
+  // ── THE LID, set over the pot's mouth. Covered, finished, nothing more goes in.
+  if (lid > .02) {
+    c.save(); c.globalAlpha = Math.min(1, lid * 1.5) * Math.min(1, her * 1.3);
+    const ly = lerp(cy - 160, cy - 52, lid);
+    paint(c, k => { k.ellipse(cx, ly, 62, 18, 0, 0, 7); }, '#a97433', { lw: 2.2 });
+    paint(c, k => { k.ellipse(cx, ly - 14, 15, 10, 0, 0, 7); }, '#8a5a2a', { lw: 1.8 });
+    c.restore();
+  }
+
+  // the last steam off the pot, gone before she steps back
+  const sm = (1 - down) * her;
+  if (sm > .02) {
+    c.save(); c.globalAlpha = sm * .5;
+    for (let i = 0; i < 3; i++) line(c, k => {
+      const x0 = cx - 34 + i * 34; k.moveTo(x0, cy - 62);
+      k.bezierCurveTo(x0 + 22, cy - 150, x0 - 22, cy - 230, x0 + 10, cy - 320); }, 2.6, PIG.white);
+    c.restore();
+  }
+
+  // ── THE ARC. The gold edge of her pallu, and nothing else: the hem of the sari she is about
+  // to walk away in. At the seam, this edge is what becomes the road.
+  if (her > .02) {
+    const q = K.pts(a, 90);
+    c.save(); c.globalAlpha = Math.min(1, her * 1.3); c.lineCap = 'round';
+    c.strokeStyle = PIG.yel; c.lineWidth = 6;
+    c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.strokeStyle = PIG.black; c.lineWidth = 2.2;
+    c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+    c.restore();
+  }
+
+  if (bd > .01) { c.save(); c.globalAlpha = bd * .85; creeper(c, 96, W - 96, 1216, 12); c.restore(); }
+  texOver(c, .5);
+  glow(c, 566, 1106, 420, .22 * live, '255,176,88');
+  vignette(c, .66);
 }

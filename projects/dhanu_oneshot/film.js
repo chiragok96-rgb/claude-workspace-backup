@@ -45,12 +45,12 @@ export const LINES = [
 // ── THE ARC, scene by scene. Each row is the shape the carrier takes in that scene.
 const A = K.A;
 export const SHAPE = [
-  A(648, 1150, 158,  46,  0,        PI * 2,    0,    6),    //  1 the lid's rim
-  A(540, 2100, 980, 760, -PI * .95, -PI * .05, 0,   10),    //  2 the bend of the road
-  A(700,  980, 330, 330,  PI * .62,  PI * 1.38, 0,  13),    //  3 the bow of Dhanu
-  A(540,  314,  76,  19,  0,         PI * 2,    0,   7),    //  4 the rim of the topmost pot
-  A(540, 1090, 430, 430,  PI,        PI * 2,    0,  15),    //  5 the appliqué arch
-  A(540,  778, 172, 172,  PI,        PI * 2,    0,  13),    //  6 the lane doorway
+  A(253,  862,  15, 212,  PI * 1.5,  PI * .5,   0,   7),    //  1 the gold edge of her pallu
+  A(140,  500, 840, 620,  0,         PI * .5,   0,  12),    //  2 the road she walks out on
+  A(520,  830, 250, 250,  PI * .62,  PI * 1.38, 0,  16),    //  3 the bow of Dhanu
+  A(420,  764,  27,  8,   0,         PI * 2,    0,   6),    //  4 the rim of the topmost pot
+  A(580,  956,  70, 21,   0,         PI * 2,    0,   7),    //  5 the rim of Yashoda's butter pot
+  A(700,  920, 112, 112,  PI,        PI * 2,    0,  11),    //  6 the arch of the house door
   A(540, 1064, 288,  92,  0,         PI * 2,     0,  11),   //  7 the rim of the plate on the floor
   A(540,  120,1420, 1080, PI * .30,  PI * .70,  0,   6),    //  8 the sag of the wire
   A(540,  930, 304, 304,  0,        PI * 2,    0,    8),    //  9 the thali's rim
@@ -139,24 +139,23 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
     const h = handAt(t), i = sceneAt(t);
     if (h < 0) paint(ctx, i, t, SHAPE[i]);
     else {
-      // ── ONE SPACE, ONE MOVE. Both scenes are painted live, laid next to each other in the
-      // direction of travel, and the camera slides across. Nothing wipes, nothing dissolves.
-      const e = eio(seg(t, HAND[h][0], HAND[h][1])), [dx, dy] = MOVE[h];
-      const ax = -W * dx * e, ay = -H * dy * e, bx2 = W * dx * (1 - e), by = H * dy * (1 - e);
-      clear(bx); paint(bx, h, t, SHAPE[h]);
-      clear(b2); paint(b2, h + 1, t, SHAPE[h + 1]);
-      ctx.drawImage(BUF, ax, ay);
-      ctx.drawImage(BUF2, bx2, by);
-      // ── and the carrier spans the seam: one unbroken line drawn in the combined space, its
-      // two halves the real arc of each scene, joined tangent to tangent. This is the thread.
-      // It is drawn into a buffer and its bottom is erased there, because nothing — least of
-      // all the thread — is allowed to cross the caption band. (destination-out on the main
-      // canvas would punch a hole straight through the film to the page.)
-      clear(b2); carry(b2, SHAPE[h], [ax, ay], SHAPE[h + 1], [bx2, by], e);
-      b2.save(); b2.globalCompositeOperation = 'destination-out';
-      const fg = b2.createLinearGradient(0, 1252, 0, 1332);
-      fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
-      b2.fillStyle = fg; b2.fillRect(0, 1252, W, H - 1252); b2.restore();
+      // ── ONE OBJECT, HELD. The two scenes are NOT laid side by side and slid past each other
+      // any more — that only ever looked like a line being dragged. Both are painted in the
+      // SAME space, around the SAME carrier, and that carrier is tweened from the shape it has
+      // in the outgoing scene to the shape it has in the incoming one. So the ladle's handle
+      // becomes the road, the road becomes the sun's path, the ladle becomes the plate's rim:
+      // one thing changing into the next thing, with the world growing out of it.
+      const e = eio(seg(t, HAND[h][0], HAND[h][1]));
+      const am = K.mix(SHAPE[h], SHAPE[h + 1], e);
+      clear(bx); paint(bx, h, t, am);
+      clear(b2); paint(b2, h + 1, t, am);
+      ctx.drawImage(BUF, 0, 0);
+      // the new world is not dissolved in — it opens out FROM the carrier, which is the only
+      // thing on screen that does not change.
+      const g = eio(seg(t, HAND[h][0], HAND[h][1] - .05));
+      b2.save(); b2.globalCompositeOperation = 'destination-in';
+      b2.filter = 'blur(20px)'; b2.fillStyle = '#000';
+      b2.fill(K.sweepPath(am, g, 3200)); b2.restore();
       ctx.drawImage(BUF2, 0, 0);
     }
     grain(ctx, t); captions(ctx, t);
