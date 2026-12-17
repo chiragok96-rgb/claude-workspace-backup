@@ -45,7 +45,7 @@ export const LINES = [
 // ── THE ARC, scene by scene. Each row is the shape the carrier takes in that scene.
 const A = K.A;
 export const SHAPE = [
-  A(976, 1502, 765, 950,  PI * 1.27, PI * 1.46, 0,  10),    //  1 the handle of the ladle she puts down
+  A(250,  870,  58, 238,  PI * 1.5,  PI * .5,   0,   7),    //  1 the gold edge of her pallu
   A(540, 2100, 980, 760, -PI * .95, -PI * .05, 0,   10),    //  2 the bend of the road
   A(700,  980, 330, 330,  PI * .62,  PI * 1.38, 0,  13),    //  3 the bow of Dhanu
   A(540,  314,  76,  19,  0,         PI * 2,    0,   7),    //  4 the rim of the topmost pot
