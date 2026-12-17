@@ -46,7 +46,7 @@ export const LINES = [
 const A = K.A;
 export const SHAPE = [
   A(253,  862,  15, 212,  PI * 1.5,  PI * .5,   0,   7),    //  1 the gold edge of her pallu
-  A(540, 2100, 980, 760, -PI * .95, -PI * .05, 0,   10),    //  2 the bend of the road
+  A(140,  500, 840, 620,  0,         PI * .5,   0,  12),    //  2 the road she walks out on
   A(700,  980, 330, 330,  PI * .62,  PI * 1.38, 0,  13),    //  3 the bow of Dhanu
   A(540,  314,  76,  19,  0,         PI * 2,    0,   7),    //  4 the rim of the topmost pot
   A(540, 1090, 430, 430,  PI,        PI * 2,    0,  15),    //  5 the appliqué arch
@@ -152,12 +152,10 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       ctx.drawImage(BUF, 0, 0);
       // the new world is not dissolved in — it opens out FROM the carrier, which is the only
       // thing on screen that does not change.
-      const [mx, my] = K.at(am, .5), R = Math.max(1, eio(seg(t, HAND[h][0], HAND[h][1] - .04)) * 2600);
+      const g = eio(seg(t, HAND[h][0], HAND[h][1] - .05));
       b2.save(); b2.globalCompositeOperation = 'destination-in';
-      const og = b2.createRadialGradient(mx, my, Math.max(0, R - 420), mx, my, R);
-      og.addColorStop(0, 'rgba(0,0,0,1)'); og.addColorStop(.55, 'rgba(0,0,0,.72)');
-      og.addColorStop(1, 'rgba(0,0,0,0)');
-      b2.fillStyle = og; b2.fillRect(0, 0, W, H); b2.restore();
+      b2.filter = 'blur(20px)'; b2.fillStyle = '#000';
+      b2.fill(K.sweepPath(am, g, 3200)); b2.restore();
       ctx.drawImage(BUF2, 0, 0);
     }
     grain(ctx, t); captions(ctx, t);

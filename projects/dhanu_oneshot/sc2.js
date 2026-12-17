@@ -1,85 +1,140 @@
-// ── 2. ବାପଘର — the road out of Puri, before light.  (3.99 – 7.97)
-// Watercolour: wet-edge washes on cold-press paper. She is small and already far down the road;
-// the month ahead is the distance. THE ARC IS THE BEND OF THE ROAD.
-import { W, H, clamp, lerp, seg, ss, eo, hh, mk, glow } from './common.js';
-import { motherStanding, setLook } from './sc_people.js';
+// ── 2. ବାପଘର — the road out of Puri.  (3.99 – 7.97)
+// Same painted cloth, same border, same hand: the panel does not change material, the picture
+// inside it opens out. Her gold pallu edge straightens and becomes the near edge of the road.
+// "ପୁରା ଏକ ମାସ ପାଇଁ" is the top register: the moon walks its whole month above the road.
+import { W, H, clamp, lerp, seg, ss, eo, hh, glow, vignette } from './common.js';
 import * as K from './arc.js';
+import { PIG, cloth, texOver, paint, line, dots, border, rosette, petal, creeper, along, bez } from './patta.js';
+import { lakshmi } from './pfig.js';
 
-let PAPER = null;
-export function initSc2(img) { PAPER = img; }
-let WASH;
-// one wash: a soft shape with a darker rim where the pigment dried
-function wash(c, pts, col, o = {}) {
-  const { a = .5, rim = .5, blur = 26, close = true } = o;
-  c.save(); c.filter = `blur(${blur}px)`; c.globalAlpha = a; c.fillStyle = col;
-  c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); c.fill();
-  c.filter = 'none'; c.restore();
-  if (rim > 0) { c.save(); c.globalAlpha = a * rim; c.strokeStyle = col; c.lineWidth = 7; c.filter = 'blur(5px)';
-    c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (close) c.closePath(); c.stroke(); c.filter = 'none'; c.restore(); }
+export function initSc2() {}                      // the watercolour paper is no longer used
+
+// offset a polyline sideways by d (positive = to the left of travel)
+function off(q, d) {
+  const o = [];
+  for (let i = 0; i < q.length; i++) {
+    const p0 = q[Math.max(0, i - 1)], p1 = q[Math.min(q.length - 1, i + 1)];
+    let dx = p1[0] - p0[0], dy = p1[1] - p0[1]; const L = Math.hypot(dx, dy) || 1;
+    o.push([q[i][0] + (dy / L) * d, q[i][1] - (dx / L) * d]);
+  }
+  return o;
 }
-export function sc2(c, t, a) {
-  const walk = ss(seg(t, 4.0, 8.9));
-  // paper
-  c.fillStyle = '#efe6d4'; c.fillRect(0, 0, W, H);
-  if (PAPER) { c.save(); c.globalAlpha = .30; c.drawImage(PAPER, 0, 0, W, H); c.restore(); }
-  // dawn sky: cold at the top, a rose band where the sun has not risen yet
-  wash(c, [[-80, -60], [1160, -60], [1160, 760], [-80, 820]], '#7f93ab', { a: .55, blur: 60, rim: 0 });
-  wash(c, [[-80, 560], [1160, 500], [1160, 1000], [-80, 1040]], '#e0a781', { a: .56, blur: 70, rim: 0 });
-  wash(c, [[-80, 840], [1160, 790], [1160, 1120], [-80, 1150]], '#f6d3a0', { a: .6, blur: 54, rim: 0 });
-  // ── A WHOLE MONTH, written across the sky the only way a month can be drawn: the moon,
-  // the same moon, seven times, from the thin new one to full and thin again.
-  for (let k = 0; k < 7; k++) {
-    const mx = 170 + k * 124, my = 320 + Math.sin(k * .9) * 16, ph = k / 6;
-    const r = 40, off = Math.cos(ph * Math.PI * 2) * r * 1.22;
-    const mb = mk(W, H), m = mb.getContext('2d');
-    m.fillStyle = 'rgba(252,246,232,.96)'; m.beginPath(); m.arc(mx, my, r, 0, 7); m.fill();
-    if (Math.abs(off) < r * 1.9) { m.globalCompositeOperation = 'destination-out';
-      m.beginPath(); m.arc(mx + off, my, r * 1.02, 0, 7); m.fill(); }
-    c.save(); c.globalAlpha = .88; c.filter = 'blur(.6px)'; c.drawImage(mb, 0, 0); c.filter = 'none';
-    c.globalAlpha = .18; c.strokeStyle = 'rgba(120,104,84,.7)'; c.lineWidth = 2;
-    c.beginPath(); c.arc(mx, my, r, 0, 7); c.stroke(); c.restore();
-  }
-  // the temple behind her, dissolving into the wash — she is leaving it
-  const tx = 250, ty = 1120;
-  c.save(); c.globalAlpha = .48; c.filter = 'blur(2.5px)'; c.fillStyle = '#5f5c6c';
-  c.beginPath(); c.moveTo(tx - 150, ty);
-  for (let i = 0; i <= 28; i++) { const u = i / 28; c.lineTo(tx - 150 + 300 * u, ty - 520 * Math.pow(Math.sin(Math.PI * u), .55) * (1 - .1 * Math.sin(u * 22))); }
-  c.closePath(); c.fill();
-  c.fillStyle = '#5d5a68'; c.fillRect(tx - 250, ty - 150, 500, 150);
-  c.filter = 'none'; c.restore();
-  // the land: two low washes, and the road — the carrier
-  wash(c, [[-80, 1180], [420, 1120], [1160, 1210], [1160, 1500], [-80, 1500]], '#9aa784', { a: .42, blur: 46, rim: .4 });
-  wash(c, [[-80, 1380], [540, 1330], [1160, 1420], [1160, 1920], [-80, 1920]], '#7d8a66', { a: .5, blur: 40, rim: .4 });
-  // the road itself, laid along the arc
-  const q = K.pts(a, 120, .06, .94);
-  c.save(); c.lineCap = 'round';
-  c.strokeStyle = 'rgba(214,190,152,.95)'; c.lineWidth = 86; c.filter = 'blur(13px)';
-  c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
-  c.strokeStyle = 'rgba(236,220,186,.9)'; c.lineWidth = 52; c.filter = 'blur(7px)';
-  c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
-  c.strokeStyle = 'rgba(150,120,86,.42)'; c.lineWidth = 3; c.filter = 'blur(1.6px)';
-  c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
-  c.filter = 'none'; c.restore();
-  // two roadside palms, washed in
-  for (const [px, ph, sc] of [[905, 1216, 1], [992, 1244, .78]]) {
-    c.save(); c.globalAlpha = .5; c.filter = 'blur(2px)'; c.strokeStyle = '#4e5a3e'; c.lineWidth = 7 * sc; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(px, ph); c.quadraticCurveTo(px - 10 * sc, ph - 150 * sc, px + 6 * sc, ph - 280 * sc); c.stroke();
-    for (let k = 0; k < 7; k++) { const an = -2.5 + k * .5; c.lineWidth = 5 * sc;
-      c.beginPath(); c.moveTo(px + 6 * sc, ph - 280 * sc);
-      c.quadraticCurveTo(px + 6 * sc + Math.cos(an) * 70 * sc, ph - 280 * sc + Math.sin(an) * 60 * sc, px + 6 * sc + Math.cos(an) * 116 * sc, ph - 258 * sc + Math.sin(an) * 104 * sc); c.stroke(); }
-    c.filter = 'none'; c.restore();
-  }
-  // Ma Lakshmi, small, well down the road, her pallu the one warm note left in the picture
-  const u = lerp(.74, .30, walk), [fx, fy] = K.at(a, u), sz = lerp(.38, .56, 1 - u);
-  setLook({ saree: '#b8352a', sareeD: '#8d2219', border: '#d9b45e', crown: false, skin: '#b2764f' });
-  c.save(); c.globalAlpha = .96;
-  motherStanding(c, fx + 6, fy + 10, sz, { t, wind: 1 });
+const poly = (c, q) => { c.beginPath(); q.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); };
+
+// a moon at phase f (0 = full, .5 = new, 1 = full again): the dark disc, then the lit lune
+function moon(c, x, y, r, f) {
+  const a = r * Math.cos(f * Math.PI * 2);
+  c.save(); c.translate(x, y); if (f > .5) c.scale(-1, 1);
+  paint(c, k => k.arc(0, 0, r, 0, 7), '#2b2520', { lw: 0 });
+  paint(c, k => {
+    k.ellipse(0, 0, r, r, 0, -Math.PI / 2, Math.PI / 2, false);
+    k.ellipse(0, 0, Math.abs(a), r, 0, Math.PI / 2, -Math.PI / 2, a > 0);
+    k.closePath();
+  }, '#f4ead6', { lw: 0 });
+  line(c, k => k.arc(0, 0, r, 0, 7), 2.4);
   c.restore();
-  c.save(); c.globalAlpha = .22; c.filter = 'blur(6px)'; c.fillStyle = '#6b5a44';
-  c.beginPath(); c.ellipse(fx + 10, fy + 12, 54 * sz * 2.2, 11 * sz * 2.2, 0, 0, 7); c.fill(); c.filter = 'none'; c.restore();
-  // paper tooth over everything
-  if (PAPER) { c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .3; c.drawImage(PAPER, 0, 0, W, H); c.restore(); }
-  const vg = c.createRadialGradient(540, 980, 420, 540, 980, 1240);
-  vg.addColorStop(0, 'rgba(120,104,80,0)'); vg.addColorStop(1, 'rgba(120,104,80,.3)');
-  c.fillStyle = vg; c.fillRect(0, 0, W, H);
+}
+
+// her father's house: a Kalinga pidha roof — stacked slabs, amalaka, kalasa. Not a dome.
+function house(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  paint(c, k => { k.rect(-150, -30, 300, 44); }, '#b3762f', { lw: 2.2 });        // the plinth
+  for (const d of [-1, 1]) paint(c, k => { k.rect(d * 110 - 18, -200, 36, 172); }, PIG.ochre || '#b3762f', { lw: 2 });
+  paint(c, k => { k.rect(-126, -214, 252, 22); }, '#c99445', { lw: 2 });          // the lintel
+  paint(c, k => { k.moveTo(-54, -28); k.lineTo(-54, -176); k.quadraticCurveTo(0, -206, 54, -176);
+    k.lineTo(54, -28); k.closePath(); }, PIG.black, { lw: 2 });                   // the dark doorway
+  const RW = [120, 104, 88, 70, 50];                                             // the pidha slabs
+  for (let i = 0; i < RW.length; i++) {
+    const yy = -238 - i * 38;
+    paint(c, k => { k.moveTo(-RW[i], yy); k.lineTo(RW[i], yy); k.lineTo(RW[i] - 12, yy - 30);
+      k.lineTo(-RW[i] + 12, yy - 30); k.closePath(); }, i % 2 ? '#c99445' : '#b3762f', { lw: 2 });
+    dots(c, along([-RW[i] + 20, yy - 15], [RW[i] - 20, yy - 15], 5 - (i > 2 ? 2 : 0)), 3, PIG.red);
+  }
+  paint(c, k => { k.ellipse(0, -452, 52, 22, 0, 0, 7); }, '#c99445', { lw: 2.2 });  // amalaka
+  for (let i = 0; i < 7; i++) line(c, k => { k.moveTo(-44 + i * 15, -468); k.lineTo(-44 + i * 15, -436); }, 1.6);
+  paint(c, k => { k.moveTo(-16, -474); k.quadraticCurveTo(0, -516, 16, -474); k.closePath(); }, PIG.red, { lw: 2 });
+  line(c, k => { k.moveTo(0, -496); k.lineTo(0, -560); }, 4);
+  paint(c, k => { k.moveTo(2, -558); k.lineTo(62, -540); k.lineTo(2, -522); k.closePath(); }, PIG.red, { lw: 1.8 });
+  c.restore();
+}
+
+// a pattachitra tree: a trunk, and a canopy of petals round a dotted centre
+function tree(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  paint(c, k => { k.moveTo(-15, 0); k.bezierCurveTo(-11, -70, -19, -130, -26, -186);
+    k.lineTo(22, -186); k.bezierCurveTo(17, -130, 11, -70, 15, 0); k.closePath(); }, '#7a4a22', { lw: 2 });
+  for (let i = 0; i < 12; i++) {
+    const an = i / 12 * Math.PI * 2;
+    petal(c, Math.cos(an) * 86, -250 + Math.sin(an) * 86, 78, 42, an, i % 2 ? '#4e7a35' : '#3d6129', { lw: 1.8 });
+  }
+  rosette(c, 0, -250, 58, 9, '#4e7a35', PIG.yel, { lw: 1.8 });
+  c.restore();
+}
+
+export function sc2(c, t, a) {
+  const open = ss(seg(t, 3.05, 3.45));            // the land fills in behind the road
+  const walk = ss(seg(t, 3.70, 8.60));            // she goes
+  const sky  = ss(seg(t, 4.60, 6.40));            // the month appears above her
+
+  cloth(c, '#e8d6ae');
+  border(c, 44, 150, W - 88, 1080, {});
+
+  // ── THE LAND either side of the road, laid flat the way the chitrakar lays colour.
+  const q = K.pts(a, 120);
+  if (open > .01) {
+    c.save(); c.globalAlpha = open;
+    c.beginPath(); c.rect(134, 236, 812, 914); c.clip();
+    c.fillStyle = '#cdb785'; c.fillRect(134, 236, 812, 914);
+    const near = off(q, -118);
+    c.fillStyle = '#b89a66'; poly(c, [...near, [1480, 2400], [-400, 2400]]); c.closePath(); c.fill();
+    c.restore();
+  }
+
+  // ── THE ROAD. Her pallu's gold edge is its near side; that is the whole of the handover.
+  {
+    c.save(); c.beginPath(); c.rect(134, 236, 812, 914); c.clip();
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.strokeStyle = '#d8b878'; c.lineWidth = Math.max(2, a.w * 9);
+    poly(c, q); c.stroke();
+    const e1 = off(q, a.w * 4.5), e2 = off(q, -a.w * 4.5);
+    c.strokeStyle = PIG.black; c.lineWidth = 2.6; poly(c, e1); c.stroke();
+    c.strokeStyle = PIG.yel;   c.lineWidth = 9;   poly(c, e2); c.stroke();
+    c.strokeStyle = PIG.black; c.lineWidth = 2.2; poly(c, e2); c.stroke();
+    c.globalAlpha = .75 * open;
+    dots(c, q.filter((_, i) => i % 9 === 4), 3.2, PIG.white);
+    c.restore();
+  }
+
+  // ── THE MONTH, written across the sky above her road: the moon full, worn away to nothing,
+  // and full again. That is "ପୁରା ଏକ ମାସ ପାଇଁ".
+  if (sky > .01) {
+    for (let i = 0; i < 7; i++) {
+      const u = i / 6, k2 = Math.min(1, Math.max(0, (sky * 9) - i * 1.1));
+      if (k2 < .02) continue;
+      c.save(); c.globalAlpha = sky * k2;
+      moon(c, lerp(188, 716, u), 404 - Math.sin(u * Math.PI) * 26, 27, u);
+      c.restore();
+    }
+  }
+
+  // ── HER FATHER'S HOUSE, at the far end of the road, with its flag up for her.
+  if (open > .25) {
+    c.save(); c.globalAlpha = ss(seg(t, 3.15, 4.10)); house(c, 866, 584, .40); c.restore();
+  }
+  if (open > .2) {
+    c.save(); c.globalAlpha = open * .95;
+    tree(c, 262, 704, .56); tree(c, 884, 1004, .46); c.restore();
+  }
+
+  // ── MA LAKSHMI, walking away down it. The same figure, no longer at a hearth.
+  {
+    const u = lerp(.93, .34, walk), p = K.at(a, u), s = lerp(.33, .19, walk);
+    c.save(); c.globalAlpha = Math.min(1, ss(seg(t, 3.10, 3.60)) * 1.2);
+    lakshmi(c, p[0] - 26, p[1] + 16, s, { hand: [162, -470] });
+    c.restore();
+  }
+
+  creeper(c, 96, W - 96, 1216, 12);
+  texOver(c, .5);
+  vignette(c, .6);
 }
