@@ -44,18 +44,22 @@ export function lakshmi(c, x, y, s, o = {}) {
   dots(c, bez([-132, -700], [-146, -540], [-136, -300], [-102, -104], 9), 2.6, RED);
 
   // the near arm, reaching down and forward — this is the hand that puts the ladle down
-  paint(c, k => { k.moveTo(62, -722);
-    k.bezierCurveTo(112, -706, hand[0] - 30, hand[1] - 62, hand[0] - 2, hand[1] - 22);
-    k.bezierCurveTo(hand[0] + 16, hand[1] + 2, hand[0] - 8, hand[1] + 28, hand[0] - 34, hand[1] + 14);
-    k.bezierCurveTo(hand[0] - 62, hand[1] - 2, 86, -656, 22, -674); k.closePath(); }, SK, { lw: 2 });
-  paint(c, k => k.ellipse(hand[0] - 16, hand[1] + 2, 22, 15, .4, 0, 7), SK, { lw: 1.6 });
-  // the far arm, raised, with the lotus
-  paint(c, k => { k.moveTo(-62, -714); k.bezierCurveTo(-118, -726, -168, -762, -186, -806);
-    k.lineTo(-158, -824); k.bezierCurveTo(-138, -786, -96, -754, -40, -742); k.closePath(); }, SK, { lw: 2 });
-  paint(c, k => k.ellipse(-176, -818, 22, 16, -.5, 0, 7), SK, { lw: 1.6 });
-  line(c, k => { k.moveTo(-180, -828); k.lineTo(-196, -872); }, 3, PIG.greenD || '#2f5d2a');
-  rosette(c, -202, -900, 34, 8, PIG.white, RED, { lw: 1.4 });
-  rosette(c, -202, -900, 18, 6, RED, YEL, { lw: 1.2 });
+  {                                                        // upper arm, elbow, forearm
+    const ex = (62 + hand[0]) / 2 + 34, ey = (-722 + hand[1]) / 2 - 18;
+    paint(c, k => { k.moveTo(48, -736); k.quadraticCurveTo(ex + 20, ey - 20, hand[0] - 4, hand[1] - 16);
+      k.quadraticCurveTo(hand[0] + 6, hand[1] + 6, hand[0] - 30, hand[1] + 10);
+      k.quadraticCurveTo(ex - 16, ey + 18, 18, -700); k.closePath(); }, SK, { lw: 2 });
+  }
+  paint(c, k => k.ellipse(hand[0] - 16, hand[1] + 2, 17, 12, .4, 0, 7), SK, { lw: 1.6 });
+  // the far arm, bent at the elbow and held OUT to the side, the lotus resting in the open
+  // palm at waist height. It was up beside her crown before and read as a flower growing out
+  // from behind her head, which is not what a hand holding a lotus looks like.
+  paint(c, k => { k.moveTo(-72, -716); k.bezierCurveTo(-120, -704, -156, -666, -166, -606);
+    k.lineTo(-128, -598); k.bezierCurveTo(-120, -646, -96, -680, -48, -692); k.closePath(); }, SK, { lw: 2 });
+  paint(c, k => k.ellipse(-152, -592, 22, 15, -.25, 0, 7), SK, { lw: 1.6 });
+  line(c, k => { k.moveTo(-160, -604); k.lineTo(-186, -642); }, 3.4, PIG.greenD || '#2f5d2a');
+  rosette(c, -196, -664, 42, 8, PIG.white, RED, { lw: 1.6 });
+  rosette(c, -196, -664, 22, 6, RED, YEL, { lw: 1.3 });
   dots(c, [[16, -700], [26, -694], [36, -690]], 2.6, YEL);
   dots(c, [[-48, -700], [-58, -694], [-68, -690]], 2.6, YEL);
 
@@ -86,23 +90,50 @@ export function lakshmi(c, x, y, s, o = {}) {
 // one mass. This is the figure that worked; it is reused here, not redrawn.
 export function jagannath(c, x, y, s) {
   c.save(); c.translate(x, y); c.scale(s, s);
-  paint(c, p => { p.moveTo(-130, 128); p.bezierCurveTo(-146, 250, -138, 350, -118, 416);
-    p.lineTo(118, 416); p.bezierCurveTo(138, 350, 146, 250, 130, 128); p.closePath(); }, PIG.black);
-  for (const d of [-1, 1]) paint(c, p => { p.moveTo(d * 112, 148);
-    p.bezierCurveTo(d * 164, 128, d * 196, 108, d * 218, 84);
-    p.bezierCurveTo(d * 238, 116, d * 230, 152, d * 206, 164);
-    p.bezierCurveTo(d * 176, 182, d * 142, 200, d * 102, 214); p.closePath(); }, PIG.black);
-  paint(c, p => { p.moveTo(-124, 268); p.bezierCurveTo(-62, 296, 62, 296, 124, 268);
-    p.lineTo(130, 416); p.lineTo(-130, 416); p.closePath(); }, PIG.red);
-  for (let k = 0; k < 9; k++) line(c, p => { p.moveTo(-112 + k * 28, 292); p.lineTo(-116 + k * 28, 414); }, 1.8, 'rgba(26,20,14,.5)');
-  paint(c, p => { p.ellipse(0, 0, 152, 162, 0, 0, 7); }, PIG.black);
+  // the trunk — ONE broad column standing on the vedi, not a ball on a small body. It reaches
+  // y = 480 in these coords, so place him with y = (top of the vedi) - 480 * s and he stands
+  // on it instead of floating above it.
+  paint(c, p => { p.moveTo(-150, 120);
+    p.bezierCurveTo(-170, 250, -178, 380, -174, 480);
+    p.lineTo(174, 480);
+    p.bezierCurveTo(178, 380, 170, 250, 150, 120); p.closePath(); }, PIG.black);
+  // the arms: short blunt stumps straight out at shoulder height. This is the deity's own form.
+  for (const d of [-1, 1]) paint(c, p => { p.moveTo(d * 128, 134);
+    p.lineTo(d * 214, 124); p.lineTo(d * 218, 188); p.lineTo(d * 128, 200); p.closePath(); }, PIG.black);
+  // the pitambara
+  paint(c, p => { p.moveTo(-168, 316); p.bezierCurveTo(-80, 346, 80, 346, 168, 316);
+    p.lineTo(174, 480); p.lineTo(-174, 480); p.closePath(); }, PIG.red);
+  for (let k = 0; k < 11; k++) line(c, p => { p.moveTo(-150 + k * 30, 340); p.lineTo(-154 + k * 30, 478); }, 1.8, 'rgba(26,20,14,.5)');
+  line(c, p => { p.moveTo(-170, 330); p.bezierCurveTo(-80, 360, 80, 360, 170, 330); }, 5, PIG.yel);
+  // the head, sitting straight on the trunk
+  paint(c, p => { p.ellipse(0, 0, 150, 158, 0, 0, 7); }, PIG.black);
   for (const d of [-1, 1]) {
-    paint(c, p => { p.ellipse(d * 64, -16, 55, 55, 0, 0, 7); }, PIG.white);
-    paint(c, p => { p.ellipse(d * 64, -16, 28, 28, 0, 0, 7); }, PIG.black);
-    line(c, p => { p.ellipse(d * 64, -16, 57, 57, 0, 0, 7); }, 4, PIG.red);
+    paint(c, p => { p.ellipse(d * 62, -18, 54, 54, 0, 0, 7); }, PIG.white);
+    paint(c, p => { p.ellipse(d * 62, -18, 27, 27, 0, 0, 7); }, PIG.black);
+    line(c, p => { p.ellipse(d * 62, -18, 56, 56, 0, 0, 7); }, 4, PIG.red);
   }
-  paint(c, p => { p.moveTo(0, -104); p.lineTo(15, -14); p.lineTo(-15, -14); p.closePath(); }, PIG.white);
-  line(c, p => { p.moveTo(-66, 70); p.bezierCurveTo(-22, 98, 22, 98, 66, 70); }, 6, PIG.red);
-  line(c, p => { p.ellipse(0, 0, 152, 162, 0, 0, 7); }, 4);
+  paint(c, p => { p.moveTo(0, -102); p.lineTo(14, -16); p.lineTo(-14, -16); p.closePath(); }, PIG.white);
+  line(c, p => { p.moveTo(-52, 64); p.bezierCurveTo(-18, 86, 18, 86, 52, 64); }, 6, PIG.red);
+  line(c, p => { p.ellipse(0, 0, 150, 158, 0, 0, 7); }, 4);
+  // the chita on the brow
+  paint(c, p => { p.moveTo(-30, -112); p.bezierCurveTo(-22, -74, 22, -74, 30, -112);
+    p.bezierCurveTo(16, -92, -16, -92, -30, -112); p.closePath(); }, PIG.white, { lw: 1.4 });
+  // gold palms at the ends of the arms
+  for (const d of [-1, 1]) {
+    paint(c, p => { p.ellipse(d * 222, 156, 30, 34, 0, 0, 7); }, PIG.yel, { lw: 2.2 });
+    line(c, p => { p.moveTo(d * 222, 136); p.lineTo(d * 222, 176); }, 1.6);
+  }
+  // the mukuta
+  paint(c, p => { p.moveTo(-132, -92); p.bezierCurveTo(-120, -168, -70, -222, 0, -240);
+    p.bezierCurveTo(70, -222, 120, -168, 132, -92);
+    p.bezierCurveTo(70, -126, -70, -126, -132, -92); p.closePath(); }, PIG.yel, { lw: 2.2 });
+  for (const dx of [-74, 0, 74]) petal(c, dx, -206, 20, 12, -1.571, PIG.red, { lw: 1.4 });
+  dots(c, [[-96, -150], [-48, -176], [0, -186], [48, -176], [96, -150]], 4, PIG.red);
+  // the garland, hanging from both shoulders down over the trunk
+  for (const r of [0, 1]) {
+    const yy = 160 + r * 34, dp = 300 + r * 46;
+    line(c, p => { p.moveTo(-122, yy); p.bezierCurveTo(-70, dp, 70, dp, 122, yy); }, 2.4);
+    dots(c, bez([-122, yy], [-70, dp], [70, dp], [122, yy], 13), 8, r ? PIG.white : PIG.yel);
+  }
   c.restore();
 }
