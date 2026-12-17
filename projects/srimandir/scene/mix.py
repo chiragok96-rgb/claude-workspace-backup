@@ -118,8 +118,16 @@ for name, t in sorted(EV['build'], key=lambda e: e[1]):
     last = t
 for name, t in EV['ghost']: stone(t, .3, R.uniform(-.5, .5), 60, 1.5)
 rumble(12.98, 1.0, 1.2); rumble(13.3, .7, .8, 80, 900)
-rumble(28.50, 1.30, 1.25); rumble(29.40, .90, .95, 70, 800)      # the Jagamohana rising
-rumble(35.30, 1.20, 1.15); rumble(36.40, 1.10, 1.00)              # the Nata and Bhoga mandapa rising
+# Measured against the Deula raise (picture 11.9-17.4), which is the weight the owner is asking
+# for when he says "the background music of creation like the first Devula is not here". In the
+# 38-85 Hz band, below the voice fundamental, the Deula sits at 0.01319. After the first pass the
+# Natamandapa reached 0.01566 but the Jagamohana was still 0.00493 and the Bhogamandapa 0.00572 --
+# 37% and 43% of it. Each hall now gets a third rumble inside its own window so the whole window
+# carries, not just its opening.
+rumble(28.50, 1.30, 1.25); rumble(29.40, .90, 1.05, 40, 800)      # the Jagamohana rising
+rumble(29.95, 1.20, 1.20, 40, 700)                                # ... and still rising at its close
+rumble(35.30, 1.20, 1.15); rumble(36.40, 1.10, 1.10, 40, 800)              # the Nata and Bhoga mandapa rising
+rumble(37.00, 1.15, 1.15, 40, 800)                                # the Bhoga mandapa's own weight
 # the deula's rise carries a frame-drum pulse that climbs (11.9-17.4). The Jagamohana gets the
 # same, and it closes at 30.45 - well before the dancers' mardala opens at 31.35, so the two
 # never overlap and the dance is left exactly as it was.
@@ -148,8 +156,8 @@ scrape(11.9, 17.4, 1.0)
 # heard as the creation sound being absent and odd music in its place. The halls get the deula's
 # own construction signature, pitched under it because they are smaller buildings. The dance is
 # NOT touched: the dancers are on the terrace and should be heard.
-scrape(28.40, 30.45, .70)
-scrape(35.10, 38.10, .70)
+scrape(28.40, 30.45, .95)
+scrape(35.10, 38.10, .95)
 for t in (6.4, 7.0, 7.6): creak(t, .35, .25)
 for t in (28.70, 29.60, 35.60, 36.70, 37.50): creak(t, .30, -.2)
 # removed (owner 2026-12-06: no figures anywhere in phase 1, so no crowd to hear) -- crowd(3.8, 12.5, .3)
