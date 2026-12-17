@@ -200,3 +200,27 @@ one — a peer message cannot reassign a worker's range.
 container differed by max 24 / mean 0.85 of 255 — denoising and tile scheduling, not content. That
 is invisible and the whole fleet-rendered film already carries it, so it is not a reason to
 re-render a range.
+
+**A worker session is not rendering just because it was created. Check.** 2026-12-17: the first
+v12 fleet of 22 Haiku workers was launched and reported as running. None of them rendered a single
+frame. Seconds after each was created, `cd /home/user/claude-workspace-backup` failed with "No such
+file or directory" and `/home/user` was empty — the repository was never cloned into the worker
+containers, even though the environment lists it. The repo is **public but about 20 GB**, and the
+clone simply does not land. Every worker then sat blocked asking for the repo to be attached, for
+seventy-five minutes, while the orchestrator assumed the fleet was busy.
+
+Two rules out of this:
+1. **Give a worker its repository explicitly, and sparsely.** Pass `source_url`,
+   `source_revision: "stage"`, `clone_depth: 1` and
+   `sparse_checkout_paths: ["render-jobs/<film>", "scripts/tools", "render-out"]` to
+   `create_session`. That lands a 62 MB checkout in seconds and `git add -f render-out/...` plus
+   the push to `render/<film>-pNNN` both still work from it (measured, not assumed). `render-out`
+   must be in the sparse set or the worker cannot stage what it rendered.
+2. **Read one worker's transcript before believing the fleet.** `list_sessions` showed
+   `status_bucket: WORKING` for sessions that had already given up. The honest check is
+   `list_events` on one worker, or simply `merge_all_v12.sh` reporting `frames now: 0`.
+
+**Auto mode blocks `rm -rf` inside a worker instruction.** A restart message that combined
+`pkill`, a `git` reset and `rm -rf /home/user/render-<film>` was refused as "Destructive or
+Unwanted Actions", so the worker did nothing at all. Keep worker instructions free of `rm -rf`:
+a fresh session needs no cleanup, and `render_range_v10.sh` already resumes per part.
