@@ -132,3 +132,9 @@ merged, the other is discarded.
 Run finish.py on what has already merged instead of waiting for the full render. Doing that on
 2026-12-13 surfaced a crash at picture second 18.04 that would otherwise have appeared only at the
 very end, after the last frame landed.
+
+- (2026-12-17, Dhanu) A scene's internal fades are keyed to its own span; during a
+  handoff the clock is outside both spans, so clamp each side's clock or the frame
+  goes empty.
+- (2026-12-17, Dhanu) Never build a human limb by offsetting the carrier arc. Draw the
+  person. A floating arm reads as a horn.

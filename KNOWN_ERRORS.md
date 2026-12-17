@@ -260,3 +260,19 @@ contiguous head while the fleet is still rendering, which takes the whole captio
 off the critical path. Stop 5 frames short of the frontier: `wall_spot()` and `anchor()` average
 the object-index masks over `fi-4 .. fi+4`, so a label placed at the very edge of the merged range
 would be positioned from masks that are not there yet.
+
+## 2026-12-17 — a handoff emptied the frame (Dhanu)
+Each scene's own animation is keyed to absolute time inside its own span. During a
+handoff the clock sits *between* two spans, so the outgoing scene had already run its
+fade-out and the incoming one had not reached its fade-in: four of eleven seams showed
+bare cloth. Fix in `film.js`: pass each scene a clamped clock through the handoff —
+`tOut = min(t, SPAN[h][1] - .02)`, `tIn = max(t, SPAN[h+1][0] + .02)`. Always inspect
+seam *midpoints* as stills, not only the held moments; a hold sample can land inside a
+handoff window and hide the fault.
+
+## 2026-12-17 — a limb drawn along the carrier arc reads as a tusk
+In Dhanu scene 12 the mother's arm was built by offsetting the carrier arc. Whatever
+the arc's shape, the result was a long tapering horn crossing the panel, twice ending
+on the deity's face. A limb needs a body. Replaced with the woman herself standing
+beside the vedi, hand on his shoulder. Rule: the carrier arc guides the *morph*; it is
+not a skeleton to hang anatomy on.
