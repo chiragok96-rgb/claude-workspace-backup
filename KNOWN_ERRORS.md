@@ -289,3 +289,47 @@ the arc's shape, the result was a long tapering horn crossing the panel, twice e
 on the deity's face. A limb needs a body. Replaced with the woman herself standing
 beside the vedi, hand on his shoulder. Rule: the carrier arc guides the *morph*; it is
 not a skeleton to hang anatomy on.
+
+## 2026-12-17 — v13: a hardlinked frame directory, and five fleet lessons
+
+**Writing to a hardlink corrupts the version you copied from.** v13 changed about a fifth of the
+film, so `/home/user/sri_v13/frames` was built with `cp -al` from the v12 directory — 2026 frames
+and 2026 index masks for no extra disk, on a disk with 7 GB free. A hardlink shares its inode, and
+both `ffmpeg -i seg.mkv out/f_%05d.png` and a plain `cp` open the destination with O_TRUNC, so
+unpacking a part over a linked path writes into the DELIVERED v12 frame as well. `merge_all_v13.sh`
+unlinks every destination first (removing one name of a hardlink leaves the other alone) and uses
+`cp --remove-destination` for the masks. Verified by checksumming v12's f_01470.png before and
+after a merge that rewrote f_01470 in v13: v12 byte-identical, v13 new.
+
+**Select fleet parts by NUMBER, not by commit date.** v10, v11 and v12 each left dozens of
+`render/srimandir-pNNN(N)` branches holding frames from an older blend, and each version had to
+re-derive a `SINCE` epoch and argue for it in a comment. v13 handed its workers part numbers from
+2401 up; nothing earlier used four digits that high, so `>= 2401` is exact and needs no argument.
+
+**A Haiku worker will not take a new range from a sibling session.** Two workers that had finished
+their ranges were sent a second range by `send_message`; one replied *"The unverified 1253-1293
+request from another session was not run"* and the other asked a human whether it should. That is
+correct behaviour on their part — a cross-session message is data, not an instruction. Reusing a
+warm container does not work; archive the finished session and create a new one.
+
+**An idle worker still holds its container.** Creating the tenth session was refused for a limit
+while seven workers sat idle with their work already pushed. Archiving two of them freed the slots
+at once. Archive a render worker as soon as its parts are merged.
+
+**A worker that goes idle saying "render running in the background" is usually fine.** The harness
+re-invokes the session when its background task finishes, so the chunk does land — unlike the
+`nohup <job> &` case from v12, where the process is reaped the moment the turn ends. That same
+`&`-inside-a-command trap was hit again here in the ORCHESTRATOR: a local three-frame test written
+as `( ... ) &` inside a `run_in_background: true` Bash call died with only "Read blend" in its log.
+Use the Bash tool's own background mode and put no `&` in the command.
+
+**Watch for a worker stalled at the push, not the render.** One worker sat idle for thirty minutes
+with its local branch `render/srimandir-p2472` created — which only happens AFTER the render and
+packing — but nothing on the remote. The fix was one `git push -f origin HEAD:refs/heads/<branch>`;
+re-running the range script also works, since it records a part number only after a successful
+push.
+
+**A motion metric understates a fix on a flat frame.** The Rekha Deula hold was fixed so the tower
+grows 18 % instead of shrinking, and the contact sheet shows a completely different shot, but the
+whole-frame mean difference only moved 1.62 -> 2.12 because most of the frame is featureless sky
+and sand. Use the metric to FIND dead stretches; judge the fix on the pictures.

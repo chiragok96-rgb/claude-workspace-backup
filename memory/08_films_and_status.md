@@ -96,3 +96,10 @@ Known flaws are listed in CURRENT_STATE.md — the lion gate / 22 steps beat is 
   twelve scenes, eleven camera-through-carrier seams, original Bhairav-on-D score.
   `deliverables/DHANU_PahiliBhoga_v1.mp4`, sources `projects/dhanu_oneshot/`.
   Open: Makara not legible; no drawn question mark in scene 4; empty upper thirds.
+
+- **Srimandir (Odia, 91.44 s) — v13 delivered 2026-12-17.** `deliverables/Srimandir_Odia_v13.mp4`,
+  -14.29 LUFS, film_gate PASS, no isolated pops. Over v12: the town is hidden until picture 75.0;
+  the three halls carry the Deula's construction bed (+96/+83/+41 % at 38-85 Hz); the White Pagoda
+  grows 28 % while it is named instead of 5 %; the 26 s spray curtain leads the cut instead of
+  arriving two frames late; the Rekha Deula no longer shrinks during its own naming line. The
+  camera reversal at out 57.4-58.8 s is only partly improved (+7 %) and still wants restaging.

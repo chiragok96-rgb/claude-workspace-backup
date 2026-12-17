@@ -157,3 +157,9 @@ very end, after the last frame landed.
   goes empty.
 - (2026-12-17, Dhanu) Never build a human limb by offsetting the carrier arc. Draw the
   person. A floating arm reads as a horn.
+
+- 2026-12-17 (Srimandir v13): a hardlinked frame directory saves 4 GB when only part of a film
+  changes, but every write must unlink first or it corrupts the version it was copied from.
+  Select fleet parts by number, not commit date. Archive a render worker once its parts are
+  merged — an idle worker still holds its container, and it will refuse a new range sent from a
+  sibling session. A motion metric finds dead stretches; only the pictures judge the fix.

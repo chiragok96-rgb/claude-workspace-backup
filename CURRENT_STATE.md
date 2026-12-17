@@ -1,3 +1,76 @@
+## 2026-12-17 — Srimandir v13 DELIVERED (supersedes v12)
+
+`deliverables/Srimandir_Odia_v13.mp4` — 91.440 s, 1080x1920, 24 fps, h264 + 48 kHz AAC stereo,
+**-14.29 LUFS measured on the delivered file** (TP -1.27, LRA 1.80), 86.9 MB. 390 of the 2026
+frames were re-rendered on a Haiku fleet of thirteen workers; the rest were carried over from v12
+as hardlinks and 436 frames were re-finished. popscan: **no isolated pops**; the biggest frame
+differences are the lightning at 3.7-4.5 s and 9.6-10.3 s, as in v12, and the 26.7 s transition
+has dropped out of the top ten entirely. film_gate.py: **PASS** — fast-motion 34.1 %, no empty
+mid-section, no blue-violet ground, longest event-free gap 6.33 s, dead background 0.001.
+
+The owner's three notes of 2026-12-17, with his rule attached: *"jabardasti ka we don't need to
+fix anything that will make it look more ugly... if it is good and if jabardasti ka you will make
+it worst, then do not touch it."* So each was measured first and each change was rendered and
+compared before it was kept.
+
+- **"The transition at NABIKA MANE EHAKU CHIHNILE WHITE PAGODA"** and **"at 26th second exactly,
+  the transition"** are the same transition — his line 8 ends at out 26.7 s. The 4 km carry itself
+  was already fully covered: the arrival at frame 602 happens under a 100 %-opaque spray veil. The
+  fault was the entry. Mean frame-to-frame difference over the carry, local baseline 4.6: f592 =
+  17.93 and f593 = 14.19 while the curtain was still at 0.00 and 0.07. The camera handed over at
+  picture 24.64 (frame 591) but the veil did not start until 24.68 and was not half-opaque until
+  24.78, so two frames of the jump played in the clear. `WIPES` entries now carry their own rise
+  and fall and the second starts at 24.58 over .22. After: 10.5, 25.2, 23.5, 18.2 — one smooth
+  swell, with a LOWER peak than v12's 27.04, instead of a snap followed by a veil.
+- **"At 23rd second it feels like it's stuck."** True and measurable: whole-frame motion drops to
+  a flat 2.1-2.3 for 1.3 s after running at 4.1-5.0. Across picture 23.10-24.64 the camera creeps
+  46 m at a range of 2.05 km (2 % closer) while the lens went 210 -> 213 -> 217 -> 222, a 6 %
+  growth. The boita's rigging slides past, so the frame is not still — but the PAGODA, the thing
+  the line is naming, does not move. The lens now carries 210 -> 250. Measured on the rendered
+  frames, the tower grows 28 % across the hold instead of 5 %, and nothing is cropped.
+- **"The background music of creation like the first Devula is not here, and some odd music is
+  there."** Correct. The build bed — scrape, chisels, creaks, rumble, rising drum pulse — stopped
+  at picture 17.4 and never returned, while the dancers' mardala and ghungroo played over the
+  Natamandapa going up. That was the "odd music". In the 38-85 Hz band, below the voice
+  fundamental, v12 -> v13: Jagamohana 0.00256 -> 0.00503 (+96 %), Natamandapa 0.00856 -> 0.01565
+  (+83 %), Bhogamandapa 0.00441 -> 0.00621 (+41 %), against the Deula raise at 0.01322 unchanged.
+  In the 2-6 kHz band, where chisels and scraped stone are actually heard, the three halls sit at
+  103 %, 164 % and 78 % of the Deula. The halls stay lighter than the Deula in the sub-band on
+  purpose: it is the 214-foot tower and should remain the heaviest thing that rises. Controls all
+  within 2 %: dancers +0 %, Rosaghara -1 %, Rath Yatra +1 %, gate and the 22 steps +2 %.
+  Voice-to-bed under speech +13.8 dB, peak 0.852.
+- **"For the second"** — the town is now hidden until picture 75.0, not 57.0. Measured against
+  32 615 sampled vertices every frame: picture 69.29-81.50 is 294 consecutive frames with no town
+  vertex in view. A control render at frame 1700, where the town is off-screen either way, differs
+  from v12 by a mean of 0.89 with 49 pixels above 20 out of 2 073 600 — Cycles sampling noise —
+  which is how we knew only the in-view windows (1474-1595, 1628-1662) needed re-rendering.
+
+**What he did not name, found by scanning every frame of v12.** Film median motion 5.12. Two
+stretches sit under 45 % of it for twenty frames or more, and both are deader than the hold he
+complained about:
+- **out 20.46-22.26 s, 40 frames, mean 1.62.** The Rekha Deula SHRINKS during its own naming line:
+  the camera retreats 134 m -> 174 m while the lens goes 30 -> 32, so the tower falls from 40.5 %
+  of frame height to 33 % under the plate naming it. Lens now reaches 46. Motion 1.62 -> 2.12
+  (+31 %), which understates it — the frame is mostly flat sky and sand — but the tower now fills
+  the frame base to kalasha at f492 instead of receding into empty desert.
+- **out 57.36-58.76 s, 31 frames, mean 2.03.** Here the camera REVERSES: it runs out to its widest
+  at picture 53.2 and comes back, so its velocity passes through zero under the "18 THARA AKRAMANA"
+  plate. Restaging it would risk a shot that works, so the move is untouched and the lens carries
+  through the turn, 22 -> 25 -> 28. **Honest result: motion only 2.03 -> 2.17 (+7 %).** The shot
+  does read better — the complex is larger, the empty sky band thinner, the invading army legible
+  — but the reversal is still there. If he wants it properly fixed the move has to be restaged.
+
+Also checked and found correct, so NOT changed: the Odia font is Noto Sans Oriya **2.007** with
+RAQM shaping and Odia is never drawn per-character (per-character shatters conjuncts into dotted
+circles); the subtitle safe zone holds, last baseline 1462 against a 1470 limit; and the whole-film
+scan found **no isolated jump anywhere** — every large frame difference belongs to a lightning
+flash or to a spray curtain that is meant to be there.
+
+**Open:** the film is still not loopable (seam 42.03 against a typical 3.80) — it closes on the
+aerial and opens on the storm, which is deliberate. film_gate's one yellow is 18.4 push-ins/min
+(12.5 fast), the detector reading one continuous crane, plus the three new lens pushes, as
+repeated zoom-ins; they are one camera, not a cut-and-zoom.
+
 ## 2026-12-17 — Srimandir v12 DELIVERED (supersedes v11)
 
 `deliverables/Srimandir_Odia_v12.mp4` — 91.440 s, 1080x1920, 24 fps, h264 7.4 Mbps + 48 kHz AAC
