@@ -152,3 +152,8 @@ very end, after the last frame landed.
 - Keep intermediate render payloads out of git. `render-chunks/` had grown to 449 tracked files
   and 3.0 GB, which is most of why `.git` reached 19 GB and why the first v12 fleet could not
   clone the repository at all.
+- (2026-12-17, Dhanu) A scene's internal fades are keyed to its own span; during a
+  handoff the clock is outside both spans, so clamp each side's clock or the frame
+  goes empty.
+- (2026-12-17, Dhanu) Never build a human limb by offsetting the carrier arc. Draw the
+  person. A floating arm reads as a horn.

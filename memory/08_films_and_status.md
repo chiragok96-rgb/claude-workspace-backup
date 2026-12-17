@@ -92,3 +92,7 @@ Known flaws are listed in CURRENT_STATE.md — the lion gate / 22 steps beat is 
   the empty road, and two long-standing `storm()` bugs that flashed the 6 s carry and silently
   dropped the White Pagoda carry entirely.
   Open: the town is on from picture 57.0 (houses behind the chariots) pending the owner's call.
+- **Dhanu / Pahili Bhoga** — delivered 2026-12-17, v1. 48 s, one Pattachitra panel,
+  twelve scenes, eleven camera-through-carrier seams, original Bhairav-on-D score.
+  `deliverables/DHANU_PahiliBhoga_v1.mp4`, sources `projects/dhanu_oneshot/`.
+  Open: Makara not legible; no drawn question mark in scene 4; empty upper thirds.

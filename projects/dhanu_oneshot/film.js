@@ -51,12 +51,12 @@ export const SHAPE = [
   A(420,  764,  27,  8,   0,         PI * 2,    0,   6),    //  4 the rim of the topmost pot
   A(580,  956,  70, 21,   0,         PI * 2,    0,   7),    //  5 the rim of Yashoda's butter pot
   A(700,  920, 112, 112,  PI,        PI * 2,    0,  11),    //  6 the arch of the house door
-  A(540, 1064, 288,  92,  0,         PI * 2,     0,  11),   //  7 the rim of the plate on the floor
-  A(540,  120,1420, 1080, PI * .30,  PI * .70,  0,   6),    //  8 the sag of the wire
-  A(540,  930, 304, 304,  0,        PI * 2,    0,    8),    //  9 the thali's rim
-  A(540,  980, 446, 230,  0,        PI * 2,    0,    8),    // 10 the rim, now real metal
-  A(600,  838, 234, 250,  PI,        PI * 2,     0,   9),    // 11 the arch of the doorway she comes back through
-  A(300,  520, 270, 300,  PI,        PI * .33,  0,  34),    // 12 her forearm, coming in to his shoulder
+  A(620, 1016, 176,  54,   0,         PI * 2,    0,   8),    //  7 the rim of his plate
+  A(766,  686, 148, 148,   0,         PI * 2,    0,   8),    //  8 the disc of the dawn sun
+  A(540,  964, 182,  52,   0,         PI * 2,    0,   8),    //  9 the rim of the bhoga cover
+  A(540,  900, 372, 300,   0,         PI * 2,    0,   9),    // 10 the rim of the thali
+  A(560,  848, 176, 176,  PI,         PI * 2,    0,  12),    // 11 the arch she comes back through
+  A(499,  862, 149, 156,  PI * 1.5,  PI * 2,    0,  22),    // 12 her arm, in from the edge on to his shoulder
 ];
 // each scene owns a span; between spans the arc (and the picture) travel continuously
 export const SPAN = [
@@ -66,7 +66,7 @@ export const SPAN = [
 ];
 // the handoff windows — they start inside the outgoing line and finish inside the incoming one
 export const HAND = [
-  [ 3.05,  4.55], [ 7.40,  9.00], [10.40, 11.85], [13.30, 14.80],
+  [ 3.05,  4.55], [ 7.45,  8.60], [10.55, 11.85], [13.30, 14.80],
   [16.10, 17.45], [21.20, 23.25], [26.30, 27.85], [34.10, 35.40],
   [36.40, 37.60], [40.40, 41.80], [43.10, 44.45],
 ];
@@ -139,23 +139,44 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
     const h = handAt(t), i = sceneAt(t);
     if (h < 0) paint(ctx, i, t, SHAPE[i]);
     else {
-      // ── ONE OBJECT, HELD. The two scenes are NOT laid side by side and slid past each other
-      // any more — that only ever looked like a line being dragged. Both are painted in the
-      // SAME space, around the SAME carrier, and that carrier is tweened from the shape it has
-      // in the outgoing scene to the shape it has in the incoming one. So the ladle's handle
-      // becomes the road, the road becomes the sun's path, the ladle becomes the plate's rim:
-      // one thing changing into the next thing, with the world growing out of it.
+      // ── THE CAMERA GOES THROUGH THE CARRIER. Not a wipe and not a dissolve: both pictures
+      // are painted in the same space around the SAME tweened carrier, the camera pushes in on
+      // that carrier and pulls back out on the far side of it, and the next world is seen
+      // THROUGH the carrier's own opening as it widens. A pot's rim, a door's arch, a plate's
+      // edge — you go in one and come out the other. Because both buffers take the identical
+      // camera, the carrier's line never moves: it is the one thing that holds.
       const e = eio(seg(t, HAND[h][0], HAND[h][1]));
       const am = K.mix(SHAPE[h], SHAPE[h + 1], e);
-      clear(bx); paint(bx, h, t, am);
-      clear(b2); paint(b2, h + 1, t, am);
-      ctx.drawImage(BUF, 0, 0);
-      // the new world is not dissolved in — it opens out FROM the carrier, which is the only
-      // thing on screen that does not change.
       const g = eio(seg(t, HAND[h][0], HAND[h][1] - .05));
+      const [cx, cy] = K.at(am, .5);
+      const S = 1 + .46 * Math.sin(Math.PI * clamp(seg(t, HAND[h][0], HAND[h][1])));
+      const cam = c2 => { c2.translate(cx, cy); c2.scale(S, S); c2.translate(-cx, -cy); };
+
+      // Each scene's own animation is keyed to its own span. During a handoff the clock runs
+      // outside both spans, so if we passed it straight through, the outgoing picture would
+      // already have faded out and the incoming one would not have faded in — the frame went
+      // empty. Hold each at the near edge of its own span instead: the last pose of the one
+      // we are leaving, the first pose of the one we are entering.
+      const tOut = Math.min(t, SPAN[h][1] - .02);
+      const tIn  = Math.max(t, SPAN[h + 1][0] + .02);
+      clear(bx); bx.save(); cam(bx); paint(bx, h, tOut, am); bx.restore();
+      clear(b2); b2.save(); cam(b2); paint(b2, h + 1, tIn, am); b2.restore();
+      ctx.drawImage(BUF, 0, 0);
+
+      // the opening. A closed carrier (a rim, an arch, a thali) widens as a ring you fly
+      // through; an open one (a hem, a road, a bow) opens along its own length.
+      const closed = Math.abs(am.a1 - am.a0) > 6.0;
       b2.save(); b2.globalCompositeOperation = 'destination-in';
-      b2.filter = 'blur(20px)'; b2.fillStyle = '#000';
-      b2.fill(K.sweepPath(am, g, 3200)); b2.restore();
+      b2.filter = 'blur(26px)'; b2.fillStyle = '#000';
+      if (closed) {
+        const k2 = Math.pow(Math.max(.0001, g), .72) * 5.4 + .05;
+        b2.translate(cx, cy); b2.scale(S, S); b2.translate(-cx, -cy);
+        b2.beginPath(); b2.ellipse(am.cx, am.cy, Math.max(2, am.rx * k2), Math.max(2, am.ry * k2), am.rot, 0, 7); b2.fill();
+      } else {
+        b2.translate(cx, cy); b2.scale(S, S); b2.translate(-cx, -cy);
+        b2.fill(K.sweepPath(am, g, 3200));
+      }
+      b2.restore();
       ctx.drawImage(BUF2, 0, 0);
     }
     grain(ctx, t); captions(ctx, t);

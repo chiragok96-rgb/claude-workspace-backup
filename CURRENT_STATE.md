@@ -373,3 +373,26 @@ Measured cost: ~70 s per 1080x1920 frame at 12 spp on 4 cores, so ~40 min per wo
 - The music: `mix.py` is not yet retimed to the 91.44 s Odia VO, and `assemble.sh` still muxes
   the bare VO, so the delivered film has no score.
 - `worker.sh` has never completed a full end-to-end pass; chunk prefix still `v2_`.
+
+## 2026-12-17 — Dhanu / Pahili Bhoga delivered (v1)
+
+`deliverables/DHANU_PahiliBhoga_v1.mp4` — 48.17 s, 1080x1920, 30 fps, 26 MB, h264+aac,
+mix -14.4 LUFS / -2.2 dBTP. Sources mirrored in `projects/dhanu_oneshot/`.
+
+Twelve scenes, one painted Pattachitra panel end to end, no cuts. The camera moves
+through a carrier object at each of the eleven seams (pallu edge -> road -> bow of
+Dhanu -> cold pot rim -> butter pot rim -> house door arch -> his plate rim -> dawn
+sun -> bhoga cover rim -> thali rim -> kitchen door arch -> her arm).
+
+Score written in code: Bhairav on D (the dawn raga). Cello drone, harp tanpura, flute
+line, erhu for the question at 11.5-14.5, gong at 27.4 for dawn, tubular bell at 35.1
+on the name. Ducked 7.5 dB under every spoken line (`projects/dhanu_oneshot/score/`).
+
+### Open items on this film, honestly
+- Scene 3: "Makar" is only a torana curl. The crocodile was drawn three times and
+  never read as anything but a sticker, so it is not there. Dhanu (the bow) reads;
+  Makara does not.
+- Scene 4: there is no drawn question mark. The question is carried by the empty
+  plate, the three ladles hung up and no cook in the room.
+- The upper third of several panels (2, 3, 9, 10) is emptier than it should be.
+- Scene 8's dawn sun rosette still reads a little like a flower.
