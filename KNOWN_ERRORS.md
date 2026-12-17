@@ -224,3 +224,39 @@ Two rules out of this:
 `pkill`, a `git` reset and `rm -rf /home/user/render-<film>` was refused as "Destructive or
 Unwanted Actions", so the worker did nothing at all. Keep worker instructions free of `rm -rf`:
 a fresh session needs no cleanup, and `render_range_v10.sh` already resumes per part.
+
+**This repo's own session-start protocol silently hijacks sparse render workers.** (2026-12-17)
+Three of the twenty-two v12 workers — R18, R19, R20, frames 1519–1830 — pushed nothing for two
+hours. They were not stuck and not out of quota: on waking they ran the session-start steps at the
+top of `CLAUDE.md`, `bootstrap.sh` and `verify.sh --render` failed in the deliberately sparse
+checkout, and each worker concluded the environment was broken and declined the render. Their
+summary read *"session-start checks failed: opuscar clone missing, skill path absent, ffmpeg below
+7; render job from the other session not run."* The checks were right and irrelevant: a render
+worker only needs `render-jobs/<film>`, `scripts/tools`, Blender at `/home/user/bpyenv/bin/python`
+and `tar`. Put one line in every worker prompt saying the session-start checks do not apply, that
+opuscar and the skills directory are absent by design, and that `bootstrap.sh` / `verify.sh` must
+not be run. The 15 workers that happened to skip the protocol all rendered fine, so the failure
+looks random until you read a worker's own post-turn summary.
+
+**A fleet worker can sit in `PENDING` / `connection_status: disconnected` and never run.** The
+board kept calling R18–R20 `WORKING`; `list_sessions` never showed otherwise. Only
+`get_session` on the individual session revealed `session_status: SESSION_STATUS_PENDING` with
+`connection_status: "disconnected"`, and later the real post-turn summary above. Check a silent
+worker with `get_session`, not with the status board. Recreating such a worker is safe **only**
+while it has provably pushed no part; a worker that has pushed one must never be recreated,
+because the replacement would push the same part number to the same branch.
+
+**`nohup <job> &` from a foreground Bash call gets reaped after a few minutes.** `finish.py` was
+launched that way over frames 0–1090, wrote 513 frames, then died with an exit-code-free, empty
+log — no traceback, nothing in dmesg, 14 GB of 15 GB RAM still free. It was not a crash: the
+harness reaps background children once the foreground call that spawned them returns. Launch any
+long local job with the Bash tool's own `run_in_background: true` and a generous `timeout`, the
+same way the render workers launch `render_range_v10.sh`. Relaunched that way it completed frames
+0–1185 cleanly with exit code 0.
+
+**Finishing does not have to wait for the last frame.** `finish.py <in> <out> [first] [last]`
+skips any frame already present in the output directory, so it can be run repeatedly over the
+contiguous head while the fleet is still rendering, which takes the whole caption and label pass
+off the critical path. Stop 5 frames short of the frontier: `wall_spot()` and `anchor()` average
+the object-index masks over `fi-4 .. fi+4`, so a label placed at the very edge of the merged range
+would be positioned from masks that are not there yet.
