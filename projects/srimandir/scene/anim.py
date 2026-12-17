@@ -129,7 +129,18 @@ KEYS = [
  # line 7 (18.04-20.51) "This is the Rekha Deula, two hundred and fourteen feet" - the WHOLE temple,
  # held clean and wide, so the height bracket measures the temple and not the sea.
  (18.60, (62.0, -118.0, 46.0),(0.0, 0.0, 34.0),    30, 9),
- (20.51, (80.0, -154.0, 40.0),(0.0, 0.0, 32.0),    32, 10),    # base to kalasha in frame
+ # Owner 2026-12-17: "many little things that could have made it more better is missing here...
+ # fix it, whatever if you think you can fix". A motion scan of the whole delivered v12 file found
+ # two dead stretches he never named, both DEADER than the pagoda hold he did name. This is the
+ # worse one: frames 453-492 (out 20.46-22.26) run at a mean frame-to-frame difference of 1.62
+ # against a film median of 5.12 -- 40 frames, 1.8 seconds, at a third of the film's normal motion.
+ # The reason is that the Deula SHRINKS during its own naming line. The camera retreats from 134 m
+ # to 174 m while the lens goes only 30 -> 32, so the 214-foot tower falls from 40.5% of frame
+ # height to 33% and the rest is empty sand. The lens now reaches 46, which holds the retreat and
+ # turns it into an 18% growth -- the same proportion as the White Pagoda push, which was rendered
+ # and compared before it was kept. Base and kalasha both stay in frame with room above the flag:
+ # at 174 m on a 46 mm lens the frame is 136 m tall for a 65 m tower.
+ (20.51, (80.0, -154.0, 40.0),(0.0, 0.0, 32.0),    46, 10),    # base to kalasha in frame
  # line 8 (20.89-24.64) "the sailors saw it and knew their way, and called it White Pagoda" - back to
  # the SAME deck, at the SAME 34 mm, so the before/after is an honest comparison and not a new frame:
  # at 11.43 the horizon was empty, here the white spire is standing on it.
@@ -287,8 +298,15 @@ KEYS = [
  # to read them against. The descent now runs lower and tilted up, so the sky is in the top third
  # and the ring crosses the frame in silhouette; by 55.6 the near arc is ~90 m out and reads as men,
  # horses and banners. Same move, same beats - at a height where there is something to look at.
- (53.2, (140, -262, 132),  (20, -6, 12),    22, 11),   # the ring crosses frame in silhouette under open sky, not a map of sand
- (54.6, (128, -232, 86),   (24, -6, 10),    24, 11),   # dropping into them, the near columns coming up big
+ # The second dead stretch the scan found: frames 1270-1300 (out 57.36-58.76), 31 frames at a mean
+ # of 2.03. The cause is different -- the camera REVERSES here. It runs out to its widest at 53.2
+ # and comes back in, so its velocity passes through zero and the frame stops for a second and a
+ # half under the "eighteen invasions" plate. Restaging the move would risk the shot, so the move
+ # is untouched and the lens carries instead: 22 -> 25 -> 28 keeps the frame tightening straight
+ # through the turn. It also takes back some of the empty sky, which was half the picture here (at
+ # 307 m a 22 mm lens frames 502 m of height; 25 mm frames 442, and 28 mm at 260 m frames 334).
+ (53.2, (140, -262, 132),  (20, -6, 12),    25, 11),   # the ring crosses frame in silhouette under open sky, not a map of sand
+ (54.6, (128, -232, 86),   (24, -6, 10),    28, 11),   # dropping into them, the near columns coming up big
  (55.6, (112, -196, 42),  (34, -24, 16),   21, 11),   # the nearest rank fills the bottom of frame: men, horses and banners
  # Owner 2026-12-09: "when you are building the walls, Pacheri, where the fuck is it visible?" and
  # "inside wall is kurma beda, outside wall is Meghanada Pachir - how would people know?". The two
