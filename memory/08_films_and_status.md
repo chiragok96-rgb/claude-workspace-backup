@@ -83,3 +83,12 @@ v9), the 214-foot measuring rule drawn for the first time, the door crowd at 170
 undyed-cotton palette, the Rosaghara fire unblocked and visible, and the Odissi score lifted 5-7 dB
 above the surrounding bed.
 Known flaws are listed in CURRENT_STATE.md — the lion gate / 22 steps beat is the one to fix first.
+
+- **Srimandir (Odia, 91.44 s, 9:16)** — v12 delivered 2026-12-17.
+  `deliverables/Srimandir_Odia_v12.mp4`, 86.9 MB, -14.2 LUFS, film_gate PASS, popscan clean.
+  Supersedes v11 (which had shipped with v10's audio). v12 fixes the inland water, the town
+  timing, the door crowd / Jagamohana / dancer sync, the Lion Gate to Nilachakra crane, 69
+  overshooting camera keys, the Meghanada Pacheri plate on the outer wall, the Rosaghara exit,
+  the empty road, and two long-standing `storm()` bugs that flashed the 6 s carry and silently
+  dropped the White Pagoda carry entirely.
+  Open: the town is on from picture 57.0 (houses behind the chariots) pending the owner's call.

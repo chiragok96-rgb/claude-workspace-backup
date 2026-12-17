@@ -260,3 +260,17 @@ contiguous head while the fleet is still rendering, which takes the whole captio
 off the critical path. Stop 5 frames short of the frontier: `wall_spot()` and `anchor()` average
 the object-index masks over `fi-4 .. fi+4`, so a label placed at the very edge of the merged range
 would be positioned from masks that are not there yet.
+
+**A transition veil hidden behind another effect's envelope.** (2026-12-17, found by popscan on
+the v12 delivery cut) `storm()` opened with `k = rain envelope; if k <= 0: return im`, and the
+spray-curtain code sat *below* that line. Two consequences, neither visible in any still anyone
+had looked at. (1) The rain dies at `RAIN_T1 + .5` = picture 6.05 while `WIPES[0]` runs to 6.16,
+so the curtain was cut off **at full opacity** one frame into the carry: picture frame 145 -> 146
+dropped the frame mean from 95.7 to 59.5 in 1/24 s — a white flash in the first ten seconds, at
+the one transition the owner had already called pathetic. (2) `WIPES[1]` at 24.68-25.20 lies far
+past the rain, so the carry off the White Pagoda sighting **never drew a single pixel in any
+version** — which is exactly the stretch the owner kept calling stagnant. When one effect's early
+return guards another effect's code, the second one dies silently wherever their envelopes differ:
+compute every envelope above the guard, give each its own block, and return early only when all of
+them are zero. popscan caught (1) as an isolated pop; nothing would have caught (2) but reading
+the envelope arithmetic, so check that each declared transition actually renders at its own time.

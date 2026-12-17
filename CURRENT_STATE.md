@@ -1,3 +1,62 @@
+## 2026-12-17 — Srimandir v12 DELIVERED (supersedes v11)
+
+`deliverables/Srimandir_Odia_v12.mp4` — 91.440 s, 1080x1920, 24 fps, h264 7.4 Mbps + 48 kHz AAC
+stereo, **-14.2 LUFS measured on the delivered file**, 86.9 MB. All 2026 frames re-rendered at
+12 spp on a Haiku fleet, merged, finished and two-pass encoded. popscan: **no isolated pops**
+(v12's first cut had one at picture frame 146; see below). film_gate.py: **PASS** — fast-motion
+34.2 %, no empty mid-section, no blue-violet ground, longest event-free gap 6.33 s.
+
+What v12 fixes, against the owner's 2026-12-16 notes:
+- **v11 shipped with v10's audio.** `assemble_v11.sh` line 13 still read `mix_91s_v10.wav`. That,
+  not the cue timing, is why "the sound effects of structuring is not syncing". `events.json` was
+  rebuilt, every cue retimed to the measured words, and `mix_91s_v12.wav` written fresh.
+  Voice-to-bed under speech +14.0 dB.
+- **Water between the houses and the temple.** Not `far_sea`. Blender's OCEAN modifier in GENERATE
+  mode does not centre its grid on the object origin: the evaluated mesh ran y -2551..-209, i.e.
+  1 km inland. `sea()` now measures the evaluated north edge at build time and slides the sheet so
+  that edge lands exactly on `SHORE_Y`. Build prints the correction. `ground_h()` also extends the
+  inland remap north of the dune crest so hollows stop cutting below z 0.
+- **Houses in the early scenes.** `TOWN_T = 57.0`: the town is hidden until picture 57.0, inside a
+  measured 186-frame window (picture 53.67-61.38) in which not one town vertex is in frame. The
+  seashore-to-platform move is now empty land, as it was.
+- **The door crowd, the Jagamohana, the dancers.** The crowd finishes parting at picture 28.1,
+  before the hall platform starts at 28.45. The dancer drop moved +0.45 s onto ନୃତ୍ୟ (measured at
+  picture 33.11).
+- **The Lion Gate to Nilachakra stretch** is one north-east crane, not an archer shot plus a
+  re-entry. 'ସିଂହଦ୍ୱାର' (69.54) now lands with the gate owning the frame; 'ଚୂଡ଼ାରେ' (72.18) lands on
+  the whole deul with the chuda in shot. Peak aim rate 134 deg/s, down from 178.
+- **The camera stopped overshooting its own keys.** The handle rule only ever measured CAMERA
+  translation, never the aim target, so 69 keys overshot — tgt.x flew 39 m past the chariot, tgt.z
+  dipped to -7.09 (7 m underground) before a 178 deg/s whip. An iterative measure-and-clamp pass
+  took it to **0 overshooting keys**.
+- **The Meghanada Pacheri plate is on the OUTER wall.** The old anchor took a fixed fraction down
+  the id-6 mask, which is a ring, so it landed in the inner Kurma band. `wall_spot()` now walks up
+  from just above the subtitle and takes the lowest horizontal run of the part's own mask.
+- **The Rosaghara exit** climbs out through the smoke hole instead of jumping; the road carries
+  three raths from picture 62.7 instead of standing empty.
+- **Two bugs found during the v12 delivery checks, both in `storm()`:** the spray curtain was
+  computed INSIDE the rain's own `k` guard. The rain envelope dies at picture 6.05 while
+  `WIPES[0]` runs to 6.16, so the curtain was cut off at full opacity one frame into the carry —
+  picture frame 145 -> 146 dropped the frame mean 95.7 -> 59.5 in 1/24 s, a white flash in the
+  hook at the exact transition the owner called pathetic. And `WIPES[1]` (24.68-25.20, the carry
+  off the White Pagoda sighting he called stagnant) sits far past the rain, so it had **never
+  drawn a single pixel in any version**. Both envelopes are now computed before the guard and gate
+  their own block; `storm()` split into `_storm_weather()` and `_spray()`.
+
+Open items for v13 (none are blocking):
+- The town turns on at picture 57.0, so houses line the Bada Danda behind the three chariots. That
+  is a deliberate reading of "the road, everything is very empty" from 1:07-1:09. The owner was
+  asked whether to keep it or hold the town back until the closing aerial and has not answered;
+  v12 ships with the houses in.
+- film_gate yellow: 17.1 push-ins a minute, 12.5 of them inside 0.5 s. The film is one continuous
+  camera, so the detector is reading one long crane as repeated pushes, but the 36-66 s window is
+  the densest and is worth a watch at normal speed.
+- The film does not loop: last-to-first frame difference 42.0 against a typical 3.8. The close is
+  the aerial over the finished town and the open is the storm at sea, so a seamless loop would
+  need a different ending.
+- `render/clonetest-p9998` is still on the remote. The proxy refuses ref deletion (403), and the
+  merge filter never matches it, so it is harmless.
+
 ## 2026-12-16 — Srimandir v11 DELIVERED (supersedes v10)
 
 `deliverables/Srimandir_Odia_v11.mp4` — 91.440 s, 1080x1920, 24 fps, h264 7.4 Mbps + 48 kHz AAC,

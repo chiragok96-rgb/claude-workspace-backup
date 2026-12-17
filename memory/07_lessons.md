@@ -132,3 +132,23 @@ merged, the other is discarded.
 Run finish.py on what has already merged instead of waiting for the full render. Doing that on
 2026-12-13 surfaced a crash at picture second 18.04 that would otherwise have appeared only at the
 very end, after the last frame landed.
+
+## 2026-12-17 (Srimandir v12)
+- An effect's early-return guard can silently kill another effect written below it. In `storm()`
+  the spray curtain lived under the rain's `if k <= 0: return im`, which cut the first wipe off
+  mid-curtain (a white flash at picture 6.08) and meant the second wipe, at 24.68-25.20, never
+  rendered at all in any version. Compute every envelope above the guard.
+- `list_sessions` is not evidence about a render worker. Three v12 workers sat at
+  `PENDING`/`connection_status: disconnected` for two hours while the board called them WORKING.
+  `get_session` on the individual session tells the truth, including its post-turn summary.
+- This repo's own session-start protocol (bootstrap.sh, verify.sh --render) runs inside sparse
+  render workers, fails there as it must, and makes the worker decline the render job. Every
+  worker prompt must say the checks do not apply and must not be run.
+- `nohup <job> &` from a foreground Bash call is reaped a few minutes later, with an empty log and
+  no traceback. Use the Bash tool's own `run_in_background: true`.
+- `finish.py` skips frames already present in the output directory, so it can run on the
+  contiguous head, and on disjoint complete blocks in parallel, while the fleet is still
+  rendering. Stop 5 frames short of a frontier: label placement averages idx masks over fi-4..fi+4.
+- Keep intermediate render payloads out of git. `render-chunks/` had grown to 449 tracked files
+  and 3.0 GB, which is most of why `.git` reached 19 GB and why the first v12 fleet could not
+  clone the repository at all.

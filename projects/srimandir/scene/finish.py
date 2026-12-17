@@ -780,8 +780,25 @@ def _rain(fi, n, slant, length, width, seed):
 
 
 def storm(im, fi, t):
+    # The spray curtain used to live behind the rain's own `k` guard. The rain envelope dies at
+    # RAIN_T1 + .5 = picture 6.05 while WIPES[0] runs to 6.16, so the curtain was CUT OFF at full
+    # opacity one frame into the carry: picture frame 145 -> 146 dropped the frame mean from 95.7
+    # to 59.5 in 1/24 s, a white flash in the first ten seconds, at the very transition the owner
+    # called pathetic. Worse, WIPES[1] (24.68-25.20, the carry off the White Pagoda sighting that
+    # he called stagnant) sits far past the rain and so had NEVER drawn a single pixel in any
+    # version. Both envelopes are now computed before the guard and gate their own block.
     k = ss((t - RAIN_T0) / .55) * (1 - ss((t - RAIN_T1) / .5))
-    if k <= 0: return im
+    w_ = max(ss((t - wa) / .17) * (1 - ss((t - wb) / .15)) for wa, wb in WIPES)
+    if k <= 0 and w_ <= 0: return im
+    if k <= 0:
+        im = im.convert('RGBA')
+    else:
+        im = _storm_weather(im, fi, t, k)
+    if w_ > 0: im = _spray(im, fi, w_)
+    return im
+
+
+def _storm_weather(im, fi, t, k):
     a = np.asarray(im.convert('RGB'), np.float32) / 255.
     lum = a @ np.array([.299, .587, .114], np.float32)
     tint = np.stack([lum * .74, lum * .81, lum * .93], -1) + np.array([.028, .036, .052], np.float32)
@@ -797,9 +814,12 @@ def storm(im, fi, t):
     for lt in LIGHTNING:                       # the strike itself is an exposure spike in the render
         fl = max(0., 1 - abs(t - lt) / .085)
         if fl > 0: im.alpha_composite(Image.new('RGBA', im.size, (234, 240, 255, int(115 * fl))))
+    return im
+
+
+def _spray(im, fi, w_):
     # the spray curtain: the physical carrier off the beach and onto the temple site
-    w_ = max(ss((t - wa) / .17) * (1 - ss((t - wb) / .15)) for wa, wb in WIPES)
-    if w_ > 0:
+    if True:
         # A curtain of blown spray, not a wash. Three things make the difference, and all three
         # were missing: it never goes fully opaque, so the land keeps streaming past underneath and
         # the eye has something to follow through the change; it is DENSER ON ONE SIDE and the
