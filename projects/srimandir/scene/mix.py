@@ -90,7 +90,20 @@ for name, t in sorted(EV['build'], key=lambda e: e[1]):
         elif 'kalasha' in name: note('glass', 'A5', t, 2.0, .18, .3); hit('tubular_bells', None, t, .12, .25)
         elif gap > .03: stone(t, .55 if t > 9.8 else .9, R.uniform(-.3, .3), R.uniform(62, 85))
     elif name.startswith(('jaga', 'bhoga', 'nata', 'shrine', 'innerE', 'singhadwara', 'gate')):
-        if gap > .05: stone(t, .45, R.uniform(-.4, .4), R.uniform(65, 90))
+        # Owner 2026-12-17: "the creation of Jagamohana, Natamandapa and Bhogamandapa - the
+        # background music of creation like the first Deula is not here, and some odd music is
+        # there." Measured on the v12 file, 40-200 Hz through each build window: the deula's bada
+        # stacking .0748 and its raising .0452, against Jagamohana .0231 and Bhogamandapa .0229 -
+        # the three halls carry half the weight of stone the first deula does. These blocks were
+        # struck at a flat .45 and pitched 65-90 Hz, higher and lighter than the deula's .55-.9 at
+        # 62-85. They are smaller halls, so they stay under the deula, but they are stone.
+        # Only the three halls he named get the weight. The eleven parsva shrines (one block each,
+        # picture 31.0-34.5) and the gate, inner wall and Singhadwara keep the level they had: the
+        # shrines are small, they land under the dancers, and lifting them muddied a stretch the
+        # owner likes. Measured, that mistake put +99% of sub-bass under picture 31.35-34.0.
+        if name.startswith(('jaga', 'nata', 'bhoga')):
+            if gap > .05: stone(t, .78, R.uniform(-.4, .4), R.uniform(54, 78))
+        elif gap > .05: stone(t, .45, R.uniform(-.4, .4), R.uniform(65, 90))
     elif name.startswith(('kurma', 'megha')):
         if gap > .08: stone(t, .35, R.uniform(-.6, .6), R.uniform(55, 70), .4)
     elif name.startswith('ros_'): stone(t, .5, .2, 75)
@@ -105,6 +118,12 @@ for name, t in sorted(EV['build'], key=lambda e: e[1]):
     last = t
 for name, t in EV['ghost']: stone(t, .3, R.uniform(-.5, .5), 60, 1.5)
 rumble(12.98, 1.0, 1.2); rumble(13.3, .7, .8, 80, 900)
+rumble(28.50, 1.30, 1.25); rumble(29.40, .90, .95, 70, 800)      # the Jagamohana rising
+rumble(35.30, 1.20, 1.15); rumble(36.40, 1.10, 1.00)              # the Nata and Bhoga mandapa rising
+# the deula's rise carries a frame-drum pulse that climbs (11.9-17.4). The Jagamohana gets the
+# same, and it closes at 30.45 - well before the dancers' mardala opens at 31.35, so the two
+# never overlap and the dance is left exactly as it was.
+for _k, _t in enumerate(np.arange(28.45, 30.45, .50)): hit('frame_drum', 'small', _t, .09 + .11 * _k / 4, .3, -.1)
 
 # ———————— ambience by place ————————
 surf(0, 6.0, 1.0); wind(0, 84.4, .7)
@@ -122,9 +141,20 @@ def scrape(t0, t1, v=1., period=1.45):
 scrape(0.6, 3.4, .55)
 scrape(6.1, 8.1, .95)
 scrape(11.9, 17.4, 1.0)
+# Owner 2026-12-17, on v12. The haul bed, the chisels and the rope creaks ALL stopped at picture
+# 17.4 and never returned, so the only thing that said "building" over the Jagamohana (28.45-30.25),
+# the Natamandapa (35.20-37.09) and the Bhogamandapa (36.20-37.90) was a light stone tap - while
+# the dancers' mardala and ghungroo ran from 31.35 to 38.40 right across them. That is what he
+# heard as the creation sound being absent and odd music in its place. The halls get the deula's
+# own construction signature, pitched under it because they are smaller buildings. The dance is
+# NOT touched: the dancers are on the terrace and should be heard.
+scrape(28.40, 30.45, .70)
+scrape(35.10, 38.10, .70)
 for t in (6.4, 7.0, 7.6): creak(t, .35, .25)
+for t in (28.70, 29.60, 35.60, 36.70, 37.50): creak(t, .30, -.2)
 # removed (owner 2026-12-06: no figures anywhere in phase 1, so no crowd to hear) -- crowd(3.8, 12.5, .3)
-for k, t in enumerate(list(np.arange(6.1, 8.1, .37)) + list(np.arange(11.9, 17.4, .37))):
+for k, t in enumerate(list(np.arange(6.1, 8.1, .37)) + list(np.arange(11.9, 17.4, .37))
+                      + list(np.arange(28.45, 30.45, .41)) + list(np.arange(35.20, 38.05, .41))):
     if R.uniform() < .7:
         tm = tt(.12); y = np.sin(2 * np.pi * R.uniform(1900, 2600) * tm) * np.exp(-tm * 60) * .03 + X.bp(nz(.12), 2000, 7000) * np.exp(-tm * 90) * .02
         stereo(fx, y * R.uniform(.4, .8), t, 1, R.uniform(-.5, .5))

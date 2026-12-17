@@ -64,7 +64,15 @@ WD.palms(M, CW, WD.palm_spots())
 # starts going up: the city appears as the enclosure that defines it is drawn, it is absent from
 # every shot the owner complained about, and the Rath Yatra and the final aerial - the two he
 # called perfect - keep their houses. Nothing can pop, because nothing is on screen to pop.
-TOWN_T = 57.0
+# Owner 2026-12-17, asked whether to keep the houses behind the three chariots or hold the town
+# back until the closing aerial, chose the aerial. Measured again on the v12 blend, sampling 32615
+# real town vertices against the camera frustum every frame, the quarter is actually IN FRAME only
+# at picture 61.42-66.46 (the Rath Yatra, peak 4369 verts) and 81.54-84.38 (the closing aerial,
+# peak 12355), with a trace of 63 verts at 67.83-69.25. Between picture 69.29 and 81.50 there are
+# 294 consecutive frames with not one town vertex in view, so the switch moves into the middle of
+# THAT gap. The Bada Danda is now bare land behind the raths, and the city exists only for the
+# final aerial. Nothing can pop, because nothing is on screen when it appears.
+TOWN_T = 75.0
 for _t in WD.town(M, CW): hide(_t, TOWN_T)
 # Owner 2026-12-09: the near boita used to sit at (-52, -290), squarely in the sight line the
 # camera flies down on line 4 - a second ship that can plainly see the tower, which contradicts
