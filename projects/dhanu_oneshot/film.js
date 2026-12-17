@@ -56,7 +56,7 @@ export const SHAPE = [
   A(540,  964, 182,  52,   0,         PI * 2,    0,   8),    //  9 the rim of the bhoga cover
   A(540,  900, 372, 300,   0,         PI * 2,    0,   9),    // 10 the rim of the thali
   A(560,  848, 176, 176,  PI,         PI * 2,    0,  12),    // 11 the arch she comes back through
-  A(604, 1180, 484, 340,  PI,         PI * 1.5,  0,  34),    // 12 her forearm, on to his shoulder
+  A(499,  862, 149, 156,  PI * 1.5,  PI * 2,    0,  22),    // 12 her arm, in from the edge on to his shoulder
 ];
 // each scene owns a span; between spans the arc (and the picture) travel continuously
 export const SPAN = [
@@ -66,7 +66,7 @@ export const SPAN = [
 ];
 // the handoff windows — they start inside the outgoing line and finish inside the incoming one
 export const HAND = [
-  [ 3.05,  4.55], [ 7.40,  9.00], [10.40, 11.85], [13.30, 14.80],
+  [ 3.05,  4.55], [ 7.45,  8.60], [10.55, 11.85], [13.30, 14.80],
   [16.10, 17.45], [21.20, 23.25], [26.30, 27.85], [34.10, 35.40],
   [36.40, 37.60], [40.40, 41.80], [43.10, 44.45],
 ];
@@ -152,8 +152,15 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       const S = 1 + .46 * Math.sin(Math.PI * clamp(seg(t, HAND[h][0], HAND[h][1])));
       const cam = c2 => { c2.translate(cx, cy); c2.scale(S, S); c2.translate(-cx, -cy); };
 
-      clear(bx); bx.save(); cam(bx); paint(bx, h, t, am); bx.restore();
-      clear(b2); b2.save(); cam(b2); paint(b2, h + 1, t, am); b2.restore();
+      // Each scene's own animation is keyed to its own span. During a handoff the clock runs
+      // outside both spans, so if we passed it straight through, the outgoing picture would
+      // already have faded out and the incoming one would not have faded in — the frame went
+      // empty. Hold each at the near edge of its own span instead: the last pose of the one
+      // we are leaving, the first pose of the one we are entering.
+      const tOut = Math.min(t, SPAN[h][1] - .02);
+      const tIn  = Math.max(t, SPAN[h + 1][0] + .02);
+      clear(bx); bx.save(); cam(bx); paint(bx, h, tOut, am); bx.restore();
+      clear(b2); b2.save(); cam(b2); paint(b2, h + 1, tIn, am); b2.restore();
       ctx.drawImage(BUF, 0, 0);
 
       // the opening. A closed carrier (a rim, an arch, a thali) widens as a ring you fly

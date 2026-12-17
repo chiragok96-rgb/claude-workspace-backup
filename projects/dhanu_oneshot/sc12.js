@@ -4,7 +4,7 @@
 import { W, H, clamp, lerp, seg, ss, eo, glow, vignette } from './common.js';
 import * as K from './arc.js';
 import { PIG, cloth, texOver, paint, line, dots, border, rosette, creeper, along } from './patta.js';
-import { jagannath } from './pfig.js';
+import { jagannath, lakshmi } from './pfig.js';
 
 const GX = 1148;
 
@@ -23,46 +23,32 @@ export function sc12(c, t, a) {
     paint(c, k => { k.rect(578, 1076, 356, 24); }, '#c99445', { lw: 2 });
     dots(c, along([612, 1122], [900, 1122], 10), 3.4, PIG.red);
     jagannath(c, 756, 760, .70);
-    rosette(c, 756, 470, 32, 8, PIG.yel, PIG.red);
-    line(c, k => { k.moveTo(756, 442); k.lineTo(756, 352); }, 5);
-    paint(c, k => { k.moveTo(756, 354); k.lineTo(836, 376); k.lineTo(756, 398); k.closePath(); }, PIG.red, { lw: 1.8 });
+    rosette(c, 756, 370, 30, 8, PIG.yel, PIG.red);
+    line(c, k => { k.moveTo(756, 344); k.lineTo(756, 262); }, 5);
+    paint(c, k => { k.moveTo(756, 264); k.lineTo(832, 285); k.lineTo(756, 306); k.closePath(); }, PIG.red, { lw: 1.8 });
+    // the canopy over the vedi, so the picture has a roof and not a blank sky
+    paint(c, k => { k.moveTo(430, 408); k.lineTo(1000, 408); k.lineTo(960, 452); k.lineTo(470, 452); k.closePath(); }, '#b3762f', { lw: 2.2 });
+    for (let i = 0; i < 11; i++) paint(c, k => { const x = 486 + i * 46;
+      k.moveTo(x - 17, 452); k.quadraticCurveTo(x, 508, x + 17, 452); k.closePath(); }, PIG.red, { lw: 1.6 });
     paint(c, k => k.ellipse(756, 1070, 80, 25, 0, 0, 7), '#c08b33', { lw: 2.2 });
     paint(c, k => { k.moveTo(712, 1062); k.bezierCurveTo(722, 1024, 790, 1024, 800, 1062);
       k.quadraticCurveTo(756, 1078, 712, 1062); k.closePath(); }, '#f2e6c8', { lw: 1.8 });
     c.restore();
   }
 
-  // ── HER ARM, coming in along the carrier and ending on his shoulder.
+  // ── HIS MOTHER. Not a hand out of nowhere: the woman herself, standing beside the vedi with
+  // her hand on his shoulder. The door she came back through straightens into her arm.
   if (arm > .01) {
-    const g = eo(arm), q = K.pts(a, 70);
-    const n = Math.max(6, Math.round(q.length * g));
-    const seg2 = q.slice(0, n);
-    const fat = (i) => lerp(34, 19, i / Math.max(1, seg2.length - 1));
-    const L = [], R = [];
-    for (let i = 0; i < seg2.length; i++) {
-      const p0 = seg2[Math.max(0, i - 1)], p1 = seg2[Math.min(seg2.length - 1, i + 1)];
-      let dx = p1[0] - p0[0], dy = p1[1] - p0[1]; const m = Math.hypot(dx, dy) || 1;
-      const nx = dy / m * fat(i), ny = -dx / m * fat(i);
-      L.push([seg2[i][0] + nx, seg2[i][1] + ny]); R.push([seg2[i][0] - nx, seg2[i][1] - ny]);
-    }
+    const g = eo(arm);
     c.save(); c.beginPath(); c.rect(136, 242, 808, 900); c.clip();
-    c.globalAlpha = Math.min(1, arm * 1.3);
-    paint(c, k => { L.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1]));
-      for (let i = R.length - 1; i >= 0; i--) k.lineTo(R[i][0], R[i][1]); k.closePath(); }, '#d9a05c', { lw: 2.4 });
-    // her bangles
-    for (const u of [.24, .32, .40]) {
-      const p = K.at(a, u * g), p2 = K.at(a, u * g + .02);
-      const an = Math.atan2(p2[1] - p[1], p2[0] - p[0]);
-      c.save(); c.translate(p[0], p[1]); c.rotate(an);
-      paint(c, k => { k.ellipse(0, 0, 7, 30, 0, 0, 7); }, PIG.red, { lw: 2 });
-      c.restore();
-    }
-    // her hand, closing on his shoulder
-    const e = seg2[seg2.length - 1];
-    paint(c, k => { k.ellipse(e[0] + 6, e[1] - 2, 34, 25, -.35, 0, 7); }, '#d9a05c', { lw: 2.2 });
-    for (let i = 0; i < 4; i++) paint(c, k => {
-      k.ellipse(e[0] + 26 + i * 17, e[1] + 16 - i * 9, 15, 8.5, -.45, 0, 7); }, '#d9a05c', { lw: 1.6 });
-    dots(c, [[e[0] + 32, e[1] + 14], [e[0] + 46, e[1] + 7], [e[0] + 60, e[1] + 1]], 3.2, PIG.red);
+    c.globalAlpha = Math.min(1, arm * 1.35);
+    lakshmi(c, lerp(430, 470, g), GX, .60, { crown: false, lotus: false,
+      cloth: '#e7dcc0', hand: [lerp(210, 297, g), lerp(-560, -477, g)] });
+    c.restore();
+    // her bangles, at the wrist
+    const wx = lerp(430, 470, g) + lerp(210, 297, g) * .6, wy = GX + lerp(-560, -477, g) * .6;
+    c.save(); c.globalAlpha = Math.min(1, arm * 1.35);
+    for (const u of [0, 1, 2]) line(c, k => { k.moveTo(wx - 44 + u * 11, wy - 20 + u * 9); k.lineTo(wx - 30 + u * 11, wy + 8 + u * 9); }, 6, PIG.red);
     c.restore();
   }
 
