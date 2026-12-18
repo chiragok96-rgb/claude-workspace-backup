@@ -345,3 +345,15 @@ pallu sweeping over her head to hide the mirror. Both were wrong:
 If it does not survive the kill-and-discard test, say so and build the better thing instead.
 **Rule for this figure:** the only head movement a deity figure gets is a small bow on the neck
 (`o.bow` in `pfig.js`). No veils over her, no mirror flips, no rotations of the body.
+
+### Canvas: overlapping subpaths punch holes in a silhouette (Dhanu, 2026-12-18)
+A figure built as several subpaths in one `beginPath()` and filled `nonzero` cancels wherever two
+subpaths wind opposite ways — `ellipse(...)` runs clockwise while a hand-written contour usually
+runs the other way, so the head and the bun ate a hole through the neck. It showed as a pale seam
+down the middle of the figure. **A silhouette is one outline: draw it as a single contour.**
+
+### Scale a set to the frame before drawing it (Dhanu, 2026-12-18)
+The first village was built three times too tall for a 9:16 frame at that lens, so every shot was
+a flat slab of wall with no roof in it, and the figures came out larger than their own houses.
+At k ≈ 0.8 the frame holds about 1600 world units above the ground line — size the set from that
+number first, then size the people from the doorways.

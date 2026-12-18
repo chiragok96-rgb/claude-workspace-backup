@@ -5,6 +5,7 @@
 import { W, H, clamp, lerp, hh, rnd } from './common.js';
 import { PIG, texOver, paint, line, dots, rosette, creeper, along, bez, petal } from './patta.js';
 import { lakshmi, jagannath } from './pfig.js';
+import { drawNight } from './night.js';
 
 export const GY = 1300;
 
@@ -28,11 +29,11 @@ function pchip(xs, ys) {
 // her walk, out of the sanctum and away up the road
 // She sets the ladle down and stands. She does not take a step until the voice reaches
 // "ଯାଉଛନ୍ତି" — she is going — at 4.88 s. Everything after that is one unbroken walk.
-const WT = [0, 4.88, 5.60, 6.30, 7.00, 7.70, 8.40, 9.10, 9.80, 10.60, 11.60];
-const WX = pchip(WT, [150, 150, 330, 620, 960, 1340, 1740, 2130, 2500, 2860, 3200]);
-const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 130, GY - 57, GY - 246, GY - 427, GY - 588]);
+const WT = [0, 4.88, 5.60, 6.30, 7.00, 7.70, 8.40, 9.10, 9.80, 10.60, 11.60, 12.60];
+const WX = pchip(WT, [150, 150, 330, 620, 960, 1340, 1740, 2130, 2500, 2860, 3200, 3560]);
+const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 130, GY - 57, GY - 246, GY - 427, GY - 588, GY - 700]);
 // her size follows the road's own width, so she never outgrows the road she is standing on
-const WS = pchip(WT, [1, 1, 1, 1, 1, .99, .915, .758, .639, .540, .459]);                              // the ground, the same line everywhere
+const WS = pchip(WT, [1, 1, 1, 1, 1, .99, .915, .758, .639, .540, .459, .400]);                              // the ground, the same line everywhere
 
 // mixc gets nested (paper, then night), so it has to read back its own 'rgb(...)' output too
 const hex = h => h[0] === '#'
@@ -78,22 +79,22 @@ export function drawWorld(c, t, cam) {
   // ── the sky / the wall behind everything. Inside it is the sanctum wall; outside it is air.
   const g = c.createLinearGradient(0, -1400, 0, GY);
   g.addColorStop(0, P.sky1); g.addColorStop(.52, P.sky2); g.addColorStop(1, P.sky3);
-  c.fillStyle = g; c.fillRect(-1200, -2600, 6000, GY + 2600);
+  c.fillStyle = g; c.fillRect(-1200, -2600, 11600, GY + 2600);
   // the ground, from here to the end of the world
-  c.fillStyle = P.land; c.fillRect(-1200, GY, 6000, 1400);
+  c.fillStyle = P.land; c.fillRect(-1200, GY, 11600, 1400);
   // the ground nearest us falls off a shade, so the floor the words sit on has depth and is
   // not a dead slab of one colour
   { const lg = c.createLinearGradient(0, GY, 0, GY + 900);
     lg.addColorStop(0, mixc(P.land, P.sky3, .10));
     lg.addColorStop(.45, P.land);
     lg.addColorStop(1, mixc(P.land, P.line, .26));
-    c.fillStyle = lg; c.fillRect(-1200, GY, 6000, 1400); }
+    c.fillStyle = lg; c.fillRect(-1200, GY, 11600, 1400); }
 
   // ── the stars, only once the camera is high enough to be looking at sky
   if (night > .02) {
     const r = rnd(17); c.save();
-    for (let i = 0; i < 300; i++) {
-      const x = -400 + r() * 4200, y = -2400 + r() * 2900, s = r();
+    for (let i = 0; i < 620; i++) {
+      const x = -400 + r() * 10400, y = -2400 + r() * 2900, s = r();
       c.globalAlpha = night * (.2 + s * .8);
       c.fillStyle = '#eef3ff'; c.beginPath(); c.arc(x, y, .9 + s * 2.2, 0, 7); c.fill();
     }
@@ -421,7 +422,7 @@ export function drawWorld(c, t, cam) {
   // ════════════════════════════════════════════════════ Ma Lakshmi, through all of it
   // She stands at the hearth, sets the ladle down, walks out of the door and away up the road.
   // She is never re-drawn somewhere else: this is one continuous walk in one space.
-  const px = WX(clamp(t, 0, 11.5)), py = WY(clamp(t, 0, 11.5)), ps = WS(clamp(t, 0, 11.5));
+  const px = WX(clamp(t, 0, 12.6)), py = WY(clamp(t, 0, 12.6)), ps = WS(clamp(t, 0, 12.6));
   const phase = (px - 150) * 0.0115;                  // one stride every ~300 units of road
   // She lays the ladle down during "କାରଣ" — the beat before she steps — so the still opening
   // has an action in it and the first step is motivated rather than sudden.
@@ -431,6 +432,8 @@ export function drawWorld(c, t, cam) {
   lakshmi(c, px, py - Math.abs(Math.sin(phase)) * 5 * ps, ps,
     { hand: [hx, hy], step: phase, bow: bow });
 
+  // ── and the shot carries on over the crest into the second half of the world
+  drawNight(c, t, cam, P, night, qf);
 }
 export const matAt = cam => span(cam.x, 980, 1760);
 // The light is driven by the clock, not by the camera: it has to arrive evenly, and the

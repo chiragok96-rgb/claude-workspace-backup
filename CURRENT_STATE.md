@@ -515,3 +515,21 @@ and out. Opening beats kept from v4 minus the veil:
 Road fixes: taper 230→86 (was 230→34) so the far road is wider than she is and she walks down
 the middle of it; trees moved off the road to its far side; the deul rooted at `TB = GY + 40`
 with `S = 1.0` so the road's bank covers its foot the way it covers the wall's.
+
+### 2026-12-18 — DHANU_27s_oneshot_v1.mp4 (27.4 s, one shot)
+Extends the approved v5 first 10 s to 27 s. Still one continuous camera, no cut anywhere.
+- `projects/dhanu_fullbleed/night.js` is new: the second half of the world, x 3200–9900.
+- 11–14 s: the camera crests the hill behind her and comes down the far face to the sanctum
+  door, in on the **empty bhoga plate** — the answer to "then who will cook for Mahaprabhu?".
+- 14.5–16.7 s: **Ma Yashoda** is not in the frame until the voice names her — a lamp finds her
+  at 15.46, green sari (one colour, as always).
+- 17–27 s: out through a courtyard gate into a night village. The register changes here by
+  degree, not by a cut: past the gate the only things drawn in full are lamps and lit doorways,
+  and the people in them are **silhouettes**. A bride goes up a lane with the same road-shape
+  Ma Lakshmi took; at the far house a mother ladles and her son eats, and the shot pushes in
+  and settles on that doorway.
+- Camera: PCHIP, 0.54–30.6 screen px/frame, largest frame-to-frame change 1.65 (no stall, no jump).
+- Audio: `dhanu_fb/out/mix27.wav`, −14.3 LUFS, peak −2.2 dBFS.
+- Known flaws: the crest dive (11.5–12.5 s) is the fastest move in the film; 22.4–23.2 s is the
+  thinnest stretch of picture.
+- Still to build: 27–48 s (Pahili Bhoga, khechudi / pitha / Dhanu Muan, the return, the close).
