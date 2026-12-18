@@ -469,3 +469,23 @@ on the name. Ducked 7.5 dB under every spoken line (`projects/dhanu_oneshot/scor
   plate, the three ladles hung up and no cook in the room.
 - The upper third of several panels (2, 3, 9, 10) is emptier than it should be.
 - Scene 8's dawn sun rosette still reads a little like a flower.
+
+## 2026-12-18 — Dhanu / Pahili Bhoga, first 10 s v3
+`deliverables/DHANU_first10s_oneshot_v3.mp4`, sources in `projects/dhanu_fullbleed/`.
+One continuous shot, no cuts. Fixed this round:
+- she does not take a step until the VO reaches **ଯାଉଛନ୍ତି** (4.88 s, measured off `vo.wav`);
+  she lays the ladle down during **କାରଣ** (3.8–4.8 s) so the step is motivated.
+- the opening no longer sits still: a 17 % pull-back off the cold hearth, both deities in frame
+  throughout, the last of the smoke dying away by 3.2 s.
+- the Srimandir is **never faded out**. It enters frame right, she walks past it, the forward
+  move carries it off the left edge. It sits up the slope so its foot never reaches the words.
+- captions: one thought per card, each on its own words, none held after the voice leaves it,
+  and **they no longer drift upward** — they fade in where they belong.
+- nothing loud below screen y 1360: road edges, ruts and roadside grass fade out on a
+  world-space line back-projected from that screen row (`yCut` in `world.js`); the sanctum
+  wall's foot runs off frame with the floor drawn in front of it.
+- the doorway is door-high now (OT 240), so she walks **through** it instead of past it.
+- the light is driven by the clock (`nightAt(t)`, dusk 7.3 s → night 10.85 s), not by camera
+  height, so it arrives evenly.
+Still open: beats 4–7 (Rosaghara → Yashoda's courtyard → the dusk lane → the meal) to 27 s;
+word-level sync for khechudi / pitha / Dhanu Muan.

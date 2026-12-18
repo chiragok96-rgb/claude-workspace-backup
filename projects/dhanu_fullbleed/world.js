@@ -26,10 +26,12 @@ function pchip(xs, ys) {
   };
 }
 // her walk, out of the sanctum and away up the road
-const WT = [0, 2.30, 2.90, 3.60, 4.30, 4.90, 5.60, 6.30, 7.10, 8.00, 9.00, 10.00, 11.50];
-const WX = pchip(WT, [150, 150, 236, 520, 900, 1180, 1480, 1800, 2140, 2480, 2800, 3060, 3340]);
-const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 10, GY + 40, GY - 62, GY - 236, GY - 398, GY - 523, GY - 650]);
-const WS = pchip(WT, [1, 1, 1, 1, 1, .99, .99, .90, .78, .62, .47, .37, .28]);                              // the ground, the same line everywhere
+// She sets the ladle down and stands. She does not take a step until the voice reaches
+// "ଯାଉଛନ୍ତି" — she is going — at 4.88 s. Everything after that is one unbroken walk.
+const WT = [0, 4.88, 5.60, 6.30, 7.00, 7.70, 8.40, 9.10, 9.80, 10.60, 11.60];
+const WX = pchip(WT, [150, 150, 330, 620, 960, 1340, 1740, 2130, 2500, 2860, 3200]);
+const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 130, GY - 57, GY - 246, GY - 427, GY - 588]);
+const WS = pchip(WT, [1, 1, 1, 1, .99, .96, .89, .70, .54, .40, .29]);                              // the ground, the same line everywhere
 
 // mixc gets nested (paper, then night), so it has to read back its own 'rgb(...)' output too
 const hex = h => h[0] === '#'
@@ -66,8 +68,11 @@ export function pal(mat, night) {
 // ════════════════════════════════════════════════════════════ the world, drawn in world space
 export function drawWorld(c, t, cam) {
   const mat = span(cam.x, 980, 1760);                // pigment → paper, as the camera leaves
-  const night = span(-cam.y, -900, -170);             // paper → night, as it tilts up
+  const night = nightAt(t);                          // paper → night, by the clock
   const P = pal(mat, night);
+  // screen y 1360 carried back into the world: nothing drawn below this line may be
+  // loud, because that is where the words are.
+  const yCut = cam.y + 400 / cam.k, qf = y => 1 - span(y, yCut - 200, yCut);
 
   // ── the sky / the wall behind everything. Inside it is the sanctum wall; outside it is air.
   const g = c.createLinearGradient(0, -1400, 0, GY);
@@ -184,6 +189,26 @@ export function drawWorld(c, t, cam) {
   line(c, k => { k.moveTo(HX - 154, HY - 362); k.lineTo(HX + 130, HY - 420); }, 11, P.line);
   line(c, k => { k.moveTo(HX - 154, HY - 362); k.lineTo(HX + 130, HY - 420); }, 5, P.gold);
   paint(c, k => { k.ellipse(HX - 176, HY - 356, 42, 24, -.2, 0, 7); }, P.gold, { lw: 2.4, ink: P.line });
+  // the last of the smoke, leaving. The fire went out a moment ago and by the end of the first
+  // line there is nothing coming off the ash at all — the room says "will not cook" before the
+  // words do, and the still opening has something alive in it.
+  {
+    const sm = (1 - span(t, .5, 3.2)) * .30;
+    if (sm > .004) {
+      c.save(); c.globalAlpha = sm; c.strokeStyle = mixc(P.cloth, P.stone, .4); c.lineCap = 'round';
+      for (let i = 0; i < 2; i++) {
+        const ph = t * .8 + i * 2.4, rise = 132 + i * 54;
+        c.lineWidth = 17 - i * 6; c.beginPath();
+        c.moveTo(HX + 118 + i * 14, HY - 36);
+        c.bezierCurveTo(HX + 176 + i * 12 + Math.sin(ph) * 54, HY - 36 - rise,
+                        HX + 128 + i * 20 + Math.sin(ph + 1.4) * 76, HY - 36 - rise * 2,
+                        HX + 206 + i * 16 + Math.sin(ph + 2.6) * 46, HY - 36 - rise * 3.1);
+        c.stroke();
+      }
+      c.restore();
+    }
+  }
+
 
   // the ratnavedi, and Mahaprabhu on it
   const VX = 700, VT = 1168;
@@ -202,50 +227,53 @@ export function drawWorld(c, t, cam) {
   // ════════════════════════════ the right wall of the sanctum, and the door she goes out through
   c.save();
   c.globalAlpha = 1 - span(cam.x, 2000, 2700);
-  const WX0 = 1100, WX1 = 1620, OX0 = 1230, OX1 = 1500, OT = 600;
+  const WX0 = 1060, WX1 = 1700, OX0 = 1222, OX1 = 1530, OT = 240;   // the opening is door-high: she has to fit through it
   // daylight standing in the opening, so the doorway reads as a way out
   const outP = pal(1, night);
-  const og = c.createLinearGradient(0, OT - 150, 0, GY);
+  const og = c.createLinearGradient(0, OT - 120, 0, GY);
   og.addColorStop(0, outP.sky2); og.addColorStop(1, outP.sky3);
   c.save(); c.beginPath();
   c.moveTo(OX0, GY); c.lineTo(OX0, OT);
-  c.bezierCurveTo(OX0, OT - 150, OX1, OT - 150, OX1, OT);
+  c.bezierCurveTo(OX0, OT - 120, OX1, OT - 120, OX1, OT);
   c.lineTo(OX1, GY); c.closePath();
   c.fillStyle = og; c.fill();
   c.fillStyle = outP.land; c.fillRect(OX0, GY - 90, OX1 - OX0, 90);
   c.restore();
   c.beginPath();
-  c.moveTo(WX0, 96); c.lineTo(WX1, 96); c.lineTo(WX1, GY + 240); c.lineTo(WX0, GY + 240); c.closePath();
+  c.moveTo(WX0, 96); c.lineTo(WX1, 96); c.lineTo(WX1, GY + 1600); c.lineTo(WX0, GY + 1600); c.closePath();   // its foot runs off frame, so no hard line lands on the words
   c.moveTo(OX0, GY); c.lineTo(OX0, OT);
-  c.bezierCurveTo(OX0, OT - 150, OX1, OT - 150, OX1, OT);
+  c.bezierCurveTo(OX0, OT - 120, OX1, OT - 120, OX1, OT);
   c.lineTo(OX1, GY); c.closePath();
   c.fillStyle = P.stone; c.fill('evenodd');
   c.strokeStyle = P.line; c.lineWidth = 3.4; c.stroke();
   // the courses of the wall, and the pilasters either side, so it is masonry and not a slab
   c.save(); c.globalAlpha = .26;
   for (let i = 0; i < 5; i++) {
-    line(c, k => { k.moveTo(WX0 + 90, 240 + i * 250); k.lineTo(OX0 - 30, 240 + i * 250); }, 2, P.line);
-    line(c, k => { k.moveTo(OX1 + 30, 240 + i * 250); k.lineTo(WX1 - 90, 240 + i * 250); }, 2, P.line);
+    line(c, k => { k.moveTo(WX0 + 86, 300 + i * 230); k.lineTo(OX0 - 40, 300 + i * 230); }, 2, P.line);
+    line(c, k => { k.moveTo(OX1 + 40, 300 + i * 230); k.lineTo(WX1 - 86, 300 + i * 230); }, 2, P.line);
   }
   c.restore();
-  for (const px of [WX0 + 56, WX1 - 56]) {
+  for (const px of [WX0 + 52, WX1 - 52]) {
     paint(c, k => { k.rect(px - 28, 150, 56, GY - 150); }, P.stone, { lw: 2.2, ink: P.line });
   }
   // the moulding that runs round the opening
   c.save(); c.strokeStyle = P.line; c.lineWidth = 3;
   c.beginPath();
   c.moveTo(OX0 - 20, GY); c.lineTo(OX0 - 20, OT);
-  c.bezierCurveTo(OX0 - 20, OT - 170, OX1 + 20, OT - 170, OX1 + 20, OT);
+  c.bezierCurveTo(OX0 - 20, OT - 142, OX1 + 20, OT - 142, OX1 + 20, OT);
   c.lineTo(OX1 + 20, GY); c.stroke();
   c.restore();
   c.restore();
+  // the floor in front of the wall. The wall's own foot runs off frame; the ground it stands on
+  // is what we see, so no edge of masonry ever lands where the words are.
+  c.fillStyle = P.land; c.fillRect(WX0 - 620, GY, WX1 - WX0 + 1500, 1500);
 
   // ════════════════════════════════════════ outside: the temple she is leaving, the road, the trees
   // the deul, standing just beyond the door, so the building we were inside is behind her
-  const vis = span(cam.x, 1180, 1760) * (1 - span(cam.x, 2480, 2900));
+  const vis = 1;
   if (vis > .01) {
     c.save(); c.globalAlpha = vis;
-    const TX = 2180, TB = GY - 83, S = .86;
+    const TX = 2180, TB = GY - 300, S = .86;
     const TS = mixc(P.stone, P.stoneD, .72), TD = mixc(P.stoneD, P.line, .34);
     // the pidha hall in front, stepping down to the right
     const HXx = TX + 246 * S, HW = 184 * S;
@@ -293,25 +321,33 @@ export function drawWorld(c, t, cam) {
   for (let i = ro.length - 1; i >= 0; i--) c.lineTo(ro[i][0], ro[i][1]);
   c.closePath(); c.fillStyle = P.road; c.fill();
   // the ground the road is cut into: everything below its near edge is hillside, not sky
-  c.beginPath(); c.moveTo(-1200, ro[0][1]);
+  c.beginPath(); c.moveTo(-1200, GY);
   ro.forEach(p => c.lineTo(p[0], p[1]));
   c.lineTo(ro[ro.length - 1][0] + 1400, ro[ro.length - 1][1]);
   c.lineTo(ro[ro.length - 1][0] + 1400, GY + 1500); c.lineTo(-1200, GY + 1500); c.closePath();
-  c.fillStyle = mixc(P.land, P.line, .13); c.fill();
-  c.strokeStyle = P.line; c.lineWidth = 3; c.globalAlpha *= .8;
-  c.beginPath(); lo.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
-  c.beginPath(); ro.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.fillStyle = mixc(P.land, P.line, .07); c.fill();
+  c.strokeStyle = P.line; c.lineWidth = 3;
+  const ra = c.globalAlpha * .8;
+  for (const edge of [lo, ro]) for (let i = 1; i < edge.length; i++) {
+    const q = qf((edge[i][1] + edge[i - 1][1]) / 2); if (q < .02) continue;
+    c.globalAlpha = ra * q; c.beginPath();
+    c.moveTo(edge[i - 1][0], edge[i - 1][1]); c.lineTo(edge[i][0], edge[i][1]); c.stroke();
+  }
   c.restore();
 
   // the ruts in the road, and tufts of grass along its edge — quiet, but not a blank floor
   c.save(); c.globalAlpha = span(cam.x, 1000, 1500) * .55;
+  const base = c.globalAlpha;
   for (const d of [-.34, .34]) {
-    c.beginPath();
-    RP.forEach((p, i) => { const a2 = RP[Math.max(0, i - 1)], b2 = RP[Math.min(RP.length - 1, i + 1)];
+    const pts = RP.map((p, i) => { const a2 = RP[Math.max(0, i - 1)], b2 = RP[Math.min(RP.length - 1, i + 1)];
       const vx = b2[0] - a2[0], vy = b2[1] - a2[1], m = Math.hypot(vx, vy) || 1;
-      const q = [p[0] + vy / m * wid(i) * d, p[1] - vx / m * wid(i) * d];
-      i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
-    c.strokeStyle = P.line; c.lineWidth = 3; c.stroke();
+      return [p[0] + vy / m * wid(i) * d, p[1] - vx / m * wid(i) * d]; });
+    c.strokeStyle = P.line; c.lineWidth = 3;
+    for (let i = 1; i < pts.length; i++) {
+      const q = qf((pts[i][1] + pts[i - 1][1]) / 2); if (q < .02) continue;
+      c.globalAlpha = base * q; c.beginPath();
+      c.moveTo(pts[i - 1][0], pts[i - 1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke();
+    }
   }
   c.restore();
   c.save(); c.globalAlpha = span(cam.x, 1050, 1550) * .8;
@@ -321,14 +357,15 @@ export function drawWorld(c, t, cam) {
     const vx = b2[0] - a2[0], vy = b2[1] - a2[1], m = Math.hypot(vx, vy) || 1;
     const gx = p[0] + vy / m * wid(j) * side * 1.22 + hh(i) * 46;
     const gy = p[1] - vx / m * wid(j) * side * 1.22;
-    const sc = lerp(1, .34, u);
+    const sc = lerp(1, .34, u), gq = qf(gy); if (gq < .03) continue;
+    c.globalAlpha = span(cam.x, 1050, 1550) * .8 * gq;
     for (const b3 of [-1, 0, 1]) line(c, k => { k.moveTo(gx, gy);
       k.quadraticCurveTo(gx + b3 * 16 * sc, gy - 34 * sc, gx + b3 * 30 * sc, gy - 54 * sc); }, 3 * sc, P.leaf);
   }
   c.restore();
 
   // the trees, each one reached by the camera rather than dropped in
-  for (const [x, y, s, sd, at] of [[2560, GY - 277, .80, 3, 1900], [3550, GY - 740, .38, 8, 2340]]) {
+  for (const [x, y, s, sd, at] of [[2600, GY - 303, .74, 3, 2000], [3480, GY - 706, .34, 8, 2560]]) {
     const a = span(cam.x, at, at + 420); if (a < .01) continue;
     c.save(); c.globalAlpha = a;
     const bark = mixc(mixc(P.leaf, '#3a2512', .62), P.line, .18);
@@ -346,7 +383,7 @@ export function drawWorld(c, t, cam) {
   // ── the moons: the month, counted out across the sky as the camera rises to it
   for (let i = 0; i < 8; i++) {
     const x = 1860 + i * 250, y = -180 - Math.sin(i / 7 * Math.PI) * 170;
-    const a = span(-cam.y, -760 + i * 30, -420 + i * 30); if (a < .01) continue;
+    const a = span(-cam.y, -940 + i * 40, -520 + i * 40); if (a < .01) continue;
     const f = i / 7, r = 66;
     c.save(); c.globalAlpha = a;
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = mixc('#cfc09a', '#2a3550', night); c.fill();
@@ -364,11 +401,15 @@ export function drawWorld(c, t, cam) {
   // She stands at the hearth, sets the ladle down, walks out of the door and away up the road.
   // She is never re-drawn somewhere else: this is one continuous walk in one space.
   const px = WX(clamp(t, 0, 11.5)), py = WY(clamp(t, 0, 11.5)), ps = WS(clamp(t, 0, 11.5));
-  const phase = (px - 150) * 0.021;                  // one stride every ~300 units of road
-  const hx = t < 2.0 ? lerp(240, 128, span(t, 1.1, 2.0)) : 128;
-  const hy = t < 2.0 ? lerp(-470, -300, span(t, 1.1, 2.0)) : -300;
+  const phase = (px - 150) * 0.0115;                  // one stride every ~300 units of road
+  // She lays the ladle down during "କାରଣ" — the beat before she steps — so the still opening
+  // has an action in it and the first step is motivated rather than sudden.
+  const hx = t < 4.8 ? lerp(240, 128, span(t, 3.80, 4.80)) : 128;
+  const hy = t < 4.8 ? lerp(-470, -300, span(t, 3.80, 4.80)) : -300;
   lakshmi(c, px, py - Math.abs(Math.sin(phase)) * 5 * ps, ps, { hand: [hx, hy], step: phase });
 
 }
 export const matAt = cam => span(cam.x, 980, 1760);
-export const nightAt = cam => span(-cam.y, -700, 60);
+// The light is driven by the clock, not by the camera: it has to arrive evenly, and the
+// camera's own rise is not even. Dusk opens at 7.3 s and is full night by 10.85 s.
+export const nightAt = t => span(t, 7.30, 10.85);
