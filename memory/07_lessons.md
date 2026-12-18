@@ -174,3 +174,12 @@ very end, after the last frame landed.
   Select fleet parts by number, not commit date. Archive a render worker once its parts are
   merged — an idle worker still holds its container, and it will refuse a new range sent from a
   sibling session. A motion metric finds dead stretches; only the pictures judge the fix.
+
+## 2026-12-18 — Dhanu 48 s
+
+- A `return` guard on a draw block (`if (cam.x < 3500) return;`) is a cut if anything it draws
+  can still be on screen when it fires. It caused every large luma jump in the 27 s cut.
+- A figure drawn from `if (t > T)` pops. Hide it behind geometry and clip; let the doorway reveal it.
+- PCHIP stalls where several camera channels reverse on the same key. Offset the turning points.
+- An action beats a pose: 'she has the food ready' had to become fire → bowl → walk → set down,
+  with the food appearing on the plate on the word, before it read at all.

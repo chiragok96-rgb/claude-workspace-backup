@@ -45,8 +45,34 @@ const KEY = [
   [  20.90,  5000, 1066, 0.862],   // ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ — the next door
   [  21.95,  5160, 1056, 0.940],
   [  23.90,  5250, 1042, 1.030],
-  [  27.00,  5300, 1030, 1.140],
-  [  28.00,  5330, 1028, 1.170],
+  [  26.60,  5286, 1022, 1.106],
+  // ସେଥିପାଇଁ ଏ ମାସ ସାରା — the camera lifts off her doorway and climbs back out of the valley.
+  // The month runs across the sky above it, and the first light comes up behind the crest.
+  [  27.60,  5306,  936, 1.070],
+  [  28.40,  5208,  560, 0.930],
+  [  29.30,  4900,   60, 0.840],
+  [  30.20,  4400, -240, 0.790],
+  [  31.10,  3860, -360, 0.754],   // ପ୍ରତିଦିନ ଭୋରରୁ · କୁଆ ରାବିବା ଆଗରୁ
+  [  32.10,  3200, -200, 0.726],
+  // ମହାପ୍ରଭୁଙ୍କୁ ଲାଗେ — back down the same road, past the deul, in by the same opening
+  [  33.00,  2480,  380, 0.740],
+  [  34.00,  1620,  860, 0.800],
+  [  34.70,  1100, 1016, 0.852],
+  [  35.30,   952, 1052, 0.902],   // ନାଁ ତାର?
+  [  36.00,   866, 1064, 0.956],
+  [  36.70,   802, 1068, 1.008],   // ପହିଲି ଭୋଗ — the lamp goes up
+  [  37.40,   742, 1094, 1.048],   // ஘ିଅ ଖେଚୁଡ଼ି
+  [  38.50,   770, 1116, 1.086],
+  [  39.40,   806, 1138, 1.112],   // ଗରମ ପିଠା
+  [  40.40,   848, 1130, 1.120],   // ଆଉ ଧନୁ ମୁଆଁ
+  // ମକର ସଂକ୍ରାନ୍ତିରେ ମା ଲକ୍ଷ୍ମୀ ଫେରିବେ — the camera turns to the opening as she comes in by it
+  [  41.60,  1030, 1100, 0.930],
+  [  42.80,  1036, 1074, 0.902],
+  // and the last image keeps pushing in gently, so it never sits still
+  [  44.00,  1040, 1042, 0.918],
+  [  45.60,  1043, 1010, 0.944],
+  [  47.20,  1046,  980, 0.970],
+  [  48.60,  1048,  956, 0.992],
 ];
 // A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
 // each segment separately, so the camera's speed jumped at every key and the move read as a lag.
@@ -89,6 +115,19 @@ const LINES = [
   [20.16, 21.96, ['the son eats his *mother\u2019s*', 'cooking again.']],
   [22.80, 23.98, ['And a mother is always a mother.']],
   [24.23, 27.00, ['Before the son ever feels *hunger* \u2014']],
+  [27.42, 29.12, ['so, all this month,']],
+  [29.35, 30.70, ['every day from *dawn*,']],
+  [30.91, 32.16, ['before the crow calls \u2014']],
+  [32.36, 34.80, ['a special *bhoga* is offered', 'to Mahaprabhu.']],
+  [35.10, 35.88, ['Its name?']],
+  [36.06, 36.96, ['*Pahili Bhoga*.']],
+  [37.26, 38.98, ['Ghee *khechudi*,']],
+  [39.13, 40.06, ['hot *pitha*,']],
+  [40.23, 41.22, ['and *Dhanu Muan*.']],
+  [41.51, 43.78, ['On *Makar Sankranti*,', 'Ma Lakshmi returns.']],
+  [44.13, 44.92, ['Until then \u2014']],
+  [45.25, 46.40, ['the Lord of the Universe']],
+  [46.70, 48.14, ['is only his *mother\u2019s son*.']],
 ];
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const sg = (t, a, b) => clamp((t - a) / (b - a));
@@ -108,7 +147,7 @@ function captions(c, t) {
     const k = ss(sg(t, a - .04, a + .32)) * (1 - ss(sg(t, b - .26, b + .06))); if (k <= 0) continue;
     c.save(); c.globalAlpha = k; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const gd = c.createLinearGradient(0, 1300, 0, 1920);
-    gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(.42, 'rgba(20,11,5,.30)'); gd.addColorStop(1, 'rgba(20,11,5,.50)');
+    gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(.42, 'rgba(20,11,5,.36)'); gd.addColorStop(1, 'rgba(20,11,5,.58)');
     c.fillStyle = gd; c.fillRect(0, 1300, W, 620);   // all the way down: a wash that ends mid-frame leaves a seam
     lines.forEach((ln, i) => capLine(c, ln, lines.length === 1 ? 1470 : (i ? 1470 : 1408)));
     c.restore();
@@ -154,6 +193,6 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       captions(ctx, t);
     } catch (e) { console.error('FILM10 ' + e.stack); throw e; }
   };
-  window.DUR = 27.0;
+  window.DUR = 48.2;
   window.READY = true;
 })();

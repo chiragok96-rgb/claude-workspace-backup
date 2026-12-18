@@ -46,11 +46,11 @@ function diya(c, x, y, s, t) {
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 export function drawNight(c, t, cam, P, night) {
-  if (cam.x < 2900) return;
+  if (cam.x < 2300) return;
 
   // ── ମା ଯଶୋଦା, coming the other way down the same road. She is not faded in: the crest of
   // the road hides her, and she rises over it the way anyone walking up the far side would.
-  if (t > 12.60) {
+  if (t > 12.60 && t < 20.00) {
     const u = span(t, 13.30, 16.80);
     const yx = lerp(3560, 2980, u), yy = lerp(566, 946, u), ysc = lerp(.13, .45, u);
     const rise = span(t, 12.60, 13.30);
@@ -67,7 +67,7 @@ export function drawNight(c, t, cam, P, night) {
     c.restore();
   }
 
-  if (cam.x < 3500) return;
+  if (cam.x < 2400) return;
 
   // ── the valley floor, and the road coming down off the crest into it. The road is the carrier:
   // it never breaks, it just comes down the far side and runs along in front of the houses.
@@ -153,29 +153,58 @@ export function drawNight(c, t, cam, P, night) {
   for (let i = 0; i < 7; i++)
     petal(c, 4764 + Math.cos(i / 7 * 6.28) * 36, GY - 222 + Math.sin(i / 7 * 6.28) * 26,
       46, 27, i / 7 * 6.28, V.leaf, { lw: 1.6, ink: V.ink });
-  {
-    const u = span(t, 18.59, 20.40);                     // she goes ON the word, not after it
-    const bx = lerp(4404, 5140, u), bs = lerp(.54, .42, u), by = GY - u * 48;
+  (() => {
+    const u = span(t, 18.59, 22.20);                     // she goes ON the word, not after it
+    if (t > 22.30) return;                               // and by then the next house has her
+    const bx = lerp(4404, 5980, u), bs = lerp(.54, .34, u), by = GY - u * 64;
     const ph = (bx - 4404) * 0.013;
     lakshmi(c, bx, by - Math.abs(Math.sin(ph)) * 5 * bs, bs,
       { crown: false, lotus: false, cloth: '#8e2230', step: ph, hand: [176, -430] });
-  }
+  })();
 
   // ── ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ — the second house. Through the door: the fire, the mother
   // over it, and her son on the floor with his plate. Lamplight, and faces you can read.
   house(4860, 5800, 4980, 5480, 540, '#c98437');
   diya(c, 5744, GY - 6, .82, t);
   {
-    for (let i = 0; i < 3; i++) flame(c, 5270 + (i - 1) * 20, GY - 16, 76 + i * 18, t, i * 2.1);
-    paint(c, k => { k.ellipse(5270, GY - 112, 74, 60, 0, 0, 7); }, '#7c5c34', { lw: 2.4, ink: P.line });
-    warm(c, 5230, GY - 220, 900, .32);
-    // the mother. Her hand lifts off the pot at ଆଉ ମା ତ ମା and reaches out at ଭୋକ ଲାଗିବା ଆଗରୁ
-    const mu = span(t, 22.80, 23.90), hu = span(t, 24.23, 25.60);
-    lakshmi(c, 5110, GY, .56, { crown: false, lotus: false, cloth: '#30436e',
-      hand: [lerp(lerp(214, 244, mu), 286, hu), lerp(lerp(-330, -408, mu), -452, hu)] });
-    // her son, sitting, his leaf plate in front of him
-    paint(c, k => { k.ellipse(5324, GY - 8, 58, 17, 0, 0, 7); }, '#7a5c30', { lw: 2.2, ink: P.line });
-    boy(c, 5400, GY, .52, t, P);
+    for (let i = 0; i < 3; i++) flame(c, 5230 + (i - 1) * 20, GY - 16, 76 + i * 18, t, i * 2.1);
+    paint(c, k => { k.ellipse(5230, GY - 112, 74, 60, 0, 0, 7); }, '#7c5c34', { lw: 2.4, ink: P.line });
+    paint(c, k => { k.ellipse(5230, GY - 160, 50, 15, 0, 0, 7); }, '#5d4526', { lw: 2, ink: P.line });
+    warm(c, 5214, GY - 220, 940, .34);
+
+    // ଆଉ ମା ତ ମା — ପୁଅକୁ ଭୋକ ଲାଗିବା ଆଗରୁ ଖାଇବା ତିଆରି କରିଦିଅନ୍ତି.
+    // She is over the fire; at ମା ତ ମା she straightens and takes the bowl off it; at ଭୋକ ଲାଗିବା
+    // ଆଗରୁ she carries it the few steps to her son and puts it down in front of him, and only
+    // then does he reach for it. The whole line is one errand, not a pose.
+    const a1 = span(t, 22.80, 23.90);        // straightens off the fire, bowl in hand
+    const a2 = span(t, 24.30, 25.40);        // walks it across to him
+    const a3 = span(t, 25.40, 26.10);        // bends and sets it down
+    const a4 = span(t, 26.40, 27.40);        // and straightens again
+    const mx = lerp(lerp(5112, 5112, a1), 5252, a2);
+    const stir = Math.sin(t * 2.6) * 14 * (1 - a1);
+    const mhx = lerp(lerp(lerp(166 + stir * .5, 184, a1), 150, a2), 122, a3);
+    const mhy = lerp(lerp(lerp(-470 + stir, -636, a1), -612, a2), -432, a3) + a4 * 150;
+    const step = (mx - 5112) * 0.030;
+    lakshmi(c, mx, GY - Math.abs(Math.sin(step)) * 4, .56,
+      { crown: false, lotus: false, cloth: '#30436e', step, bow: (a3 - a4) * .17,
+        hand: [mhx, mhy] });
+    // the bowl she is carrying, in her hand, until she puts it down
+    if (a1 > .02 && a3 < .98) {
+      const bx2 = mx + mhx * .56, by2 = GY + (mhy + 44) * .56;
+      c.save(); c.globalAlpha *= Math.min(1, a1 * 5) * (1 - a3 * .96);
+      paint(c, k => { k.ellipse(bx2, by2, 40, 30, 0, 0, 7); }, '#7c5c34', { lw: 2, ink: P.line });
+      paint(c, k => { k.ellipse(bx2, by2 - 22, 40, 13, 0, 0, 7); }, '#e3b84e', { lw: 1.6, ink: P.line });
+      c.restore();
+    }
+    // his leaf plate, and what she puts on it
+    paint(c, k => { k.ellipse(5330, GY - 8, 62, 18, 0, 0, 7); }, '#7a5c30', { lw: 2.2, ink: P.line });
+    // ଖାଇବା ତିଆରି କରିଦିଅନ୍ତି — set down on the word. Placed, not faded up.
+    { const f = span(t, 25.94, 26.12);
+      if (f > .01) { c.save(); c.globalAlpha *= Math.min(1, f * 4); c.translate(0, (1 - f) * -44);
+        paint(c, k => { k.ellipse(5330, GY - 28, 44, 21, 0, 0, 7); }, '#e3b84e', { lw: 1.8, ink: P.line });
+        paint(c, k => { k.ellipse(5330, GY - 39, 26, 11, 0, 0, 7); }, '#f3d684', { lw: 1.3, ink: P.line });
+        c.restore(); } }
+    boy(c, 5412, GY, .52, t, P);
   }
 }
 
@@ -195,7 +224,7 @@ function boy(c, x, y, s, t, P) {
     k.lineTo(44, -404); k.bezierCurveTo(70, -370, 76, -300, 60, -232); k.closePath(); },
     SK, { lw: 2.2, ink: INK });
   // the arm, from the plate to his mouth and back
-  const e = Math.max(0, Math.sin((t - 24.60) * 1.9));
+  const e = t < 26.25 ? 0 : Math.max(0, Math.sin((t - 26.25) * 2.2));
   const h = [lerp(136, 46, e), lerp(-258, -468, e)];
   paint(c, k => { k.moveTo(34, -386); k.bezierCurveTo(88, -368, h[0] - 10, h[1] - 48, h[0], h[1]);
     k.lineTo(h[0] - 34, h[1] + 16);

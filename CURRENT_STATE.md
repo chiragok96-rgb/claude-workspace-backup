@@ -583,3 +583,37 @@ opening hold, largest frame-to-frame change 3.07 at the turn; audio −14.3 LUFS
 Sync now comes from `VO_DHANU_WORDMAP.md`, never from audio energy.
 Known weak points: 17.3–17.7 s (the turn) is the thinnest picture; the boy's face is small.
 Still to build: 27–48 s.
+
+## 2026-12-18 — DHANU / Pahili Bhoga, full 48 s, one shot (`deliverables/DHANU_48s_oneshot_v1.mp4`)
+
+The whole voiceover is now on screen, 0:00–48:17, as one continuous camera move. Built on the
+approved 27 s v2; nothing of it was thrown away.
+
+Fixed from the owner's v2 notes:
+- **The stagnant ending (22.80–26.95).** `ଆଉ ମା ତ ମା / ପୁଅକୁ ଭୋକ ଲାଗିବା ଆଗରୁ ଖାଇବା ତିଆରି କରିଦିଅନ୍ତି`
+  is now an errand, not a pose: the mother is over the fire, straightens off it at `ମା ତ ମା` with
+  the bowl in her hand, **walks** it the few steps to her son at `ଭୋକ ଲାଗିବା ଆଗରୁ`, bends and
+  **puts the food down on his plate** at 26.0, and only then does he reach for it.
+- **The bride no longer stands in the lane for ever** — she walks on and the next house hides her.
+
+New, 27 → 48 s (carrier = the same road, a third time, at dawn):
+- P16 `ସେଥିପାଇଁ ଏ ମାସ ସାରା` — the camera lifts off her doorway and climbs out of the valley; the
+  month's nine moons run across the sky above it.
+- P17 `ପ୍ରତିଦିନ ଭୋରରୁ` — above the village, first light behind the crest; the palette runs back
+  from night to the pigment day the film opened in (`nightAt` 27.60→31.40).
+- P18 `କୁଆ ରାବିବା ଆଗରୁ` — the crow crosses the dawn sky.
+- P19 `ମହାପ୍ରଭୁଙ୍କୁ ଲାଗେ ଏକ ବିଶେଷ ଭୋଗ` — back down the same road, past the deul, in by the same
+  opening she left by at 7.7 s, to the vedi. The hearth is relit.
+- P20–P21 `ନାଁ ତାର? / ପହିଲି ଭୋଗ` — the plate; Ma Yashoda lifts the arati lamp.
+- P22–P24 `ଘିଅ ଖେଚୁଡ଼ି · ଗରମ ପିଠା · ଧନୁ ମୁଆଁ` — each is **put** on the plate on its own word
+  (37.26 / 39.13 / 40.23), a 0.16 s settle from above. Never a fade.
+- P25 `ମକର ସଂକ୍ରାନ୍ତିରେ ମା ଲକ୍ଷ୍ମୀ ଫେରିବେ` — she walks back in by that opening. She is not faded
+  in: the wall hides her and she comes out from behind its edge.
+- P26–P28 — the last image: Mahaprabhu, Ma Yashoda, Ma Lakshmi returned, the bhoga steaming.
+  The camera keeps pushing in slowly so it never sits still.
+
+Checks: referent projection **0 of 17 off-screen**; camera motion max 27.6 px/f, largest
+frame-to-frame change 3.97; **max luma jump 5.0 (was 10.2 in v2)**; −14.4 LUFS; 48.17 s.
+`film_gate.py` not run on this film, by standing instruction.
+
+Open: the owner's note that Ma Lakshmi's exit around 12–13 s is "manageable" — not touched.

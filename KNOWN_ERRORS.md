@@ -408,3 +408,29 @@ hill or a wall uncovering it, or by someone walking in through a door that is al
 ### Don't invent a duplicate of a place already established
 v1 built a second temple front on the far side of the hill, when she had just walked out of the
 only sanctum in the film. Reuse the place, or carry the meaning some other way.
+
+## 2026-12-18 — a draw-block camera guard is a cut
+
+`night.js` opened with `if (cam.x < 3500) return;` as a cheap skip. When the camera crossed that
+x the whole valley/village block stopped drawing **in one frame**, and the frame jumped brighter.
+That single line produced every large luma jump in the 27 s v2 (10.2 at 17.43, 9.5 at 31.67,
+8.6 at 11.97, 7.6 at 13.00). Lowering the guards to 2300 / 2400, well outside anything the frame
+can hold, dropped the worst jump in the whole 48 s film to 5.0.
+
+**Rule: a `return` guard on a draw block must sit far enough outside the frame that nothing it
+draws can ever be on screen when it fires. Otherwise it is a cut.** Check it with the luma scan,
+not by eye — at these speeds it reads as a flicker, not as a cut.
+
+## 2026-12-18 — PCHIP stalls where two channels turn on the same key
+
+A camera key where x, y and k all reverse direction gives m = 0 in every channel at once and the
+frame stops dead for a few frames. Offsetting the turning points (x min on one key, k max on
+another, y max on a third) keeps something moving at all times. Measured as mean screen
+displacement of four world points, not of the camera numbers — a pure zoom has to count.
+
+## 2026-12-18 — a figure drawn from `if (t > T)` is a pop
+
+Ma Lakshmi's return was `if (t > 41.51)` and she appeared out of nothing; the luma scan caught it
+as 7.1 at 41.53. Fixed by starting her behind the wall and clipping to the wall's edge, so the
+doorway reveals her the way a doorway does. **Nothing is ever drawn into existence; it is
+uncovered.**
