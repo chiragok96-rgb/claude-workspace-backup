@@ -10,23 +10,35 @@ export function lakshmi(c, x, y, s, o = {}) {
   const hand = o.hand || [150, -560];                      // where her near hand is
   c.save(); c.translate(x, y); c.scale(s, s);
 
-  // her feet, below the hem
-  paint(c, k => { k.moveTo(-54, -14); k.quadraticCurveTo(-62, 2, -36, 4); k.lineTo(16, 4);
-    k.quadraticCurveTo(26, -4, 2, -16); k.closePath(); }, SK, { lw: 1.8 });
-  paint(c, k => { k.moveTo(10, -14); k.quadraticCurveTo(2, 2, 28, 4); k.lineTo(80, 4);
-    k.quadraticCurveTo(90, -4, 66, -16); k.closePath(); }, SK, { lw: 1.8 });
+  // her legs and feet, below the hem. The hem is cut high enough that the step is actually seen —
+  // a sari that reaches the floor hides the walk and she only looks like she is sliding.
+  {
+    const ph = o.step || 0, sw = Math.sin(ph) * 30, li = Math.max(0, Math.sin(ph)) * 13;
+    c.save(); c.translate(sw, -li);
+    paint(c, k => { k.moveTo(-46, -74); k.lineTo(-18, -74); k.lineTo(-12, -16);
+      k.quadraticCurveTo(26, -6, 16, 4); k.lineTo(-36, 4);
+      k.quadraticCurveTo(-62, 2, -54, -16); k.closePath(); }, SK, { lw: 1.8 });
+    c.restore();
+    const li2 = Math.max(0, -Math.sin(ph)) * 13;
+    c.save(); c.translate(-sw, -li2);
+    paint(c, k => { k.moveTo(30, -74); k.lineTo(58, -74); k.lineTo(66, -16);
+      k.quadraticCurveTo(90, -6, 80, 4); k.lineTo(28, 4);
+      k.quadraticCurveTo(2, 2, 10, -16); k.closePath(); }, SK, { lw: 1.8 });
+    c.restore();
+  }
 
   // the sari, falling straight with a slight flare, gold at the hem
+  const sw2 = Math.sin((o.step || 0)) * 13;
   const sari = k => { k.moveTo(-96, -520);
-    k.bezierCurveTo(-116, -400, -124, -220, -106, -26);
-    k.quadraticCurveTo(0, -46, 108, -26);
-    k.bezierCurveTo(124, -220, 116, -400, 96, -520); k.closePath(); };
+    k.bezierCurveTo(-116 + sw2, -400, -124 + sw2 * 1.6, -230, -106 + sw2 * 2, -88);
+    k.quadraticCurveTo(sw2 * 2, -108, 108 + sw2 * 2, -88);
+    k.bezierCurveTo(124 + sw2 * 1.6, -230, 116 + sw2, -400, 96, -520); k.closePath(); };
   paint(c, sari, RED);
   for (let i = 0; i < 7; i++) line(c, k => { k.moveTo(-72 + i * 24, -506);
-    k.bezierCurveTo(-80 + i * 26, -380, -88 + i * 28, -200, -90 + i * 30, -40); }, 1.5);
-  paint(c, k => { k.moveTo(-106, -26); k.quadraticCurveTo(0, -46, 108, -26);
-    k.lineTo(108, 2); k.quadraticCurveTo(0, -18, -106, 2); k.closePath(); }, YEL, { lw: 1.4 });
-  dots(c, along([-92, -12], [94, -12], 11), 2.4, RED);
+    k.bezierCurveTo(-80 + i * 26, -380, -88 + i * 28, -220, -90 + i * 30, -100); }, 1.5);
+  paint(c, k => { k.moveTo(-106, -88); k.quadraticCurveTo(0, -108, 108, -88);
+    k.lineTo(108, -60); k.quadraticCurveTo(0, -80, -106, -60); k.closePath(); }, YEL, { lw: 1.4 });
+  dots(c, along([-92, -74], [94, -74], 11), 2.4, RED);
 
   // the torso and the choli
   paint(c, k => { k.moveTo(-82, -520); k.bezierCurveTo(-96, -600, -90, -676, -74, -726);

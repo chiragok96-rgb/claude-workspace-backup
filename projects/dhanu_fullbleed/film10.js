@@ -12,27 +12,39 @@ const ctx = cv.getContext('2d');
 // ── the camera. Keys are [t, x, y, zoom]; a Catmull-Rom spline through them, so the move never
 // stops, never snaps and never eases into a halt at a key. That continuity IS the one shot.
 const KEY = [
-  [  -1.0,   412,   646, 1.00],
-  [   0.0,   420,   648, 0.995],
-  [  2.20,   480,   662, 0.975],
-  [  3.40,   740,   690, 0.935],
-  [  4.60,  1290,   738, 0.855],
-  [  6.20,  1960,   748, 0.715],
-  [  7.80,  2520,   696, 0.645],
-  [  9.10,  2620,   250, 0.640],
-  [ 10.60,  2700,  -360, 0.660],
-  [ 12.00,  2760,  -670, 0.680],
+  [  -1.0,   250,   972, 1.025],
+  [   0.0,   330,   975, 1.018],
+  [  2.20,   570,   980, 0.980],
+  [  3.40,   820,   985, 0.932],
+  [  4.60,  1290,   980, 0.855],
+  [  6.20,  1960,   965, 0.715],
+  [  7.80,  2520,   930, 0.645],
+  [  9.10,  2700,   470, 0.640],
+  [ 10.60,  3060,   230, 0.660],
+  [ 12.00,  3240,    60, 0.680],
 ];
-const cr = (p0, p1, p2, p3, u) => {
-  const u2 = u * u, u3 = u2 * u;
-  return .5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3);
-};
-function camAt(t) {
-  let i = 1; while (i < KEY.length - 3 && t > KEY[i + 1][0]) i++;
-  const a = KEY[i - 1], b = KEY[i], c2 = KEY[i + 1], d = KEY[i + 2];
-  const u = clamp((t - b[0]) / (c2[0] - b[0]));
-  return { x: cr(a[1], b[1], c2[1], d[1], u), y: cr(a[2], b[2], c2[2], d[2], u), k: cr(a[3], b[3], c2[3], d[3], u) };
+// A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
+// each segment separately, so the camera's speed jumped at every key and the move read as a lag.
+// This one is C1 across the whole path: the speed never steps and never falls to zero.
+function pchip(xs, ys) {
+  const n = xs.length, h = [], d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) { h[i] = xs[i + 1] - xs[i]; d[i] = (ys[i + 1] - ys[i]) / h[i]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) m[i] = 0;
+    else { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+  }
+  return t => {
+    let i = 0; while (i < n - 2 && t > xs[i + 1]) i++;
+    const hh = h[i], a = (t - xs[i]) / hh, a2 = a * a, a3 = a2 * a;
+    return (2 * a3 - 3 * a2 + 1) * ys[i] + (a3 - 2 * a2 + a) * hh * m[i]
+         + (-2 * a3 + 3 * a2) * ys[i + 1] + (a3 - a2) * hh * m[i + 1];
+  };
 }
+const TT = KEY.map(k => k[0]);
+const CX = pchip(TT, KEY.map(k => k[1])), CY = pchip(TT, KEY.map(k => k[2])), CK = pchip(TT, KEY.map(k => k[3]));
+function camAt(t) { const u = clamp(t, TT[0], TT[TT.length - 1]); return { x: CX(u), y: CY(u), k: CK(u) }; }
+export { pchip };
 
 // ── the three lines that fall inside these ten seconds
 const LINES = [
@@ -57,9 +69,9 @@ function captions(c, t) {
   for (const [a, b, lines] of LINES) {
     const k = ss(sg(t, a - .04, a + .32)) * (1 - ss(sg(t, b - .26, b + .06))); if (k <= 0) continue;
     c.save(); c.globalAlpha = k; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    const gd = c.createLinearGradient(0, 1312, 0, 1600);
+    const gd = c.createLinearGradient(0, 1300, 0, 1920);
     gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(1, 'rgba(20,11,5,.34)');
-    c.fillStyle = gd; c.fillRect(0, 1312, W, 290);
+    c.fillStyle = gd; c.fillRect(0, 1300, W, 620);   // all the way down: a wash that ends mid-frame leaves a seam
     const dy = (1 - ss(sg(t, a - .04, a + .6))) * 9;
     lines.forEach((ln, i) => capLine(c, ln, (lines.length === 1 ? 1470 : (i ? 1470 : 1408)) + dy));
     c.restore();
