@@ -129,16 +129,23 @@ KEYS = [
  # The ship (x -56, y -1770, spars above z 12) is in frame from 10.35 to 11.85: 1.35 picture
  # seconds against 0.42 before, three times longer, and she is about a third of frame width instead
  # of a distant speck at 324 m.
- (9.45, (40.0, -760.0, 14.0),    (0.0, -30.0, 12.0),   35, 7),   # still side-on, dropping toward the water; it is already small
- (10.00, (-16.0, -1420.0, 6.5),  (-8.0, -80.0, 10.0),  35, 8),   # low ON the sea: a pale notch in the palms, nothing above them
- (10.35, (-66.0, -1860.0, 11.0), (-57.0, -1775.0, 10.0), 40, 8), # over her bow ON the word: her sails near, the empty shore beyond
- (11.43, (-62.0, -1840.0, 11.4), (-55.0, -1768.0, 10.4), 42, 8), # held with her through DISHUNI - a drift of 19 m/s, not a fly-past
+ # The object called `ship` in this scene is hide_render=True and never appears.  The boita the
+ # audience actually sees is `shipfar`: x -90.3..-41.4, y -1863..-1838, z -5..31 - a far bigger
+ # vessel 90 m further out than the hidden one.  Aiming at the hidden hull put the camera 2.5 m
+ # inside shipfar's rigging and filled the frame with a wall of sail.  These keys are derived from
+ # v13's own f278 instead, the one frame in which she read as a whole ship, and every one of them
+ # is checked against shipfar's evaluated bounding box so the camera never enters her again.
+ (9.35, (56.0, -700.0, 16.0),    (0.0, -40.0, 12.0),   35, 7),   # still side-on, dropping toward the water; it is already small
+ (9.88, (8.0, -1480.0, 12.0),    (-4.0, -300.0, 11.0), 38, 8),   # low ON the sea: a pale notch in the palms, nothing above them
+ (10.14, (-22.0, -1895.0, 12.0), (-46.0, -1800.0, 12.0), 42, 8), # passing EAST of her and swinging in behind her stern
+ (10.35, (-76.7, -1940.5, 13.7), (-72.0, -1846.0, 14.2), 44, 8), # v13's f278 framing, reached on the word NABIKANKU
+ (11.43, (-73.0, -1928.0, 14.2), (-71.5, -1848.0, 13.5), 46, 8), # held through DISHUNI: a 12 m/s drift, she only breathes closer
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
- # The exit used to run from (-70,-1890) to (-8,-1480) and crossed her beam at x -51.8 while she
- # sits at x -63..-49: the camera went through the rigging.  It now leaves from the east of her, so
- # the path passes x -30 at her latitude, clear of her hull, and she slides out of frame to the
- # left instead of exploding across it.
- (11.85, (-40.0, -1900.0, 18.0), (-30.0, -1500.0, 16.0), 44, 8),
+ # v13's exit ran (-70,-1890) to (-8,-1480) and crossed shipfar's beam at x -57, inside a hull
+ # that spans x -90..-53: that is the fly-through at picture 11.9.  The camera now stays south of
+ # her until it has swung east of x -41, then runs north past her in clear water.
+ (11.85, (-66.0, -1930.0, 15.0), (-71.0, -1846.0, 14.0), 46, 8),
+ (12.02, (-24.0, -1900.0, 17.0), (-30.0, -1700.0, 16.0), 44, 8),
  (12.20, (-8.0, -1480.0, 21.0), (-6.0, -880.0, 24.0),   44, 8),
  (12.60, (-16.0, -800.0, 29.0), (0.0, -380.0, 32.0),    42, 8),
  (13.10, (-14.0, -290.0, 33.0), (0.0, -90.0, 41.0),     40, 8),
