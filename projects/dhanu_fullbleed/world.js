@@ -242,12 +242,15 @@ export function drawWorld(c, t, cam) {
   // line there is nothing coming off the ash at all — the room says "will not cook" before the
   // words do, and the still opening has something alive in it.
   {
-    const sm = (.15 + .28 * span(t, 2.20, 3.80)) * (1 - span(t, 5.60, 8.80));
+    // She is still cooking on the first frame, so it billows. As the fire gutters the column
+    // thins, shortens, and the top of it goes first — the smoke stops at the source. By the end
+    // of the line there is nothing coming off the ash. That is the kitchen closing.
+    const sm = (.34 - .10 * span(t, 1.60, 2.30)) * (1 - span(t, 2.40, 4.70));
     if (sm > .004) {
       c.save(); c.globalAlpha = sm; c.strokeStyle = mixc(P.cloth, P.stone, .34);
       c.lineCap = 'round';
       for (let i = 0; i < 3; i++) {
-        const ph = t * .78 + i * 2.1, rise = 196 + i * 62;
+        const ph = t * .78 + i * 2.1, rise = (196 + i * 62) * (.58 + sm * 1.24);
         c.lineWidth = 26 - i * 7;
         c.beginPath();
         c.moveTo(HX + 70 + i * 13, HY - 30);
@@ -255,7 +258,7 @@ export function drawWorld(c, t, cam) {
                         HX + 58 + i * 18 + Math.sin(ph + 1.5) * 70, HY - 30 - rise * 2.05,
                         HX + 134 + i * 14 + Math.sin(ph + 2.7) * 48, HY - 30 - rise * 3.25);
         c.stroke();
-        c.lineWidth = (26 - i * 7) * .42; c.globalAlpha = sm * .7;
+        c.lineWidth = (26 - i * 7) * .42; c.globalAlpha = sm * .7 * (1 - span(t, 2.10, 3.50));
         c.beginPath();
         c.moveTo(HX + 134 + i * 14 + Math.sin(ph + 2.7) * 48, HY - 30 - rise * 3.25);
         c.bezierCurveTo(HX + 186 + i * 11 + Math.sin(ph + 3.3) * 60, HY - 30 - rise * 4.1,

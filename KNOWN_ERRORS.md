@@ -455,3 +455,15 @@ was rejected on sight; capping the near arm's reach was rejected harder, because
 in makes the **elbow fold**, and a folded elbow reads worse than a long arm. The flat Pattachitra
 far arm is a tucked curve by convention. **Measure to find out whether an observation is real;
 do not assume the correct-looking cure is an improvement. Judge the render, not the geometry.**
+
+## 2026-12-18 — never "improve" a figure's drawing to answer a question about it
+
+Asked whether Ma Lakshmi's hands looked wrong, I measured, found a real asymmetry, and rewrote the
+arm. Three rounds of rejection followed, because every version of the fix put an **elbow** in an
+arm that is a single smooth curve in this style. The correct answer to "is this an issue?" was the
+measurement plus *leave it alone*.
+
+**Rule: a question is not a work order.** Measure, report, and change nothing on a figure the owner
+has already approved unless he asks for the change. When a visual change is rejected, restore the
+exact file from the commit that produced the approved render (`git show <sha>:<path>`) — do not
+re-derive it from memory or re-apply a patch.

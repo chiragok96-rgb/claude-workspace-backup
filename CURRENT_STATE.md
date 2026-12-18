@@ -645,3 +645,24 @@ Five notes came back on v1. What was real, what was not, and what was done:
 
 Checks: 0 of 17 referents off-screen; camera max 28.3 px/f, largest change 2.25; max luma jump
 5.0; −14.4 LUFS; 48.17 s.
+
+## 2026-12-18 — DHANU 48 s v3 (`deliverables/DHANU_48s_oneshot_v3.mp4`) — the one to use
+
+**The arm is settled.** `pfig.js` is restored from commit `6609fef0` — the 220-line file with the
+one-piece near arm and **no elbow**. The owner sent a screenshot of the v1 frame to show what the
+arm must look like; this file is that frame's code, checked out, not re-derived.
+
+What went wrong: I added a two-bone arm solver (`armAt`) while investigating his question about
+hand length. It is anatomically correct and it **folds the elbow**, and the fold is what he was
+objecting to all along — through three rounds. The measurement (far arm 147 vs near arm 328–420)
+was true and irrelevant: the flat Pattachitra arm is a single smooth curve by convention, and a
+reach that bends reads as a broken limb.
+
+Opening (0–5 s), his idea, judged and taken: the smoke **billows while she is still cooking**,
+then thins, shortens and goes out from the top down as the fire gutters (2.1–3.5) and is gone by
+4.7. The fire flares once at 1.95 s and dies across ମା ଲକ୍ଷ୍ମୀ ରାନ୍ଧିବେ ନାହିଁ; her hand comes off
+the pot at 1.70–2.60; two diyas burn on the vedi throughout. Nothing else was added — the note was
+"do not overdo".
+
+Carried from v2: the 29–31 s keys spaced by screen arc length, and ପହିଲି ଭୋଗ as a gold title plate
+at 36.06. −14.4 LUFS, 48.17 s.
