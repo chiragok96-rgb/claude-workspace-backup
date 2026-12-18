@@ -617,3 +617,31 @@ frame-to-frame change 3.97; **max luma jump 5.0 (was 10.2 in v2)**; −14.4 LUFS
 `film_gate.py` not run on this film, by standing instruction.
 
 Open: the owner's note that Ma Lakshmi's exit around 12–13 s is "manageable" — not touched.
+
+## 2026-12-18 — DHANU 48 s v2 (`deliverables/DHANU_48s_oneshot_v2.mp4`)
+
+Five notes came back on v1. What was real, what was not, and what was done:
+
+1. **"No catchy element in the first 3–5 s."** Real. The opening held on two standing figures with
+   a near-static camera. The hearth fire is now a live fire for the first two seconds, gutters up
+   once at 1.95 s and goes out **across** ମା ଲକ୍ଷ୍ମୀ ରାନ୍ଧିବେ ନାହିଁ (2.10–3.45) instead of before
+   it; embers go up off it; the smoke becomes a tall curling plume from 2.2 s, rising in the gap
+   between the two figures (never across Mahaprabhu's face); and two diyas burn on the vedi, so
+   something is alive in frame the whole hold. A global warm wash was tried first and **discarded**
+   — it flattened the pigment.
+2. **"One hand very long, one small — is it an issue?"** Measured: the far arm is 147 units against
+   a near arm of 328–420. So the observation is right. **Both attempted fixes were rejected on
+   sight and the arm is back exactly as it was**, byte-identical to the v1 build: a longer far arm
+   read bad, and capping the near arm's reach made the elbow fold, which is worse than the length.
+   Left alone deliberately. Not a religious problem; a drawing one, and the cure was worse.
+3. **"29–31 s shifting not fluent."** Real, and measurable: the camera surged 23.7 → 35.1 → 29.8
+   px/frame inside half a second. The keys in that window were re-spaced by **screen arc length**
+   rather than by clock, and the entry key moved along the path. Now a clean ramp holding 25–27
+   px/frame; largest frame-to-frame change 1.2 (was 4.0).
+4. **"Should ପହିଲି ଭୋଗ be written in Odia?"** Yes. Added as a **title**, not a subtitle: the name in
+   Noto Sans Oriya 600 in gold, a hairline under it, the reading in small letterspaced italic.
+   One moment, at 36.06.
+5. **"At 40 s Yashoda's right hand is bigger."** Same cause as (2); left as it is with it.
+
+Checks: 0 of 17 referents off-screen; camera max 28.3 px/f, largest change 2.25; max luma jump
+5.0; −14.4 LUFS; 48.17 s.

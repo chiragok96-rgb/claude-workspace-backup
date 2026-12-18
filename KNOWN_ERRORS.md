@@ -434,3 +434,24 @@ Ma Lakshmi's return was `if (t > 41.51)` and she appeared out of nothing; the lu
 as 7.1 at 41.53. Fixed by starting her behind the wall and clipping to the wall's edge, so the
 doorway reveals her the way a doorway does. **Nothing is ever drawn into existence; it is
 uncovered.**
+
+## 2026-12-18 — `/home/user/dhanu_fb` is not backed up by itself, and a revert nearly lost a day
+
+Restoring `pfig.js` from `projects/dhanu_fullbleed/` to undo a change overwrote the **two-bone arm**
+work, which had never been committed — the repo copy was 39 lines behind. It was recoverable only
+because the patch that created it was still in the session transcript
+(`/root/.claude/projects/-home-user-claude-workspace-backup/*.jsonl`).
+
+**Rules from this:**
+- Before `cp`-ing a repo copy over a working file, `diff` them. A revert is a delete.
+- Copy the whole build dir into `projects/` and commit **after every render that gets shown**, not
+  only after a delivery. The gap between the two is where work is lost.
+- The transcript JSONL is a real backup of last resort: search it for the patch text.
+
+## 2026-12-18 — a fix that is anatomically right can still be wrong
+
+The far arm is 147 units against a near arm of up to 420 — measurably a deformity. Lengthening it
+was rejected on sight; capping the near arm's reach was rejected harder, because pulling the target
+in makes the **elbow fold**, and a folded elbow reads worse than a long arm. The flat Pattachitra
+far arm is a tucked curve by convention. **Measure to find out whether an observation is real;
+do not assume the correct-looking cure is an improvement. Judge the render, not the geometry.**

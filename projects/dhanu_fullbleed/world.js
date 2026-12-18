@@ -196,20 +196,37 @@ export function drawWorld(c, t, cam) {
   // The fire is still alight on the first frame and is grey ash by 1.7 s. The room says
   // "she will not cook" before the words do, and the held opening has a real change in it.
   {
-    const fl = Math.max(1 - span(t, .15, 1.70), span(t, 29.80, 31.60));
+    // It is a live fire until 2.10 and grey ash by 3.45: it dies ON ମା ଲକ୍ଷ୍ମୀ ରାନ୍ଧିବେ ନାହିଁ,
+    // not before it. A fire gutters up once before it goes — that flare at 1.95 s is the beat
+    // that holds the first seconds, and it is the line, not an effect laid over it.
+    const flare = Math.exp(-Math.pow((t - 1.95) / .24, 2));
+    const fl = Math.max((1 - span(t, 2.10, 3.45)) * (1 + .5 * flare), span(t, 29.80, 31.60));
     if (fl > .01) {
       c.save();
-      const gl = c.createRadialGradient(HX, HY - 70, 10, HX, HY - 70, 540);
-      gl.addColorStop(0, 'rgba(230,140,56,' + (.30 * fl).toFixed(3) + ')');
+      const br = 1 + Math.sin(t * 7.1) * .07 + Math.sin(t * 11.7) * .035;   // it breathes
+      const gl = c.createRadialGradient(HX, HY - 90, 10, HX, HY - 90, 560 * Math.min(1.25, fl));
+      gl.addColorStop(0, 'rgba(240,164,72,' + (.40 * Math.min(1.25, fl) * br).toFixed(3) + ')');
+      gl.addColorStop(.5, 'rgba(230,140,56,' + (.15 * Math.min(1.25, fl) * br).toFixed(3) + ')');
       gl.addColorStop(1, 'rgba(230,140,56,0)');
-      c.fillStyle = gl; c.fillRect(HX - 540, HY - 610, 1080, 1080);
-      for (let i = 0; i < 3; i++) {
-        const o2 = (i - 1) * 25, h2 = (118 + i * 24) * fl, sw = Math.sin(t * 6.5 + i * 2.1) * 7;
-        paint(c, k => { k.moveTo(HX + o2 - 19, HY - 12);
-          k.quadraticCurveTo(HX + o2 - 23 + sw, HY - 12 - h2 * .6, HX + o2 + sw, HY - 12 - h2);
-          k.quadraticCurveTo(HX + o2 + 23 + sw, HY - 12 - h2 * .6, HX + o2 + 19, HY - 12);
-          k.closePath(); }, i === 1 ? '#f2c452' : '#e07a2c', { lw: 1.3, ink: '#9c3f16' });
+      c.fillStyle = gl; c.fillRect(HX - 600, HY - 700, 1200, 1200);
+      for (let i = 0; i < 5; i++) {
+        const o2 = (i - 2) * 19, h2 = (150 + (i === 2 ? 92 : i % 2 ? 54 : 10)) * fl * br;
+        const sw = Math.sin(t * 6.5 + i * 2.1) * 9 + Math.sin(t * 13.3 + i) * 4;
+        paint(c, k => { k.moveTo(HX + o2 - 17, HY - 12);
+          k.quadraticCurveTo(HX + o2 - 21 + sw, HY - 12 - h2 * .6, HX + o2 + sw, HY - 12 - h2);
+          k.quadraticCurveTo(HX + o2 + 21 + sw, HY - 12 - h2 * .6, HX + o2 + 17, HY - 12);
+          k.closePath(); }, i === 2 ? '#f6d26a' : i % 2 ? '#f2a63a' : '#e07a2c',
+          { lw: 1.3, ink: '#9c3f16' });
       }
+      // embers going up off it while it still has life
+      if (fl > .25) { c.save(); c.globalAlpha *= Math.min(1, (fl - .25) * 1.6) * .8;
+        for (let i = 0; i < 7; i++) {
+          const u = ((t * .42 + i * .1429) % 1);
+          const ex = HX + Math.sin(i * 2.3 + t * .9) * 54 * u, ey = HY - 40 - u * 520;
+          paint(c, k => { k.ellipse(ex, ey, 4.4 * (1 - u * .7), 4.4 * (1 - u * .7), 0, 0, 7); },
+            '#f6c868', { line: false });
+        }
+        c.restore(); }
       c.restore();
     }
   }
@@ -225,17 +242,26 @@ export function drawWorld(c, t, cam) {
   // line there is nothing coming off the ash at all — the room says "will not cook" before the
   // words do, and the still opening has something alive in it.
   {
-    const sm = (1 - span(t, .5, 3.2)) * .30;
+    const sm = (.15 + .28 * span(t, 2.20, 3.80)) * (1 - span(t, 5.60, 8.80));
     if (sm > .004) {
-      c.save(); c.globalAlpha = sm; c.strokeStyle = mixc(P.cloth, P.stone, .4); c.lineCap = 'round';
-      for (let i = 0; i < 2; i++) {
-        const ph = t * .8 + i * 2.4, rise = 132 + i * 54;
-        c.lineWidth = 17 - i * 6; c.beginPath();
-        c.moveTo(HX + 118 + i * 14, HY - 36);
-        c.bezierCurveTo(HX + 176 + i * 12 + Math.sin(ph) * 54, HY - 36 - rise,
-                        HX + 128 + i * 20 + Math.sin(ph + 1.4) * 76, HY - 36 - rise * 2,
-                        HX + 206 + i * 16 + Math.sin(ph + 2.6) * 46, HY - 36 - rise * 3.1);
+      c.save(); c.globalAlpha = sm; c.strokeStyle = mixc(P.cloth, P.stone, .34);
+      c.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const ph = t * .78 + i * 2.1, rise = 196 + i * 62;
+        c.lineWidth = 26 - i * 7;
+        c.beginPath();
+        c.moveTo(HX + 70 + i * 13, HY - 30);
+        c.bezierCurveTo(HX + 116 + i * 8 + Math.sin(ph) * 52,       HY - 30 - rise,
+                        HX + 58 + i * 18 + Math.sin(ph + 1.5) * 70, HY - 30 - rise * 2.05,
+                        HX + 134 + i * 14 + Math.sin(ph + 2.7) * 48, HY - 30 - rise * 3.25);
         c.stroke();
+        c.lineWidth = (26 - i * 7) * .42; c.globalAlpha = sm * .7;
+        c.beginPath();
+        c.moveTo(HX + 134 + i * 14 + Math.sin(ph + 2.7) * 48, HY - 30 - rise * 3.25);
+        c.bezierCurveTo(HX + 186 + i * 11 + Math.sin(ph + 3.3) * 60, HY - 30 - rise * 4.1,
+                        HX + 104 + i * 20 + Math.sin(ph + 4.1) * 76, HY - 30 - rise * 4.9,
+                        HX + 178 + i * 15 + Math.sin(ph + 5.0) * 52, HY - 30 - rise * 5.7);
+        c.stroke(); c.globalAlpha = sm;
       }
       c.restore();
     }
@@ -244,6 +270,29 @@ export function drawWorld(c, t, cam) {
 
   // the ratnavedi, and Mahaprabhu on it
   const VX = 700, VT = 1168;
+  const vdiya = (dx, ds) => {
+    const fy = VT - 118 * ds;
+    paint(c, k => { k.moveTo(dx - 13 * ds, VT); k.lineTo(dx + 13 * ds, VT);
+      k.lineTo(dx + 7 * ds, VT - 76 * ds); k.lineTo(dx - 7 * ds, VT - 76 * ds); k.closePath(); },
+      P.stoneD, { lw: 1.8, ink: P.line });
+    paint(c, k => { k.ellipse(dx, VT - 82 * ds, 34 * ds, 15 * ds, 0, 0, 7); },
+      P.gold, { lw: 1.8, ink: P.line });
+    const sw = Math.sin(t * 5.4 + dx) * 5 * ds + Math.sin(t * 9.1 + dx) * 2.4 * ds;
+    const hh = (56 + Math.sin(t * 7.7 + dx * .3) * 7) * ds;
+    c.save();
+    const g3 = c.createRadialGradient(dx, fy, 2, dx, fy, 150 * ds);
+    g3.addColorStop(0, 'rgba(246,196,96,.34)'); g3.addColorStop(1, 'rgba(246,196,96,0)');
+    c.fillStyle = g3; c.fillRect(dx - 150 * ds, fy - 150 * ds, 300 * ds, 300 * ds);
+    c.restore();
+    paint(c, k => { k.moveTo(dx - 11 * ds, VT - 90 * ds);
+      k.quadraticCurveTo(dx - 13 * ds + sw, VT - 90 * ds - hh * .6, dx + sw, VT - 90 * ds - hh);
+      k.quadraticCurveTo(dx + 13 * ds + sw, VT - 90 * ds - hh * .6, dx + 11 * ds, VT - 90 * ds);
+      k.closePath(); }, '#eb9a2e', { lw: 1.2, ink: '#9c3f16' });
+    paint(c, k => { k.moveTo(dx - 5 * ds, VT - 94 * ds);
+      k.quadraticCurveTo(dx - 6 * ds + sw, VT - 94 * ds - hh * .5, dx + sw * .8, VT - 94 * ds - hh * .66);
+      k.quadraticCurveTo(dx + 6 * ds + sw, VT - 94 * ds - hh * .5, dx + 5 * ds, VT - 94 * ds);
+      k.closePath(); }, '#f8e08c', { line: false });
+  };
   paint(c, k => { k.moveTo(VX - 190, VT); k.lineTo(VX + 206, VT);
     k.lineTo(VX + 182, VT + 128); k.lineTo(VX - 166, VT + 128); k.closePath(); }, P.stone, { lw: 2.4, ink: P.line });
   paint(c, k => { k.rect(VX - 208, VT - 26, 436, 26); }, P.gold, { lw: 2, ink: P.line });
@@ -252,6 +301,7 @@ export function drawWorld(c, t, cam) {
   rosette(c, VX, 320, 44, 8, P.gold, P.red, { lw: 2 });
   line(c, k => { k.moveTo(VX, 276); k.lineTo(VX, 158); }, 6, P.line);
   paint(c, k => { k.moveTo(VX, 160); k.lineTo(VX + 104, 188); k.lineTo(VX, 216); k.closePath(); }, P.red, { lw: 2, ink: P.line });
+  vdiya(470, .92); vdiya(930, .92);
   const PX = VX - 30, PY = VT - 8;
   paint(c, k => { k.ellipse(PX, PY, 148, 42, 0, 0, 7); }, P.gold, { lw: 2.8, ink: P.line });
   paint(c, k => { k.ellipse(PX, PY - 8, 112, 29, 0, 0, 7); }, P.cloth, { lw: 1.9, ink: P.line });
@@ -487,7 +537,7 @@ export function drawWorld(c, t, cam) {
       c.fillStyle = mixc(P.sky2, P.sky3, .5); c.fill(); c.restore(); }
   }
   // ── କୁଆ ରାବିବା ଆଗରୁ — the crow goes over, before ever it has called
-  { const u = span(t, 30.60, 32.50);
+  { const u = span(t, 30.40, 32.20);
     if (u > .002 && u < .998) {
       const cx = lerp(4180, 2700, u), cy = lerp(-40, -430, u) + Math.sin(u * 7.4) * 40;
       const w = Math.sin(t * 11.5) * 27, BK = '#15131a';
@@ -524,10 +574,12 @@ export function drawWorld(c, t, cam) {
     // she does not appear: the wall hides her, and she walks out from behind its edge, so the
     // doorway reveals her exactly the way a doorway does.
     const u = span(t, 40.90, 46.40);
-    const rx = lerp(1660, 1348, u), rs = lerp(.86, .97, u), ph = (1626 - rx) * 0.026;
+    const rx = lerp(1700, 1414, u), rs = lerp(.86, .97, u), ph = (1700 - rx) * 0.028;
     c.save(); c.beginPath(); c.rect(-9000, -9000, 10530, 20000); c.clip();
+    // her hand comes down as she arrives, so her arm does not cross Ma Yashoda's
+    const dn = span(t, 44.00, 45.60);
     lakshmi(c, rx, GY - 6, rs,
-      { flip: true, step: ph, hand: [236, -466] });
+      { flip: true, step: ph, hand: [lerp(236, 142, dn), lerp(-466, -318, dn)] });
     c.restore();
   }
 

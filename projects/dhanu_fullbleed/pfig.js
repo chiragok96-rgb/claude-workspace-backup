@@ -62,14 +62,33 @@ export function lakshmi(c, x, y, s, o = {}) {
     k.bezierCurveTo(-112, -520, -96, -660, -52, -700); k.closePath(); }, YEL, { lw: 1.8 });
   dots(c, bez([-132, -700], [-146, -540], [-136, -300], [-102, -104], 9), 2.6, RED);
 
-  // the near arm, reaching down and forward — this is the hand that puts the ladle down
-  {                                                        // upper arm, elbow, forearm
-    const ex = (62 + hand[0]) / 2 + 34, ey = (-722 + hand[1]) / 2 - 18;
-    paint(c, k => { k.moveTo(48, -736); k.quadraticCurveTo(ex + 20, ey - 20, hand[0] - 4, hand[1] - 16);
-      k.quadraticCurveTo(hand[0] + 6, hand[1] + 6, hand[0] - 30, hand[1] + 10);
-      k.quadraticCurveTo(ex - 16, ey + 18, 18, -700); k.closePath(); }, SK, { lw: 2 });
+  // ── the near arm. It is two bones, not a rubber band. Earlier the shape simply ran from the
+  // shoulder to wherever o.hand pointed, so a far target stretched the arm to half again its
+  // length and a near one folded it to a stub — on a goddess that reads as a drawing error, not
+  // as a style. Now the reach is clamped to what an arm of this body can do and the elbow is
+  // solved, so every pose in the film gets the same arm.
+  const WR = armAt(hand);
+  {
+    const [S, E, H] = WR;
+    const n = (a, b) => { const dx = b[0]-a[0], dy = b[1]-a[1], d = Math.hypot(dx,dy) || 1;
+      return [-dy/d, dx/d]; };
+    const n1 = n(S, E), n2 = n(E, H);
+    const o = (p, nn, w) => [p[0] + nn[0]*w, p[1] + nn[1]*w];
+    const A = o(S,n1,30), B = o(E,n1,23), C = o(E,n2,23), D = o(H,n2,16);
+    const A2 = o(S,n1,-26), B2 = o(E,n1,-21), C2 = o(E,n2,-21), D2 = o(H,n2,-15);
+    paint(c, k => {
+      k.moveTo(A[0], A[1]);
+      k.quadraticCurveTo((A[0]+B[0])/2 + n1[0]*4, (A[1]+B[1])/2 + n1[1]*4, B[0], B[1]);
+      k.quadraticCurveTo(E[0] + (n1[0]+n2[0])*15, E[1] + (n1[1]+n2[1])*15, C[0], C[1]);
+      k.lineTo(D[0], D[1]);
+      k.quadraticCurveTo(H[0] + n2[0]*2, H[1] + n2[1]*2, D2[0], D2[1]);
+      k.lineTo(C2[0], C2[1]);
+      k.quadraticCurveTo(E[0] - (n1[0]+n2[0])*9, E[1] - (n1[1]+n2[1])*9, B2[0], B2[1]);
+      k.quadraticCurveTo((A2[0]+B2[0])/2 - n1[0]*3, (A2[1]+B2[1])/2 - n1[1]*3, A2[0], A2[1]);
+      k.closePath(); }, SK, { lw: 2 });
+    const ang = Math.atan2(H[1]-E[1], H[0]-E[0]);
+    paint(c, k => k.ellipse(H[0], H[1], 18, 13, ang, 0, 7), SK, { lw: 1.6 });
   }
-  paint(c, k => k.ellipse(hand[0] - 16, hand[1] + 2, 17, 12, .4, 0, 7), SK, { lw: 1.6 });
   if (lotus) {
   // the far arm, bent at the elbow and held OUT to the side, the lotus resting in the open
   // palm at waist height. It was up beside her crown before and read as a flower growing out
@@ -81,9 +100,9 @@ export function lakshmi(c, x, y, s, o = {}) {
   rosette(c, -196, -664, 42, 8, PIG.white, RED, { lw: 1.6 });
   rosette(c, -196, -664, 22, 6, RED, YEL, { lw: 1.3 });
   } else {                                                 // the arm simply down at her side
-    paint(c, k => { k.moveTo(-72, -716); k.bezierCurveTo(-112, -686, -124, -600, -120, -524);
-      k.lineTo(-88, -522); k.bezierCurveTo(-92, -596, -80, -672, -44, -694); k.closePath(); }, SK, { lw: 2 });
-    paint(c, k => k.ellipse(-104, -500, 17, 13, .1, 0, 7), SK, { lw: 1.6 });
+    paint(c, k => { k.moveTo(-72, -716); k.bezierCurveTo(-116, -680, -130, -576, -126, -466);
+      k.lineTo(-94, -464); k.bezierCurveTo(-98, -570, -82, -668, -44, -694); k.closePath(); }, SK, { lw: 2 });
+    paint(c, k => k.ellipse(-110, -442, 18, 13, .1, 0, 7), SK, { lw: 1.6 });
   }
   dots(c, [[16, -700], [26, -694], [36, -690]], 2.6, YEL);
   dots(c, [[-48, -700], [-58, -694], [-68, -690]], 2.6, YEL);
@@ -217,4 +236,26 @@ export function child(c, x, y, s, o = {}) {
     paint(c, k => { k.ellipse(8, -738, 7, 11, .2, 0, 7); }, PIG.yel, { lw: 1.2 });
   }
   c.restore();
+}
+
+// ── Two-bone arm. Shoulder is fixed; the upper arm and forearm have fixed lengths; the target
+// is pulled onto the annulus the arm can actually reach, and the elbow is the circle
+// intersection. Returns [shoulder, elbow, wrist] in figure coordinates.
+const SHOULDER = [48, -736], UPPER = 228, FORE = 206;
+export function armAt(hand) {
+  const S = SHOULDER;
+  let dx = hand[0] - S[0], dy = hand[1] - S[1];
+  let d = Math.hypot(dx, dy) || 1;
+  // Pulling this cap in made the elbow fold, and the fold is worse than the length. Left exactly
+  // as it was in the cut that worked: the arm reaches, it does not bend to meet a short leash.
+  const dmin = 196, dmax = UPPER + FORE - 14;            // never straight, never folded to a stub
+  const dd = Math.max(dmin, Math.min(dmax, d));
+  if (dd !== d) { dx *= dd / d; dy *= dd / d; d = dd; }
+  const H = [S[0] + dx, S[1] + dy];
+  const a = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, UPPER * UPPER - a * a));
+  const ux = dx / d, uy = dy / d;
+  // the elbow falls on the body side of the line, so the arm bends the way an arm bends
+  const E = [S[0] + a * ux + h * uy, S[1] + a * uy - h * ux];
+  return [S, E, H];
 }
