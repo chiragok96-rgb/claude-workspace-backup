@@ -12,23 +12,41 @@ const ctx = cv.getContext('2d');
 // ── the camera. Keys are [t, x, y, zoom]; a Catmull-Rom spline through them, so the move never
 // stops, never snaps and never eases into a halt at a key. That continuity IS the one shot.
 const KEY = [
-  // Nothing travels sideways until she does. The fire dying and the turn carry the opening;
-  // the camera only leaves the room when she leaves it.
-  [  -1.0,   471,  1012, 0.968],
-  [   0.0,   473,  1010, 0.962],
-  [   2.00,  486,  1006, 0.938],
-  [   3.40,  502,  1002, 0.912],
-  [   4.40,  536,   998, 0.892],
-  [   4.88,  600,   996, 0.886],
-  [   5.60,   900,  992, 0.880],
-  [   6.30,  1300,  988, 0.862],
-  [   7.00,  1700,  984, 0.840],
-  [   7.70,  2060,  980, 0.812],
-  [   8.40,  2380,  950, 0.778],
-  [   9.10,  2680,  820, 0.745],
-  [   9.80,  2960,  620, 0.710],
-  [  10.60,  3230,  440, 0.685],
-  [  11.60,  3500,  290, 0.670],
+  // Nothing travels sideways until she does. The fire going out carries the opening; the camera
+  // only leaves the room when she leaves it.
+  [  -1.0,   398,  1016, 1.068],
+  [   0.0,   399,  1012, 1.060],
+  [   2.00,  406,  1002, 1.022],
+  [   3.40,  414,   994, 0.992],
+  [   4.88,  430,   986, 0.962],
+  [   5.60,   610,  984, 0.950],
+  [   6.30,   900,  980, 0.918],
+  [   7.00,  1240,  972, 0.880],
+  [   7.70,  1620,  966, 0.840],
+  [   8.40,  2020,  960, 0.790],
+  [   9.10,  2390,  800, 0.740],
+  [   9.80,  2760,  560, 0.700],
+  [  10.60,  3140,  340, 0.672],
+  // the top of the rise: the moons are at their fullest, and then the camera crests behind her
+  [  11.00,  3290,  300, 0.668],
+  // down the far face to the sanctum door — the question arrives as we go in. The fall is spread
+  // over a second and a half: a dive this steep taken quickly reads as a lurch, not as a crest.
+  [  11.70,  3620,  560, 0.716],
+  [  12.40,  3990,  830, 0.786],
+  [  13.10,  4360,  890, 0.832],
+  [  13.60,  4620,  900, 0.852],   // the plate nobody has filled, centred on "ରାନ୍ଧିବେ"
+  [  14.40,  4900,  900, 0.856],
+  [  15.70,  5250,  900, 0.852],   // the lamp finds Ma Yashoda as the voice names her
+  [  16.80,  5700,  900, 0.842],
+  [  17.60,  6120,  900, 0.822],   // out through the courtyard gate: "our own homes"
+  [  18.70,  6640,  900, 0.802],
+  [  20.20,  7100,  900, 0.792],   // the lane the bride goes up
+  [  21.60,  7560,  900, 0.790],
+  [  22.90,  8020,  900, 0.800],   // the far doorway comes in on "then the son"
+  [  24.30,  8420,  900, 0.830],   // the mother's hand on the ladle
+  [  25.60,  8570,  900, 0.880],   // and the shot settles in on the one doorway
+  [  27.00,  8680,  900, 0.930],
+  [  28.40,  8770,  900, 0.960],
 ];
 // A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
 // each segment separately, so the camera's speed jumped at every key and the move read as a lag.
@@ -61,6 +79,13 @@ const LINES = [
   [4.58,  6.46, ['She is going to her *father\u2019s house*.']],
   [6.70,  8.14, ['For a whole month.']],
   [8.56, 10.88, ['From *Dhanu* Sankranti to *Makar* Sankranti.']],
+  [11.60, 13.95, ['Then who will cook for *Mahaprabhu*?']],
+  [14.55, 15.48, ['Tradition says \u2014']],
+  [15.64, 16.72, ['*Ma Yashoda*.']],
+  [17.10, 18.42, ['Just as in our own homes \u2014']],
+  [18.59, 21.95, ['when the *bride* goes to her', 'father\u2019s house,']],
+  [22.85, 24.10, ['then the son']],
+  [24.23, 27.10, ['eats his *mother\u2019s* cooking again.']],
 ];
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const sg = (t, a, b) => clamp((t - a) / (b - a));
@@ -126,6 +151,6 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       captions(ctx, t);
     } catch (e) { console.error('FILM10 ' + e.stack); throw e; }
   };
-  window.DUR = 10.9;
+  window.DUR = 27.4;
   window.READY = true;
 })();

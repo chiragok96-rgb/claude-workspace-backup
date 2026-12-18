@@ -95,6 +95,9 @@ export function lakshmi(c, x, y, s, o = {}) {
 
   // neck, head in profile to the right, hair, crown
   paint(c, k => { k.moveTo(-24, -734); k.lineTo(-22, -792); k.lineTo(16, -792); k.lineTo(20, -734); k.closePath(); }, SK);
+  // the head group turns on the neck: o.bow lowers her face a few degrees. A bow is the only
+  // movement of the head this figure is allowed — she is a goddess, not a puppet.
+  c.save(); c.translate(0, -782); c.rotate(o.bow || 0); c.translate(0, 782);
   paint(c, k => { k.moveTo(-58, -872); k.bezierCurveTo(-96, -828, -100, -762, -84, -716);
     k.lineTo(-58, -732); k.bezierCurveTo(-70, -776, -60, -828, -38, -858); k.closePath(); }, PIG.black, { lw: 1.4 });
   c.save(); c.translate(6, -836); c.scale(.94, .94); face(c, { skin: SK, tilak: RED }); c.restore();
@@ -106,7 +109,7 @@ export function lakshmi(c, x, y, s, o = {}) {
       k.quadraticCurveTo(-8, -874, -60, -846); k.closePath(); }, PIG.black, { lw: 1.6 });
     paint(c, k => { k.ellipse(-84, -860, 40, 36, -.3, 0, 7); }, PIG.black, { lw: 1.6 });
     dots(c, [[-84, -860], [-102, -838], [-66, -836]], 3.4, PIG.red);
-    c.restore(); return;
+    c.restore(); c.restore(); return;
   }
   // the mukuta
   paint(c, k => { k.moveTo(-56, -904); k.bezierCurveTo(-58, -946, -38, -998, -12, -1036);
@@ -117,6 +120,7 @@ export function lakshmi(c, x, y, s, o = {}) {
   paint(c, k => { k.moveTo(-58, -902); k.quadraticCurveTo(-8, -920, 40, -902);
     k.lineTo(44, -884); k.quadraticCurveTo(-8, -902, -62, -884); k.closePath(); }, RED, { lw: 1.6 });
   petal(c, -3, -1052, 34, 16, -1.571, PIG.white, { lw: 1.4 });
+  c.restore();
   c.restore();
 }
 
@@ -174,7 +178,9 @@ export function jagannath(c, x, y, s) {
 
 // ── the child, reaching. Dark blue, a yellow dhoti, a small mukuta with one peacock feather.
 export function child(c, x, y, s, o = {}) {
-  const SK = '#3b4a7a', YEL = PIG.yel;
+  // o.skin / o.cloth recolour him, o.plain drops the mukuta and the peacock feather:
+  // the same drawing serves a village boy as well as it serves the child it was made for.
+  const SK = o.skin || '#3b4a7a', YEL = o.cloth || PIG.yel;
   c.save(); c.translate(x, y); c.scale(s, s);
   paint(c, k => { k.moveTo(-46, -12); k.quadraticCurveTo(-54, 4, -30, 6); k.lineTo(14, 6);
     k.quadraticCurveTo(22, -2, 2, -14); k.closePath(); }, SK, { lw: 1.8 });
@@ -202,11 +208,13 @@ export function child(c, x, y, s, o = {}) {
   paint(c, k => { k.moveTo(-18, -468); k.lineTo(-16, -508); k.lineTo(14, -508); k.lineTo(16, -468); k.closePath(); }, SK);
   paint(c, k => { k.moveTo(-46, -578); k.bezierCurveTo(-76, -542, -78, -500, -64, -470);
     k.lineTo(-44, -482); k.bezierCurveTo(-54, -512, -46, -546, -30, -568); k.closePath(); }, PIG.black, { lw: 1.4 });
-  c.save(); c.translate(4, -548); c.scale(.74, .74); face(c, { skin: SK, tilak: PIG.yel }); c.restore();
-  paint(c, k => { k.moveTo(-42, -598); k.quadraticCurveTo(-4, -624, 34, -598);
-    k.quadraticCurveTo(-4, -608, -42, -586); k.closePath(); }, YEL, { lw: 1.6 });
-  line(c, k => { k.moveTo(-2, -612); k.quadraticCurveTo(24, -676, 10, -722); }, 3.4, '#2f5d2a');
-  paint(c, k => { k.ellipse(8, -736, 15, 24, .2, 0, 7); }, '#2f7d8a', { lw: 1.6 });
-  paint(c, k => { k.ellipse(8, -738, 7, 11, .2, 0, 7); }, PIG.yel, { lw: 1.2 });
+  c.save(); c.translate(4, -548); c.scale(.74, .74); face(c, { skin: SK, tilak: o.plain ? SK : PIG.yel }); c.restore();
+  if (!o.plain) {
+    paint(c, k => { k.moveTo(-42, -598); k.quadraticCurveTo(-4, -624, 34, -598);
+      k.quadraticCurveTo(-4, -608, -42, -586); k.closePath(); }, YEL, { lw: 1.6 });
+    line(c, k => { k.moveTo(-2, -612); k.quadraticCurveTo(24, -676, 10, -722); }, 3.4, '#2f5d2a');
+    paint(c, k => { k.ellipse(8, -736, 15, 24, .2, 0, 7); }, '#2f7d8a', { lw: 1.6 });
+    paint(c, k => { k.ellipse(8, -738, 7, 11, .2, 0, 7); }, PIG.yel, { lw: 1.2 });
+  }
   c.restore();
 }
