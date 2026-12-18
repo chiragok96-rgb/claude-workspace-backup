@@ -489,3 +489,17 @@ One continuous shot, no cuts. Fixed this round:
   height, so it arrives evenly.
 Still open: beats 4–7 (Rosaghara → Yashoda's courtyard → the dusk lane → the meal) to 27 s;
 word-level sync for khechudi / pitha / Dhanu Muan.
+
+## 2026-12-18 — Dhanu first 10 s v4: the opening earns its first three seconds
+`deliverables/DHANU_first10s_oneshot_v4.mp4`. The room is turned round — **Mahaprabhu left,
+the hearth in the middle, Ma Lakshmi right, facing him** — so that leaving requires a turn,
+and the turn is the action the dead opening was missing. Four beats, each on its own words:
+- 0.0–1.7 the **fire goes out on camera** (flame + the warm light it throws + embers going grey)
+- 1.7–2.6 she **lays the ladle down** on the covered pot
+- 3.88–4.30 she **turns under her pallu** — the cloth sweeps up over her head and across, she is
+  covered for ~3 frames, and comes out facing the door. `o.flip` in `pfig.js` draws the mirrored
+  figure; the swap is never seen because the cloth covers it. Culturally right: a woman draws her
+  pallu over her head on stepping out.
+- 4.88 the first step, on **ଯାଉଛନ୍ତି**
+Lesson: in this flat side-profile style a turn is done with a carrier (cloth) over a mirror, never
+with a rotation or a cross-fade. The carrier doubles as the metaphor.

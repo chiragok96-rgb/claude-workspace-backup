@@ -8,7 +8,8 @@ export function lakshmi(c, x, y, s, o = {}) {
   const SK = o.skin || '#d9a05c', RED = o.cloth || PIG.red, YEL = PIG.yel;
   const crown = o.crown !== false, lotus = o.lotus !== false;
   const hand = o.hand || [150, -560];                      // where her near hand is
-  c.save(); c.translate(x, y); c.scale(s, s);
+  // o.flip draws her facing left instead of right — the same woman, turned round
+  c.save(); c.translate(x, y); c.scale(o.flip ? -s : s, s);
 
   // her legs and feet, below the hem. The hem is cut high enough that the step is actually seen —
   // a sari that reaches the floor hides the walk and she only looks like she is sliding.

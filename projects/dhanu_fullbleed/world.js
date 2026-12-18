@@ -29,9 +29,12 @@ function pchip(xs, ys) {
 // She sets the ladle down and stands. She does not take a step until the voice reaches
 // "ଯାଉଛନ୍ତି" — she is going — at 4.88 s. Everything after that is one unbroken walk.
 const WT = [0, 4.88, 5.60, 6.30, 7.00, 7.70, 8.40, 9.10, 9.80, 10.60, 11.60];
-const WX = pchip(WT, [150, 150, 330, 620, 960, 1340, 1740, 2130, 2500, 2860, 3200]);
-const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 130, GY - 57, GY - 246, GY - 427, GY - 588]);
-const WS = pchip(WT, [1, 1, 1, 1, .99, .96, .89, .70, .54, .40, .29]);                              // the ground, the same line everywhere
+const WX = pchip(WT, [840, 840, 1010, 1260, 1540, 1830, 2130, 2420, 2690, 2960, 3220]);
+const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 89, GY - 57, GY - 205, GY - 343, GY - 476]);
+const WS = pchip(WT, [1, 1, 1, 1, 1, .97, .83, .67, .54, .435, .34]);
+// She stands at the hearth facing Mahaprabhu. On "କାରଣ" she turns away, and the pallu comes
+// across her as she does — which is what a woman does on stepping out of the house anyway.
+export const TURN0 = 3.88, TURN1 = 4.30;                              // the ground, the same line everywhere
 
 // mixc gets nested (paper, then night), so it has to read back its own 'rgb(...)' output too
 const hex = h => h[0] === '#'
@@ -174,13 +177,33 @@ export function drawWorld(c, t, cam) {
   c.restore();
 
   // the hearth: the fire is out, the lid is on, the ladle is laid down
-  const HX = 300, HY = 1168;
+  const HX = 560, HY = 1168;
   paint(c, k => { k.moveTo(HX - 136, HY); k.lineTo(HX + 136, HY);
     k.lineTo(HX + 118, HY - 230); k.lineTo(HX - 118, HY - 230); k.closePath(); }, P.stoneD, { lw: 2.6, ink: P.line });
   paint(c, k => { k.moveTo(HX - 62, HY); k.lineTo(HX + 62, HY);
     k.lineTo(HX + 46, HY - 92); k.lineTo(HX - 46, HY - 92); k.closePath(); }, '#241610', { lw: 2.2, ink: P.line });
   paint(c, k => { k.moveTo(HX - 44, HY - 6); k.quadraticCurveTo(HX, HY - 54, HX + 44, HY - 6);
-    k.closePath(); }, '#8d8578', { lw: 1.6, ink: P.line });
+    k.closePath(); }, mixc('#c4562a', '#8d8578', span(t, .20, 1.80)), { lw: 1.6, ink: P.line });
+  // The fire is still alight on the first frame and is grey ash by 1.7 s. The room says
+  // "she will not cook" before the words do, and the held opening has a real change in it.
+  {
+    const fl = 1 - span(t, .15, 1.70);
+    if (fl > .01) {
+      c.save();
+      const gl = c.createRadialGradient(HX, HY - 70, 10, HX, HY - 70, 540);
+      gl.addColorStop(0, 'rgba(230,140,56,' + (.30 * fl).toFixed(3) + ')');
+      gl.addColorStop(1, 'rgba(230,140,56,0)');
+      c.fillStyle = gl; c.fillRect(HX - 540, HY - 610, 1080, 1080);
+      for (let i = 0; i < 3; i++) {
+        const o2 = (i - 1) * 25, h2 = (118 + i * 24) * fl, sw = Math.sin(t * 6.5 + i * 2.1) * 7;
+        paint(c, k => { k.moveTo(HX + o2 - 19, HY - 12);
+          k.quadraticCurveTo(HX + o2 - 23 + sw, HY - 12 - h2 * .6, HX + o2 + sw, HY - 12 - h2);
+          k.quadraticCurveTo(HX + o2 + 23 + sw, HY - 12 - h2 * .6, HX + o2 + 19, HY - 12);
+          k.closePath(); }, i === 1 ? '#f2c452' : '#e07a2c', { lw: 1.3, ink: '#9c3f16' });
+      }
+      c.restore();
+    }
+  }
   paint(c, k => { k.ellipse(HX, HY - 300, 122, 108, 0, 0, 7); }, mixc('#8a5a2a', P.stone, .3), { lw: 2.8, ink: P.line });
   paint(c, k => { k.ellipse(HX, HY - 376, 80, 25, 0, 0, 7); }, P.stoneD, { lw: 2.2, ink: P.line });
   paint(c, k => { k.moveTo(HX - 98, HY - 386); k.quadraticCurveTo(HX, HY - 460, HX + 98, HY - 386);
@@ -211,7 +234,7 @@ export function drawWorld(c, t, cam) {
 
 
   // the ratnavedi, and Mahaprabhu on it
-  const VX = 700, VT = 1168;
+  const VX = 180, VT = 1168;
   paint(c, k => { k.moveTo(VX - 190, VT); k.lineTo(VX + 206, VT);
     k.lineTo(VX + 182, VT + 128); k.lineTo(VX - 166, VT + 128); k.closePath(); }, P.stone, { lw: 2.4, ink: P.line });
   paint(c, k => { k.rect(VX - 208, VT - 26, 436, 26); }, P.gold, { lw: 2, ink: P.line });
@@ -383,7 +406,7 @@ export function drawWorld(c, t, cam) {
   // ── the moons: the month, counted out across the sky as the camera rises to it
   for (let i = 0; i < 8; i++) {
     const x = 1860 + i * 250, y = -180 - Math.sin(i / 7 * Math.PI) * 170;
-    const a = span(-cam.y, -940 + i * 40, -520 + i * 40); if (a < .01) continue;
+    const a = span(-cam.y, -1060 + i * 40, -620 + i * 40); if (a < .01) continue;
     const f = i / 7, r = 66;
     c.save(); c.globalAlpha = a;
     c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = mixc('#cfc09a', '#2a3550', night); c.fill();
@@ -401,12 +424,36 @@ export function drawWorld(c, t, cam) {
   // She stands at the hearth, sets the ladle down, walks out of the door and away up the road.
   // She is never re-drawn somewhere else: this is one continuous walk in one space.
   const px = WX(clamp(t, 0, 11.5)), py = WY(clamp(t, 0, 11.5)), ps = WS(clamp(t, 0, 11.5));
-  const phase = (px - 150) * 0.0115;                  // one stride every ~300 units of road
+  const phase = (px - 840) * 0.0115;                  // one stride every ~300 units of road
   // She lays the ladle down during "କାରଣ" — the beat before she steps — so the still opening
   // has an action in it and the first step is motivated rather than sudden.
-  const hx = t < 4.8 ? lerp(240, 128, span(t, 3.80, 4.80)) : 128;
-  const hy = t < 4.8 ? lerp(-470, -300, span(t, 3.80, 4.80)) : -300;
-  lakshmi(c, px, py - Math.abs(Math.sin(phase)) * 5 * ps, ps, { hand: [hx, hy], step: phase });
+  const hx = lerp(240, 128, span(t, 1.70, 2.60));
+  const hy = lerp(-470, -300, span(t, 1.70, 2.60));
+  const tu = clamp((t - TURN0) / (TURN1 - TURN0), 0, 1);
+  lakshmi(c, px, py - Math.abs(Math.sin(phase)) * 5 * ps, ps,
+    { hand: [hx, hy], step: phase, flip: tu < .5 });
+  // the pallu, swung across her by the turn. At the middle of the sweep it covers her, and
+  // that is where she changes hands — no flip is ever seen, only cloth moving.
+  if (t > TURN0 && t < TURN1) {
+    const cw = Math.pow(Math.sin(tu * Math.PI), .55), cx = px + lerp(-150, 150, tu) * ps;
+    const L = (u2, w) => cx + w * cw * ps, Y = v => py - v * ps;
+    c.save(); c.globalAlpha = Math.min(1, cw * 3);
+    paint(c, k => { k.moveTo(L(0, -56), Y(1050));
+      k.bezierCurveTo(L(0, -128), Y(820), L(0, -158), Y(470), L(0, -150), Y(132));
+      k.quadraticCurveTo(L(0, 10), Y(96), L(0, 172), Y(166));
+      k.bezierCurveTo(L(0, 150), Y(500), L(0, 126), Y(830), L(0, 64), Y(1050));
+      k.quadraticCurveTo(L(0, 4), Y(1096), L(0, -56), Y(1050));
+      k.closePath(); }, P.red, { lw: 2.2, ink: P.line });
+    // the gold border on the leading edge, and the folds, so it is cloth and not a board
+    line(c, k => { k.moveTo(L(0, -56), Y(1050));
+      k.bezierCurveTo(L(0, -128), Y(820), L(0, -158), Y(470), L(0, -150), Y(132)); }, 11 * ps * cw, P.gold);
+    c.save(); c.globalAlpha *= .5;
+    for (let i = 0; i < 3; i++) line(c, k => { k.moveTo(L(0, -30 + i * 52), Y(1010));
+      k.bezierCurveTo(L(0, -62 + i * 66), Y(760), L(0, -74 + i * 78), Y(440), L(0, -68 + i * 86), Y(150)); },
+      2.2 * ps, P.line);
+    c.restore();
+    c.restore();
+  }
 
 }
 export const matAt = cam => span(cam.x, 980, 1760);
