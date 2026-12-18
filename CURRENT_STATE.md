@@ -666,3 +666,29 @@ the pot at 1.70–2.60; two diyas burn on the vedi throughout. Nothing else was 
 
 Carried from v2: the 29–31 s keys spaced by screen arc length, and ପହିଲି ଭୋଗ as a gold title plate
 at 36.06. −14.4 LUFS, 48.17 s.
+
+## 2026-12-18 — DHANU 48 s v4 (`deliverables/DHANU_48s_oneshot_v4.mp4`) — current
+
+Seven notes, all taken. `pfig.js` untouched (the arm stays exactly as in `6609fef0`).
+
+- **The fire now goes out at once.** It burns, gutters up at 2.18 and is out at 2.5 — a quarter
+  of a second, not a slow dying. A soft airy puff is mixed in at 2.50 (`out/mix48b.wav`), low
+  enough to sit under the voice. The smoke **lets go of the hearth** on the same beat: the column
+  lifts off the ash in one piece, thins and is gone by 4.6.
+- **Her head comes down further** (bow .105 → .152, at 2.62–3.46, after the hand).
+- **A deeper pull-back** through the opening: k 1.060 → 0.930 by 4.88 (was 0.962), carried smoothly
+  into the walk.
+- **The moons are no longer up there waiting.** Each is drawn in turn from 8.30, one every 0.34 s,
+  as a stroke closing round the disc — the month counted out across ଧନୁ ସଂକ୍ରାନ୍ତିରୁ ମକର ସଂକ୍ରାନ୍ତି
+  ଯାଏ, on her path, while she walks.
+- **The crow flies on and out of the top of the frame** (to 34.40) instead of ceasing to exist.
+- **Ma Lakshmi's lotus is visible again at the end** — her walk now ends at x 1306 so her far hand
+  clears the doorway's clip edge at 1530.
+- **Something happens at the close.** On ଜଗତର ନାଥ her hand comes up in an offering; on
+  କେବଳ ମାଙ୍କ ପୁଅ **his mother raises her hand to him**. Two small held movements, nothing more.
+
+**Ma Yashoda's sari is the same green `#2f6b5c` at 16 s and at 36 s** — the colour is passed
+explicitly and never tinted. It reads bluer on the road because the night palette is cold around
+it. Continuity holds; nothing to fix.
+
+Checks: 0 of 17 referents off-screen; camera max 28.3 px/f, largest change 2.25; −14.4 LUFS.
