@@ -1,3 +1,9 @@
+- **Srimandir v14** (2026-12-18) — `deliverables/Srimandir_Odia_v14.mp4`, 91.440 s,
+  -14.2 LUFS, gate PASS, 86.9 MB. Fixes the sailors' line so the boita is in frame on the
+  word NABIKA and held ~2 s (v13: absent on the word, 0.42 s on screen, camera flew through
+  her rigging), and gives the out 24-26 s White Pagoda hold real parallax instead of a zoom
+  while keeping v13's +21.5 % tower growth. Invasion shot untouched at the owner's word.
+
 # 08 · Film history, deliverables and current status (as of 2026-11-25)
 
 ## Film index

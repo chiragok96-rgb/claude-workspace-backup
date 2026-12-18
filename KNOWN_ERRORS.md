@@ -1,3 +1,34 @@
+## 2026-12-18 — Never aim a camera at an object without checking `hide_render`
+
+The Srimandir sea scene holds two boitas. `ship` (x -63..-49, y -1779..-1761) is
+**`hide_render=True` and never appears in a single rendered frame**. The boita the
+audience sees is `shipfar_*`: x -90.3..-41.4, y -1863..-1838, z -5..30.8 - roughly
+90 m further out and about twice the size.
+
+Deriving the sailors' shot from `ship`'s bounding box put the camera 2.5 m inside
+`shipfar`'s rigging and the render came back as a wall of sail. The same check shows
+v13's exit crossed her beam at x -57 inside a hull spanning x -90..-53: the
+"fly-through" in the v13 notes was real but blamed on the wrong object.
+
+Two rules from this:
+- Before using an object's position for staging, print `hide_render` and read the
+  **evaluated** bounds (`o.evaluated_get(depsgraph).to_mesh()`), not `o.bound_box` on
+  the raw object.
+- After moving a camera near geometry, test every frame of the move against that
+  geometry's world AABB with a margin (10 m worked here) *before* sending frames to
+  the render fleet, and render two or three test frames locally and LOOK at them.
+  A bounding-box projection said the framing was fine when it was not.
+
+## 2026-12-18 — A camera edit ripples much further than the keys you changed
+
+Changing keys at picture 9.4-12.0 moved the camera measurably as far as frame 370.
+Blender's handle solve carries a change past its immediate neighbours. Do not guess the
+re-render range: dump the camera matrix and lens per frame for the old and new blends,
+project sampled scene vertices through both, and re-render every frame whose 90th
+percentile on-screen shift is above about 2 px. On this film the measured spans were
+f191-349 and f557-601; frames just outside were still shifting 9-13 px, which would
+have left a visible jolt mid-film.
+
 # KNOWN_ERRORS.md — recurring technical problems and verified solutions
 _Read before rendering, before any error handling, or when something fails._
 

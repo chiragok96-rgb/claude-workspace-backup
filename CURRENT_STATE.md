@@ -1,3 +1,30 @@
+## Srimandir — v14 delivered (2026-12-18)
+
+`deliverables/Srimandir_Odia_v14.mp4` — 91.440 s, 1080x1920 @ 24 fps, h264 + aac 48 kHz,
+86.9 MB, **-14.2 LUFS**, film gate **PASS** (fast motion 33.4 %, longest continuous still
+0.000 s, dead background 0.001). Pop scan: 2194 frames, median diff 3.88, nothing isolated;
+the ten biggest diffs are all the lightning at 3.7-4.5 s plus the 21.4 s lens push. Neither
+new cut shows up at all.
+
+Two owner notes from the v13 round, both fixed and both measured:
+
+1. **The sailors' line** ("hele chota deula dura samudraru nabikanku dishuni"). He asked for
+   the camera to be behind the boita *before* the word NABIKA. The audio puts the line at
+   picture 8.51-11.29; v13 did not reach her until 11.43, after the sentence ended, so the
+   word fell on empty sand. She is now framed from picture 10.17 and held to 11.9 - about two
+   seconds against v13's 0.42 - and the camera leaves clear of her instead of through her.
+2. **The White Pagoda hold, out 24-26 s.** He called it stagnant. The v13 lens push had
+   already brought it to the film median by the numbers; the fault was geometric - both the
+   boita and the tower sat at the same screen position for 1.5 s. The camera now drifts 5 m
+   west and 100 m north at 65 m/s, which at her 530 m and the tower's 2060 m reads as
+   parallax: she crosses from 0.66 to 0.88 of frame width while the tower holds the middle.
+   The lens was pulled 250 -> 244 so the tower's growth stays at v13's +21.5 %.
+
+The invasion shot at out 57-59 s is **closed** at the owner's word - not touched.
+
+Open items: none outstanding on Srimandir. Frames live in `/home/user/sri_v14/`
+(frames, frames/idx, fin), all hardlinked off v13, which is intact and verified.
+
 ## 2026-12-17 — Srimandir v13 DELIVERED (supersedes v12)
 
 `deliverables/Srimandir_Odia_v13.mp4` — 91.440 s, 1080x1920, 24 fps, h264 + 48 kHz AAC stereo,

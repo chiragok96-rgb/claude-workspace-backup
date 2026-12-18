@@ -1,3 +1,14 @@
+- 2026-12-18 (Srimandir v14): an object can be `hide_render=True` and still sit in the
+  scene looking authoritative. The sailors' boita named `ship` never renders; `shipfar` is
+  the one on screen, 90 m further out and twice the size. Check `hide_render` and read
+  EVALUATED bounds before staging a camera, then test the move against the geometry's AABB
+  and render two test frames locally and look at them. A bounding-box projection passed a
+  framing that turned out to be a wall of sail.
+- 2026-12-18 (Srimandir v14): a camera key change ripples far past its neighbours - keys at
+  picture 9.4-12.0 moved frames out to 370. Measure the re-render range by projecting scene
+  vertices through the old and new cameras per frame and keeping everything above ~2 px of
+  shift; do not infer it from which keys you edited.
+
 # 07 · Lessons learned (what worked, what was rejected — do not repeat the rejected)
 
 ## Universal lessons
