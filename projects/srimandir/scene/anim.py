@@ -109,11 +109,36 @@ KEYS = [
  # deula in profile against the sea, and only then settles low onto the water, where it is a pale
  # notch in the palm line. One lens (35 mm) the whole way: travel, not zoom.
  (8.90, (118.0, -236.0, 20.0),   (2.0, -18.0, 13.0),   35, 7),   # swinging to the SIDE: the little deula in profile, the sea beyond it
- (9.80, (62.0, -600.0, 16.0),    (0.0, -26.0, 12.0),   35, 7),   # still side-on, dropping toward the water; it is already small
- (10.60, (-16.0, -1420.0, 6.5),  (-8.0, -80.0, 10.0),  35, 8),   # low ON the sea: a pale notch in the palms, nothing above them
- (11.43, (-77.2, -1944.0, 13.4), (-64.0, -1620.0, 14.0), 44, 8), # held: past her bow, palms along the shore, nothing above them
+ # Owner 2026-12-18: "when the word nabiko is said, the camera should already have been behind
+ # the ship, at least some part. It just comes behind and it goes very quickly."  He is right, and
+ # it is worse than he put it.  The Odia line was measured off audio/odia_vo_91s.wav with a
+ # 300-900 Hz vowel-nuclei detector: speech runs VO 9.22-12.24, i.e. PICTURE 8.51-11.29.  The old
+ # keys did not reach the boita until picture 11.43 - 0.14 s AFTER the whole sentence had ended.
+ # At picture 10.4, where NABIKA falls, the frame held sand and palm trees and no ship at all.  She
+ # was then readable for about seven frames before the camera flew straight THROUGH her rigging on
+ # the way out (the exit path passed 4 m from her centre line at z 16, inside a hull 14 m wide with
+ # spars above that).
+ #
+ # The retreat is therefore re-spaced, not sped up.  Its peak speed goes from 1030 m/s to about
+ # 1200 m/s, a sixth faster - nothing like the 3900 m/s rocket he rejected in v10 - and every beat
+ # now lands on its own words:
+ #   CHOTA DEULA      picture  8.51- 9.60  -> 8.90, the deula in profile against the sea
+ #   DURA SAMUDRARU   picture  9.74-10.21  -> 10.00, low on the water, a pale notch in the palms
+ #   NABIKANKU        picture 10.29-10.77  -> 10.35, over her bow: the sailors, with her sails near
+ #   DISHUNI          picture 10.84-11.29  -> held on her, the shore beyond empty
+ # The ship (x -56, y -1770, spars above z 12) is in frame from 10.35 to 11.85: 1.35 picture
+ # seconds against 0.42 before, three times longer, and she is about a third of frame width instead
+ # of a distant speck at 324 m.
+ (9.45, (40.0, -760.0, 14.0),    (0.0, -30.0, 12.0),   35, 7),   # still side-on, dropping toward the water; it is already small
+ (10.00, (-16.0, -1420.0, 6.5),  (-8.0, -80.0, 10.0),  35, 8),   # low ON the sea: a pale notch in the palms, nothing above them
+ (10.35, (-66.0, -1860.0, 11.0), (-57.0, -1775.0, 10.0), 40, 8), # over her bow ON the word: her sails near, the empty shore beyond
+ (11.43, (-62.0, -1840.0, 11.4), (-55.0, -1768.0, 10.4), 42, 8), # held with her through DISHUNI - a drift of 19 m/s, not a fly-past
  # line 5 (11.85-13.81) "So raise the deula upward" - come back in and climb with it.
- (11.85, (-70.0, -1890.0, 14.0), (-40.0, -1420.0, 18.0), 44, 8),
+ # The exit used to run from (-70,-1890) to (-8,-1480) and crossed her beam at x -51.8 while she
+ # sits at x -63..-49: the camera went through the rigging.  It now leaves from the east of her, so
+ # the path passes x -30 at her latitude, clear of her hull, and she slides out of frame to the
+ # left instead of exploding across it.
+ (11.85, (-40.0, -1900.0, 18.0), (-30.0, -1500.0, 16.0), 44, 8),
  (12.20, (-8.0, -1480.0, 21.0), (-6.0, -880.0, 24.0),   44, 8),
  (12.60, (-16.0, -800.0, 29.0), (0.0, -380.0, 32.0),    42, 8),
  (13.10, (-14.0, -290.0, 33.0), (0.0, -90.0, 41.0),     40, 8),
@@ -181,9 +206,24 @@ KEYS = [
  # subject and the thing being named, does not move at all. The lens now carries 210 -> 250, so the
  # tower grows about a fifth through the hold and the name lands on something arriving rather than
  # on a photograph. Nothing else about the shot changes.
- (23.55, (-70.2, -2288.0, 30.6), (-45.6, -240.0, 22.6), 220, 7),
- (24.10, (-69.4, -2272.0, 31.3), (-46.2, -240.0, 23.2), 234, 7),
- (24.64, (-68.6, -2254.0, 32.0), (-46.8, -240.0, 23.8), 250, 7),  # the White Pagoda over her rigging, still growing
+ # Owner 2026-12-18, on the v13 cut: "at 24 to 26 it feels like a stagnant video, the video
+ # doesn't move properly."  The v13 lens push had already lifted this stretch from a mean
+ # frame-to-frame difference of 2.1-2.3 to 4.4-6.1, against a film median of 5.12, so it is no
+ # longer a dead hold - but he is still right, and the reason shows up in the geometry rather than
+ # in the number.  BOTH subjects were pinned.  The boita sat at 33% right of centre at picture
+ # 23.10 and at 33% right of centre at 24.64; the tower sat dead centre throughout.  Nothing
+ # TRAVERSED the frame for a second and a half - the shot only grew, which after the 9-12.9 burst
+ # that precedes it reads as a stop.
+ #
+ # The camera now drifts 5 m west and 100 m north instead of 2.4 m and 46 m, at 65 m/s - slower
+ # than anything else in this film.  Because the boita is 530 m away and the tower 2060 m, that
+ # small move is strongly parallactic: she slides from 33% to 72% right of centre and grows 22%
+ # from the approach alone, while the tower holds the middle of the frame.  The lens is pulled back
+ # from 250 to 244 so the TOWER's total growth stays at about 21%, exactly what it was in v13 - the
+ # part he said was fixed is not touched, the movement is simply made real instead of a zoom.
+ (23.55, (-72.6, -2271.0, 30.8), (-45.6, -240.0, 22.6), 219, 7),
+ (24.10, (-74.5, -2236.0, 31.7), (-46.2, -240.0, 23.2), 231, 7),
+ (24.64, (-76.0, -2200.0, 32.5), (-46.8, -240.0, 23.8), 244, 7),  # the White Pagoda over her rigging, still growing
  # The way home is 4.1 km and line 9 starts at 25.03, so the return rides the second spray veil
  # (finish.py WIPES) in the gap, exactly as the outward carry did at 5.62.
  # Owner 2026-12-09: this key sat 1.5 km out at sea, so the camera swung back over the water in
