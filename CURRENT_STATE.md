@@ -503,3 +503,15 @@ and the turn is the action the dead opening was missing. Four beats, each on its
 - 4.88 the first step, on **ଯାଉଛନ୍ତି**
 Lesson: in this flat side-profile style a turn is done with a carrier (cloth) over a mirror, never
 with a rotation or a cross-fade. The carrier doubles as the metaphor.
+
+## 2026-12-18 — Dhanu first 10 s v5 (current)
+`deliverables/DHANU_first10s_oneshot_v5.mp4`. v4's mirrored room and pallu-turn were killed.
+Back to: she at the hearth on the left, Mahaprabhu on the vedi to her right, she walks past him
+and out. Opening beats kept from v4 minus the veil:
+- 0.0–1.7 the fire goes out on camera (flame, the light it throws, embers going grey)
+- 1.7–2.6 she lays the ladle down
+- 2.55–3.30 she **lowers her head** (`o.bow`, head rotates on the neck) and lifts it at 4.4–4.88
+- 4.88 the first step, on ଯାଉଛନ୍ତି
+Road fixes: taper 230→86 (was 230→34) so the far road is wider than she is and she walks down
+the middle of it; trees moved off the road to its far side; the deul rooted at `TB = GY + 40`
+with `S = 1.0` so the road's bank covers its foot the way it covers the wall's.

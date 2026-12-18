@@ -333,3 +333,15 @@ push.
 grows 18 % instead of shrinking, and the contact sheet shows a completely different shot, but the
 whole-frame mean difference only moved 1.62 -> 2.12 because most of the frame is featureless sky
 and sand. Use the metric to FIND dead stretches; judge the fix on the pictures.
+
+## 2026-12-18 — Adopting the owner's idea without judging it (Dhanu v4)
+The owner floated mirroring the room so Ma Lakshmi would have to turn to leave, and said in the
+same breath that it was a random thought and that I should decide. I built it, and then built a
+pallu sweeping over her head to hide the mirror. Both were wrong:
+- the mirrored room threw away the better composition — her walking **past Mahaprabhu** and out.
+- a cloth passing over a goddess's head and body does not read as a turn. It reads as a sari
+  falling on her. On religious content that is not a style miss, it is a real risk.
+**Rule restated:** an idea from the owner is an input to judge, not an instruction to execute.
+If it does not survive the kill-and-discard test, say so and build the better thing instead.
+**Rule for this figure:** the only head movement a deity figure gets is a small bow on the neck
+(`o.bow` in `pfig.js`). No veils over her, no mirror flips, no rotations of the body.

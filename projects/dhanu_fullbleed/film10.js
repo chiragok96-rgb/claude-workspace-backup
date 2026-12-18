@@ -12,23 +12,22 @@ const ctx = cv.getContext('2d');
 // ── the camera. Keys are [t, x, y, zoom]; a Catmull-Rom spline through them, so the move never
 // stops, never snaps and never eases into a halt at a key. That continuity IS the one shot.
 const KEY = [
-  // Nothing travels sideways until she does. The fire dying and the turn carry the opening;
-  // the camera only leaves the room when she leaves it.
-  [  -1.0,   471,  1012, 0.968],
-  [   0.0,   473,  1010, 0.962],
-  [   2.00,  486,  1006, 0.938],
-  [   3.40,  502,  1002, 0.912],
-  [   4.40,  536,   998, 0.892],
-  [   4.88,  600,   996, 0.886],
-  [   5.60,   900,  992, 0.880],
-  [   6.30,  1300,  988, 0.862],
-  [   7.00,  1700,  984, 0.840],
-  [   7.70,  2060,  980, 0.812],
-  [   8.40,  2380,  950, 0.778],
-  [   9.10,  2680,  820, 0.745],
-  [   9.80,  2960,  620, 0.710],
-  [  10.60,  3230,  440, 0.685],
-  [  11.60,  3500,  290, 0.670],
+  // Nothing travels sideways until she does. The fire going out carries the opening; the camera
+  // only leaves the room when she leaves it.
+  [  -1.0,   398,  1016, 1.068],
+  [   0.0,   399,  1012, 1.060],
+  [   2.00,  406,  1002, 1.022],
+  [   3.40,  414,   994, 0.992],
+  [   4.88,  430,   986, 0.962],
+  [   5.60,   610,  984, 0.950],
+  [   6.30,   900,  980, 0.918],
+  [   7.00,  1240,  972, 0.880],
+  [   7.70,  1620,  966, 0.840],
+  [   8.40,  2020,  960, 0.790],
+  [   9.10,  2390,  800, 0.740],
+  [   9.80,  2760,  560, 0.700],
+  [  10.60,  3140,  340, 0.672],
+  [  11.60,  3480,  180, 0.660],
 ];
 // A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
 // each segment separately, so the camera's speed jumped at every key and the move read as a lag.
