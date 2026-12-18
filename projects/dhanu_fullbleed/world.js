@@ -1,0 +1,374 @@
+// ── ONE WORLD, ONE SHOT. Everything from the sanctum to the sky is painted in a single set of
+// world coordinates. The camera moves through it and never cuts. The *material* changes along the
+// way — temple pigment outside the door becomes pen on paper, and paper becomes night — but it
+// changes by degree, under a moving camera, so it reads as light and time, never as a new scene.
+import { W, H, clamp, lerp, hh, rnd } from './common.js';
+import { PIG, texOver, paint, line, dots, rosette, creeper, along, bez, petal } from './patta.js';
+import { lakshmi, jagannath } from './pfig.js';
+
+export const GY = 1300;
+
+// the same monotone cubic the camera uses. Eased per segment she halted at every waypoint,
+// which is what read as lagging; this keeps one speed curve across the whole walk.
+function pchip(xs, ys) {
+  const n = xs.length, h = [], d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) { h[i] = xs[i + 1] - xs[i]; d[i] = (ys[i + 1] - ys[i]) / h[i]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) m[i] = 0;
+    else { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+  }
+  return t => {
+    let i = 0; while (i < n - 2 && t > xs[i + 1]) i++;
+    const hh = h[i], a = (t - xs[i]) / hh, a2 = a * a, a3 = a2 * a;
+    return (2 * a3 - 3 * a2 + 1) * ys[i] + (a3 - 2 * a2 + a) * hh * m[i]
+         + (-2 * a3 + 3 * a2) * ys[i + 1] + (a3 - a2) * hh * m[i + 1];
+  };
+}
+// her walk, out of the sanctum and away up the road
+const WT = [0, 2.30, 2.90, 3.60, 4.30, 4.90, 5.60, 6.30, 7.10, 8.00, 9.00, 10.00, 11.50];
+const WX = pchip(WT, [150, 150, 236, 520, 900, 1180, 1480, 1800, 2140, 2480, 2800, 3060, 3340]);
+const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 10, GY + 40, GY - 62, GY - 236, GY - 398, GY - 523, GY - 650]);
+const WS = pchip(WT, [1, 1, 1, 1, 1, .99, .99, .90, .78, .62, .47, .37, .28]);                              // the ground, the same line everywhere
+
+// mixc gets nested (paper, then night), so it has to read back its own 'rgb(...)' output too
+const hex = h => h[0] === '#'
+  ? [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
+  : h.slice(h.indexOf('(') + 1, h.indexOf(')')).split(',').map(Number);
+const rgb = a => `rgb(${a[0] | 0},${a[1] | 0},${a[2] | 0})`;
+export const mixc = (a, b, u) => { const x = hex(a), y = hex(b); return rgb([0, 1, 2].map(i => lerp(x[i], y[i], u))); };
+const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+export const span = (v, a, b) => ss((v - a) / (b - a));
+
+// the palette slides from temple pigment (0) to pen-on-paper (1), then to night (n)
+export function pal(mat, night) {
+  const P = (p, q) => mixc(p, q, mat);
+  const N = (c, k) => mixc(c, k, night);
+  // the sky and the land go day -> dusk -> night, so the light never passes through grey
+  const N3 = (c, dusk, k) => night < .5 ? mixc(c, dusk, night * 2) : mixc(dusk, k, (night - .5) * 2);
+  return {
+    ink:   N(P('#2a1109', '#54402a'), '#9fb0d8'),
+    line:  N(P('#2a1109', '#54402a'), '#9fb0d8'),
+    sky1:  N3(P('#8e5d2c', '#efe6cc'), '#6a4a6e', '#0d1430'),
+    sky2:  N3(P('#b4813f', '#e3d6b4'), '#c87a52', '#1b2748'),
+    sky3:  N3(P('#c29553', '#d6c59a'), '#e8a060', '#2b3a56'),
+    land:  N3(P('#8a5c2e', '#c6ab76'), '#8a5a4a', '#1a2238'),
+    road:  N3(P('#9e6a33', '#b99a62'), '#7d5444', '#232e48'),
+    stone: N(P('#b3762f', '#cdbb92'), '#2a3550'),
+    stoneD:N(P('#7a4a22', '#ab9468'), '#1e2740'),
+    red:   N(P('#9e2b25', '#a8402f'), '#3a2c48'),
+    gold:  N(P('#c99445', '#c9a44a'), '#5b618a'),
+    leaf:  N(P('#5d7a3c', '#7d8a4e'), '#2f4536'),
+    cloth: N(P('#f4ead2', '#efe6cc'), '#8e9bc0'),
+  };
+}
+
+// ════════════════════════════════════════════════════════════ the world, drawn in world space
+export function drawWorld(c, t, cam) {
+  const mat = span(cam.x, 980, 1760);                // pigment → paper, as the camera leaves
+  const night = span(-cam.y, -900, -170);             // paper → night, as it tilts up
+  const P = pal(mat, night);
+
+  // ── the sky / the wall behind everything. Inside it is the sanctum wall; outside it is air.
+  const g = c.createLinearGradient(0, -1400, 0, GY);
+  g.addColorStop(0, P.sky1); g.addColorStop(.52, P.sky2); g.addColorStop(1, P.sky3);
+  c.fillStyle = g; c.fillRect(-1200, -2600, 6000, GY + 2600);
+  // the ground, from here to the end of the world
+  c.fillStyle = P.land; c.fillRect(-1200, GY, 6000, 1400);
+  // the ground nearest us falls off a shade, so the floor the words sit on has depth and is
+  // not a dead slab of one colour
+  { const lg = c.createLinearGradient(0, GY, 0, GY + 900);
+    lg.addColorStop(0, mixc(P.land, P.sky3, .10));
+    lg.addColorStop(.45, P.land);
+    lg.addColorStop(1, mixc(P.land, P.line, .26));
+    c.fillStyle = lg; c.fillRect(-1200, GY, 6000, 1400); }
+
+  // ── the stars, only once the camera is high enough to be looking at sky
+  if (night > .02) {
+    const r = rnd(17); c.save();
+    for (let i = 0; i < 300; i++) {
+      const x = -400 + r() * 4200, y = -2400 + r() * 2900, s = r();
+      c.globalAlpha = night * (.2 + s * .8);
+      c.fillStyle = '#eef3ff'; c.beginPath(); c.arc(x, y, .9 + s * 2.2, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+
+  // ── the far shore: a treeline and a few roofs on the horizon, so the sky has a floor and
+  // the distance is a distance, not a blank wash. Air-coloured, the way far things go.
+  {
+    const a = span(cam.x, 980, 1500);
+    if (a > .01) {
+      c.save(); c.globalAlpha = a;
+      const far = mixc(P.leaf, P.sky3, .62), farR = mixc(P.stoneD, P.sky3, .55);
+      // roofs, low and small, gathered where the road runs away
+      for (let i = 0; i < 7; i++) {
+        const x = 3320 + i * 142 + hh(i * 3) * 56, w = 38 + hh(i + 11) * 18, h2 = 22 + hh(i + 5) * 12;
+        c.fillStyle = farR; c.beginPath();
+        const by = GY - 782;
+        c.moveTo(x - w, by); c.lineTo(x - w * .72, by - h2); c.lineTo(x + w * .72, by - h2);
+        c.lineTo(x + w, by); c.closePath(); c.fill();
+      }
+      // the treeline behind them
+      const TLY = GY - 772;
+      c.fillStyle = far; c.beginPath(); c.moveTo(3220, TLY);
+      for (let x = 3220; x <= 4700; x += 44) {
+        const h2 = 26 + hh(x * .013) * 34 + Math.sin(x * .004) * 12;
+        c.quadraticCurveTo(x + 11, TLY - h2 * 1.25, x + 22, TLY - h2);
+        c.quadraticCurveTo(x + 33, TLY - h2 * .7, x + 44, TLY - h2 * .9);
+      }
+      c.lineTo(4700, TLY); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+
+  // ── birds, far up in the daylight. They are the only thing moving in that big sky,
+  // and they leave it as the light goes.
+  {
+    const a = span(cam.x, 1100, 1600) * (1 - span(night, .18, .55));
+    if (a > .01) {
+      c.save(); c.globalAlpha = a * .85; c.strokeStyle = P.line; c.lineCap = 'round';
+      for (let i = 0; i < 9; i++) {
+        const bx = 1900 + i * 190 + hh(i * 7) * 120 + t * 17;
+        const by = -300 - hh(i * 2 + 1) * 540 + Math.sin(t * 1.1 + i) * 7;
+        const s2 = 11 + hh(i + 3) * 7, fl = Math.sin(t * 3.1 + i * 1.7) * .34;
+        c.lineWidth = 2.6; c.beginPath();
+        c.moveTo(bx - s2, by + s2 * (.42 + fl));
+        c.quadraticCurveTo(bx - s2 * .4, by - s2 * .22, bx, by);
+        c.quadraticCurveTo(bx + s2 * .4, by - s2 * .22, bx + s2, by + s2 * (.42 - fl));
+        c.stroke();
+      }
+      c.restore();
+    }
+  }
+
+  // ════════════════════════════════════════ the sanctum, x -300 … 1240
+  c.save();
+  c.globalAlpha = 1 - span(cam.x, 1500, 2300);       // it is behind us by the time it fades
+  // the courses along the ceiling
+  for (let i = 0; i < 3; i++) { c.fillStyle = [P.stoneD, P.stone, P.stoneD][i];
+    c.fillRect(-300, 96 + i * 34, 1540, 22); }
+  dots(c, along([-260, 206], [1200, 206], 22), 5, P.gold);
+  // the torana over the sanctum
+  for (const [px, m] of [[-110, 1], [1090, -1]]) {
+    paint(c, k => { k.rect(px - 34, 236, 68, 760); }, P.stone, { lw: 2.4, ink: P.line });
+    for (let i = 0; i < 6; i++) paint(c, k => { k.rect(px - 46, 268 + i * 118, 92, 22); }, P.stoneD, { lw: 1.8, ink: P.line });
+    paint(c, k => { k.moveTo(px + m * 34, 300);
+      k.bezierCurveTo(px + m * 180, 286, px + m * 340, 318, px + m * 470, 404);
+      k.lineTo(px + m * 462, 470); k.bezierCurveTo(px + m * 332, 386, px + m * 180, 352, px + m * 34, 366);
+      k.closePath(); }, P.stone, { lw: 2.2, ink: P.line });
+  }
+  rosette(c, 490, 430, 56, 10, P.gold, P.red, { lw: 2 });
+  // the red dado and the jhoti on the floor line
+  c.fillStyle = P.red; c.fillRect(-300, 1168, 1540, 132);
+  creeper(c, -260, 1200, 1238, 16, P.cloth, P.cloth);
+  // the jhoti stays ON the dado, not on the floor: from y 1360 down the picture has to stay
+  // quiet or the words sit on top of it, which is the one thing that must never happen
+  c.save(); c.globalAlpha = .5;
+  for (let i = 0; i < 6; i++) rosette(c, -180 + i * 250, 1286, 26, 8, P.cloth, P.gold, { lw: 1.4 });
+  c.restore();
+
+  // the hearth: the fire is out, the lid is on, the ladle is laid down
+  const HX = 300, HY = 1168;
+  paint(c, k => { k.moveTo(HX - 136, HY); k.lineTo(HX + 136, HY);
+    k.lineTo(HX + 118, HY - 230); k.lineTo(HX - 118, HY - 230); k.closePath(); }, P.stoneD, { lw: 2.6, ink: P.line });
+  paint(c, k => { k.moveTo(HX - 62, HY); k.lineTo(HX + 62, HY);
+    k.lineTo(HX + 46, HY - 92); k.lineTo(HX - 46, HY - 92); k.closePath(); }, '#241610', { lw: 2.2, ink: P.line });
+  paint(c, k => { k.moveTo(HX - 44, HY - 6); k.quadraticCurveTo(HX, HY - 54, HX + 44, HY - 6);
+    k.closePath(); }, '#8d8578', { lw: 1.6, ink: P.line });
+  paint(c, k => { k.ellipse(HX, HY - 300, 122, 108, 0, 0, 7); }, mixc('#8a5a2a', P.stone, .3), { lw: 2.8, ink: P.line });
+  paint(c, k => { k.ellipse(HX, HY - 376, 80, 25, 0, 0, 7); }, P.stoneD, { lw: 2.2, ink: P.line });
+  paint(c, k => { k.moveTo(HX - 98, HY - 386); k.quadraticCurveTo(HX, HY - 460, HX + 98, HY - 386);
+    k.quadraticCurveTo(HX, HY - 362, HX - 98, HY - 386); k.closePath(); }, P.stone, { lw: 2.4, ink: P.line });
+  paint(c, k => { k.ellipse(HX, HY - 456, 18, 13, 0, 0, 7); }, P.gold, { lw: 1.8, ink: P.line });
+  line(c, k => { k.moveTo(HX - 154, HY - 362); k.lineTo(HX + 130, HY - 420); }, 11, P.line);
+  line(c, k => { k.moveTo(HX - 154, HY - 362); k.lineTo(HX + 130, HY - 420); }, 5, P.gold);
+  paint(c, k => { k.ellipse(HX - 176, HY - 356, 42, 24, -.2, 0, 7); }, P.gold, { lw: 2.4, ink: P.line });
+
+  // the ratnavedi, and Mahaprabhu on it
+  const VX = 700, VT = 1168;
+  paint(c, k => { k.moveTo(VX - 190, VT); k.lineTo(VX + 206, VT);
+    k.lineTo(VX + 182, VT + 128); k.lineTo(VX - 166, VT + 128); k.closePath(); }, P.stone, { lw: 2.4, ink: P.line });
+  paint(c, k => { k.rect(VX - 208, VT - 26, 436, 26); }, P.gold, { lw: 2, ink: P.line });
+  dots(c, along([VX - 150, VT + 64], [VX + 158, VT + 64], 11), 4.2, P.red);
+  jagannath(c, VX, VT - 480 * .92, .92);
+  rosette(c, VX, 320, 44, 8, P.gold, P.red, { lw: 2 });
+  line(c, k => { k.moveTo(VX, 276); k.lineTo(VX, 158); }, 6, P.line);
+  paint(c, k => { k.moveTo(VX, 160); k.lineTo(VX + 104, 188); k.lineTo(VX, 216); k.closePath(); }, P.red, { lw: 2, ink: P.line });
+  paint(c, k => { k.ellipse(VX - 30, VT - 8, 100, 29, 0, 0, 7); }, P.gold, { lw: 2.6, ink: P.line });
+  paint(c, k => { k.ellipse(VX - 30, VT - 14, 70, 18, 0, 0, 7); }, P.cloth, { lw: 1.8, ink: P.line });
+  c.restore();
+
+  // ════════════════════════════ the right wall of the sanctum, and the door she goes out through
+  c.save();
+  c.globalAlpha = 1 - span(cam.x, 2000, 2700);
+  const WX0 = 1100, WX1 = 1620, OX0 = 1230, OX1 = 1500, OT = 600;
+  // daylight standing in the opening, so the doorway reads as a way out
+  const outP = pal(1, night);
+  const og = c.createLinearGradient(0, OT - 150, 0, GY);
+  og.addColorStop(0, outP.sky2); og.addColorStop(1, outP.sky3);
+  c.save(); c.beginPath();
+  c.moveTo(OX0, GY); c.lineTo(OX0, OT);
+  c.bezierCurveTo(OX0, OT - 150, OX1, OT - 150, OX1, OT);
+  c.lineTo(OX1, GY); c.closePath();
+  c.fillStyle = og; c.fill();
+  c.fillStyle = outP.land; c.fillRect(OX0, GY - 90, OX1 - OX0, 90);
+  c.restore();
+  c.beginPath();
+  c.moveTo(WX0, 96); c.lineTo(WX1, 96); c.lineTo(WX1, GY + 240); c.lineTo(WX0, GY + 240); c.closePath();
+  c.moveTo(OX0, GY); c.lineTo(OX0, OT);
+  c.bezierCurveTo(OX0, OT - 150, OX1, OT - 150, OX1, OT);
+  c.lineTo(OX1, GY); c.closePath();
+  c.fillStyle = P.stone; c.fill('evenodd');
+  c.strokeStyle = P.line; c.lineWidth = 3.4; c.stroke();
+  // the courses of the wall, and the pilasters either side, so it is masonry and not a slab
+  c.save(); c.globalAlpha = .26;
+  for (let i = 0; i < 5; i++) {
+    line(c, k => { k.moveTo(WX0 + 90, 240 + i * 250); k.lineTo(OX0 - 30, 240 + i * 250); }, 2, P.line);
+    line(c, k => { k.moveTo(OX1 + 30, 240 + i * 250); k.lineTo(WX1 - 90, 240 + i * 250); }, 2, P.line);
+  }
+  c.restore();
+  for (const px of [WX0 + 56, WX1 - 56]) {
+    paint(c, k => { k.rect(px - 28, 150, 56, GY - 150); }, P.stone, { lw: 2.2, ink: P.line });
+  }
+  // the moulding that runs round the opening
+  c.save(); c.strokeStyle = P.line; c.lineWidth = 3;
+  c.beginPath();
+  c.moveTo(OX0 - 20, GY); c.lineTo(OX0 - 20, OT);
+  c.bezierCurveTo(OX0 - 20, OT - 170, OX1 + 20, OT - 170, OX1 + 20, OT);
+  c.lineTo(OX1 + 20, GY); c.stroke();
+  c.restore();
+  c.restore();
+
+  // ════════════════════════════════════════ outside: the temple she is leaving, the road, the trees
+  // the deul, standing just beyond the door, so the building we were inside is behind her
+  const vis = span(cam.x, 1180, 1760) * (1 - span(cam.x, 2480, 2900));
+  if (vis > .01) {
+    c.save(); c.globalAlpha = vis;
+    const TX = 2180, TB = GY - 83, S = .86;
+    const TS = mixc(P.stone, P.stoneD, .72), TD = mixc(P.stoneD, P.line, .34);
+    // the pidha hall in front, stepping down to the right
+    const HXx = TX + 246 * S, HW = 184 * S;
+    c.beginPath(); c.moveTo(HXx - HW, TB); c.lineTo(HXx - HW, TB - 150 * S);
+    for (let i = 0; i < 6; i++) { const w = HW * (1 - i * .14), y = TB - (150 + 40 + i * 44) * S;
+      c.lineTo(HXx - w, y + 36 * S); c.lineTo(HXx - w * .9, y); }
+    c.lineTo(HXx, TB - 470 * S);
+    for (let i = 5; i >= 0; i--) { const w = HW * (1 - i * .14), y = TB - (150 + 40 + i * 44) * S;
+      c.lineTo(HXx + w * .9, y); c.lineTo(HXx + w, y + 36 * S); }
+    c.lineTo(HXx + HW, TB - 150 * S); c.lineTo(HXx + HW, TB); c.closePath();
+    c.fillStyle = TS; c.fill(); c.strokeStyle = P.line; c.lineWidth = 2.6; c.stroke();
+    // the tower, one unbroken curve from the ground
+    c.beginPath();
+    c.moveTo(TX - 214 * S, TB);
+    c.bezierCurveTo(TX - 214 * S, TB - 480 * S, TX - 176 * S, TB - 690 * S, TX - 84 * S, TB - 812 * S);
+    c.lineTo(TX + 84 * S, TB - 812 * S);
+    c.bezierCurveTo(TX + 176 * S, TB - 690 * S, TX + 214 * S, TB - 480 * S, TX + 214 * S, TB);
+    c.closePath(); c.fillStyle = TS; c.fill(); c.strokeStyle = P.line; c.lineWidth = 3; c.stroke();
+    paint(c, k => { k.rect(TX - 34 * S, TB - 800 * S, 68 * S, 800 * S); }, P.stoneD, { lw: 2, ink: P.line });
+    for (const m of [-1, 1]) paint(c, k => { k.rect(TX + m * 142 * S - 18 * S, TB - 620 * S, 36 * S, 620 * S); },
+      TD, { lw: 1.6, ink: P.line });
+    paint(c, k => { k.rect(TX - 68 * S, TB - 852 * S, 136 * S, 42 * S); }, TD, { lw: 2.2, ink: P.line });
+    paint(c, k => { k.ellipse(TX, TB - 878 * S, 120 * S, 40 * S, 0, 0, 7); }, TS, { lw: 2.6, ink: P.line });
+    paint(c, k => { k.rect(TX - 14 * S, TB - 964 * S, 28 * S, 86 * S); }, TD, { lw: 2, ink: P.line });
+    paint(c, k => { k.ellipse(TX, TB - 976 * S, 28 * S, 25 * S, 0, 0, 7); }, P.gold, { lw: 2, ink: P.line });
+    rosette(c, TX, TB - 1002 * S, 34 * S, 8, P.gold, P.red, { lw: 1.8 });
+    line(c, k => { k.moveTo(TX, TB - 1030 * S); k.lineTo(TX, TB - 1146 * S); }, 5, P.line);
+    paint(c, k => { k.moveTo(TX, TB - 1144 * S); k.lineTo(TX + 142 * S, TB - 1104 * S);
+      k.lineTo(TX, TB - 1064 * S); k.closePath(); }, P.red, { lw: 2, ink: P.line });
+    c.restore();
+  }
+
+  // the road, running away to the right and up into the distance
+  const RP = bez([1600, GY + 190], [2160, GY - 40], [2760, GY - 420], [3600, GY - 760], 90);
+  const wid = i => lerp(230, 34, Math.pow(i / (RP.length - 1), .8));
+  const lo = [], ro = [];
+  RP.forEach((p, i) => {
+    const a = RP[Math.max(0, i - 1)], b = RP[Math.min(RP.length - 1, i + 1)];
+    const vx = b[0] - a[0], vy = b[1] - a[1], m = Math.hypot(vx, vy) || 1;
+    lo.push([p[0] + vy / m * wid(i), p[1] - vx / m * wid(i)]);
+    ro.push([p[0] - vy / m * wid(i), p[1] + vx / m * wid(i)]);
+  });
+  c.save(); c.globalAlpha = span(cam.x, 1000, 1500);
+  c.beginPath(); lo.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
+  for (let i = ro.length - 1; i >= 0; i--) c.lineTo(ro[i][0], ro[i][1]);
+  c.closePath(); c.fillStyle = P.road; c.fill();
+  // the ground the road is cut into: everything below its near edge is hillside, not sky
+  c.beginPath(); c.moveTo(-1200, ro[0][1]);
+  ro.forEach(p => c.lineTo(p[0], p[1]));
+  c.lineTo(ro[ro.length - 1][0] + 1400, ro[ro.length - 1][1]);
+  c.lineTo(ro[ro.length - 1][0] + 1400, GY + 1500); c.lineTo(-1200, GY + 1500); c.closePath();
+  c.fillStyle = mixc(P.land, P.line, .13); c.fill();
+  c.strokeStyle = P.line; c.lineWidth = 3; c.globalAlpha *= .8;
+  c.beginPath(); lo.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.beginPath(); ro.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+  c.restore();
+
+  // the ruts in the road, and tufts of grass along its edge — quiet, but not a blank floor
+  c.save(); c.globalAlpha = span(cam.x, 1000, 1500) * .55;
+  for (const d of [-.34, .34]) {
+    c.beginPath();
+    RP.forEach((p, i) => { const a2 = RP[Math.max(0, i - 1)], b2 = RP[Math.min(RP.length - 1, i + 1)];
+      const vx = b2[0] - a2[0], vy = b2[1] - a2[1], m = Math.hypot(vx, vy) || 1;
+      const q = [p[0] + vy / m * wid(i) * d, p[1] - vx / m * wid(i) * d];
+      i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); });
+    c.strokeStyle = P.line; c.lineWidth = 3; c.stroke();
+  }
+  c.restore();
+  c.save(); c.globalAlpha = span(cam.x, 1050, 1550) * .8;
+  for (let i = 0; i < 26; i++) {
+    const u = (i % 13) / 13, side = i < 13 ? 1 : -1, j = Math.round(u * (RP.length - 1));
+    const p = RP[j], a2 = RP[Math.max(0, j - 1)], b2 = RP[Math.min(RP.length - 1, j + 1)];
+    const vx = b2[0] - a2[0], vy = b2[1] - a2[1], m = Math.hypot(vx, vy) || 1;
+    const gx = p[0] + vy / m * wid(j) * side * 1.22 + hh(i) * 46;
+    const gy = p[1] - vx / m * wid(j) * side * 1.22;
+    const sc = lerp(1, .34, u);
+    for (const b3 of [-1, 0, 1]) line(c, k => { k.moveTo(gx, gy);
+      k.quadraticCurveTo(gx + b3 * 16 * sc, gy - 34 * sc, gx + b3 * 30 * sc, gy - 54 * sc); }, 3 * sc, P.leaf);
+  }
+  c.restore();
+
+  // the trees, each one reached by the camera rather than dropped in
+  for (const [x, y, s, sd, at] of [[2560, GY - 277, .80, 3, 1900], [3550, GY - 740, .38, 8, 2340]]) {
+    const a = span(cam.x, at, at + 420); if (a < .01) continue;
+    c.save(); c.globalAlpha = a;
+    const bark = mixc(mixc(P.leaf, '#3a2512', .62), P.line, .18);
+    line(c, k => { k.moveTo(x, y); k.bezierCurveTo(x - 14 * s, y - 160 * s, x + 10 * s, y - 250 * s, x + 4 * s, y - 330 * s); }, 26 * s, bark);
+    for (const m of [-1, 1]) line(c, k => { k.moveTo(x + 2 * s, y - 230 * s); k.lineTo(x + m * 70 * s, y - 310 * s); }, 11 * s, bark);
+    for (let ring = 0; ring < 2; ring++) for (let k2 = 0; k2 < 9; k2++) {
+      const an = (k2 + ring * .5) / 9 * Math.PI * 2, rr = (ring ? 78 : 136) * s * (1 + hh(k2 + sd + ring) * .14);
+      petal(c, x + 4 * s + Math.cos(an) * rr * .80, y - 352 * s + Math.sin(an) * rr * .62,
+        (ring ? 92 : 112) * s, (ring ? 58 : 70) * s, an, P.leaf, { lw: 2.2, ink: P.line });
+    }
+    rosette(c, x + 4 * s, y - 354 * s, 50 * s, 8, P.leaf, P.gold, { lw: 1.8 });
+    c.restore();
+  }
+
+  // ── the moons: the month, counted out across the sky as the camera rises to it
+  for (let i = 0; i < 8; i++) {
+    const x = 1860 + i * 250, y = -180 - Math.sin(i / 7 * Math.PI) * 170;
+    const a = span(-cam.y, -760 + i * 30, -420 + i * 30); if (a < .01) continue;
+    const f = i / 7, r = 66;
+    c.save(); c.globalAlpha = a;
+    c.beginPath(); c.arc(x, y, r, 0, 7); c.fillStyle = mixc('#cfc09a', '#2a3550', night); c.fill();
+    c.strokeStyle = P.line; c.lineWidth = 2.4; c.stroke();
+    c.beginPath();
+    if (f <= .5) { c.arc(x, y, r, -Math.PI / 2, Math.PI / 2);
+      c.ellipse(x, y, r * Math.abs(1 - f * 4), r, 0, Math.PI / 2, -Math.PI / 2, f * 4 < 1); }
+    else { c.arc(x, y, r, Math.PI / 2, -Math.PI / 2);
+      c.ellipse(x, y, r * Math.abs(3 - f * 4), r, 0, -Math.PI / 2, Math.PI / 2, f * 4 < 3); }
+    c.fillStyle = mixc('#f6edd4', '#e8eeff', night); c.fill();
+    c.restore();
+  }
+
+  // ════════════════════════════════════════════════════ Ma Lakshmi, through all of it
+  // She stands at the hearth, sets the ladle down, walks out of the door and away up the road.
+  // She is never re-drawn somewhere else: this is one continuous walk in one space.
+  const px = WX(clamp(t, 0, 11.5)), py = WY(clamp(t, 0, 11.5)), ps = WS(clamp(t, 0, 11.5));
+  const phase = (px - 150) * 0.021;                  // one stride every ~300 units of road
+  const hx = t < 2.0 ? lerp(240, 128, span(t, 1.1, 2.0)) : 128;
+  const hy = t < 2.0 ? lerp(-470, -300, span(t, 1.1, 2.0)) : -300;
+  lakshmi(c, px, py - Math.abs(Math.sin(phase)) * 5 * ps, ps, { hand: [hx, hy], step: phase });
+
+}
+export const matAt = cam => span(cam.x, 980, 1760);
+export const nightAt = cam => span(-cam.y, -700, 60);
