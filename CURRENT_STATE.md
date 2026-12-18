@@ -560,3 +560,26 @@ Extends the approved v5 first 10 s to 27 s. Still one continuous camera, no cut 
 - Known flaws: the crest dive (11.5–12.5 s) is the fastest move in the film; 22.4–23.2 s is the
   thinnest stretch of picture.
 - Still to build: 27–48 s (Pahili Bhoga, khechudi / pitha / Dhanu Muan, the return, the close).
+
+### 2026-12-18 — DHANU_27s_oneshot_v2.mp4 (27 s) — 11–27 s rebuilt from scratch
+v1 was killed. Owner's faults, all confirmed in the code: captions a full line out of step from
+20.16 s; her walk clamped so she froze on the crest; a **second temple invented** on the far side
+when she had just left the only one; four separate things faded in from nothing.
+**The one shot was never the problem — the missing carrier was.** 0–10 s had one (the road).
+From 11 s v1 had none and bolted three sets together.
+
+v2: one road, two women. Ma Lakshmi walks on over the crest and out of frame — she never stops.
+The camera holds on the empty road (that hold IS ରାନ୍ଧିବେ କିଏ?), and **Ma Yashoda rises over the
+same crest coming the other way**, hidden by the hill until she is on it — no fade. The camera
+comes down with her, turns off her at ଠିକ ଆମ ଘର ପରି, and the valley she came from opens below:
+a village, drawn figures with faces, lamplight. The bride goes ON ବୋହୂ ବାପଘର ଗଲେ; the mother and
+son are in frame the moment ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ starts.
+
+Killed in the rebuild: the second temple, every fade-in, the freeze at 12.6 s, the black
+silhouettes (he praised the detailing of the face — silhouettes threw faces away).
+
+Checks: **0 off-screen referents** (new check, below); camera 1.64–24.4 px/frame after the
+opening hold, largest frame-to-frame change 3.07 at the turn; audio −14.3 LUFS, peak −2.2 dBFS.
+Sync now comes from `VO_DHANU_WORDMAP.md`, never from audio energy.
+Known weak points: 17.3–17.7 s (the turn) is the thinnest picture; the boy's face is small.
+Still to build: 27–48 s.

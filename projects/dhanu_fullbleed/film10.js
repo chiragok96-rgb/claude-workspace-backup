@@ -27,26 +27,26 @@ const KEY = [
   [   9.10,  2390,  800, 0.740],
   [   9.80,  2760,  560, 0.700],
   [  10.60,  3140,  340, 0.672],
-  // the top of the rise: the moons are at their fullest, and then the camera crests behind her
-  [  11.00,  3290,  300, 0.668],
-  // down the far face to the sanctum door — the question arrives as we go in. The fall is spread
-  // over a second and a half: a dive this steep taken quickly reads as a lurch, not as a crest.
-  [  11.70,  3620,  560, 0.716],
-  [  12.40,  3990,  830, 0.786],
-  [  13.10,  4360,  890, 0.832],
-  [  13.60,  4620,  900, 0.852],   // the plate nobody has filled, centred on "ରାନ୍ଧିବେ"
-  [  14.40,  4900,  900, 0.856],
-  [  15.70,  5250,  900, 0.852],   // the lamp finds Ma Yashoda as the voice names her
-  [  16.80,  5700,  900, 0.842],
-  [  17.60,  6120,  900, 0.822],   // out through the courtyard gate: "our own homes"
-  [  18.70,  6640,  900, 0.802],
-  [  20.20,  7100,  900, 0.792],   // the lane the bride goes up
-  [  21.60,  7560,  900, 0.790],
-  [  22.90,  8020,  900, 0.800],   // the far doorway comes in on "then the son"
-  [  24.30,  8420,  900, 0.830],   // the mother's hand on the ladle
-  [  25.60,  8570,  900, 0.880],   // and the shot settles in on the one doorway
-  [  27.00,  8680,  900, 0.930],
-  [  28.40,  8770,  900, 0.960],
+  // She goes on over the crest, smaller, and walks out of the top of the frame. The camera lets
+  // her go, holds on the empty road — that hold is the question — and comes down with whoever
+  // rises over the same crest coming the other way.
+  [  11.30,  3400,  330, 0.700],
+  [  12.30,  3520,  400, 0.780],
+  [  13.40,  3480,  500, 0.850],
+  [  14.60,  3420,  610, 0.930],
+  [  15.80,  3360,  710, 1.000],
+  [  16.80,  3330,  790, 1.060],   // ମା ଯଶୋଦା on the road, with her pot of butter
+  // the camera turns off her to where she has come from, and the valley opens below
+  [  17.30,  3450,  900, 0.955],
+  [  17.85,  3760, 1010, 0.850],
+  [  18.45,  4080, 1066, 0.775],
+  [  18.80,  4200, 1072, 0.768],   // ବୋହୂ ବାପଘର ଗଲେ — her door, and she goes
+  [  19.85,  4530, 1072, 0.800],
+  [  20.90,  5000, 1066, 0.862],   // ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ — the next door
+  [  21.95,  5160, 1056, 0.940],
+  [  23.90,  5250, 1042, 1.030],
+  [  27.00,  5300, 1030, 1.140],
+  [  28.00,  5330, 1028, 1.170],
 ];
 // A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
 // each segment separately, so the camera's speed jumped at every key and the move read as a lag.
@@ -79,13 +79,16 @@ const LINES = [
   [4.58,  6.46, ['She is going to her *father\u2019s house*.']],
   [6.70,  8.14, ['For a whole month.']],
   [8.56, 10.88, ['From *Dhanu* Sankranti to *Makar* Sankranti.']],
-  [11.60, 13.95, ['Then who will cook for *Mahaprabhu*?']],
-  [14.55, 15.48, ['Tradition says \u2014']],
-  [15.64, 16.72, ['*Ma Yashoda*.']],
-  [17.10, 18.42, ['Just as in our own homes \u2014']],
-  [18.59, 21.95, ['when the *bride* goes to her', 'father\u2019s house,']],
-  [22.85, 24.10, ['then the son']],
-  [24.23, 27.10, ['eats his *mother\u2019s* cooking again.']],
+  // from here every card is one phrase of the voiceover, on its own words. See VO_DHANU_WORDMAP.md
+  [11.51, 12.08, ['Then\u2026']],
+  [12.17, 13.95, ['Who will *cook*?']],
+  [14.52, 15.46, ['Tradition says \u2014']],
+  [15.64, 16.66, ['*Ma Yashoda*.']],
+  [17.07, 18.24, ['Just as in our own homes \u2014']],
+  [18.59, 19.94, ['when the *bride* goes to her', 'father\u2019s house,']],
+  [20.16, 21.96, ['the son eats his *mother\u2019s*', 'cooking again.']],
+  [22.80, 23.98, ['And a mother is always a mother.']],
+  [24.23, 27.00, ['Before the son ever feels *hunger* \u2014']],
 ];
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const sg = (t, a, b) => clamp((t - a) / (b - a));
@@ -105,7 +108,7 @@ function captions(c, t) {
     const k = ss(sg(t, a - .04, a + .32)) * (1 - ss(sg(t, b - .26, b + .06))); if (k <= 0) continue;
     c.save(); c.globalAlpha = k; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const gd = c.createLinearGradient(0, 1300, 0, 1920);
-    gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(1, 'rgba(20,11,5,.34)');
+    gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(.42, 'rgba(20,11,5,.30)'); gd.addColorStop(1, 'rgba(20,11,5,.50)');
     c.fillStyle = gd; c.fillRect(0, 1300, W, 620);   // all the way down: a wash that ends mid-frame leaves a seam
     lines.forEach((ln, i) => capLine(c, ln, lines.length === 1 ? 1470 : (i ? 1470 : 1408)));
     c.restore();
@@ -151,6 +154,6 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       captions(ctx, t);
     } catch (e) { console.error('FILM10 ' + e.stack); throw e; }
   };
-  window.DUR = 27.4;
+  window.DUR = 27.0;
   window.READY = true;
 })();

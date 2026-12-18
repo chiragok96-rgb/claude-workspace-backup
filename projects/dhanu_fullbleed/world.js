@@ -29,11 +29,12 @@ function pchip(xs, ys) {
 // her walk, out of the sanctum and away up the road
 // She sets the ladle down and stands. She does not take a step until the voice reaches
 // "ଯାଉଛନ୍ତି" — she is going — at 4.88 s. Everything after that is one unbroken walk.
-const WT = [0, 4.88, 5.60, 6.30, 7.00, 7.70, 8.40, 9.10, 9.80, 10.60, 11.60, 12.60];
-const WX = pchip(WT, [150, 150, 330, 620, 960, 1340, 1740, 2130, 2500, 2860, 3200, 3560]);
-const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 130, GY - 57, GY - 246, GY - 427, GY - 588, GY - 700]);
+const WT = [0, 4.88, 5.60, 6.30, 7.00, 7.70, 8.40, 9.10, 9.80, 10.60, 11.60, 12.60, 13.60, 14.80, 16.00];
+const WX = pchip(WT, [150, 150, 330, 620, 960, 1340, 1740, 2130, 2500, 2860, 3200, 3560, 3850, 4200, 4560]);
+// past the crest she keeps on up the road, smaller and smaller, and walks out of the frame
+const WY = pchip(WT, [GY, GY, GY, GY, GY, GY, GY + 130, GY - 57, GY - 246, GY - 427, GY - 588, GY - 700, GY - 762, GY - 826, GY - 884]);
 // her size follows the road's own width, so she never outgrows the road she is standing on
-const WS = pchip(WT, [1, 1, 1, 1, 1, .99, .915, .758, .639, .540, .459, .400]);                              // the ground, the same line everywhere
+const WS = pchip(WT, [1, 1, 1, 1, 1, .99, .915, .758, .639, .540, .459, .430, .385, .330, .275]);                              // the ground, the same line everywhere
 
 // mixc gets nested (paper, then night), so it has to read back its own 'rgb(...)' output too
 const hex = h => h[0] === '#'
@@ -422,7 +423,7 @@ export function drawWorld(c, t, cam) {
   // ════════════════════════════════════════════════════ Ma Lakshmi, through all of it
   // She stands at the hearth, sets the ladle down, walks out of the door and away up the road.
   // She is never re-drawn somewhere else: this is one continuous walk in one space.
-  const px = WX(clamp(t, 0, 12.6)), py = WY(clamp(t, 0, 12.6)), ps = WS(clamp(t, 0, 12.6));
+  const px = WX(clamp(t, 0, 16.0)), py = WY(clamp(t, 0, 16.0)), ps = WS(clamp(t, 0, 16.0));
   const phase = (px - 150) * 0.0115;                  // one stride every ~300 units of road
   // She lays the ladle down during "କାରଣ" — the beat before she steps — so the still opening
   // has an action in it and the first step is motivated rather than sudden.
@@ -433,7 +434,7 @@ export function drawWorld(c, t, cam) {
     { hand: [hx, hy], step: phase, bow: bow });
 
   // ── and the shot carries on over the crest into the second half of the world
-  drawNight(c, t, cam, P, night, qf);
+  drawNight(c, t, cam, P, night);
 }
 export const matAt = cam => span(cam.x, 980, 1760);
 // The light is driven by the clock, not by the camera: it has to arrive evenly, and the

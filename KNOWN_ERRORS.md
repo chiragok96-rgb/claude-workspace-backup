@@ -388,3 +388,23 @@ The first village was built three times too tall for a 9:16 frame at that lens, 
 a flat slab of wall with no roof in it, and the figures came out larger than their own houses.
 At k ≈ 0.8 the frame holds about 1600 world units above the ground line — size the set from that
 number first, then size the people from the doorways.
+
+### Never derive sync from RMS energy gaps (Dhanu, 2026-12-18)
+Splitting English captions across measured silences put 20–27 s **a whole line out of step**:
+ବୋହୂ ବାପଘର ଗଲେ is 18.59–19.79 and got a card 3.4 s long, while ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ
+(20.16–21.81) got no card at all. Odia puts the verb last, so English phrase order is not audio
+order. The owner's own phrase map was in the project all along. It is now `VO_DHANU_WORDMAP.md`.
+
+### Check that the subject is ON SCREEN on its own word (Dhanu, 2026-12-18)
+Strips, px/frame and LUFS all passed while the thing a phrase named was outside the frame.
+Project every (word time → referent world x,y) through the camera and assert
+`40 ≤ screen x ≤ 1040` and `screen y ≤ CAP_TOP`. It caught two in v2 before rendering.
+
+### Nothing fades in. Ever. (Dhanu, 2026-12-18)
+Four fade-ins in one build — an interior, a figure, a village, a bride — and the owner read every
+one as "a door appearing out of nowhere". A thing is revealed by the camera arriving at it, by a
+hill or a wall uncovering it, or by someone walking in through a door that is already there.
+
+### Don't invent a duplicate of a place already established
+v1 built a second temple front on the far side of the hill, when she had just walked out of the
+only sanctum in the film. Reuse the place, or carry the meaning some other way.
