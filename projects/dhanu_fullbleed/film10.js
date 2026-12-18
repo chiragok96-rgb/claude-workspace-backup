@@ -12,16 +12,22 @@ const ctx = cv.getContext('2d');
 // ── the camera. Keys are [t, x, y, zoom]; a Catmull-Rom spline through them, so the move never
 // stops, never snaps and never eases into a halt at a key. That continuity IS the one shot.
 const KEY = [
-  [  -1.0,   250,   972, 1.025],
-  [   0.0,   330,   975, 1.018],
-  [  2.20,   570,   980, 0.980],
-  [  3.40,   820,   985, 0.932],
-  [  4.60,  1290,   980, 0.855],
-  [  6.20,  1960,   965, 0.715],
-  [  7.80,  2520,   930, 0.645],
-  [  9.10,  2700,   470, 0.640],
-  [ 10.60,  3060,   230, 0.660],
-  [ 12.00,  3240,    60, 0.680],
+  // The room opens out. Nothing travels sideways until she does — the first four seconds are a
+  // slow pull back off the cold hearth, so the shot is moving without her moving.
+  [  -1.0,   430,  1016, 1.168],
+  [   0.0,   430,  1012, 1.160],
+  [   2.00,  432,  1002, 1.098],
+  [   3.40,  433,   994, 1.038],
+  [   4.88,  430,   986, 0.962],
+  [   5.60,  610,   984, 0.950],
+  [   6.30,  900,   980, 0.918],
+  [   7.00,  1240,  972, 0.880],
+  [   7.70,  1620,  966, 0.840],
+  [   8.40,  2020,  960, 0.790],
+  [   9.10,  2390,  800, 0.740],
+  [   9.80,  2760,  560, 0.700],
+  [  10.60,  3140,  340, 0.672],
+  [  11.60,  3480,  180, 0.660],
 ];
 // A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
 // each segment separately, so the camera's speed jumped at every key and the move read as a lag.
@@ -47,10 +53,13 @@ function camAt(t) { const u = clamp(t, TT[0], TT[TT.length - 1]); return { x: CX
 export { pchip };
 
 // ── the three lines that fall inside these ten seconds
+// One thought per card, each one landing on the words that carry it, each one gone before the
+// next arrives. Nothing is held on screen after the voice has left it.
 const LINES = [
-  [0.00, 3.42, ['From today, Ma Lakshmi will not cook', 'for *Mahaprabhu*.']],
-  [3.99, 7.97, ['She is going to her *father\u2019s house* —', 'for a whole month.']],
-  [8.63, 10.81, ['From *Dhanu* Sankranti to *Makar* Sankranti.']],
+  [0.10,  3.68, ['From today, Ma Lakshmi will not cook', 'for *Mahaprabhu*.']],
+  [4.58,  6.46, ['She is going to her *father\u2019s house*.']],
+  [6.70,  8.14, ['For a whole month.']],
+  [8.56, 10.88, ['From *Dhanu* Sankranti to *Makar* Sankranti.']],
 ];
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const sg = (t, a, b) => clamp((t - a) / (b - a));
@@ -72,8 +81,7 @@ function captions(c, t) {
     const gd = c.createLinearGradient(0, 1300, 0, 1920);
     gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(1, 'rgba(20,11,5,.34)');
     c.fillStyle = gd; c.fillRect(0, 1300, W, 620);   // all the way down: a wash that ends mid-frame leaves a seam
-    const dy = (1 - ss(sg(t, a - .04, a + .6))) * 9;
-    lines.forEach((ln, i) => capLine(c, ln, (lines.length === 1 ? 1470 : (i ? 1470 : 1408)) + dy));
+    lines.forEach((ln, i) => capLine(c, ln, lines.length === 1 ? 1470 : (i ? 1470 : 1408)));
     c.restore();
   }
 }
@@ -106,7 +114,7 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       drawWorld(ctx, t, cam);
       ctx.restore();
       // the surface: paper comes up as the paint thins, and the night takes both back down
-      const mat = matAt(cam), night = nightAt(cam);
+      const mat = matAt(cam), night = nightAt(t);
       ctx.save(); ctx.globalAlpha = mat * (1 - night) * .85; ctx.drawImage(toothCv(), 0, 0); ctx.restore();
       // a warm vignette inside, a cool one outside
       const vg = ctx.createRadialGradient(W / 2, H * .46, H * .2, W / 2, H * .46, H * .8);
