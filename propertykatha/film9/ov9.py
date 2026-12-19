@@ -668,19 +668,22 @@ def tied_bundle(w=400, seed=0):
     im.alpha_composite(cv, (44, 36))
     d = ImageDraw.Draw(im)
     tp, tp2 = (152, 38, 32, 255), (112, 24, 20, 255)
-    bx = 44 + int(cw * 0.70); by = 36 + int(ch * 0.64)
-    d.rectangle([bx, 26, bx + 16, 36 + ch + 6], fill=tp)
-    d.rectangle([bx, 26, bx + 4, 36 + ch + 6], fill=tp2)
-    d.rectangle([34, by, 44 + cw + 8, by + 16], fill=tp)
-    d.rectangle([34, by, 44 + cw + 8, by + 4], fill=tp2)
-    # the knot, and the two tails that fall out of it
-    for ex, ey, wd in ((46, 34, 13), (30, 52, 11)):
-        d.polygon([(bx + 2, by + 6), (bx + 2 + ex, by + 6 + ey),
-                   (bx + 2 + ex + wd, by + 12 + ey), (bx + 14, by + 16)], fill=tp)
-        d.polygon([(bx + 2 + ex, by + 6 + ey), (bx + 2 + ex + wd, by + 12 + ey),
-                   (bx + 2 + ex + wd - 3, by + 18 + ey)], fill=tp2)
-    d.ellipse([bx - 11, by - 9, bx + 29, by + 27], fill=tp)
-    d.ellipse([bx - 4, by - 2, bx + 16, by + 16], fill=tp2)
+    # office tape is tied off-centre, towards the opening edge - never a ribbon across the middle
+    bx = 44 + int(cw * 0.79); by = 36 + int(ch * 0.71)
+    d.rectangle([bx, 26, bx + 13, 36 + ch + 6], fill=tp)
+    d.rectangle([bx, 26, bx + 3, 36 + ch + 6], fill=tp2)
+    d.rectangle([34, by, 44 + cw + 8, by + 13], fill=tp)
+    d.rectangle([34, by, 44 + cw + 8, by + 3], fill=tp2)
+    # a flat knot: the tape simply folded over itself where it crosses, no rosette, no wax
+    d.polygon([(bx - 7, by - 4), (bx + 21, by - 1), (bx + 19, by + 17), (bx - 5, by + 15)], fill=tp)
+    d.polygon([(bx - 7, by - 4), (bx + 21, by - 1), (bx + 20, by + 3), (bx - 6, by + 1)], fill=tp2)
+    d.line([(bx - 5, by + 7), (bx + 20, by + 9)], fill=tp2, width=2)
+    # two tails hanging limp off the knot, unequal, both falling the same way
+    for ex, ey, wd, tw_ in ((11, 41, 10, 3), (24, 27, 8, 2)):
+        d.polygon([(bx + 1, by + 13), (bx + 1 + ex, by + 13 + ey),
+                   (bx + 1 + ex + wd, by + 11 + ey), (bx + 11, by + 11)], fill=tp)
+        d.polygon([(bx + 1 + ex, by + 13 + ey), (bx + 1 + ex + wd, by + 11 + ey),
+                   (bx + 1 + ex + wd - tw_, by + 17 + ey)], fill=tp2)
     return aged(im, seed=seed, specks=8)
 
 def chip(text, col=INK, bg=CREAM, px=26, pad=(26, 12)):
@@ -1201,8 +1204,10 @@ def marks(im, t, pts):
 if __name__ == "__main__":
     src, dst = sys.argv[1], sys.argv[2]; os.makedirs(dst, exist_ok=True)
     MARK = os.environ.get("MARK", "0") == "1"
+    FR = int(os.environ.get("FROM", "-1")); TO = int(os.environ.get("TO", "999999"))
     for p in sorted(glob.glob(os.path.join(src, "f_*.png"))):
         n = int(os.path.basename(p)[2:7]); t = n / 30.0
+        if n < FR or n > TO: continue
         jp = p[:-4] + ".json"
         pts = json.load(open(jp)) if os.path.exists(jp) else {}
         im = Image.open(p).convert("RGB")
