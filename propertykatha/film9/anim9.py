@@ -97,6 +97,10 @@ M_GOLD  = B.mat("gold9",  (0.74, 0.54, 0.20), rough=0.30, metal=0.90)
 M_IRON  = B.mat("iron9",  (0.12, 0.12, 0.13), rough=0.45, metal=0.80)
 M_RED   = B.mat("red9",   (0.42, 0.07, 0.05), rough=0.60)
 M_CREAM = B.mat("cream9", (0.69, 0.64, 0.54), rough=0.88)
+# the roof slab read as a clean light-grey lid from this camera, which is what made the offices
+# look like models. A real one is weathered, darker than its walls, and its parapet is plastered.
+M_ROOF  = B.mat("roof9",  (0.165, 0.158, 0.145), rough=0.96)
+M_COPE  = B.mat("cope9",  (0.40, 0.29, 0.14), rough=0.80)
 M_DADO  = B.mat("dado9",  (0.46, 0.31, 0.15), rough=0.86)
 M_FRAME = B.mat("frm9",   (0.75, 0.73, 0.69), rough=0.56)
 M_STEP  = B.mat("step9",  (0.355, 0.300, 0.238), rough=0.86)
@@ -154,13 +158,17 @@ def office(cx, cy, w, d, h, name, flip=False):
     objs.append(boxb((w, d, h), (cx, cy, 0.34), M_CREAM, name=name + "_w"))
     objs.append(boxb((w + 0.05, d + 0.05, 0.58), (cx, cy, 0.34), M_DADO, name=name + "_dd"))
     objs.append(boxb((w + 0.13, d + 0.13, 0.14), (cx, cy, 0.34 + h - 0.40), M_BAND, name=name + "_bd"))
-    objs.append(boxb((w + 0.52, d + 0.52, 0.15), (cx, cy, 0.34 + h), M_RCC, name=name + "_r"))
+    objs.append(boxb((w + 0.52, d + 0.52, 0.15), (cx, cy, 0.34 + h), M_ROOF, name=name + "_r"))
     for ux, uy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         if ux:
-            objs.append(boxb((0.11, d + 0.44, 0.22), (cx + ux * (w / 2 + 0.20), cy, 0.49 + h), M_RCC, name=name + "_pa"))
+            objs.append(boxb((0.11, d + 0.44, 0.20), (cx + ux * (w / 2 + 0.20), cy, 0.49 + h), M_CREAM, name=name + "_pa"))
+            objs.append(boxb((0.17, d + 0.50, 0.04), (cx + ux * (w / 2 + 0.20), cy, 0.69 + h), M_COPE, name=name + "_pc"))
         else:
-            objs.append(boxb((w + 0.48, 0.11, 0.22), (cx, cy + uy * (d / 2 + 0.20), 0.49 + h), M_RCC, name=name + "_pa"))
+            objs.append(boxb((w + 0.48, 0.11, 0.20), (cx, cy + uy * (d / 2 + 0.20), 0.49 + h), M_CREAM, name=name + "_pa"))
+            objs.append(boxb((w + 0.54, 0.17, 0.04), (cx, cy + uy * (d / 2 + 0.20), 0.69 + h), M_COPE, name=name + "_pc"))
     objs.append(boxb((w * 0.64, 0.07, 0.17), (cx, fy + sgn * 0.27, 0.52 + h), M_BAND, name=name + "_sg"))
+    objs.append(boxb((w + 0.24, 0.46, 0.085), (cx, fy + sgn * 0.19, 2.30), M_CREAM, name=name + "_ch"))
+    objs.append(boxb((w + 0.28, 0.07, 0.05), (cx, fy + sgn * 0.40, 2.26), M_COPE, name=name + "_cl"))
     for si in range(2):
         objs.append(boxb((1.80 - si * 0.16, 0.30, 0.115), (cx, fy + sgn * (0.42 - si * 0.17), si * 0.113), M_PLIN, name=name + "_st"))
     for ux in (-1, 1):
@@ -400,9 +408,9 @@ if os.environ.get("FIT", "0") == "1":
         for i, sy in enumerate(SLAB_Y):
             if not SLABS[i].hide_render:
                 pts += [("slab%d" % i, p) for p in bbox(PX, sy, 5.6, 3.4, 0.52)]
-        if not REG[1].hide_render: pts += [("reg", p) for p in bbox(REG_XY[0], REG_XY[1] - 0.16, 4.6, 4.03, 2.98)]
-        if not TAH[1].hide_render: pts += [("tah", p) for p in bbox(TAH_XY[0], TAH_XY[1] - 0.16, 5.2, 4.43, 2.98)]
-        if not BANK[1].hide_render: pts += [("bank", p) for p in bbox(_bx, _by - 0.25, 5.5, 2.3, 2.42)]
+        if not REG[1].hide_render: pts += [("reg", p) for p in bbox(REG_XY[0], REG_XY[1] - 0.16, 4.6, 4.03, 3.00)]
+        if not TAH[1].hide_render: pts += [("tah", p) for p in bbox(TAH_XY[0], TAH_XY[1] - 0.16, 5.2, 4.43, 3.00)]
+        if not BANK[1].hide_render: pts += [("bank", p) for p in bbox(_bx, _by - 0.05, 5.5, 1.80, 2.42)]
         if not SALE[2].hide_render: pts += [("sale", p) for p in bbox(PX + 3.2, CY - HD + 1.3, 2.3, 0.4, 2.0)]
         for k, v in VIS.items():
             if v > 0.03:
@@ -421,6 +429,12 @@ if os.environ.get("FIT", "0") == "1":
         print("%-8s x %6.0f..%6.0f   y %6.0f..%6.0f %s" % (nm, w[0], w[1], w[2], w[3],
               "" if (w[0] >= 60 and w[1] <= 1020 and w[2] >= 520 and w[3] <= 1840) else "  <-- OUT"))
     print("violations", len(bad))
+    # which object, and over which seconds - a count alone does not say what to move
+    win = {}
+    for tt, nm, px, py in bad:
+        w = win.setdefault(nm, [tt, tt, 0]); w[1] = tt; w[2] += 1
+    for nm in sorted(win):
+        print("   %-8s %4d pts over t %.1f .. %.1f" % (nm, win[nm][2], win[nm][0], win[nm][1]))
     # the hero window: the owner pastes a 790 px tall person into the lower-left, so nothing of ours
     # may enter x<540, y>1080 between 35.0 and 39.0
     t = 35.0; clash = []
@@ -432,7 +446,7 @@ if os.environ.get("FIT", "0") == "1":
         for i, sy in enumerate(SLAB_Y):
             if not SLABS[i].hide_render: ps += [("slab%d" % i, p) for p in bbox(PX, sy, 5.6, 3.4, 0.52)]
         if not SALE[2].hide_render: ps += [("sale", p) for p in bbox(PX + 3.2, CY - HD + 1.3, 2.3, 0.4, 2.0)]
-        if not BANK[1].hide_render: ps += [("bank", p) for p in bbox(_bx, _by - 0.25, 5.5, 2.3, 2.42)]
+        if not BANK[1].hide_render: ps += [("bank", p) for p in bbox(_bx, _by - 0.05, 5.5, 1.80, 2.42)]
         if CHAIN[0].hide_render is False: ps += [("chain", (PX + 0.4 + i * 0.40, CY - HD - 0.05, 0.12)) for i in range(11)]
         for nm, p in ps:
             v = world_to_camera_view(SCN, CAM, Vector(p))

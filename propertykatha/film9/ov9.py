@@ -116,7 +116,7 @@ def layout(text, px, maxw, d):
         a_, b_ = words[:i], words[i:]
         wa, wb = wd_(a_), wd_(b_)
         if wa > maxw or wb > maxw: continue
-        sc = (max(wa, wb), abs(wa - wb))
+        sc = (max(wa, wb) + (92 if len(b_[0][0]) <= 2 else 0), abs(wa - wb))
         if best is None or sc < best[0]: best = (sc, [a_, b_])
     if best: return best[1]
     lines, cur = [], []
@@ -204,7 +204,7 @@ def arc_text(im, cx, cy, r, txt, font, fill, a0, a1):
         t = Image.new("RGBA", (box, box), (0, 0, 0, 0)); td = ImageDraw.Draw(t)
         w_ = td.textlength(ch, font=font)
         td.text((box / 2 - w_ / 2, box / 2 - font.size * 0.70), ch, font=font, fill=fill)
-        t = t.rotate(-(math.degrees(ang) + 90), Image.BICUBIC)
+        t = t.rotate(90 - math.degrees(ang), Image.BICUBIC)
         im.alpha_composite(t, (int(cx + r * math.cos(ang) - box / 2),
                                int(cy + r * math.sin(ang) - box / 2)))
 
@@ -228,6 +228,8 @@ def red_seal(center, arc, r=92, col=SEALRED, rot=-9, seed=3):
 # ---------------------------------------------------------------- paper that behaves like paper
 PW_M, PD_M = 33 * 0.3048, 66 * 0.3048      # the plot, in metres - same numbers as anim9.py
 GQ = None                                   # this frame's ground homography, set at the top of ov()
+NODIM = False                               # check9 sets this: skip the full-frame darkening passes
+BASE = None                                 # the land as it was before this frame's overlay
 
 def _homog(src, dst):
     A, B = [], []
@@ -297,9 +299,11 @@ def sheet_quad(cx, cy, wpx, aspect, yaw=0.0, face=0.66):
     gx2 = sum(p[0] for p in q) / 4; gy2 = sum(p[1] for p in q) / 4
     return [(p[0] + cx - gx2, p[1] + cy - gy2) for p in q]
 
-def sheet(art, bow=0.015, light=0.19, grain=0.040, seed=0):
+def sheet(art, bow=0.015, light=0.19, grain=0.040, seed=0, bounce=0.55):
     """a flat page becomes a real sheet: a gentle bow across its width, light falling across it,
-    a vertical fall-off, and paper grain. Everything that makes a card stop reading as a sticker."""
+    a vertical fall-off, paper grain, and - the piece that was missing - warm light bouncing up off
+    the red laterite the sheet is lying on. A sheet with no bounce from the ground under it always
+    reads as pasted on, however good its shadow is."""
     w, h = art.size
     pad = int(h * bow) + 8
     base = Image.new("RGBA", (w, h + 2 * pad), (0, 0, 0, 0))
@@ -318,10 +322,31 @@ def sheet(art, bow=0.015, light=0.19, grain=0.040, seed=0):
     gy = np.linspace(1.0 - light * 0.19, 1.0 + light * 0.11, H_, dtype=np.float32)[:, None, None]
     gr = (1.0 + rng.normal(0.0, grain, (H_, W_, 1))).astype(np.float32)
     n[:, :, :3] = np.clip(n[:, :, :3] * gx * gy * gr, 0, 255)
+    if bounce > 0.001:
+        # the soil throws warm light back up into the lower part of the sheet
+        u = (np.linspace(0.0, 1.0, H_, dtype=np.float32) ** 2.2)[:, None, None] * bounce
+        warm = np.array([1.075, 0.972, 0.892], np.float32)[None, None, :]
+        n[:, :, :3] = np.clip(n[:, :, :3] * ((1.0 - u) + warm * u), 0, 255)
     return Image.fromarray(n.astype(np.uint8))
 
-def _place3d(im, art, cx, cy, a, yaw, face, lift, seed):
-    art = sheet(art, seed=seed)
+def _scene_light(im, q):
+    """Sample the land the sheet is about to cover, and return how its brightness varies about its
+    own mean. The sheet is then multiplied by that, so the same sun, the same palm shadow and the
+    same exposure fall across the paper as across everything else in the shot. A sheet that keeps
+    its own even studio light never belongs to the frame, however good its cast shadow is - this is
+    the single thing that was still making these read as pasted on."""
+    x0 = int(max(0, min(p[0] for p in q))); x1 = int(min(W, max(p[0] for p in q)))
+    y0 = int(max(0, min(p[1] for p in q))); y1 = int(min(H, max(p[1] for p in q)))
+    if x1 - x0 < 24 or y1 - y0 < 24: return None
+    src = BASE if BASE is not None else im
+    a_ = np.asarray(src.crop((x0, y0, x1, y1)).convert("L").resize((22, 22), Image.BOX)
+                    .filter(ImageFilter.GaussianBlur(0.9))).astype(np.float32)
+    m = float(a_.mean())
+    if m < 4.0: return None
+    return a_ / m, (x0, y0, x1 - x0, y1 - y0)
+
+def _place3d(im, art, cx, cy, a, yaw, face, lift, seed, bow=0.015, grain=0.040, bounce=0.55):
+    art = sheet(art, bow=bow, grain=grain, seed=seed, bounce=bounce)
     q = sheet_quad(cx, cy, art.width, art.height / art.width, yaw, face)
     if q is None: return False
     if min(p[0] for p in q) < -900 or max(p[0] for p in q) > W + 900: return False
@@ -330,19 +355,36 @@ def _place3d(im, art, cx, cy, a, yaw, face, lift, seed):
     except np.linalg.LinAlgError:
         return False
     wp = art.transform((W, H), Image.PERSPECTIVE, co, Image.BICUBIC)
+    lf = _scene_light(im, q)
+    if lf is not None:
+        rel, (bx, by, bw, bh) = lf
+        fa = np.asarray(Image.fromarray(np.clip(rel * 96.0, 0, 255).astype(np.uint8))
+                        .resize((bw, bh), Image.BICUBIC)).astype(np.float32) / 96.0
+        fa = np.clip(fa * 0.80 + 0.20, 0.76, 1.18)[:, :, None]
+        rg = np.asarray(wp.crop((bx, by, bx + bw, by + bh))).astype(np.float32)
+        rg[:, :, :3] = np.clip(rg[:, :, :3] * fa, 0, 255)
+        wp.paste(Image.fromarray(rg.astype(np.uint8)), (bx, by))
     al = wp.split()[3]
     off = (int(9 + 40 * lift), int(16 + 62 * lift))
     sh = al.filter(ImageFilter.GaussianBlur(6 + 22 * lift)).point(lambda v: int(v * 0.44 * a))
     lay = Image.new("L", (W, H), 0); lay.paste(sh, off)
     im.alpha_composite(Image.merge("RGBA", (Image.new("L", (W, H), 7),) * 3 + (lay,)))
+    # contact shadow: tight, dark, barely offset, and only while the sheet is near the ground
+    con = max(0.0, 1.0 - lift * 1.6)
+    if con > 0.02:
+        cs = al.filter(ImageFilter.GaussianBlur(3.4)).point(lambda v: int(v * 0.62 * a * con))
+        cl_ = Image.new("L", (W, H), 0); cl_.paste(cs, (3, 6))
+        im.alpha_composite(Image.merge("RGBA", (Image.new("L", (W, H), 4),) * 3 + (cl_,)))
     im.alpha_composite(Image.merge("RGBA", wp.split()[:3] + (al.point(lambda v: int(v * a)),)))
     return True
 
-def place(im, art, cx, cy, a=1.0, rot=0.0, shadow=True, flat=False, face=None, lift=0.14, seed=0):
+def place(im, art, cx, cy, a=1.0, rot=0.0, shadow=True, flat=False, face=None, lift=0.14, seed=0,
+          bow=0.015, grain=0.040, bounce=0.55):
     if a <= 0.005: return
     if not flat and GQ is not None:
         if face is None: face = 0.93 if art.width >= 520 else 0.82
-        if _place3d(im, art, cx, cy, a, -math.radians(rot), face, lift, seed): return
+        if _place3d(im, art, cx, cy, a, -math.radians(rot), face, lift, seed, bow, grain, bounce):
+            return
     if rot: art = art.rotate(rot, Image.BICUBIC, expand=True)
     if shadow:
         sh = Image.new("RGBA", art.size, (0, 0, 0, 0))
@@ -426,14 +468,23 @@ def ink_line(d, x0, x1, y, k, col, w=4, wob=2.4):
 def ruled(d, x0, x1, y, n, step=34, col=(205, 193, 170)):
     for i in range(n): d.line([(x0, y + i * step), (x1, y + i * step)], fill=col, width=2)
 
-def rows_doc(title, sub, rows, hi=None, hi_col=None, w=700, rowh=56, blur_val=False, seed=0,
-             seal=None, mark=SEALRED):
+PENBLUE = (32, 50, 116)
+
+def mix(c1, c2, k):
+    """blend two opaque colours. Faint marks on a sheet are made by blending toward the paper,
+    never by lowering alpha: PIL writes alpha straight onto an opaque image and punches a hole."""
+    return tuple(int(c1[i] + (c2[i] - c1[i]) * k) for i in range(3))
+
+def rows_doc(title, sub, rows, hi=None, w=700, rowh=56, seed=0, seal=None, mark=SEALRED,
+             strike=0.0, newname=None, newk=0.0, newstrike=0.0):
     """The record of rights set the way an office actually types one: a tracked serif caps heading,
     a bracketed form line, a double rule, the Odia title, a numbered line with a blank, entries as
-    'label : value' with a dotted leader, ruled blank lines below, a rubber stamp pressed across
-    them and a 'By order' rule. Generic - no emblem, no department, no URL.
-    The row that matters is not a coloured pill: it is underlined in red ink, the way a clerk marks
-    the line he wants you to look at."""
+    'label : value' with a dotted leader, ruled blank lines below, the faint round office impression,
+    a rubber stamp and a 'By order' rule. Generic - no emblem, no department, no URL.
+    The owner's name is never blurred. It is typed in clean ink and the row is marked the way a
+    clerk marks a line: a red underline and a bracket in the margin.
+    strike / newname / newk / newstrike act out a correction on that row - the old name struck
+    through, the new one written in above it in blue, and that correction struck out in turn."""
     h = 950; m = 54
     im = paper(w, h); d = ImageDraw.Draw(im)
     ctext(d, w / 2, 52, sub, F(SER_B, 30), DOCINK, track=3.0)
@@ -449,28 +500,35 @@ def rows_doc(title, sub, rows, hi=None, hi_col=None, w=700, rowh=56, blur_val=Fa
         vx = cx_ + 28
         for dx in range(vx, w - m - 6, 9):
             d.line([(dx, y + 30), (dx + 3, y + 30)], fill=(196, 184, 160), width=1)
-        if val and hi == i and blur_val:
-            tile = Image.new("RGBA", (int(w * 0.40), rowh), (0, 0, 0, 0))
-            td = ImageDraw.Draw(tile)
-            for ox, oy in ((0, 0), (1, 1)): draw_runs(td, 2 + ox, 2 + oy, val, 26, (44, 36, 28))
-            tile = tile.filter(ImageFilter.GaussianBlur(2.9))
-            tile.putalpha(tile.split()[3].point(lambda v: min(255, int(v * 1.5))))
-            im.alpha_composite(tile, (vx, int(y - 2)))
-        elif val:
+        if val:
             draw_runs(d, vx, y, val, 26, DOCINK)
         else:
             d.text((vx, y + 4), "— — —", font=F(SER_R, 22), fill=(176, 164, 144))
         if hi == i:
-            # a clerk's red pen: an underline under the entry and a bracket in the margin
             vw = max(140, measure(d, val, 26) if val else 140)
-            d.line([(vx - 4, y + 38), (vx + vw + 16, y + 38)], fill=mark + (235,), width=3)
-            d.line([(vx - 4, y + 42), (vx + vw + 10, y + 42)], fill=mark + (120,), width=2)
-            d.line([(m - 16, y - 2), (m - 16, y + 44)], fill=mark + (210,), width=3)
-            d.line([(m - 16, y - 2), (m - 6, y - 2)], fill=mark + (210,), width=3)
-            d.line([(m - 16, y + 44), (m - 6, y + 44)], fill=mark + (210,), width=3)
+            d.line([(vx - 4, y + 38), (vx + vw + 16, y + 38)], fill=mark, width=3)
+            d.line([(vx - 4, y + 43), (vx + vw + 8, y + 43)], fill=mix(mark, DOC, 0.45), width=2)
+            d.line([(m - 16, y - 2), (m - 16, y + 44)], fill=mix(mark, DOC, 0.12), width=3)
+            d.line([(m - 16, y - 2), (m - 4, y - 2)], fill=mix(mark, DOC, 0.12), width=3)
+            d.line([(m - 16, y + 44), (m - 4, y + 44)], fill=mix(mark, DOC, 0.12), width=3)
+            if newname and newk > 0.01:
+                nw = measure(d, newname, 29)
+                nt = Image.new("RGBA", (int(nw) + 28, 54), (0, 0, 0, 0))
+                draw_runs(ImageDraw.Draw(nt), 12, 6, newname, 29, PENBLUE)
+                nt = wipe(nt, newk)
+                if nt is not None:
+                    nt = nt.rotate(2.6, Image.BICUBIC, expand=True)
+                    im.alpha_composite(nt, (int(vx + 26), int(y - 50)))
+                # the caret every written-in correction sits over
+                d.line([(vx + 26, y + 32), (vx + 44, y + 12)], fill=PENBLUE, width=3)
+                d.line([(vx + 44, y + 12), (vx + 62, y + 32)], fill=PENBLUE, width=3)
+                if newstrike > 0.01:
+                    ink_line(d, vx + 30, vx + nw + 42, y - 26, newstrike, mark, 4)
+            if strike > 0.01:
+                ink_line(d, vx - 8, vx + vw + 16, y + 14, strike, mark, 5)
         y += rowh
     ruled(d, 72, w - m, 706, 5)
-    ctext(d, 0, 0, "", F(SER_R, 10), DOCINK)
+    office_mark(im, 214, 816, 48)
     d.text((72, 858), "By order", font=F(SER_I, 22), fill=DOCINK)
     d.line([(72, 902), (300, 902)], fill=(176, 164, 144), width=2)
     if seal:
@@ -478,7 +536,158 @@ def rows_doc(title, sub, rows, hi=None, hi_col=None, w=700, rowh=56, blur_val=Fa
         im.alpha_composite(sl, (int(w - m - sl.width + 18), int(760 - sl.height / 2)))
     return aged(fold(im), seed=seed, specks=18)
 
+def head_block(d, w, m, cap, brac, title, titlecol, caseline, capx=25, titlepx=46):
+    """every official sheet in this film opens the same way, because every real one does:
+    a tracked caps heading, a bracketed sub-line, a thick-then-thin double rule, the Odia title
+    and a numbered case line with a blank."""
+    ctext(d, w / 2, 46, cap, F(SER_B, capx), DOCINK, track=2.6)
+    ctext(d, w / 2, 46 + capx + 15, brac, F(SER_I, 18), DOCSUB)
+    yr = 46 + capx + 54
+    d.line([(m, yr), (w - m, yr)], fill=(60, 50, 38), width=3)
+    d.line([(m, yr + 7), (w - m, yr + 7)], fill=(60, 50, 38), width=1)
+    codia(d, w / 2, yr + 20, title, titlepx, titlecol)
+    ctext(d, w / 2, yr + 24 + int(titlepx * 1.32), caseline, F(SER_R, 20), DOCINK)
+    return yr + 70 + int(titlepx * 1.32)
+
+def _plain_rows(d, x, y, rows, labw=210, px=24, step=46):
+    for od, val in rows:
+        draw_runs(d, x, y, od, px, DOCINK)
+        d.text((x + labw, y + 2), ":", font=F(SER_R, px - 2), fill=DOCINK)
+        if val:
+            draw_runs(d, x + labw + 24, y, val, px, DOCINK)
+        else:
+            d.text((x + labw + 24, y + 4), "— — —", font=F(SER_R, px - 4),
+                   fill=(176, 164, 144))
+        y += step
+    return y
+
+def docket_doc(w=620, seed=0, status="ଚାଲିଛି"):
+    """The register entry the tahasil writes when a mutation case is opened. This is a different
+    sheet from the patta on purpose: the beat 'a case opens to change the name' was being told with
+    the patta a third time, and one prop repeated is what makes a viewer scroll."""
+    h = 780; m = 48
+    im = paper(w, h); d = ImageDraw.Draw(im)
+    y = head_block(d, w, m, "MUTATION CASE REGISTER", "( Entry )",
+                   "ମ୍ୟୁଟେସନ ମାମଲା",
+                   DOCINK, "Case  No.  MUT / _____ / 2026", 24, 42)
+    y = _plain_rows(d, m + 18, y + 6, (
+        ("ଆବେଦନକାରୀ", "ରାମ ବାବୁ"),
+        ("ପୁରୁଣା ନାଁ", "ପୁରୁଣା ମାଲିକ"),
+        ("ନୂଆ ନାଁ", "ରାମ ବାବୁ"),
+        ("ଦାଖଲ ତାରିଖ", None)), 250)
+    # the status line is the one a clerk fills by hand, so it is written, not typed
+    draw_runs(d, m + 18, y, "ସ୍ଥିତି", 24, DOCINK)
+    d.text((m + 228, y + 2), ":", font=F(SER_R, 22), fill=DOCINK)
+    draw_runs(d, m + 252, y - 2, status, 26, PENBLUE)
+    ruled(d, m + 18, w - m, y + 76, 4, 32)
+    office_mark(im, w - 148, h - 196, 46)
+    d.text((m + 18, h - 150), "By order", font=F(SER_I, 21), fill=DOCINK)
+    d.line([(m + 18, h - 108), (m + 232, h - 108)], fill=(176, 164, 144), width=2)
+    return aged(fold(im), seed=seed, specks=14)
+
+def notice_doc(w=640, seed=0, kharij=0.0):
+    """The objection a neighbour files, and the order that kills the case. The beat used to be an
+    unreadable blank slip with a red circle on it and a rounded chip reading 'objection' - neither
+    said anything. This sheet says what it is."""
+    h = 820; m = 48
+    im = paper(w, h); d = ImageDraw.Draw(im)
+    y = head_block(d, w, m, "BEFORE THE TAHASILDAR", "( Mutation Proceeding )",
+                   "ଆପତ୍ତି", (150, 40, 30),
+                   "Mutation  Case No. _____ / 2026", 25, 52)
+    y = _plain_rows(d, m + 18, y + 4, (
+        ("ଆପତ୍ତିକାରୀ", None),
+        ("କାଗଜରେ ଭୁଲ୍", None),
+        ("ତାରିଖ", None)), 250)
+    for ln in ("ଉକ୍ତ ମାମଲାରେ ଆପତ୍ତି ଦାଖଲ ହୋଇଛି",
+               "ଶୁଣାଣି ନ ହେବା ଯାଏ ମାମଲା ଅଟକି ରହିବ"):
+        draw_runs(d, m + 18, y + 16, ln, 23, DOCINK, bold=False)
+        y += 40
+    ruled(d, m + 18, w - m, y + 30, 3, 34)
+    d.text((m + 18, h - 152), "By order", font=F(SER_I, 21), fill=DOCINK)
+    d.line([(m + 18, h - 110), (m + 232, h - 110)], fill=(176, 164, 144), width=2)
+    im = aged(fold(im), seed=seed, specks=14)
+    if kharij > 0.02:
+        # the order is pressed, not faded up: it lands oversize and settles onto the paper
+        sl = red_seal("ଖାରଜ", "CASE REJECTED", 100, SEALRED, rot=-14, seed=seed + 5)
+        sc = 1.0 + 0.60 * (1.0 - kharij) ** 2
+        sl = sl.resize((int(sl.width * sc), int(sl.height * sc)), Image.LANCZOS)
+        al = sl.split()[3].point(lambda v: int(v * min(1.0, kharij * 1.7)))
+        im.alpha_composite(Image.merge("RGBA", sl.split()[:3] + (al,)),
+                           (int(w * 0.70 - sl.width / 2), int(h * 0.805 - sl.height / 2)))
+    return im
+
+def chit(num, w=170, seed=0):
+    """a numbered paper slip pinned into the soil. The three steps used to be rounded pills, which
+    is the sticker look the owner threw out twice; this is the same paper language as everything
+    else on screen."""
+    h = int(w * 0.70)
+    im = paper(w, h); d = ImageDraw.Draw(im)
+    d.line([(int(w * 0.12), int(h * 0.76)), (int(w * 0.88), int(h * 0.76))],
+           fill=(188, 158, 100), width=2)
+    f = F(SER_B, int(w * 0.40))
+    tw = measure(d, num, int(w * 0.40))
+    draw_runs(d, (w - tw) / 2, int(h * 0.10), num, int(w * 0.40), (92, 64, 24))
+    d.ellipse([int(w * 0.46), 7, int(w * 0.54), 17], fill=(52, 44, 34, 255))
+    return aged(im, seed=seed, specks=6)
+
+def calsheet(name, w=280):
+    """one leaf of a wall calendar"""
+    h = int(w * 1.16)
+    im = paper(w, h); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, w - 1, int(h * 0.29)], fill=(146, 40, 32, 255))
+    codia(d, w / 2, int(h * 0.055), name, int(w * 0.112), (250, 244, 232))
+    f = F(SER_R, int(w * 0.062)); n = 1
+    for r in range(5):
+        for c in range(7):
+            if n > 31: break
+            x = int(w * 0.125 + c * w * 0.125); y = int(h * 0.37 + r * h * 0.118)
+            tw = d.textlength(str(n), font=f)
+            d.text((x - tw / 2, y), str(n), font=f, fill=(150, 44, 36) if c == 6 else DOCINK)
+            n += 1
+    for hx in (int(w * 0.26), int(w * 0.74)):
+        d.ellipse([hx - 7, 7, hx + 7, 21], fill=(44, 36, 28, 255))
+    return im
+
+def tied_bundle(w=400, seed=0):
+    """An office file tied shut with tape - what a person actually does with a paper they mean to
+    keep. The papers have to read as papers first: five sheets fanned, then the cover, then the
+    tape, with a knot and two tails. A clean band crossing a flat slab reads as a parcel."""
+    h = int(w * 0.76)
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rng = np.random.default_rng(seed)
+    for i in range(5):
+        sh_ = paper(w - 86, h - 82)
+        sh_ = sh_.rotate(float(rng.uniform(-3.6, 3.6)), Image.BICUBIC, expand=True)
+        im.alpha_composite(sh_, (int(38 + rng.uniform(-9, 9)), int(32 + rng.uniform(-7, 7) - i * 2)))
+    cw, ch = w - 96, h - 92
+    cv = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); cd = ImageDraw.Draw(cv)
+    cd.rectangle([0, 0, cw - 1, ch - 1], fill=(186, 156, 106, 255), outline=(136, 106, 64, 255), width=2)
+    cd.line([(1, 2), (cw - 2, 2)], fill=(210, 182, 132, 255), width=2)
+    cd.line([(1, ch - 3), (cw - 2, ch - 3)], fill=(152, 122, 78, 255), width=3)
+    draw_runs(cd, 28, 22, "\u0b1c\u0b2e\u0b3f \u0b2b\u0b3e\u0b07\u0b32", 25, (58, 40, 20))
+    cd.line([(28, 60), (150, 60)], fill=(142, 112, 70, 255), width=2)
+    for i in range(3):
+        cd.line([(28, 80 + i * 19), (cw - 48 - i * 30, 80 + i * 19)], fill=(160, 130, 88, 255), width=3)
+    im.alpha_composite(cv, (44, 36))
+    d = ImageDraw.Draw(im)
+    tp, tp2 = (152, 38, 32, 255), (112, 24, 20, 255)
+    bx = 44 + int(cw * 0.62); by = 36 + int(ch * 0.58)
+    d.rectangle([bx, 26, bx + 16, 36 + ch + 6], fill=tp)
+    d.rectangle([bx, 26, bx + 4, 36 + ch + 6], fill=tp2)
+    d.rectangle([34, by, 44 + cw + 8, by + 16], fill=tp)
+    d.rectangle([34, by, 44 + cw + 8, by + 4], fill=tp2)
+    # the knot, and the two tails that fall out of it
+    for ex, ey, wd in ((46, 34, 13), (30, 52, 11)):
+        d.polygon([(bx + 2, by + 6), (bx + 2 + ex, by + 6 + ey),
+                   (bx + 2 + ex + wd, by + 12 + ey), (bx + 14, by + 16)], fill=tp)
+        d.polygon([(bx + 2 + ex, by + 6 + ey), (bx + 2 + ex + wd, by + 12 + ey),
+                   (bx + 2 + ex + wd - 3, by + 18 + ey)], fill=tp2)
+    d.ellipse([bx - 11, by - 9, bx + 29, by + 27], fill=tp)
+    d.ellipse([bx - 4, by - 2, bx + 16, by + 16], fill=tp2)
+    return aged(im, seed=seed, specks=8)
+
 def chip(text, col=INK, bg=CREAM, px=26, pad=(26, 12)):
+    """a pill - only ever used inside the phone screen, where a pill is what a real app draws"""
     tmp = ImageDraw.Draw(Image.new("RGB", (8, 8)))
     tw = measure(tmp, text, px)
     w, h = int(tw + pad[0] * 2), int(px * 1.55 + pad[1] * 2)
@@ -487,91 +696,104 @@ def chip(text, col=INK, bg=CREAM, px=26, pad=(26, 12)):
     draw_runs(d, pad[0], pad[1], text, px, col)
     return im
 
-def stamp(text, col=RED, px=44, w=440, h=120):
-    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([3, 3, w - 4, h - 4], 10, outline=col + (235,), width=6)
-    d.rounded_rectangle([14, 14, w - 15, h - 15], 6, outline=col + (120,), width=2)
-    tw = measure(d, text, px)
-    draw_runs(d, (w - tw) / 2, (h - px * 1.4) / 2, text, px, col)
-    n = np.asarray(im).copy()
-    sp = (np.random.default_rng(4).random(n.shape[:2]) > 0.13).astype(np.uint8)
-    n[:, :, 3] = (n[:, :, 3] * sp)
-    return Image.fromarray(n)
-
-def seal_round(text, col=(124, 56, 38), r=70, px=21):
-    """a round registry seal, pressed onto the deed. Generic wording, no emblem and no office name."""
-    sz = r * 2 + 10
-    im = Image.new("RGBA", (sz, sz), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    c = sz / 2.0
-    d.ellipse([c - r, c - r, c + r, c + r], outline=col + (255,), width=8)
-    d.ellipse([c - r + 13, c - r + 13, c + r - 13, c + r - 13], outline=col + (205,), width=4)
-    tw = measure(d, text, px)
-    draw_runs(d, c - tw / 2, c - px * 0.92, text, px, col)
-    d.line([(c - r + 24, c + px * 0.46), (c + r - 24, c + px * 0.46)], fill=col + (175,), width=2)
-    d.text((c - 26, c + px * 0.62), "— — —", font=F(LAT_R, 15), fill=col + (150,))
-    n = np.asarray(im).copy()
-    sp = (np.random.default_rng(9).random(n.shape[:2]) > 0.11).astype(np.uint8)
-    n[:, :, 3] = n[:, :, 3] * sp
-    return Image.fromarray(n)
-
-def phone(screen_rows, hi=None, chip_txt=None, chip_col=None, w=330):
+def phone(screen_rows, hi=None, chip_txt=None, chip_col=None, w=300):
     h = int(w * 2.03)
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, w - 1, h - 1], 30, fill=(26, 24, 23, 255), outline=(78, 70, 62, 255), width=3)
-    d.rounded_rectangle([10, 14, w - 11, h - 15], 22, fill=(246, 243, 236, 255))
-    d.rounded_rectangle([10, 14, w - 11, 74], 22, fill=(60, 52, 44, 255))
-    d.rectangle([10, 56, w - 11, 74], fill=(60, 52, 44, 255))
-    tw = measure(d, "ଭୂମି ତଥ୍ୟ", 22)
-    draw_runs(d, (w - tw) / 2, 28, "ଭୂମି ତଥ୍ୟ", 22, CREAM)
-    y = 96
+    d.rounded_rectangle([0, 0, w - 1, h - 1], 28, fill=(26, 24, 23, 255), outline=(78, 70, 62, 255), width=3)
+    d.rounded_rectangle([10, 14, w - 11, h - 15], 20, fill=(246, 243, 236, 255))
+    d.rounded_rectangle([10, 14, w - 11, 70], 20, fill=(60, 52, 44, 255))
+    d.rectangle([10, 52, w - 11, 70], fill=(60, 52, 44, 255))
+    tw = measure(d, "\u0b2d\u0b42\u0b2e\u0b3f \u0b24\u0b25\u0b4d\u0b5f", 21)
+    draw_runs(d, (w - tw) / 2, 26, "\u0b2d\u0b42\u0b2e\u0b3f \u0b24\u0b25\u0b4d\u0b5f", 21, CREAM)
+    y = 92
     for i, r in enumerate(screen_rows):
         if hi == i:
-            d.rounded_rectangle([22, y - 6, w - 23, y + 44], 7, fill=(250, 243, 214, 255),
+            d.rounded_rectangle([20, y - 6, w - 21, y + 42], 7, fill=(250, 243, 214, 255),
                                 outline=(188, 160, 104, 255), width=2)
-        draw_runs(d, 36, y, r, 20, INK if hi != i else (104, 74, 20))
-        y += 56
+        draw_runs(d, 32, y, r, 19, INK if hi != i else (104, 74, 20))
+        y += 53
     if chip_txt:
-        c = chip(chip_txt, col=(60, 48, 30), bg=chip_col or (250, 232, 184), px=18, pad=(16, 8))
+        c = chip(chip_txt, col=(60, 48, 30), bg=chip_col or (250, 232, 184), px=17, pad=(15, 8))
         im.alpha_composite(c, (int((w - c.width) / 2), y + 6))
     return im
 
-def folder(label, sub, w=420, h=300, seal=None):
+def folder(label, sub, w=420, h=300):
+    """a buff file cover with a tab and a tag - what a mutation case physically is. Square corners
+    and a real tab: the rounded version of this read as an app card."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 26, w - 1, h - 1], 10, fill=(206, 176, 126, 255), outline=(150, 120, 76, 255), width=2)
-    d.rounded_rectangle([18, 0, 190, 54], 8, fill=(216, 188, 140, 255), outline=(150, 120, 76, 255), width=2)
-    d.rounded_rectangle([26, 52, w - 27, h - 26], 6, fill=PAPER + (255,), outline=(198, 182, 156, 255), width=2)
-    tw = measure(d, label, 30)
-    draw_runs(d, (w - tw) / 2, 86, label, 30, INK)
-    fe = F(LAT_R, 16); tw2 = d.textlength(sub, font=fe)
-    d.text(((w - tw2) / 2, 134), sub, font=fe, fill=INK2)
-    d.line([(70, 172), (w - 70, 172)], fill=(206, 192, 166), width=2)
+    d.rectangle([26, 34, w - 14, h - 14], fill=(244, 239, 224, 255), outline=(206, 194, 170, 255), width=2)
     for i in range(3):
-        d.line([(70, 196 + i * 22), (w - 70 - i * 46, 196 + i * 22)], fill=(214, 202, 180), width=4)
-    if seal:
-        d.ellipse([w - 128, h - 128, w - 42, h - 42], outline=seal + (230,), width=5)
-        d.ellipse([w - 118, h - 118, w - 52, h - 52], outline=seal + (120,), width=2)
+        d.line([(60, 66 + i * 20), (w - 56 - i * 40, 66 + i * 20)], fill=(214, 202, 180, 255), width=3)
+    d.polygon([(22, 32), (188, 32), (180, 2), (30, 2)], fill=(204, 174, 124, 255))
+    d.line([(22, 32), (30, 2), (180, 2), (188, 32)], fill=(138, 108, 66, 255), width=2)
+    d.rectangle([0, 30, w - 32, h - 1], fill=(190, 160, 110, 255), outline=(138, 108, 66, 255), width=2)
+    d.line([(2, 33), (w - 34, 33)], fill=(214, 186, 136, 255), width=2)
+    d.line([(2, h - 3), (w - 34, h - 3)], fill=(152, 122, 78, 255), width=3)
+    cw = w - 32
+    tw = measure(d, label, 28)
+    draw_runs(d, max(16, (cw - tw) / 2), 68, label, 28, (56, 38, 18))
+    ctext(d, cw / 2, 116, sub, F(SER_R, 16), (102, 78, 44), track=2.0)
+    d.line([(72, 152), (cw - 56, 152)], fill=(150, 120, 78, 255), width=2)
+    for i in range(3):
+        d.line([(72, 176 + i * 22), (cw - 56 - i * 40, 176 + i * 22)], fill=(160, 130, 88, 255), width=3)
+    d.ellipse([cw - 62, h - 62, cw - 44, h - 44], fill=(124, 96, 56, 255))
     return im
 
-def endcard(a):
-    im = Image.new("RGBA", (780, 560), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, 779, 559], 26, fill=(246, 241, 229, 250), outline=(205, 193, 170, 255), width=2)
-    d.ellipse([310, 54, 470, 214], outline=(186, 152, 86, 255), width=5)
-    d.ellipse([322, 66, 458, 202], fill=(236, 226, 203, 255))
-    # a stylised Odisha, not a traced map: a silhouette that reads at a glance and claims nothing
-    sh = [(0.30, 0.06), (0.52, 0.02), (0.66, 0.12), (0.76, 0.10), (0.88, 0.24), (0.93, 0.42),
-          (0.87, 0.58), (0.74, 0.74), (0.58, 0.88), (0.42, 0.95), (0.28, 0.87), (0.18, 0.70),
-          (0.09, 0.54), (0.06, 0.34), (0.15, 0.17)]
-    d.polygon([(322 + 136 * x, 66 + 136 * y) for x, y in sh], fill=(118, 86, 44, 255))
-    f1 = F(SER_B, 72); tw = d.textlength("PropertyKatha", font=f1)
-    d.text(((780 - tw) / 2, 248), "PropertyKatha", font=f1, fill=(52, 40, 28))
-    fe = F(LAT_R, 20); sp = 5
-    s = "ODISHA PROPERTY, EXPLAINED"
-    tw2 = sum(d.textlength(c, font=fe) + sp for c in s) - sp
-    x = (780 - tw2) / 2
-    for c in s: d.text((x, 346), c, font=fe, fill=INK2); x += d.textlength(c, font=fe) + sp
-    d.rounded_rectangle([282, 404, 498, 468], 32, fill=(74, 56, 36, 255))
-    f2 = F(LAT_B, 26); tw3 = d.textlength("FOLLOW", font=f2)
-    d.text(((780 - tw3) / 2, 424), "FOLLOW", font=f2, fill=CREAM)
+_LG = {}
+def logo(px):
+    """the page's own mark, from the file the owner has been using since film3"""
+    if px in _LG: return _LG[px]
+    if not os.path.exists(LOGO): return None
+    lg = Image.open(LOGO).convert("RGBA")
+    lg = lg.resize((px, int(lg.height * px / lg.width)), Image.LANCZOS)
+    _LG[px] = lg
+    return lg
+
+def watermark(im, a):
+    """small, top right, every frame - the way the owner's own published frames carry it"""
+    lg = logo(84)
+    if lg is None or a <= 0.01: return
+    im.alpha_composite(Image.merge("RGBA", lg.split()[:3] +
+                                   (lg.split()[3].point(lambda v: int(v * 0.44 * a)),)),
+                       (W - lg.width - 46, 132))
+
+def endcard(k):
+    """The real mark, fading up over the land - no white card, and no hand-drawn Odisha, which the
+    logo already carries. The elements arrive in order: mark, name, rule, line, button."""
+    im = Image.new("RGBA", (900, 820), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    g = ss(0.00, 0.42, k)
+    lg = logo(320)
+    if lg is not None and g > 0.01:
+        im.alpha_composite(Image.merge("RGBA", lg.split()[:3] +
+                                       (lg.split()[3].point(lambda v: int(v * g)),)),
+                           (int(450 - lg.width / 2), int(26 + 26 * (1 - g))))
+    g2 = ss(0.22, 0.62, k)
+    if g2 > 0.01:
+        f1 = F(SER_B, 80)
+        lay = Image.new("RGBA", (900, 130), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        ctext(ld, 450, 0, "PropertyKatha", f1, (250, 246, 238))
+        lay.putalpha(lay.split()[3].point(lambda v: int(v * g2)))
+        im.alpha_composite(lay, (0, int(392 + 16 * (1 - g2))))
+    g3 = ss(0.40, 0.76, k)
+    if g3 > 0.01:
+        lay = Image.new("RGBA", (900, 90), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        ld.line([(450 - 150, 10), (450 + 150, 10)], fill=GOLD + (255,), width=2)
+        fe = F(LAT_R, 21); sp = 6
+        txt = "ODISHA  PROPERTY,  EXPLAINED"
+        tw = sum(ld.textlength(c, font=fe) + sp for c in txt) - sp
+        x = 450 - tw / 2
+        for c in txt:
+            ld.text((x, 34), c, font=fe, fill=(222, 210, 190, 255))
+            x += ld.textlength(c, font=fe) + sp
+        lay.putalpha(lay.split()[3].point(lambda v: int(v * g3)))
+        im.alpha_composite(lay, (0, 524))
+    g4 = ss(0.58, 0.92, k)
+    if g4 > 0.01:
+        lay = Image.new("RGBA", (900, 110), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        ld.rounded_rectangle([316, 4, 584, 90], 43, fill=(236, 199, 122, 255))
+        ctext(ld, 450, 29, "FOLLOW", F(LAT_B, 31), (44, 33, 20), track=2.0)
+        lay.putalpha(lay.split()[3].point(lambda v: int(v * g4)))
+        im.alpha_composite(lay, (0, 646))
     return im
 
 # ------------------------------------------------------------------ the timeline
@@ -611,11 +833,14 @@ def A(pts, k, dx=0, dy=0, fb=(0.5, 0.5)):
     return p[0] * W + dx, p[1] * H + dy
 
 def ov(im, t, pts):
-    global GQ
+    # the land as it is before anything of ours touches it. Sheets are lit from this, not from the
+    # frame as it stands, so a sheet never picks up the dim drawn under it or an earlier sheet.
+    global GQ, BASE
     GQ = perspec(pts)
+    BASE = im.copy()
     d = ImageDraw.Draw(im)
     # --- the sale deed, flat on the plot
-    a = pulse(1.90, 2.16, 3.25, 3.58, t) + pulse(11.30, 11.62, 16.00, 16.40, t)
+    a = pulse(1.90, 2.16, 3.25, 3.58, t)
     if a > 0.01:
         dp = paper(520, 650); dd = ImageDraw.Draw(dp)
         ctext(dd, 260, 46, "SALE DEED", F(SER_B, 30), DOCINK, track=4.0)
@@ -648,7 +873,7 @@ def ov(im, t, pts):
         dp = aged(fold(dp), seed=11, specks=16)
         # the man stands left of centre in both windows this paper is up, so it keeps to the right
         cx, cy = A(pts, "plot", 218, 24)
-        _dx = min(max(cx, 740), 772); _dy = min(max(cy, 1040), 1180)
+        _dx = min(max(cx, 700), 742); _dy = min(max(cy, 1040), 1180)
         dim_behind(im, t, _dx, _dy, dp.width * 1.04, dp.height, min(1.0, a) * 0.34)
         place(im, dp, _dx, _dy, min(1.0, a), rot=-3, face=0.91,
               lift=0.07 + 0.45 * (1 - min(1.0, a * 1.15)), seed=1)
@@ -684,41 +909,54 @@ def ov(im, t, pts):
         dim_behind(im, t, _sx, _sy, sp_.width * 1.04, sp_.height, a * 0.32)
         place(im, sp_, _sx, _sy, a, rot=-3, face=0.91,
               lift=0.07 + 0.45 * (1 - min(1.0, a * 1.15)), seed=2)
-    # --- the patta
-    def patta_at(cx, cy, a, rows, hi, col, scale=1.0, gold_ring=False):
+    # --- the patta. The owner was right: one sheet repeated six times with only its scale changed
+    # is scroll-away material. Every appearance now shows a different moment in the life of the
+    # same record - clean, being corrected, small beside the sale board, and finally re-issued -
+    # and the beat that used to be the patta a third time is a different sheet altogether.
+    def patta_at(cx, cy, a, rows, scale=1.0, seed=0, **kw):
         if a <= 0.01: return
         isnew = rows is NEW_ROWS
-        doc = rows_doc("ଅଧିକାର ଅଭିଲେଖ", "RECORD OF RIGHTS", rows, hi, col,
-                       blur_val=not isnew, seed=int(cx) % 97,
+        doc = rows_doc("ଅଧିକାର ଅଭିଲେଖ",
+                       "RECORD OF RIGHTS", rows, 5, seed=seed,
                        seal=(("ନୂଆ ନାଁ", "NAME UPDATED", SEALGRN) if isnew
                              else ("ପୁରୁଣା ନାଁ", "NAME NOT UPDATED", SEALRED)),
-                       mark=(SEALGRN if isnew else SEALRED))
+                       mark=(SEALGRN if isnew else SEALRED), **kw)
         if scale != 1.0:
             doc = doc.resize((int(doc.width * scale), int(doc.height * scale)), Image.LANCZOS)
-        dim_behind(im, t, cx, cy, doc.width * 1.04, doc.height * 1.00,
+        dim_behind(im, t, cx, cy, doc.width * 1.04, doc.height,
                    a * (0.42 if scale >= 0.95 else 0.24))
-        place(im, doc, cx, cy, a, face=0.93, lift=0.10 + 0.45 * (1 - min(1.0, a * 1.15)),
-              seed=int(cx) % 31)
-    a = pulse(6.40, 6.68, 9.10, 9.60, t)
-    patta_at(540, 1104, a, PATTA_ROWS, 5, (250, 230, 224), 1.08)
-    a = pulse(12.60, 12.88, 16.00, 16.40, t)
-    patta_at(740, 1036, a, PATTA_ROWS, 5, (250, 230, 224), 0.78)
-    a = pulse(24.00, 24.32, 26.20, 26.70, t)
-    patta_at(716, 1300, a, PATTA_ROWS, 5, (250, 243, 214), 0.84)
-    # the hero window: the owner's 790 px cutout owns the lower-left, so the patta goes upper-right
-    a = pulse(35.30, 35.62, 38.60, 39.00, t)
-    patta_at(766, 880, a, PATTA_ROWS, 5, (250, 230, 224), 0.70)
-    a = pulse(52.60, 52.92, 55.10, 55.60, t)
-    patta_at(540, 1090, a, NEW_ROWS, 5, (226, 244, 228), 1.08)
-    a = pulse(56.50, 56.82, 59.00, 59.50, t)
-    patta_at(818, 1046, a, NEW_ROWS, 5, (226, 244, 228), 0.54)
+        place(im, doc, cx, cy, a, face=0.93, lift=0.10 + 0.45 * (1 - min(1.0, a * 1.15)), seed=seed)
+    # A  the record as it stands - the old owner's name in clean ink, the row marked in red pen
+    patta_at(540, 1104, pulse(6.40, 6.68, 9.10, 9.60, t), PATTA_ROWS, 1.08, 1)
+    # B  what Ram Babu assumed, acted out: a red pen strikes the old name, his own is written in
+    #    above it in blue - and then that correction is struck out in turn, because no pen changes
+    #    a patta. This is the owner's own idea for the line and it is the best beat in the film.
+    a = pulse(11.70, 12.05, 16.00, 16.45, t)
+    if a > 0.01:
+        off = 1 - ss(15.50, 15.95, t)
+        patta_at(540, 1092, a, PATTA_ROWS, 1.02, 2,
+                 strike=ss(12.30, 13.20, t) * off,
+                 newname="ରାମ ବାବୁ",
+                 newk=ss(13.30, 14.30, t) * off,
+                 newstrike=ss(14.75, 15.35, t) * off)
+    # D  small, upper right, while the hero cutout owns the lower left
+    patta_at(756, 884, pulse(35.30, 35.62, 38.60, 39.00, t), PATTA_ROWS, 0.66, 4)
+    # E  the re-issued record: green stamp, his name typed in
+    patta_at(540, 1090, pulse(52.60, 52.92, 55.10, 55.60, t), NEW_ROWS, 1.08, 5)
+    # F  the same record small, beside the deed, at the payoff
+    patta_at(818, 1046, pulse(56.50, 56.82, 59.00, 59.50, t), NEW_ROWS, 0.54, 6)
     # --- the deed and the patta side by side at the payoff, with the bridge closing
     a = pulse(56.50, 56.82, 59.00, 59.50, t)
     if a > 0.01:
-        dp = paper(230, 160, 8); dd = ImageDraw.Draw(dp)
-        draw_runs(dd, 20, 18, "ଦଲିଲ", 26, INK)
-        dd.text((20, 54), "DEED", font=F(LAT_R, 13), fill=INK2)
-        dd.ellipse([150, 86, 212, 140], outline=(120, 58, 40, 220), width=4)
+        dp = paper(236, 168); dd = ImageDraw.Draw(dp)
+        ctext(dd, 118, 14, "SALE  DEED", F(SER_B, 19), DOCINK, track=2.0)
+        dd.line([(18, 42), (218, 42)], fill=(60, 50, 38), width=2)
+        dd.line([(18, 46), (218, 46)], fill=(60, 50, 38), width=1)
+        codia(dd, 118, 54, "ବିକ୍ରୟ ଦଲିଲ", 26, DOCINK)
+        ctext(dd, 118, 92, "Deed No. ____ / 2026", F(SER_R, 13), DOCSUB)
+        for i in range(2):
+            dd.line([(18, 118 + i * 16), (140 - i * 28, 118 + i * 16)], fill=(206, 193, 170), width=3)
+        office_mark(dp, 180, 128, 30)
         place(im, dp, 520, 1058, a, rot=-5, face=0.79, lift=0.07, seed=9)
         k = ss(57.40, 58.40, t)
         if k > 0.02:
@@ -729,78 +967,78 @@ def ov(im, t, pts):
     if a > 0.01:
         rx, ry = A(pts, "regd", 0, 46); tx, ty = A(pts, "tahd", 0, 46)
         cx = rx + (tx - rx) * k; cy = max(ry + (ty - ry) * k - 112 * math.sin(math.pi * k), 646)
-        fp = paper(250, 178, 7); fd = ImageDraw.Draw(fp)
-        fd.text((22, 18), "FORM", font=F(LAT_B, 30), fill=INK)
-        fd.text((118, 8), "3", font=F(LAT_B, 42), fill=(150, 112, 44))
-        fd.line([(22, 66), (228, 66)], fill=(184, 156, 100), width=2)
-        draw_runs(fd, 22, 74, "ସବ୍-ରେଜିଷ୍ଟ୍ରାର", 15, INK2)
-        draw_runs(fd, 22, 96, "ତହସିଲଦାରଙ୍କୁ", 15, INK2)
-        fd.rectangle([150, 74, 228, 120], outline=(206, 192, 166), width=2)
-        fd.text((158, 92), "— —", font=F(LAT_R, 14), fill=(182, 170, 152))
-        for i in range(2): fd.line([(22, 132 + i * 18), (196 - i * 38, 132 + i * 18)], fill=(216, 204, 182), width=4)
+        fp = paper(250, 178); fd = ImageDraw.Draw(fp)
+        ctext(fd, 125, 14, "FORM  3", F(SER_B, 34), DOCINK, track=2.4)
+        fd.line([(22, 62), (228, 62)], fill=(60, 50, 38), width=2)
+        fd.line([(22, 67), (228, 67)], fill=(60, 50, 38), width=1)
+        draw_runs(fd, 22, 78, "ସବ୍-ରେଜିଷ୍ଟ୍ରାର", 16, DOCINK)
+        draw_runs(fd, 22, 102, "ତହସିଲଦାରଙ୍କୁ", 16, DOCINK)
+        fd.rectangle([150, 78, 228, 124], outline=(176, 162, 136), width=2)
+        ctext(fd, 189, 92, "SEAL", F(SER_R, 12), (182, 170, 152), track=1.2)
+        for i in range(2):
+            fd.line([(22, 138 + i * 18), (196 - i * 38, 138 + i * 18)], fill=(206, 193, 170), width=3)
         fp = aged(fold(fp, 1), seed=4, specks=8)
         place(im, fp, cx, cy, a, rot=-18 + 36 * k, face=0.80, lift=0.85, seed=4)
-    # --- the mutation case folder on the tahasil step
-    a = pulse(22.30, 22.95, 35.10, 35.50, t)
+    # --- the mutation case: the file opens on the tahasil step
+    a = pulse(22.30, 22.95, 29.20, 29.60, t)
     if a > 0.01:
-        seal = GREEN if t > 51.6 else None
-        fo = folder("ମ୍ୟୁଟେସନ Case", "CASE OPENED", seal=seal)
+        fo = folder("ମ୍ୟୁଟେସନ Case", "CASE OPENED")
         fx = min(max(A(pts, "tah", -300, 230)[0], 250), 430)
         fy = min(max(A(pts, "tah", -300, 230)[1], 840), 1050)
         place(im, fo, fx, fy, a, rot=-3, face=0.86, lift=0.06, seed=3)
-        # an error page and an objection slip drop onto it
-        e = pulse(29.40, 30.10, 33.90, 34.30, t)
-        if e > 0.01:
-            ep = paper(190, 140, 6); ed = ImageDraw.Draw(ep)
-            for i in range(4): ed.line([(18, 30 + i * 22), (160 - i * 20, 30 + i * 22)], fill=(214, 202, 180), width=4)
-            ed.ellipse([96, 44, 168, 96], outline=RED + (235,), width=5)
-            place(im, ep, fx - 30, fy + 185, e, rot=-14, face=0.81, lift=0.08, seed=8)
-        o = pulse(30.40, 31.10, 33.90, 34.30, t)
-        if o > 0.01:
-            c = chip("ଆପତ୍ତି", (132, 40, 30), (250, 228, 222), 24)
-            place(im, c, fx + 215, fy + 95, o, rot=8, flat=True)
-        s = ss(34.05, 34.45, t) * (1 - ss(35.00, 35.40, t))
-        if s > 0.01:
-            st_ = stamp("ଖାରଜ", RED, 46, 330, 112)
-            place(im, st_, fx + 20, fy + 10, s, rot=-9, shadow=False, flat=True)
+    # --- the register entry that case produces: his name, the old name, and a status written in
+    a = pulse(24.00, 24.42, 26.50, 26.90, t)
+    if a > 0.01:
+        dk = docket_doc(seed=13)
+        dk = dk.resize((int(dk.width * 0.86), int(dk.height * 0.86)), Image.LANCZOS)
+        dim_behind(im, t, 712, 1150, dk.width * 1.04, dk.height, a * 0.34)
+        place(im, dk, 712, 1150, a, face=0.92, lift=0.09 + 0.40 * (1 - min(1.0, a * 1.15)), seed=13)
+    # --- the objection, and the order that kills the case
+    a = pulse(29.40, 29.95, 34.40, 34.80, t)
+    if a > 0.01:
+        nt = notice_doc(seed=14, kharij=ss(33.55, 34.15, t))
+        nt = nt.resize((int(nt.width * 0.90), int(nt.height * 0.90)), Image.LANCZOS)
+        dim_behind(im, t, 700, 1172, nt.width * 1.04, nt.height, a * 0.36)
+        place(im, nt, 700, 1172, a, face=0.92, lift=0.09 + 0.42 * (1 - min(1.0, a * 1.15)), seed=14)
+    # --- month after month, on the wall calendar beside the file
+    a = pulse(31.90, 32.45, 33.25, 33.60, t)
+    if a > 0.01:
+        MON = ["ଜାନୁଆରୀ", "ଫେବୃଆରୀ",
+               "ମାର୍ଚ୍ଚ", "ଅପ୍ରେଲ",
+               "ମଇ", "ଜୁନ"]
+        kk = ss(31.95, 33.25, t) * (len(MON) - 1)
+        idx = min(int(kk), len(MON) - 2); u = kk - idx
+        base = calsheet(MON[idx + 1])
+        pad = 26
+        cv = Image.new("RGBA", (base.width + pad * 2, base.height + pad * 2), (0, 0, 0, 0))
+        cv.alpha_composite(base, (pad, pad))
+        th = max(3, int(base.height * (1 - u * 0.94)))
+        top = calsheet(MON[idx]).resize((base.width, th), Image.LANCZOS)
+        top.putalpha(top.split()[3].point(lambda v: int(v * (1 - u * 0.70))))
+        cv.alpha_composite(top, (pad, pad))
+        place(im, cv, 288, 1408, a, rot=-4, face=0.88, lift=0.12, seed=15)
     # --- the sale board's face, pushed back out of the soil
     a = pulse(37.00, 37.60, 38.45, 38.90, t)
     if a > 0.01:
-        sg = paper(236, 150, 8); sd = ImageDraw.Draw(sg)
+        sg = paper(236, 150); sd = ImageDraw.Draw(sg)
         tw = measure(sd, "ବିକ୍ରୟ ପାଇଁ", 28)
-        draw_runs(sd, (236 - tw) / 2, 30, "ବିକ୍ରୟ ପାଇଁ", 28, INK)
-        sd.text((74, 78), "FOR SALE", font=F(LAT_R, 15), fill=INK2)
+        draw_runs(sd, (236 - tw) / 2, 28, "ବିକ୍ରୟ ପାଇଁ", 28, DOCINK)
+        ctext(sd, 118, 80, "FOR  SALE", F(SER_R, 16), DOCSUB, track=1.8)
         k = ss(37.55, 38.15, t)
         if k > 0.02:
-            sd.line([(18, 128 - 0), (18 + 200 * k, 28)], fill=RED + (int(235 * k),), width=9)
+            ink_line(sd, 18, 218, 112, k, SEALRED, 9, 3.4)
         sx, sy = A(pts, "sale", 0, -46)
-        place(im, sg, min(max(sx, 560), 940), min(max(sy, 1180), 1560), a, rot=-4, face=0.80, lift=0.05, seed=7)
-
-    # --- the months running past while nothing moves
-    a = pulse(32.10, 32.70, 33.80, 34.20, t)
-    if a > 0.01:
-        k = ss(32.10, 33.80, t)
-        strip = Image.new("RGBA", (980, 92), (0, 0, 0, 0)); sd = ImageDraw.Draw(strip)
-        names = ["ଜାନୁଆରୀ", "ଫେବୃଆରୀ", "ମାର୍ଚ୍ଚ", "ଅପ୍ରେଲ", "ମଇ", "ଜୁନ", "ଜୁଲାଇ", "ଅଗଷ୍ଟ"]
-        off = int(k * 560)
-        for i, nm in enumerate(names):
-            x = 40 + i * 150 - off
-            if -140 < x < 980:
-                al = int(235 * (1 - abs(x + 60 - 490) / 560.0))
-                if al > 6:
-                    sd.rounded_rectangle([x, 20, x + 128, 76], 10, fill=(32, 24, 18, max(0, al - 90)),
-                                         outline=GOLD + (al,), width=2)
-                    tw = measure(sd, nm, 22)
-                    draw_runs(sd, x + 64 - tw / 2, 32, nm, 22, GOLD)
-        place(im, strip, 540, 700, a, shadow=False, flat=True)
-    # --- the three gold numerals on the slabs
-    for i, (ta, tb, num) in enumerate(((40.55, 45.50, "୧"), (45.58, 50.95, "୨"), (50.92, 52.60, "୩"))):
+        place(im, sg, min(max(sx, 560), 940), min(max(sy, 1180), 1560), a, rot=-4,
+              face=0.80, lift=0.05, seed=7)
+    # --- the three numbered slips, pinned into the soil where the steps happen
+    for i, (ta, tb, num) in enumerate(((40.55, 45.50, "୧"), (45.58, 50.95, "୨"),
+                                      (50.92, 52.60, "୩"))):
         a = pulse(ta, ta + 0.45, tb - 0.30, tb + 0.15, t)
         if a > 0.01:
-            cx, cy = A(pts, "s%d" % (2 - i), 0, 0)
-            c = chip(num, (84, 60, 20), (250, 243, 214), 58, (40, 16))
-            place(im, c, cx, cy, a, flat=True)
-    # --- the phone on the first slab
+            cx, cy = A(pts, "s%d" % (2 - i), -196, 28)
+            place(im, chit(num, 170, seed=20 + i), cx, cy, a, rot=-5 + i * 4,
+                  face=0.58, lift=0.05, seed=20 + i)
+    # --- the phone: held square to the lens, so it must not bow and must not take paper grain
     a = pulse(41.25, 41.95, 45.40, 45.80, t) + pulse(46.55, 47.10, 47.90, 48.30, t)
     if a > 0.01:
         if t < 46.0:
@@ -812,7 +1050,8 @@ def ov(im, t, pts):
         else:
             ph = phone(STATUS, chip_txt="ଅଟକିଛି", chip_col=(250, 226, 178))
         cx, cy = A(pts, "s0", 150, -250)
-        place(im, ph, min(max(cx, 380), 820), min(max(cy, 860), 1200), min(1.0, a), face=0.93, lift=0.5, seed=5)
+        place(im, ph, min(max(cx, 380), 820), min(max(cy, 860), 1200), min(1.0, a),
+              face=1.0, lift=0.46, seed=5, bow=0.0, grain=0.010, bounce=0.16)
     # --- the deed copy travelling to the tahasil counter
     a = pulse(47.90, 48.40, 50.70, 51.10, t)
     if a > 0.01:
@@ -821,29 +1060,31 @@ def ov(im, t, pts):
         cx = sx + (tx - sx) * k; cy = sy + (ty - sy) * k - 120 * math.sin(math.pi * k)
         # it lands beside the clerk, never on him: his cut-out window starts at x 736
         cx = min(max(cx, 300), 536)
-        dp = paper(244, 174, 6); dd = ImageDraw.Draw(dp)
-        draw_runs(dd, 20, 16, "ଦଲିଲ କପି", 26, INK)
-        dd.text((20, 54), "CERTIFIED COPY OF DEED", font=F(LAT_R, 12), fill=INK2)
-        dd.line([(20, 76), (224, 76)], fill=(184, 156, 100), width=2)
-        for i in range(3): dd.line([(20, 90 + i * 18), (176 - i * 36, 90 + i * 18)], fill=(216, 204, 182), width=4)
-        dd.ellipse([164, 110, 226, 160], outline=(130, 110, 76), width=3)
+        dp = paper(244, 174); dd = ImageDraw.Draw(dp)
+        draw_runs(dd, 20, 14, "ଦଲିଲ କପି", 26, DOCINK)
+        dd.text((20, 52), "CERTIFIED  COPY", font=F(SER_R, 14), fill=DOCSUB)
+        dd.line([(20, 78), (224, 78)], fill=(60, 50, 38), width=2)
+        for i in range(3):
+            dd.line([(20, 92 + i * 18), (176 - i * 36, 92 + i * 18)], fill=(206, 193, 170), width=3)
         dp = aged(fold(dp, 1), seed=6, specks=8)
+        office_mark(dp, 196, 136, 34)
         place(im, dp, cx, cy, a, rot=-10 + 20 * k, face=0.80, lift=0.80, seed=6)
-    # --- save mark pressed into the land
+    # --- save: the file tied shut with red tape, the way a paper you mean to keep is kept
     a = pulse(59.30, 59.95, 62.00, 62.45, t)
     if a > 0.01:
-        c = chip("Save", (84, 60, 20), (250, 243, 214), 48, (78, 22))
-        _cd = ImageDraw.Draw(c); _by = c.height // 2 - 25
-        _cd.polygon([(28, _by), (58, _by), (58, _by + 50), (43, _by + 35), (28, _by + 50)],
-                    fill=(196, 150, 60, 255))
-        cx, cy = A(pts, "plot", 0, 60)
-        place(im, c, cx, min(cy, 1200), a, flat=True)
+        cx, cy = A(pts, "plot", 0, 40)
+        place(im, tied_bundle(400, seed=16), cx, min(cy, 1240), a, rot=-4,
+              face=0.74, lift=0.06, seed=16)
     # --- end card
-    a = ss(62.30, 63.10, t)
-    if a > 0.01:
-        place(im, endcard(a), 540, 980, a, flat=True)
+    ek = ss(62.30, 64.20, t)
+    if ek > 0.005:
+        if not NODIM:
+            vg = Image.new("L", (W, H), int(198 * ss(62.30, 63.20, t)))
+            im.alpha_composite(Image.merge("RGBA", (Image.new("L", (W, H), 10),) * 3 + (vg,)))
+        ec = endcard(ek)
+        im.alpha_composite(ec, (int(540 - ec.width / 2), 620))
     # --- "the reason is-": the land dims for a breath and one shaft of light keeps the plot
-    dk = pulse(6.02, 6.38, 6.68, 7.18, t)
+    dk = 0.0 if NODIM else pulse(6.02, 6.38, 6.68, 7.18, t)
     if dk > 0.01:
         cx, cy = A(pts, "plot", 0, 0)
         g = Image.new("L", (W, H), int(104 * dk)); gd = ImageDraw.Draw(g)
@@ -853,6 +1094,7 @@ def ov(im, t, pts):
         g = g.filter(ImageFilter.GaussianBlur(110))
         im.alpha_composite(Image.merge("RGBA", (Image.new("L", (W, H), 9),) * 3 + (g,)))
 
+    watermark(im, 1.0 - ss(62.30, 62.95, t))
     # --- captions last, so nothing is ever drawn over a line
     for (t0, t1, od, en) in CAPS:
         if t0 - 0.4 <= t <= t1 + 0.4: caption(im, d, t, od, en, t0, t1)
@@ -860,17 +1102,17 @@ def ov(im, t, pts):
 # Each window's planned cutout, in the pixels of the delivered 1080x1920 frame. The sizes come from
 # the owner's own published cut (mid-ground 350-610 px, hero 790 px) - not from where a 1.7 m person
 # would actually project, which is about 90 px from this camera.
-FIGPLAN = {"A": (0.40, 5.95, 430), "B": (9.70, 15.80, 470), "D": (47.90, 51.00, 340), "E": (56.40, 59.20, 400)}
+FIGPLAN = {"A": (0.40, 5.95, 430), "B": (9.70, 11.45, 470), "D": (47.90, 51.00, 340), "E": (56.40, 59.20, 400)}
 HERO = (35.00, 39.00, 16, 1118, 500, 1913)
 
-FIGWIN = ((0.30, 6.10), (9.60, 15.95), (34.90, 39.10), (47.80, 51.15), (56.30, 59.35))
+FIGWIN = ((0.30, 6.10), (9.60, 11.60), (34.90, 39.10), (47.80, 51.15), (56.30, 59.35))
 def fig_on(t):
     """true while the owner has a cut-out person on screen. Nothing of ours may darken the land
     then: his cutout would stay bright over a dimmed field and read as pasted on."""
     return any(a <= t <= b for a, b in FIGWIN)
 
 def dim_behind(im, t, cx, cy, w_, h_, a):
-    if fig_on(t): return
+    if fig_on(t) or NODIM: return
     """the land goes down a stop behind a full document, so the sheet reads as a lit object in the
     scene instead of a graphic pasted over it"""
     if a <= 0.01: return

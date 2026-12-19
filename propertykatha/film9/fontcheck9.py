@@ -1,6 +1,6 @@
 """Every Odia word that appears in the film, rendered and checked: the face must have a glyph for
 every codepoint, and no cluster may lose ink. Run it before any render."""
-import os, sys
+import os, sys, io
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fontTools.ttLib import TTFont
 from PIL import Image, ImageDraw, ImageFont
@@ -12,6 +12,13 @@ for (a, b, od, en) in CAPS:
 for rows in (PATTA_ROWS, NEW_ROWS):
     for od, en, val in rows:
         for w in (od + " " + val).split(): WORDS.add(w)
+# every Odia string literal in the overlay source, so a word added to a document is checked too
+import re
+for lit in re.findall(r'"([^"\\\n]*)"|\'([^\'\\\n]*)\'', io.open(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "ov9.py"), encoding="utf-8").read()):
+    for g in lit:
+        if any(0x0B00 <= ord(c) <= 0x0B7F for c in g):
+            for w in g.split(): WORDS.add(w.strip("\u0964"))
 for m in MENU + ["ଭୂମି ତଥ୍ୟ", "ଅଧିକାର ଅଭିଲେଖ", "ମ୍ୟୁଟେସନ", "ଖାରଜ", "ଆପତ୍ତି", "ଚାଲିଛି", "ଅଟକିଛି",
                  "ବିକ୍ରୟ ପାଇଁ", "ବିକ୍ରୟ ଦଲିଲ", "ଋଣ ଆବେଦନ", "ମନା", "ଦଲିଲ କପି", "ଦଲିଲ"]:
     for w in m.split(): WORDS.add(w)
