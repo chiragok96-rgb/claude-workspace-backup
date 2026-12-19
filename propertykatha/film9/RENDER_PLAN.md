@@ -30,3 +30,42 @@ Local tail needs no collection.
 4. `CONSUME=1 python3 ov9.py cycles final`  (frees disk as it goes)
 5. encode via compose9.sh (adapt: CONSUME empties cycles/, so skip its pre-check)
 6. huashu gate, then deliver
+
+## revision (wave 3 onwards)
+
+The local container renders at ~98 s/frame while it is also doing tool work, so the
+tail 1876-1988 would have taken ~3 h and become the critical path. It was handed to
+helpers instead as two extra parts, and this container now stays free for collecting
+and compositing:
+
+    part 32 = frames 1876-1931
+    part 33 = frames 1932-1988
+
+Locally rendered and already in cycles/: 1736-1875.
+
+    wave 3: parts 19,20,21,22,23,24,25 + 32  (8 started)  and 33 parked by the limit
+    wave 4: parts 26,27,28,29,30,31
+
+A session refused for the concurrency limit is NOT re-created - it keeps its prompt and
+is woken with a single send_message once a slot frees.
+
+Seam check before compositing: `python3 seam9.py cycles` - it reports the frame-to-frame
+mean difference at every part boundary as a robust z-score against the whole film, so a
+helper that disagreed about the scene shows up as a pop.
+
+## IMPORTANT: regenerate anchors AFTER the last collect, before compositing
+
+anim9.py now exports `bkf0..bkf3` (the bank fascia panel's four projected corners) and `bkk`
+(how far the bank has grown). ov9.fascia_sign letters that panel in true perspective, which is
+what makes the bank read as a bank instead of a grey slab.
+
+The helpers were started from a commit WITHOUT those keys, and collect9.sh untars each part's
+json.tar over cycles/ - so collecting always restores the old anchor files. Therefore:
+
+    1. collect every part first
+    2. then, locally:  ANCH=1 /home/user/bpyenv/bin/python anim9.py cycles 0-1988 1 4
+       (anchors only - no Cycles pass; ~0.4 s/frame, about 13 min for all 1989)
+    3. verify:  python3 -c "import json;print('bkf0' in json.load(open('cycles/f_00150.json')))"
+    4. only then run compose9.sh
+
+Pixels are unaffected by this change, so nothing needs re-rendering.

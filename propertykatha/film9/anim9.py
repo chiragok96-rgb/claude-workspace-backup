@@ -293,6 +293,7 @@ TGT = bpy.data.objects.new("tgt", None); B.link(TGT)
 _c = CAM.constraints.new('TRACK_TO'); _c.target = TGT; _c.track_axis = 'TRACK_NEGATIVE_Z'; _c.up_axis = 'UP_Y'
 
 # ------------------------------------------------------------------ what is on the land at time t
+GK = {}          # how far each building has grown out of the soil at time t, 0..1
 def grow(objs, base, k, cx, cy):
     """grown out of the soil about its own footprint, never switched on"""
     k = max(k, 1e-3)
@@ -310,7 +311,8 @@ def state(t):
         o.hide_render = k < 0.02; o.scale = (max(k, 1e-3), 1, 1)
     # 2. the bank counter: refuses the loan, then returns once at the payoff and sinks
     bk = pulse(3.30, 4.10, 6.20, 6.90, t) + pulse(55.20, 55.90, 56.20, 56.90, t)
-    grow(BANK, BANK_B, cl(bk / 0.7), _bx, _by)
+    GK["bank"] = cl(bk / 0.7)
+    grow(BANK, BANK_B, GK["bank"], _bx, _by)
     # 3. three stepping slabs: the path from registry to a changed name. Slab 2 is missing at 26.4-29.2,
     #    which is the whole point of that line - a case opened is not a name changed.
     gap = pulse(26.30, 26.90, 29.00, 29.50, t)
@@ -367,6 +369,17 @@ def anchors():
         pts["v%d" % i] = (PX + sx * HW, CY + sy * HD, 1.52)
     for k, p in pts.items():
         v = world_to_camera_view(SCN, CAM, Vector(p)); out[k] = [round(v.x, 5), round(1.0 - v.y, 5)]
+    # The bank is a veranda counter under a flat RCC canopy, so this camera sees mostly its roof and
+    # the shape reads as a bare slab. Its fascia (bk_fa) is a real flat panel in the scene; exporting
+    # the four corners of that panel's front face lets the 2D pass letter it in true perspective.
+    # grow() moves a point about the footprint centre as p -> (cx+(px-cx)k, cy+(py-cy)k, pz*k),
+    # so the board follows the building exactly as it rises instead of floating where it will land.
+    bkk = GK.get("bank", 0.0)
+    if bkk > 0.02:
+        for i, (fx, fz) in enumerate(((-2.45, 2.24), (2.45, 2.24), (2.45, 1.78), (-2.45, 1.78))):
+            v = world_to_camera_view(SCN, CAM, Vector((_bx + fx * bkk, _by - 0.845 * bkk, fz * bkk)))
+            out["bkf%d" % i] = [round(v.x, 5), round(1.0 - v.y, 5)]
+    out["bkk"] = round(bkk, 4)
     for k, xy in FEET.items():
         if VIS.get(k, 0.0) < 0.03: continue
         f = world_to_camera_view(SCN, CAM, Vector((xy[0], xy[1], 0.0)))

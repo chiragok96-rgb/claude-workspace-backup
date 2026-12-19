@@ -850,12 +850,75 @@ def A(pts, k, dx=0, dy=0, fb=(0.5, 0.5)):
     p = pts.get(k, fb)
     return p[0] * W + dx, p[1] * H + dy
 
+def fascia_sign(im, pts):
+    """The bank is a veranda counter under a flat RCC canopy, so from this camera it is almost all
+    roof and the silhouette reads as a bare concrete slab - the owner could not tell what it was.
+    Its fascia is a real flat panel in the Blender scene, so Cycles exports that panel's four
+    projected corners and the name is lettered straight onto them. The perspective is therefore
+    exact rather than a pasted-on card, it rises with the building, and the cool board is the one
+    non-orange note in a very warm frame."""
+    try:
+        q = [(pts["bkf%d" % i][0] * W, pts["bkf%d" % i][1] * H) for i in range(4)]
+    except (KeyError, TypeError, IndexError):
+        return
+    try:
+        k = float(pts.get("bkk", 0.0) or 0.0)
+    except (TypeError, ValueError):
+        return
+    if k < 0.72: return                       # only once the counter has finished rising
+    wpx = math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1])
+    hpx = max(math.hypot(q[3][0] - q[0][0], q[3][1] - q[0][1]),
+              math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1]))
+    if wpx < 95 or hpx < 7: return            # too small to letter legibly - leave the panel plain
+    if max(p[0] for p in q) < -40 or min(p[0] for p in q) > W + 40: return
+    if max(p[1] for p in q) < -40 or min(p[1] for p in q) > H + 40: return
+    aw = 1200; ah = max(44, min(300, int(aw * hpx / wpx)))
+    art = Image.new("RGBA", (aw, ah), (0, 0, 0, 0))
+    d = ImageDraw.Draw(art)
+    NAVY, CRM = (24, 44, 82), (242, 236, 218)
+    d.rectangle([0, 0, aw - 1, ah - 1], fill=NAVY + (255,))
+    d.rectangle([0, 0, aw - 1, max(1, int(ah * 0.08))], fill=mix(NAVY, (255, 255, 255), 0.20) + (255,))
+    d.rectangle([0, ah - 1 - max(1, int(ah * 0.06)), aw - 1, ah - 1],
+                fill=mix(NAVY, (0, 0, 0), 0.35) + (255,))
+    # no hairline keyline: at this projected size a 1 px rule aliases into a dotted line and reads
+    # as noise. The board is sold by its two edge bands and the word alone.
+    ins = max(3, int(ah * 0.10))
+    # the panel lands about 370x16 px, so Odia conjuncts would be mush here: one tracked Latin word
+    # sized to the board is what a viewer can actually resolve on a phone.
+    px = max(12, int(ah * 0.74)); txt = "BANK"
+    trk = px * 0.30
+    f = F(LAT_B, px)
+    tw = sum(d.textlength(c, font=f) for c in txt) + trk * (len(txt) - 1)
+    if tw > aw - ins * 7:
+        px = max(10, int(px * (aw - ins * 7) / max(tw, 1.0))); trk = px * 0.34
+        f = F(LAT_B, px); tw = sum(d.textlength(c, font=f) for c in txt) + trk * (len(txt) - 1)
+    tx = (aw - tw) / 2.0; ty = (ah - px * 1.02) / 2.0
+    for c in txt:
+        d.text((tx, ty), c, font=f, fill=CRM + (255,)); tx += d.textlength(c, font=f) + trk
+    try:
+        co = find_coeffs(q, [(0, 0), (aw, 0), (aw, ah), (0, ah)])
+    except np.linalg.LinAlgError:
+        return
+    wp = art.transform((W, H), Image.PERSPECTIVE, co, Image.BICUBIC)
+    # the board takes the light the canopy is actually under, read off the untouched Cycles frame
+    bx0 = max(0, int(min(p[0] for p in q))); bx1 = min(W, int(max(p[0] for p in q)) + 1)
+    by0 = max(0, int(min(p[1] for p in q))); by1 = min(H, int(max(p[1] for p in q)) + 1)
+    if bx1 - bx0 < 2 or by1 - by0 < 2: return
+    src = BASE if BASE is not None else im
+    lum = float(np.asarray(src.convert("L").crop((bx0, by0, bx1, by1)), np.float32).mean()) / 255.0
+    g = cl(0.40 + lum * 0.78, 0.46, 1.06)
+    a = np.asarray(wp, np.float32).copy()
+    a[..., :3] *= g
+    a[..., 3] *= ss(0.72, 0.90, k)
+    im.alpha_composite(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA"))
+
 def ov(im, t, pts):
     # the land as it is before anything of ours touches it. Sheets are lit from this, not from the
     # frame as it stands, so a sheet never picks up the dim drawn under it or an earlier sheet.
     global GQ, BASE
     GQ = perspec(pts)
     BASE = im.copy()
+    fascia_sign(im, pts)
     d = ImageDraw.Draw(im)
     # --- the sale deed, flat on the plot
     a = pulse(1.90, 2.16, 3.25, 3.58, t)
