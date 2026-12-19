@@ -360,7 +360,7 @@ def _place3d(im, art, cx, cy, a, yaw, face, lift, seed, bow=0.015, grain=0.040, 
         rel, (bx, by, bw, bh) = lf
         fa = np.asarray(Image.fromarray(np.clip(rel * 96.0, 0, 255).astype(np.uint8))
                         .resize((bw, bh), Image.BICUBIC)).astype(np.float32) / 96.0
-        fa = np.clip(fa * 0.80 + 0.20, 0.76, 1.18)[:, :, None]
+        fa = np.clip(fa * 0.66 + 0.34, 0.85, 1.13)[:, :, None]
         rg = np.asarray(wp.crop((bx, by, bx + bw, by + bh))).astype(np.float32)
         rg[:, :, :3] = np.clip(rg[:, :, :3] * fa, 0, 255)
         wp.paste(Image.fromarray(rg.astype(np.uint8)), (bx, by))
@@ -519,9 +519,6 @@ def rows_doc(title, sub, rows, hi=None, w=700, rowh=56, seed=0, seal=None, mark=
                 if nt is not None:
                     nt = nt.rotate(2.6, Image.BICUBIC, expand=True)
                     im.alpha_composite(nt, (int(vx + 26), int(y - 50)))
-                # the caret every written-in correction sits over
-                d.line([(vx + 26, y + 32), (vx + 44, y + 12)], fill=PENBLUE, width=3)
-                d.line([(vx + 44, y + 12), (vx + 62, y + 32)], fill=PENBLUE, width=3)
                 if newstrike > 0.01:
                     ink_line(d, vx + 30, vx + nw + 42, y - 26, newstrike, mark, 4)
             if strike > 0.01:
@@ -671,7 +668,7 @@ def tied_bundle(w=400, seed=0):
     im.alpha_composite(cv, (44, 36))
     d = ImageDraw.Draw(im)
     tp, tp2 = (152, 38, 32, 255), (112, 24, 20, 255)
-    bx = 44 + int(cw * 0.62); by = 36 + int(ch * 0.58)
+    bx = 44 + int(cw * 0.70); by = 36 + int(ch * 0.64)
     d.rectangle([bx, 26, bx + 16, 36 + ch + 6], fill=tp)
     d.rectangle([bx, 26, bx + 4, 36 + ch + 6], fill=tp2)
     d.rectangle([34, by, 44 + cw + 8, by + 16], fill=tp)
@@ -705,16 +702,34 @@ def phone(screen_rows, hi=None, chip_txt=None, chip_col=None, w=300):
     d.rectangle([10, 52, w - 11, 70], fill=(60, 52, 44, 255))
     tw = measure(d, "\u0b2d\u0b42\u0b2e\u0b3f \u0b24\u0b25\u0b4d\u0b5f", 21)
     draw_runs(d, (w - tw) / 2, 26, "\u0b2d\u0b42\u0b2e\u0b3f \u0b24\u0b25\u0b4d\u0b5f", 21, CREAM)
-    y = 92
+    d.rounded_rectangle([22, 84, w - 23, 124], 8, fill=(234, 230, 220, 255),
+                        outline=(206, 200, 188, 255), width=2)
+    d.ellipse([34, 96, 50, 112], outline=(150, 142, 128, 255), width=3)
+    d.line([(48, 110), (56, 118)], fill=(150, 142, 128, 255), width=3)
+    d.line([(66, 104), (w - 46, 104)], fill=(198, 192, 180, 255), width=3)
+    y = 146
     for i, r in enumerate(screen_rows):
         if hi == i:
             d.rounded_rectangle([20, y - 6, w - 21, y + 42], 7, fill=(250, 243, 214, 255),
                                 outline=(188, 160, 104, 255), width=2)
         draw_runs(d, 32, y, r, 19, INK if hi != i else (104, 74, 20))
+        if i < len(screen_rows) - 1:
+            d.line([(32, y + 46), (w - 33, y + 46)], fill=(226, 221, 210, 255), width=2)
         y += 53
     if chip_txt:
         c = chip(chip_txt, col=(60, 48, 30), bg=chip_col or (250, 232, 184), px=17, pad=(15, 8))
-        im.alpha_composite(c, (int((w - c.width) / 2), y + 6))
+        im.alpha_composite(c, (int((w - c.width) / 2), y + 10))
+        y += c.height + 16
+    # the rest of a real screen: a list that carries on, and a footer
+    for i in range(4):
+        yy = y + 18 + i * 34
+        if yy > h - 110: break
+        d.line([(32, yy), (w - 33 - i * 26, yy)], fill=(224, 219, 208, 255), width=5)
+    d.line([(10, h - 76), (w - 11, h - 76)], fill=(226, 221, 210, 255), width=2)
+    for i in range(3):
+        cx_ = int(w * (0.24 + i * 0.26))
+        d.rounded_rectangle([cx_ - 13, h - 62, cx_ + 13, h - 40], 6,
+                            outline=(188, 182, 170, 255), width=3)
     return im
 
 def folder(label, sub, w=420, h=300):
@@ -1073,7 +1088,7 @@ def ov(im, t, pts):
     a = pulse(59.30, 59.95, 62.00, 62.45, t)
     if a > 0.01:
         cx, cy = A(pts, "plot", 0, 40)
-        place(im, tied_bundle(400, seed=16), cx, min(cy, 1240), a, rot=-4,
+        place(im, tied_bundle(470, seed=16), cx, min(cy, 1240), a, rot=-4,
               face=0.74, lift=0.06, seed=16)
     # --- end card
     ek = ss(62.30, 64.20, t)
@@ -1197,4 +1212,5 @@ if __name__ == "__main__":
         pools(im, t, pts)
         if MARK: marks(im, t, pts)
         im.convert("RGB").save(os.path.join(dst, os.path.basename(p)))
+        if os.environ.get("CONSUME", "0") == "1": os.remove(p)
     print("overlaid", dst)
