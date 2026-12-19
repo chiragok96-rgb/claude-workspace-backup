@@ -1,10 +1,10 @@
 #!/bin/bash
 # PropertyKatha "mutation / patta" - render one contiguous chunk of the film9 Cycles frames on a helper session.
-#   bash propertykatha/film9/helper9.sh <part> <frame-spec>        e.g.  bash ... 3 160-239
+#   bash propertykatha/film9/helper9.sh <part> <frame-spec> [scale]  e.g.  bash ... 3 160-239 0.72
 # Resumable: run it again after a timeout and it continues where it stopped.
 # Output: branch render-m9-p<part> holding lossless chunks (libx264rgb -qp 0, bit-exact vs PNG) + per-frame JSON.
 set -euo pipefail
-PART="$1"; SPEC="$2"; CHECK=1085
+PART="$1"; SPEC="$2"; SCALE="${3:-0.72}"; CHECK=1085
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 git fetch -q origin propertykatha-backup
 REV=$(git rev-parse FETCH_HEAD); git worktree remove --force /tmp/pk_src9 2>/dev/null || true; git worktree prune
@@ -23,7 +23,7 @@ python3 -c "import ctypes; ctypes.CDLL('libEGL.so.1')" 2>/dev/null || {
 OUT=/tmp/pk9_frames_p$PART; mkdir -p "$OUT"
 echo "rendering part $PART: $SPEC (+ check frame $CHECK)"
 LOG=/tmp/render_p$PART.log
-"$PY" "$SRC/anim9.py" "$OUT" "$SPEC,$CHECK" 0.62 12 > "$LOG" 2>&1 || echo "renderer exited non-zero"
+"$PY" "$SRC/anim9.py" "$OUT" "$SPEC,$CHECK" "$SCALE" 12 > "$LOG" 2>&1 || echo "renderer exited non-zero"
 grep -E "FRAME|Error|Traceback" "$LOG" | tail -5 || true
 # verify every frame exists
 LOG="$LOG" python3 - "$OUT" "$SPEC" <<'EOF'
