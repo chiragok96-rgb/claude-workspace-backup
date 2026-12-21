@@ -6,6 +6,12 @@
   hand-tinted sepia photo · linocut boot-on-jhoti wound · petromax village stage · shadow morph Kansa→colonial officer · feather macro · bow snaps/crown falls · fireworks.
 - Sheets: `deliverables/DHANUYATRA_STORYBOARD_1..3.jpg`. Source: `/home/user/dhanuyatra/{kit,frames,board}.js`, stills via `still.mjs … 1..15`.
 - Known weak spots: human figures are board-level flat (need a painterly figure pass before video); F6 officers and F10 audience simplest.
+- Round 2 (2026-12-21): owner asked if it is truly one shot, style count, and flagged F4/F5/F9/F10/F12/F14.
+  Rebuilt in `frames2.js` (v1 kept in `frames_v1.js`): ikat pallu hangs with folds, real woven ikat (row-shifted), 11 lamps, ଧନୁଯାତ୍ରା + bow, shuttle reweaves ବରଗଡ଼→ମଥୁରା;
+  river dye-front Jira→Yamuna, mango village + cattle; F9 now a raised free hand, broken shackle, raw wound at the wrist (boot print didn't read);
+  F10 crown sat off the head (fixed) + backdrop painted with their own village; F12 feather now stands in Krishna's mukuta; F14 crowd from inside.
+  PROOF of one shot: `anim.js` (index.html?v=anim) renders 0–17.4 s as one camera → `deliverables/DHANUYATRA_opening_oneshot_draft.mp4` (VO only, no score).
+  Sheets: `deliverables/DHANUYATRA_STORYBOARD_v2_1..3.jpg` + `_v2_opening.jpg`.
 - Dhanu (Pahili Bhoga) v4 delivered 2026-12-18 — owner's verdict still NOT confirmed.
 
 ## Konark Sun Temple — storyboard v3 out for approval (2026-12-21)

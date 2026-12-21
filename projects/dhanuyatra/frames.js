@@ -3,7 +3,7 @@ import { W, H, clamp, lerp, RND, mk, lg, rg, glow, shape, inside, grain, vig, fl
 
 // ────────── shared pieces ──────────
 // Kansa's crown: a tall mukuta of three tiers with spires and a fan of points behind
-function crown(c, x, y, s, fill, line) {
+export function crown(c, x, y, s, fill, line) {
   c.save(); c.translate(x, y); c.scale(s, s);
   const fan = k => { for (let i = 0; i <= 12; i++) { const a = Math.PI * (1.08 + i * .07), r0 = 70, r1 = i % 2 ? 150 : 190;
       const a2 = a + .035; if (!i) k.moveTo(Math.cos(a) * r0, -40 + Math.sin(a) * r0); k.lineTo(Math.cos(a2) * r1, -40 + Math.sin(a2) * r1); k.lineTo(Math.cos(a2 + .035) * r0, -40 + Math.sin(a2 + .035) * r0); } k.closePath(); };
@@ -16,7 +16,7 @@ function crown(c, x, y, s, fill, line) {
   c.restore();
 }
 // the durbar of Kansa at night: a cusped gold arch, the throne, the king seated in shadow
-function durbar(c, look) {
+export function durbar(c, look, o = {}) {
   c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#0b0403'], [.5, '#1c0a06'], [1, '#070302']]); c.fillRect(0, 0, W, H);
   const B = mk(), b = B.getContext('2d');
   // the arch — five cusps, lit gold from the torches
@@ -53,15 +53,17 @@ function durbar(c, look) {
   shape(c, k => { k.moveTo(sx - 60, sy + 40); k.lineTo(sx + 240, sy + 40); k.lineTo(sx + 230, sy - 10); k.lineTo(sx - 50, sy - 10); k.closePath(); }, '#e4d3b0');
   shape(c, k => { k.ellipse(sx - 56, sy + 15, 14, 28, 0, 0, 7); k.ellipse(sx + 236, sy + 15, 14, 28, 0, 0, 7); }, '#b23a22');
   if (!look) {
-    shape(c, k => k.ellipse(sx + 90, sy + 14, 46, 16, 0, 0, 7), '#a01a12');
-    c.save(); c.translate(sx + 90, sy + 14); c.scale(1, .34); crown(c, 0, 26, .16, '#5e0b08'); c.restore();
+    if (o.imprint !== false) { shape(c, k => k.ellipse(sx + 168, sy + 14, 46, 16, 0, 0, 7), '#a01a12');
+    c.save(); c.translate(sx + 168, sy + 14); c.scale(1, .34); crown(c, 0, 26, .16, '#5e0b08'); c.restore(); }
+    c.save(); c.translate(0, o.sealY || 0);
     // the seal and the clerk's arm in a red sleeve, entering from the right
     shape(c, k => { k.moveTo(W + 20, 860); k.quadraticCurveTo(980, 900, 900, 960); k.lineTo(930, 1010); k.quadraticCurveTo(1010, 960, W + 20, 960); k.closePath(); }, lg(c, 900, 0, W, 0, [[0, '#c0472c'], [1, '#5a160c']]));
     shape(c, k => { k.ellipse(890, 980, 34, 40, 0, 0, 7); }, '#a8714a');
     shape(c, k => { k.rect(866, 940, 44, 150); }, lg(c, 866, 0, 910, 0, [[0, '#7a5216'], [.5, '#f2c96a'], [1, '#7a5216']]));
     shape(c, k => { k.ellipse(888, 1090, 40, 13, 0, 0, 7); }, '#c9963c');
-    glow(c, sx + 90, sy + 10, 120, '255,90,40', .35);
-  } else shape(c, k => k.ellipse(sx + 90, sy + 14, 46, 16, 0, 0, 7), '#a01a12');
+    c.restore();
+    if (o.imprint !== false) glow(c, sx + 168, sy + 10, 120, '255,90,40', .35);
+  } else shape(c, k => k.ellipse(sx + 168, sy + 14, 46, 16, 0, 0, 7), '#a01a12');
   vig(c, .65);
 }
 
@@ -69,7 +71,7 @@ function durbar(c, look) {
 export function F1(c) { durbar(c, false); }
 
 // ────────── 2 · 3.8–5.5 · seventy lakh gold mohurs ──────────
-function coin(c, x, y, r, tilt, seed) {
+export function coin(c, x, y, r, tilt, seed) {
   const ry = r * tilt, th = r * .09;
   shape(c, k => k.ellipse(x, y + th, r, ry, 0, 0, 7), '#6b4512');
   shape(c, k => { k.rect(x - r, y, 2 * r, th); }, lg(c, x - r, 0, x + r, 0, [[0, '#5c3a0e'], [.5, '#c79438'], [1, '#5c3a0e']]));
@@ -377,11 +379,18 @@ export function F10(c) {
   // the bamboo stage and its painted cloth
   c.fillStyle = '#3a2a1c'; c.fillRect(130, 420, 14, 640); c.fillRect(936, 420, 14, 640); c.fillRect(120, 420, 840, 14);
   shape(c, k => k.rect(150, 440, 780, 560), lg(c, 0, 440, 0, 1000, [[0, '#8a6a4a'], [1, '#5e4630']]));
-  c.save(); c.globalAlpha = .4; c.strokeStyle = '#3e5a2c'; c.lineWidth = 6; for (let i = 0; i < 6; i++) { c.beginPath(); c.moveTo(220 + i * 130, 1000); c.quadraticCurveTo(240 + i * 130, 760, 200 + i * 130, 600); c.stroke(); c.fillStyle = '#a5452a'; c.beginPath(); c.arc(200 + i * 130, 600, 26, 0, 7); c.fill(); } c.restore();
+  // the backdrop is painted with their own village — low tiled roofs, the paddy, the road: their own story on the stage
+  c.save(); c.globalAlpha = .55;
+  for (let i = 0; i < 5; i++) { const x = 170 + i * 156, y = 800;
+    c.fillStyle = '#5a3e2a'; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 30, y - 50); c.lineTo(x + 120, y - 50); c.lineTo(x + 158, y); c.closePath(); c.fill();
+    c.fillStyle = '#c9b089'; c.fillRect(x, y, 150, 110); c.fillStyle = '#4e3626'; c.fillRect(x + 56, y + 40, 38, 70); }
+  c.fillStyle = '#6e8a3e'; c.fillRect(150, 910, 780, 90); c.strokeStyle = '#4a6428'; c.lineWidth = 2;
+  for (let x = 160; x < 930; x += 14) { c.beginPath(); c.moveTo(x, 1000); c.lineTo(x + 4, 930); c.stroke(); }
+  c.restore();
   shape(c, k => k.rect(110, 1000, 860, 60), '#2e2016');
   // on stage: Kansa (left, crowned, the sword) and the child Krishna (right, the feather in his crown)
   man(c, 380, 1000, .38, { pose: 'walk', kurta: '#7a1c18', lower: '#2c4a2a', moustache: true, lit: '255,230,180', litFront: true, hair: '#120c08' });
-  c.save(); c.translate(400, 630); crown(c, 0, 0, .42, lg(c, -40, 0, 40, 0, [[0, '#8a5a1a'], [.5, '#ffd77a'], [1, '#8a5a1a']]), '#4a2c0c'); c.restore();
+  c.save(); c.translate(377, 650); crown(c, 0, 0, .40, lg(c, -40, 0, 40, 0, [[0, '#8a5a1a'], [.5, '#ffd77a'], [1, '#8a5a1a']]), '#4a2c0c'); c.restore();
   man(c, 680, 1000, .26, { pose: 'walk', flip: true, kurta: '#e9b62e', lower: '#e9b62e', skin: '#5a6aa8', hair: '#0e0a14', lit: '255,230,180', step: 2 });
   feather(c, 686, 744, .1, -.2, { seed: 3 });
   // the village, sitting on the ground in front, watching

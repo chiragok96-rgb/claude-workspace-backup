@@ -6,4 +6,4 @@
 @font-face{font-family:"Odia4";src:url(fonts/NotoSansOriya-400.ttf);font-weight:400}
 html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
 </style>
-<canvas id=c></canvas><script type=module src="board.js"></script>
+<canvas id=c></canvas><script type=module>const v = new URLSearchParams(location.search).get("v"); import(v === "2" ? "./board2.js" : v === "anim" ? "./anim.js" : "./board.js");</script>
