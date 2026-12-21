@@ -4,7 +4,6 @@
 - Reworked frames: 07 (boats), 19, 20 (beams on the open walls) and 23.
 - Files: `projects/konark/blender/{build_v4,shot_v4,finish_sb_v4}.py`, `projects/konark/storyboard_v4/`, green-screen brief `projects/konark/PEOPLE_GREENSCREEN.md`.
 
-## Dhanu Yatra (Bargarh) — STORYBOARD out for approval (2026-12-21)
 ## Dhanu Yatra (Bargarh) — round 3 opening + v3 board out for approval (2026-12-21)
 - Owner VO 67.71 s (`/home/user/dhanuyatra/vo.mp3`, backed up in `projects/dhanuyatra/`). Word map: `VO_DHANUYATRA_WORDMAP.md` (onsets approximate).
 - Board: 15 held moments (~13 picture changes/min), one camera, LOOPS (frame 15 = frame 1, minister in Kansa's durbar).
