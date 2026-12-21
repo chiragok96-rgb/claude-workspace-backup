@@ -117,3 +117,6 @@ phrases on screen on their own words (see `VO_DHANU_WORDMAP.md`). Source in
 `projects/dhanu_fullbleed/`, build dir `/home/user/dhanu_fb`. −14.4 LUFS; max luma jump 5.0;
 0 referents off-screen. Supersedes `DHANU_27s_oneshot_v2.mp4` and `DHANU_PahiliBhoga_v1.mp4`
 (both kept).
+
+Konark Sun Temple (owner's script + VO, 83 s): storyboard v3 out for approval 2026-12-21
+(`projects/konark/storyboard_v3/`). v1 (Three.js) and v2 (Blender) were rejected. The film itself has not been started.

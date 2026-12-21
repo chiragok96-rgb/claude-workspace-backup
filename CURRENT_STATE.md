@@ -1,3 +1,13 @@
+## Konark Sun Temple — storyboard v3 out for approval (2026-12-21)
+Owner's script + owner's VO (`projects/konark/SCRIPT_owner.md`, `vo/konark_vo_owner.mp3`, 83.08 s). One continuous 3D world in Blender.
+- **v1** (Three.js, `storyboard_v1/`) was rejected as bland. **v2** (Blender, `storyboard_v2/`) was rejected: weak frames, a temple that did not look like Konark, small wheels, a childish sundial, metaball horses, and the wrong caption style.
+- **v3** (`storyboard_v3/`, 25 frames + sheet). Build: `/home/user/konark/build_v3.py` → `konark_v3.blend`. Shots: `shot_v3.py <pct> <samples> <ids>` → `out_v3/`. Captions: `finish_sb_v3.py`. Copies live in `projects/konark/blender/`.
+  - Real proportions: a 72 × 36 m platform 4 m high; 24 wheels, each 3.45 m, filling about 0.86 of the wall; a walkway on top with people for scale.
+  - Jagamohana: three pidha tiers split by two deep terraces of musician statues.
+  - Natamandira on its own carved platform; Poly Haven CC0 "Horse Statue 01" in khondalite.
+  - Captions use the Srimandir system, lifted verbatim from `srimandir/finish.py`.
+- Open: wait for the owner's verdict on v3. The film itself has not been started. The horses are rearing statues (a real carved model) rather than Konark's striding chariot horses, and this is flagged to the owner.
+
 ## Srimandir — v14 delivered (2026-12-18)
 
 `deliverables/Srimandir_Odia_v14.mp4` — 91.440 s, 1080x1920 @ 24 fps, h264 + aac 48 kHz,

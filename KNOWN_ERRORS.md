@@ -467,3 +467,11 @@ measurement plus *leave it alone*.
 has already approved unless he asks for the change. When a visual change is rejected, restore the
 exact file from the commit that produced the approved render (`git show <sha>:<path>`) — do not
 re-derive it from memory or re-apply a patch.
+
+## 2026-12-21 — Konark storyboard v3 lessons (Blender)
+- **The Nishita sky's sun was mirrored against the sun lamp.** `sun_rotation = radians(90 - az) + pi/2` put the sky's sun disc at 180−az, while the lamp lit from az. An equirect probe showed it: `SKY.sun_rotation = radians(az)` (compass azimuth, clockwise from +y) is correct. Every sunrise and sunset in Konark v2 had the sky's sun on the wrong side.
+- **A glTF from Poly Haven carries shape keys.** `mesh.transform()` then moves only the basis copy, and the render still uses the key, so the horse stayed 22 cm tall and was invisible. Call `obj.shape_key_clear()` before transforming. Also apply `matrix_world`, because glTF is Y-up.
+- **`material_slots[i].link = 'OBJECT'` survives into the next shot** when several shots render in one Blender process. The gold "ghost" material leaked into nine later frames. `reset()` now sets every slot back to `'DATA'`. Also restore the full `matrix_world`, not just the location.
+- **A collection made with `bpy.data.collections.new()` that is never linked or instanced is dropped on save** (`figs_haul`, which caused a KeyError in a later shot). Set `use_fake_user = True`.
+- **A boolean pit in a terrain grid shows a black band.** The deep gap between the foundation boxes and the pit wall is unlit. Fill the pit with stepped strata whose lowest layer touches the walls, and look down the stepped trench.
+- **Base-mesh crowd figures (`people2`) read as naked closer than about 15 m** when they use the pale end of the skin ramp. Konark darkens the ramp and keeps people at a distance, as scale cues only.

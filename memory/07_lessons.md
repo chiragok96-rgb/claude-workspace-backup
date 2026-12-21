@@ -183,3 +183,10 @@ very end, after the last frame landed.
 - PCHIP stalls where several camera channels reverse on the same key. Offset the turning points.
 - An action beats a pose: 'she has the food ready' had to become fire → bowl → walk → set down,
   with the food appearing on the plate on the word, before it read at all.
+
+## Konark storyboard v3 (2026-12-21)
+- Nishita `sun_rotation` = compass azimuth in radians. The old `90-az+pi/2` mirrored the sky's sun against the lamp.
+- Poly Haven glTF models carry shape keys: clear them before `mesh.transform`.
+- Per-object material slots leak between shots rendered in one process. Reset them, and the full `matrix_world`, each shot.
+- An unlinked collection with no users is dropped on save. Set `use_fake_user`.
+- Reuse the Srimandir caption functions verbatim (pull them with ast from `finish.py`); the owner wants one caption system across films.

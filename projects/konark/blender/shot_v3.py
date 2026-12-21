@@ -1,0 +1,209 @@
+# Storyboard stills: /home/user/bpyenv/bin/python shot.py <res_pct> <samples> <id> [<id> ...]
+import bpy, math, sys, os
+from mathutils import Vector
+HERE = os.path.dirname(os.path.abspath(__file__))
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+PCT, SAMP, IDS = int(args[0]), int(args[1]), args[2:]
+bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'konark_v3.blend'))
+sc = bpy.context.scene; O = bpy.data.objects
+sc.render.resolution_percentage = PCT; sc.cycles.samples = SAMP
+SKY = sc.world.node_tree.nodes['Sky Texture']; BG = sc.world.node_tree.nodes['Background']
+SUN, MOON, CAM = O['sun'], O['moon'], O['cam']
+PH, DX, JX = 4.0, -20.5, 14.0
+PX0, PX1, PHW, NX, NHW = -40.0, 32.0, 18.0, 62.0, 10.5
+HERO = O['wheel_S09'].location.copy()
+
+TEMPLE = [o for o in O if o.users_collection and o.users_collection[0].name == 'temple']
+EXTRA = [o for o in O if o.users_collection and o.users_collection[0].name == 'extras']
+BASE = {o.name: o.location.copy() for o in O}
+BASE_M = {o.name: o.matrix_world.copy() for o in O}
+def bbz(o): return max((o.matrix_world @ Vector(c)).z for c in o.bound_box)
+def bbminz(o): return min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
+ZMAX = {o.name: bbz(o) for o in TEMPLE}; ZMIN = {o.name: bbminz(o) for o in TEMPLE}
+
+def show(o, v): o.hide_render = not v
+def group(prefixes): return [o for o in O if any(o.name.startswith(p) for p in prefixes)]
+PLINTH = group(['plinth_', 'niche_', 'nfig_', 'stair', 'kerb'])
+NATA = group(['nata_', 'nnfig_'])
+PEOPLE = group(['crowd_deck', 'crowd_foot', 'crowd_front'])
+def people(v=True, only=None):
+    [show(o, v and (only is None or o.name in only)) for o in PEOPLE]
+WHEELS = group(['wheel_']); HORSES = group(['horse_', 'horsebase_'])
+DEULA = group(['v_']); JAGA = group(['jaga_', 'tfig_'])
+CROWN = [o for o in DEULA if any(k in o.name for k in ('beki', 'amalaka', 'khapuri', 'kalasha'))]
+
+def sun(el, az, energy=None):
+    SKY.sun_elevation = math.radians(el); SKY.sun_rotation = math.radians(az)   # measured: the sky's rotation IS the compass azimuth (v2 had it mirrored)
+    azr, elr = math.radians(az), math.radians(max(el, .4))
+    d = Vector((math.sin(azr) * math.cos(elr), math.cos(azr) * math.cos(elr), math.sin(elr)))
+    SUN.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    warm = max(0, 1 - el / 30); SUN.data.color = (1, 1 - .25 * warm, 1 - .55 * warm)
+    SUN.data.energy = energy if energy is not None else (0 if el < -1.5 else 1.2 + 3.6 * min(1, max(el, 0) / 25))
+    BG.inputs['Strength'].default_value = .12 if el > -3 else max(.006, .12 * (1 + (el + 3) / 6))
+    MOON.data.energy = 0
+def night(moon_dir, strength=.35):
+    SKY.sun_elevation = math.radians(-3.2); SKY.sun_rotation = math.radians(250); BG.inputs['Strength'].default_value = .05; SUN.data.energy = 0
+    d = Vector(moon_dir).normalized(); MOON.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); MOON.data.energy = strength * 6
+def mat_moon():
+    m = bpy.data.materials.new('moonlit'); m.use_nodes = True; N = m.node_tree.nodes; b = N['Principled BSDF']
+    b.inputs['Emission Color'].default_value = (.85, .9, 1, 1); b.inputs['Emission Strength'].default_value = 12; return m
+def camera(pos, at, lens):
+    CAM.location = pos; CAM.data.lens = lens
+    CAM.rotation_euler = (Vector(at) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
+def temple(stage, deula_h=None, jaga_h=None):
+    """stage: 0 none, 1 plinth, 2 +wheels, 3 +horses, 4 +deula, 5 +jagamohana (full)"""
+    for o in TEMPLE: show(o, False)
+    if stage >= 1: [show(o, True) for o in PLINTH]
+    if stage >= 2: [show(o, True) for o in WHEELS]
+    if stage >= 3: [show(o, True) for o in HORSES]
+    if stage >= 4: [show(o, deula_h is None or ZMIN[o.name] < deula_h) for o in DEULA]
+    if stage >= 5: [show(o, jaga_h is None or ZMIN[o.name] < jaga_h) for o in JAGA]
+    if stage >= 6: [show(o, True) for o in NATA]
+def extras(*prefixes):
+    for o in EXTRA: show(o, any(o.name.startswith(p) for p in prefixes))
+    for o in O:
+        if o.name.startswith('palm_'): show(o, False)
+def reset():
+    for o in O:
+        if o.name in BASE_M and o.parent is None: o.matrix_world = BASE_M[o.name]
+        elif o.name in BASE: o.location = BASE[o.name]
+        o.color = (1, 1, 1, 1)
+    O['terrain'].modifiers['pit'].show_render = False
+    for o in O:
+        if o.type == 'MESH':
+            for sl in o.material_slots:
+                if sl.link == 'OBJECT': sl.link = 'DATA'
+    sc.cycles.transparent_max_bounces = 64
+    sc.world.mist_settings.start = 0; sc.view_settings.exposure = 0
+
+S = {}
+def shot(i):
+    def deco(f): S[i] = f; return f
+    return deco
+SUNAZ = 68.0   # summer sunrise, straight behind the temple from the opening camera
+
+
+def ghost(objs, strength=1.25):
+    g = bpy.data.materials.get('ghost')
+    if not g:
+        g = bpy.data.materials.new('ghost'); g.use_nodes = True; N = g.node_tree.nodes; L = g.node_tree.links
+        for n in list(N): N.remove(n)
+        out = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1, .66, .26, 1); em.inputs['Strength'].default_value = strength
+        tr = N.new('ShaderNodeBsdfTransparent'); lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .12
+        mx = N.new('ShaderNodeMixShader'); rm = N.new('ShaderNodeFloatCurve'); L.new(lw.outputs['Facing'], rm.inputs['Value'])
+        cv = rm.mapping.curves[0]; cv.points[0].location = (0, .05); cv.points[1].location = (1, 1.0); cv.points.new(.6, .22); rm.mapping.update()
+        L.new(rm.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs['Surface'])
+    for o in objs:
+        if o.type != 'MESH': continue
+        for sl in o.material_slots: sl.link = 'OBJECT'; sl.material = g
+def crowd(name, pts, figs='figs_haul', face=None):
+    sys.path.insert(0, '/home/user/srimandir'); import people as PP
+    return PP.crowd(name, pts, bpy.data.collections[figs], bpy.data.collections['extras'], bob=0, face=face, spread=.5)
+SUNAZ = 68.0
+HX, HY = HERO.x, HERO.y
+
+@shot('01')   # HOOK: the finished temple at sunrise, from among the horses — same frame the film ends on
+def _():
+    sc.view_settings.exposure = -1.1; temple(6); extras(); people(True, ('crowd_deck', 'crowd_foot')); sun(4.2, SUNAZ)
+    sun(3.4, SUNAZ); a = math.radians(SUNAZ - 2.5); d = Vector((math.sin(a), math.cos(a), 0)); c = Vector((-4, 0, 0)) - d * 560 + Vector((0, 0, 3))
+    camera(tuple(c), tuple(c + d * 570 + Vector((0, 0, 33))), 95)
+@shot('02')   # ଚନ୍ଦ୍ରଭାଗା କୂଳରେ: the camera rises, the temple is only a promise of gold over empty sand
+def _():
+    sc.view_settings.exposure = .5; temple(6); extras(); people(False); ghost([o for o in TEMPLE if not o.hide_render]); sun(1.2, SUNAZ); camera((150, -170, 95), (-14, 14, 4), 26)
+@shot('03')   # ସାଧାରଣ ଦେଉଳ କାହିଁକି?
+def _():
+    sc.view_settings.exposure = .4; temple(0); extras('plainT_'); people(False); sun(3, SUNAZ); camera((26, -30, 4), (0, 0, 9), 30)
+@shot('04')   # ସୂର୍ଯ୍ୟଦେବ ତ ରଥରେ: the low sun, its rays become spokes
+def _(): sc.view_settings.exposure = -2.2; temple(0); extras(); people(False); sun(4.5, SUNAZ); camera((-80, -40, 9), (Vector((-80, -40, 9)) + 400 * Vector((math.sin(math.radians(SUNAZ)) * math.cos(math.radians(4.5)), math.cos(math.radians(SUNAZ)) * math.cos(math.radians(4.5)), math.sin(math.radians(4.5))))), 85)
+@shot('05')   # ପଥରର ରଥ: the chariot drawn in gold on the sand, its ghost standing over it
+def _():
+    temple(3); extras('foot_'); people(False); ghost([o for o in TEMPLE if not o.hide_render], 1.6); sun(8, 72); camera((-74, -78, 36), (2, 0, 3), 26)
+@shot('06')   # ଖାଲି ବାଲି: no stone here, only sand
+def _():
+    temple(0); extras('foot_'); people(False); sun(11, 78)
+    for o in O:
+        if o.name.startswith('foot_'): o.data.materials[0] = bpy.data.materials['redline']
+    camera((34, -44, 2.4), (-6, -6, 0), 26)
+@shot('07')   # ନଦୀ ବାଟେ ଡଙ୍ଗାରେ ପଥର
+def _(): temple(0); extras('boat'); people(False); sun(14, 96); camera((-660, 482, 20), (-300, 285, 0), 28)
+@shot('08')   # ବାଲି ଉପରେ ଭାରି ରଥ ବସିଯିବ
+def _():
+    temple(2); extras(); people(False); sun(14, 112)
+    from mathutils import Matrix
+    piv = Vector((PX1, -PHW, 0)); Rm = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-4.0), 4, 'X') @ Matrix.Rotation(math.radians(2.0), 4, 'Y') @ Matrix.Translation(-piv)
+    for o in PLINTH + WHEELS:
+        o.matrix_world = Matrix.Translation((0, 0, -2.3)) @ Rm @ o.matrix_world
+    camera((HX + 9, HY - 13, 1.1), (HX - 7, HY + 1, .4), 22)
+@shot('09')   # ଗଭୀର ମୂଳଦୁଆ… ଉଚ୍ଚ ପଥର ମଞ୍ଚ: the section through the pit, strata, people at work
+def _():
+    temple(1); extras('found_', 'pit_walls'); people(False); sun(52, 150); O['terrain'].modifiers['pit'].show_render = True
+    for o in PLINTH: o.location.z -= 1.6          # the platform is still rising out of the pit
+    import random; Rr = random.Random(5)
+    pts = [(Rr.uniform(-40, 18), Rr.choice((-1, 1)) * Rr.uniform(18.9, 20.4), .02) for _ in range(46)]
+    crowd('pitcrew', pts)
+    camera((41, -24.0, 3.2), (8, -19.5, -5.5), 20)
+@shot('10')   # ଚବିଶଟି ଚକ: the platform, wide and long, people on its deck and at its foot
+def _(): temple(3); extras(); people(True); sun(24, 128); camera((40, -27.5, 2.6), (-10, -PHW - .5, 3.2), 20)
+@shot('11')   # ସାତଟି ପଥର ଘୋଡ଼ା
+def _(): temple(3); extras(); people(True); sun(20, 118); sc.view_settings.exposure = .2; camera((50, -20, 1.5), (37, -8.5, 2.6), 30)
+@shot('12')   # ଚକ କ'ଣ ଖାଲି ସଜା ପାଇଁ?
+def _(): temple(3); extras(); people(True, ('crowd_deck',)); sun(30, 140); camera((HX + 6.5, HY - 8.5, 1.7), (HX - 2.2, HY, 2.4), 28)
+@shot('13')   # ସୂର୍ଯ୍ୟଘଡ଼ି: the spoke's shadow on the hub tells the hour
+def _(): temple(3); extras(); people(False); sun(34, 118); camera((HX + .9, HY - 7.4, 2.15), (HX, HY, 2.05), 36)
+@shot('14')   # ସୂର୍ଯ୍ୟଦେବ ବିରାଜିବେ କେଉଁଠି?
+def _(): temple(3); extras('red_sanctum', 'lightbeam'); people(True); sun(58, 190); camera((62, -66, 38), (-12, 0, 6), 26)
+@shot('15')   # ଦୁଇଶହ ତିରିଶ ଫୁଟ… ରେଖ ଦେଉଳ
+def _(): temple(4); extras(); people(True); sun(38, 232); camera((54, -84, 16), (-20, 0, 33), 24)
+@shot('16')   # Black Pagoda, from a ship at sunset
+def _(): temple(4); extras('ship', 'sailor'); people(False); sun(1.5, 290); camera((660, -34, 7.5), (-20, 0, 36), 62)
+@shot('17')   # ଭକ୍ତମାନେ ଏକାଠି ହେବେ କେଉଁଠି?
+def _(): temple(4); extras('crowd_dev', 'red_hall'); people(False); sun(4, 282); sc.view_settings.exposure = .5; camera((92, -36, 9), (10, 0, 14), 26)
+@shot('18')   # ଜଗମୋହନ: three tiers, two terraces of musicians
+def _(): temple(6); extras('crowd_dev'); people(True); sun(13, 205); sc.view_settings.exposure = .1; camera((62, -66, 14), (12, 0, 24), 26)
+@shot('19')   # ଏତେ ଭାରି ଛାତ ଧରିବ କିଏ?
+def _():
+    temple(6); extras('red_hall'); people(False); sun(3, 255); sc.view_settings.exposure = .8
+    for o in JAGA:
+        if ZMIN[o.name] > 15.4: o.location.z += 7.0
+    O['red_hall'].location.z = 15.6 - PH - .05
+    camera((60, -44, 22), (JX, 0, 22), 28)
+@shot('20')   # ପଇଁତିରିଶ ଫୁଟ ଲୁହା ବରଗା
+def _():
+    temple(6, jaga_h=15.4); extras('beam', 'spark'); people(False); sun(-1.0, 262); sc.view_settings.exposure = 1.1
+    O['beam_hot'].location = (JX + 9, -6, 17.4); O['beam_hot'].rotation_euler = (0, 0, .3)
+    import random; Rr = random.Random(3)
+    for s_ in [o for o in O if o.name.startswith('spark')]:
+        s_.location = (JX + 9 + Rr.uniform(-2, 2), -6 + Rr.uniform(-1.5, 1.5), 17.5 + Rr.uniform(0, 2.2))
+    camera((42, -34, 22), (JX + 2, 0, 16), 30)
+@shot('21')   # ଦଧିନଉତି: the crowning stone comes down onto the spire
+def _():
+    sc.view_settings.exposure = -.2; temple(6); extras(); people(False); night((-.55, .75, .35), .55)
+    for o in CROWN: o.location.z += 7.0
+    camera((26, -40, 68), (DX, 0, 64), 36)
+@shot('22')   # ବାରଶହ ଶିଳ୍ପୀ: the night camp of 1,200 artisans
+def _():
+    sc.view_settings.exposure = -.4; temple(6); extras('crowd_art', 'torch'); people(False); night((-.4, .7, .45), .45)
+    camera((96, -118, 38), (-4, 0, 14), 24)
+@shot('23')   # ଧର୍ମପଦ, against the moon
+def _():
+    temple(6); extras('crowd_art', 'torch', 'dharmapada'); people(False)
+    am = [o for o in CROWN if 'amalaka' in o.name][0]; top = ZMAX[am.name]
+    cpos = Vector((DX + 15, -15, top + .9)); hd = Vector((cpos.x - DX, cpos.y, 0)).normalized(); sd = Vector((-hd.y, hd.x, 0))
+    boy = Vector((DX, 0, top - .35)) + hd * 2.4 + sd * 2.6
+    O['dharmapada'].location = boy; O['dharmapada'].scale = (.76,) * 3; O['dharmapada'].data = [o.data for o in bpy.data.collections['figs_stand'].objects if 'dhoti' in o.name][0]
+    md = (boy + Vector((0, 0, 1.0)) - cpos).normalized()
+    night(tuple(md + Vector((0, 0, .12))), .6)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=9, location=tuple(boy + md * 900 + Vector((0, 0, 60)))); mo = bpy.context.object
+    mo.data.materials.append(bpy.data.materials.get('moonlit') or mat_moon())
+    sc.view_settings.exposure = .8
+    camera(tuple(cpos), tuple(boy + Vector((0, 0, 1.6))), 50)
+@shot('24')   # ଆଜି ବି ସେଇ ଚକ ଉପରେ ସମୟ ଚାଲେ
+def _(): temple(6); extras(); people(True, ('crowd_deck',)); sun(9, 108); sc.view_settings.exposure = .2; camera((HX + 4.6, HY - 6.6, 1.9), (HX, HY, 2.1), 34)
+@shot('25')   # ଅଭିନନ୍ଦନ: the whole temple at dawn — loops into frame 1
+def _(): sc.view_settings.exposure = .35; temple(6); extras(); people(True); sun(4, SUNAZ); camera((150, -92, 15), (14, 0, 24), 30)
+
+OUTD = os.path.join(HERE, 'out_v3'); os.makedirs(OUTD, exist_ok=True)
+for i in IDS:
+    reset(); S[i]()
+    sc.render.filepath = os.path.join(OUTD, 'sb_%s.jpg' % i)
+    bpy.ops.render.render(write_still=True); print('RENDERED', i, flush=True)

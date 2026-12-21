@@ -156,3 +156,8 @@ before a single frame is drawn.
    something, or over the horizon.
 6. **No element is already waiting in the sky.** If it belongs to a line, it is made on that line.
 7. **Do not overdo.** When the thing is refined, add nothing. Fix only what was asked.
+
+## Konark feedback (2026-12-21), owner's words condensed
+- **Caption system is fixed across films.** Major Odia key words go on top in premium style, and only on the big beats. Everything else is a concise English subtitle at the bottom in Cormorant, with a gold italic accent. Don't invent a new caption style per film; reuse `srimandir/finish.py` (`draw_line`, `name_label`, `subtitle`).
+- **The monument must look like the real one when the viewer googles it.** For Konark that means: a very wide, long, high platform that people stand on; the 3 m wheels nearly filling the platform wall; the three-tier jagamohana with terraces. Check the real proportions before modelling.
+- **The bar is the finished Srimandir film.** A storyboard below that level is "pathetic". Detail and refinement are the point of using Blender.
