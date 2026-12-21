@@ -1,4 +1,4 @@
-## Konark v4 storyboard (2026-12-21), in progress
+## Konark v4 storyboard (2026-12-21) — sent for approval
 - After v3 feedback: all CG humans removed. Niches now hold lotus medallions, there are no terrace figures, artisans become 1,200 lamps, and Dharmapada becomes one flame on the crown.
 - Khondalite recoloured; jagamohana and deula widened (JW 14.4, w0 13.2).
 - Reworked frames: 07 (boats), 19, 20 (beams on the open walls) and 23.
