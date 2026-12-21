@@ -475,3 +475,8 @@ re-derive it from memory or re-apply a patch.
 - **A collection made with `bpy.data.collections.new()` that is never linked or instanced is dropped on save** (`figs_haul`, which caused a KeyError in a later shot). Set `use_fake_user = True`.
 - **A boolean pit in a terrain grid shows a black band.** The deep gap between the foundation boxes and the pit wall is unlit. Fill the pit with stepped strata whose lowest layer touches the walls, and look down the stepped trench.
 - **Base-mesh crowd figures (`people2`) read as naked closer than about 15 m** when they use the pale end of the skin ramp. Konark darkens the ramp and keeps people at a distance, as scale cues only.
+
+## shot reset() forced every material slot to DATA (2026-12-21, Konark v3)
+- **Symptom:** the niche statues used OBJECT-linked stone over skin mesh data. `reset()` set every slot's link to 'DATA', so they rendered as pale bare bodies.
+- **Fix:** store `(link, material)` per slot at load (`BASE_L`) and restore both.
+- **Lesson:** never blanket-reset slot links.

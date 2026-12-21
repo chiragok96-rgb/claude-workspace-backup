@@ -1,3 +1,9 @@
+## Konark v4 storyboard (2026-12-21), in progress
+- After v3 feedback: all CG humans removed. Niches now hold lotus medallions, there are no terrace figures, artisans become 1,200 lamps, and Dharmapada becomes one flame on the crown.
+- Khondalite recoloured; jagamohana and deula widened (JW 14.4, w0 13.2).
+- Reworked frames: 07 (boats), 19, 20 (beams on the open walls) and 23.
+- Files: `projects/konark/blender/{build_v4,shot_v4,finish_sb_v4}.py`, `projects/konark/storyboard_v4/`, green-screen brief `projects/konark/PEOPLE_GREENSCREEN.md`.
+
 ## Konark Sun Temple — storyboard v3 out for approval (2026-12-21)
 Owner's script + owner's VO (`projects/konark/SCRIPT_owner.md`, `vo/konark_vo_owner.mp3`, 83.08 s). One continuous 3D world in Blender.
 - **v1** (Three.js, `storyboard_v1/`) was rejected as bland. **v2** (Blender, `storyboard_v2/`) was rejected: weak frames, a temple that did not look like Konark, small wheels, a childish sundial, metaball horses, and the wrong caption style.

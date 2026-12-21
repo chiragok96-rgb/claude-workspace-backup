@@ -161,3 +161,10 @@ before a single frame is drawn.
 - **Caption system is fixed across films.** Major Odia key words go on top in premium style, and only on the big beats. Everything else is a concise English subtitle at the bottom in Cormorant, with a gold italic accent. Don't invent a new caption style per film; reuse `srimandir/finish.py` (`draw_line`, `name_label`, `subtitle`).
 - **The monument must look like the real one when the viewer googles it.** For Konark that means: a very wide, long, high platform that people stand on; the 3 m wheels nearly filling the platform wall; the three-tier jagamohana with terraces. Check the real proportions before modelling.
 - **The bar is the finished Srimandir film.** A storyboard below that level is "pathetic". Detail and refinement are the point of using Blender.
+
+## Konark v3 feedback (2026-12-21): NO CG humans that can read as unclothed
+- The owner: every CG person (crowds, workers, terrace musicians, niche statues, Dharmapada) looked **naked**. In a religious film that is a real safety risk ("they will attack me at my home").
+- **Rule:** never put base-mesh/metaball humans in a frame, not even far away or as "stone statues".
+  - Turn human beats into metaphors: lamps for artisans, one flame for a person.
+  - Where real people are needed, give the owner a clean plate plus a green-screen brief (clothing that covers chest and shoulders, light direction, scale). He shoots and composites them himself.
+- The temple must read as massive and squat (fat jagamohana about 29 m wide), in real weathered khondalite: grey-brown with black patina rising up the towers, not beige.

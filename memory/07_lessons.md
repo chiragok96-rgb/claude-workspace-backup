@@ -190,3 +190,4 @@ very end, after the last frame landed.
 - Per-object material slots leak between shots rendered in one process. Reset them, and the full `matrix_world`, each shot.
 - An unlinked collection with no users is dropped on save. Set `use_fake_user`.
 - Reuse the Srimandir caption functions verbatim (pull them with ast from `finish.py`); the owner wants one caption system across films.
+- 2026-12-21 Konark v3→v4: never CG humans in religious films (read as naked); metaphors or owner's green screen instead. reset() slot-link bug.

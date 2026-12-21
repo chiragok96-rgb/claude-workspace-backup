@@ -120,3 +120,4 @@ phrases on screen on their own words (see `VO_DHANU_WORDMAP.md`). Source in
 
 Konark Sun Temple (owner's script + VO, 83 s): storyboard v3 out for approval 2026-12-21
 (`projects/konark/storyboard_v3/`). v1 (Three.js) and v2 (Blender) were rejected. The film itself has not been started.
+- 2026-12-21 Konark: v3 storyboard rejected (naked-looking figures); v4 storyboard with no humans, khondalite colour, fatter halls.
