@@ -1,3 +1,13 @@
+## Dhanu Yatra (Bargarh) — STORYBOARD out for approval (2026-12-21)
+- Owner VO 67.71 s (`/home/user/dhanuyatra/vo.mp3`, backed up in `projects/dhanuyatra/`). Word map: `VO_DHANUYATRA_WORDMAP.md` (onsets approximate).
+- Board: 15 held moments (~13 picture changes/min), one camera, LOOPS (frame 15 = frame 1, minister in Kansa's durbar).
+  Through-line: a peacock feather (Krishna, whose name may not be said) drifts through every world and ends as the eye → Ashoka chakra.
+  Media: lamplit durbar · gold repoussé/tarakasi · Dhokra brass Kansa · Sambalpuri ikat map · torch-shadow wall · smoke-written ୧୯୪୮ ·
+  hand-tinted sepia photo · linocut boot-on-jhoti wound · petromax village stage · shadow morph Kansa→colonial officer · feather macro · bow snaps/crown falls · fireworks.
+- Sheets: `deliverables/DHANUYATRA_STORYBOARD_1..3.jpg`. Source: `/home/user/dhanuyatra/{kit,frames,board}.js`, stills via `still.mjs … 1..15`.
+- Known weak spots: human figures are board-level flat (need a painterly figure pass before video); F6 officers and F10 audience simplest.
+- Dhanu (Pahili Bhoga) v4 delivered 2026-12-18 — owner's verdict still NOT confirmed.
+
 ## Konark Sun Temple — storyboard v3 out for approval (2026-12-21)
 Owner's script + owner's VO (`projects/konark/SCRIPT_owner.md`, `vo/konark_vo_owner.mp3`, 83.08 s). One continuous 3D world in Blender.
 - **v1** (Three.js, `storyboard_v1/`) was rejected as bland. **v2** (Blender, `storyboard_v2/`) was rejected: weak frames, a temple that did not look like Konark, small wheels, a childish sundial, metaball horses, and the wrong caption style.
