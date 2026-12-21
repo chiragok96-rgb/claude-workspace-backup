@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>Dhanu Yatra — board</title>
+<style>
+@font-face{font-family:"CormorantG";src:url(fonts/CormorantGaramond.ttf);font-weight:300 700;font-style:normal}
+@font-face{font-family:"CormorantG";src:url(fonts/CormorantGaramond-Italic.ttf);font-weight:300 700;font-style:italic}
+@font-face{font-family:"Odia";src:url(fonts/NotoSansOriya-600.ttf);font-weight:600}
+@font-face{font-family:"Odia4";src:url(fonts/NotoSansOriya-400.ttf);font-weight:400}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+</style>
+<canvas id=c></canvas><script type=module>const v = new URLSearchParams(location.search).get("v"); import(v === "2" ? "./board2.js" : v === "anim" ? "./anim.js" : "./board.js");</script>
