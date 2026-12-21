@@ -502,7 +502,10 @@ function sFeather(c, t) {
 
 // ════════ S13 · 54.75–58.24 · the last day: the eleventh lamp, the light, the bow breaks, the crown falls
 const CROWN_PATH = [[0, 540, 978, 0], [.3, 640, 1066, 1.9], [.52, 700, 1118, 3.6], [.72, 760, 1222, 5.4], [.88, 806, 1262, 7.1], [1.05, 818, 1262, 7.55]];
-function s13cam(t) { if (t < 55.6) return zc([900, 300], 9, [540, 960], 1, eio((t - 54.75) / .85)); return { cx: 540, cy: 960, k: 1 + .05 * sp(t, 55.6, 58.3) }; }
+function s13cam(t) {   // held on the eleventh lamp in the dark until it lights on ଦିନ, then back to the throne
+  if (t < 55.15) return { cx: 874, cy: 1040, k: 9 * Math.pow(6 / 9, sp(t, 54.75, 55.15)) };
+  if (t < 55.9) return zc([874, 1040], 6, [540, 960], 1, eio((t - 55.15) / .75));
+  return { cx: 540, cy: 960, k: 1 + .05 * sp(t, 55.9, 58.3) }; }
 function s13(c, t) {
   const cam = s13cam(t); c.save(); view(c, cam.cx, cam.cy, cam.k);
   c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#0b0b1a'], [1, '#050304']]); c.fillRect(-100, -100, W + 200, H + 200);
@@ -520,7 +523,8 @@ function s13(c, t) {
   for (let i = 0; i < 11; i++) { const x = 220 + i * 64;
     shape(c, k => { k.moveTo(x - 16, 1074); k.quadraticCurveTo(x, 1094, x + 18, 1072); k.lineTo(x + 24, 1068); k.lineTo(x - 16, 1074); k.closePath(); }, '#5a3a22');
     if (i < 10) { c.strokeStyle = 'rgba(200,190,180,.22)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 14, 1068); for (let j = 1; j < 8; j++) c.lineTo(x + 14 + Math.sin(t * 2 + j * .9 + i) * 5 * j / 4, 1068 - j * 9); c.stroke(); }
-    else { const f = sp(t, 55.15, 55.4); if (f > 0) { flame(c, x + 14, 1068, 30 * f * (1 + .1 * Math.sin(t * 11)), 4); glow(c, x + 14, 1056, 160, '255,180,90', .4 * f); } } }
+    else { const dk = .92 * (1 - sp(t, 55.15, 55.55)); if (dk > 0) { c.fillStyle = `rgba(10,12,28,${dk})`; c.fillRect(-2000, -2000, W + 4000, H + 4000); }   // dark until the last lamp catches; its own flame is drawn above the dark
+      const f = sp(t, 55.15, 55.4); if (f > 0) { flame(c, x + 14, 1068, 30 * f * (1 + .1 * Math.sin(t * 11)), 4); glow(c, x + 14, 1056, 160, '255,180,90', .4 * f); } } }
   // the great bow across the throne — whole, then broken in two on "badha"
   const s = eo((t - 57.16) / .4), whole = t < 57.16; c.lineCap = 'round';
   const half = (sd, rot, dx, dy) => { c.save(); c.translate(540 + sd * 40 + dx, 760 + dy); c.rotate(rot);
@@ -547,9 +551,9 @@ function s13(c, t) {
 const R = [405, 800, 270, 480];
 function s14cam(t) {
   if (t < 60.5) return zc([540, 1040], 4, [540, 960], 1, eio((t - 58.24) / 2.26));
-  if (t < 61.4) return { cx: 540, cy: lerp(960, 780, eio((t - 60.5) / .9)), k: 1 };
-  if (t < 62.3) return { cx: 540, cy: 780, k: 1 + .02 * sp(t, 61.4, 62.3) };
-  return zc([540, 780], 1.02, [540, 1040], 4, eio((t - 62.3) / 1.25));
+  if (t < 61.4) return { cx: 540, cy: lerp(960, 900, eio((t - 60.5) / .9)), k: 1 };
+  if (t < 62.3) return { cx: 540, cy: 900, k: 1 + .02 * sp(t, 61.4, 62.3) };
+  return zc([540, 900], 1.02, [540, 1040], 4, eio((t - 62.3) / 1.25));
 }
 function burst(c, x, y, Rr, col, n, seed, u) {
   if (u <= 0) return; const r = RND(seed), a0 = Math.max(0, 1 - Math.max(0, u - .55) / .9); if (a0 <= 0) return;
@@ -630,9 +634,9 @@ export function endScene(c, t) {
 
 export const CAPS2 = [
   [21.92, 25.17, ['King Kansa summons', 'government *officers* to his court —']],
-  [25.57, 28.26, ['even the *Chief Minister*', 'has had to appear.']],
+  [25.57, 28.00, ['even the *Chief Minister*', 'has had to appear.']],
   [28.72, 31.06, ['But why did this *yatra* begin?']],
-  [31.48, 33.18, ['It was *1948*.']],
+  [31.48, 32.65, ['It was *1948*.']],
   [33.55, 36.29, ['India had been free', 'for only a few *months*.']],
   [36.80, 41.39, ['The wound of British rule', 'was still *fresh* in every mind.']],
   [41.79, 46.06, ['Then Bargarh saw its own story', 'in the *Krishna Leela*.']],

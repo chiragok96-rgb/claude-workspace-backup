@@ -17,7 +17,7 @@ const CAPS = [
   [3.80, 5.53, ['*Seventy lakh* gold mohurs!']],
   [5.92, 7.95, ['The fine was set by *Maharaja Kansa* —']],
   [8.37, 12.27, ['in his court, the name of *Krishna*', 'may not be spoken.']],
-  [12.69, 14.25, ['At Bargarh’s *Dhanu Yatra*,']],
+  [13.50, 14.45, ['At Bargarh’s *Dhanu Yatra*,']],   // starts after the cloth's own ଧନୁଯାତ୍ରା/ବରଗଡ଼ have risen clear of the caption band
   [14.56, 17.36, ['for eleven days the whole town', 'becomes *Mathura*.']],
   [17.84, 19.28, ['The Jira river becomes the *Yamuna*,']],
   [19.64, 21.38, ['Amapali village becomes *Gopapura*.']],

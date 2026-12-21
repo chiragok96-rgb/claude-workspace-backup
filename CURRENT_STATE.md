@@ -4,7 +4,12 @@
 - Reworked frames: 07 (boats), 19, 20 (beams on the open walls) and 23.
 - Files: `projects/konark/blender/{build_v4,shot_v4,finish_sb_v4}.py`, `projects/konark/storyboard_v4/`, green-screen brief `projects/konark/PEOPLE_GREENSCREEN.md`.
 
-## Dhanu Yatra (Bargarh) — FULL FILM v1 delivered (2026-12-21, round 4)
+## Dhanu Yatra (Bargarh) — FULL FILM v2 delivered (2026-12-21, round 4; v1 kept beside it)
+- v2 = `deliverables/DHANUYATRA_full_v2.mp4`. Fixes vs v1:
+  - Subtitles no longer cross picture text (P5 now starts 13.50 s, after the cloth's ଧନୁଯାତ୍ରା/ବରଗଡ଼ rise clear; P10 ends 28.0; P12 ends 32.65).
+  - The s14 tilt now stops at cy 900, so the stage lip clears the caption.
+  - The s13 camera holds on the 11th lamp in the dark and lights it in frame on ଦିନ (55.15), then pulls back. This replaces ~0.8 s of empty navy.
+  - Old copies: `back_v2.js`, `anim_v3.js`.
 - `deliverables/DHANUYATRA_full_v1.mp4`: 67.7 s, one continuous camera, loops, with a full score and foley (`/home/user/dhanuyatra/mix.py`, −14 LUFS).
   Source: `projects/dhanuyatra/`, with `back.js` for 21.6–67.7 and `anim.js` for the opening. Build dir: `/home/user/dhanuyatra`, `index.html?v=anim`.
 - Second-half carriers:
@@ -24,7 +29,6 @@
 - Known weak spots:
   - Human figures are flat vector.
   - The dives are quick (0.7 s).
-  - About 0.3 s of near-empty navy at 54.5 s before the throne room.
 - Awaiting the owner's verdict.
 
 ## Dhanu Yatra (Bargarh) — round 3 opening + v3 board (2026-12-21, superseded by the full film above)

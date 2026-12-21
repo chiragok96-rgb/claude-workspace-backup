@@ -499,3 +499,4 @@ re-derive it from memory or re-apply a patch.
   - tie off-screen glows to the camera zoom;
   - make foreground layers enter and leave by parallax (y offset).
 - Measure consecutive frames (t−1/30, t) with a still diff below 1.0 before the full render.
+- 2026-12-21: diff/pop scans can't see a subtitle colliding with in-picture text during camera moves. Crop the caption band (y 1240–1570) every 6th frame and tile it before delivery. v1 had 4 such collisions.
