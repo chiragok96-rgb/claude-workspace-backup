@@ -483,3 +483,19 @@ re-derive it from memory or re-apply a patch.
 - **Symptom:** the niche statues used OBJECT-linked stone over skin mesh data. `reset()` set every slot's link to 'DATA', so they rendered as pale bare bodies.
 - **Fix:** store `(link, material)` per slot at load (`BASE_L`) and restore both.
 - **Lesson:** never blanket-reset slot links.
+
+## 2026-12-21 Dhanu Yatra full film: scene-function handovers pop
+- Every boundary in a time-dispatched `back(c,t)` (42.10, 52.70, 58.24, 63.55) popped, though stills on either side looked right. Run `popscan.py` on the real render, not on stills.
+- **Causes:**
+  - a lamp sway already non-zero at the handover (thin rays moved 8 px);
+  - a darkness overlay in pure black against a linocut ink of #141010;
+  - an overlay rect too small for the camera (a black band at the top);
+  - an off-screen lamp glow whose radius, scaled by K=4, washed over the nested picture;
+  - foreground heads and footlights drawn over a nested picture at 1:1.
+- **Fixes:**
+  - start motions at zero on the seam;
+  - match the overlay colour to the previous scene;
+  - make the overlay rect huge;
+  - tie off-screen glows to the camera zoom;
+  - make foreground layers enter and leave by parallax (y offset).
+- Measure consecutive frames (t−1/30, t) with a still diff below 1.0 before the full render.

@@ -194,3 +194,4 @@ very end, after the last frame landed.
 
 ## 2026-12-21 Dhanu Yatra round 3
 - The owner tests independence with planted bad ideas; judge every frame myself. Every phrase must be visual and readable with no sound and no English. Nothing may hold still for more than 1 s. A fast pan reads as a swipe.
+- 2026-12-21 Dhanu Yatra full: popscan every handover of a time-dispatched film; caption glow for light backgrounds; puppet-cut rings make a shadow feather read; abir blobs read childish.

@@ -174,3 +174,9 @@ before a single frame is drawn.
   - Turn human beats into metaphors: lamps for artisans, one flame for a person.
   - Where real people are needed, give the owner a clean plate plus a green-screen brief (clothing that covers chest and shoulders, light direction, scale). He shoots and composites them himself.
 - The temple must read as massive and squat (fat jagamohana about 29 m wide), in real weathered khondalite: grey-brown with black patina rising up the towers, not beige.
+
+## 2026-12-21 Dhanu Yatra full film
+- Captions over light picture (gold coin, sepia photo, shadow-play screen) need a soft dark glow behind each line: a blurred ellipse, rgba(10,6,3,.5), blur 26. On dark picture it is invisible. Now built into `caption()` in `dhanuyatra/kit.js`.
+- Abir and colour powder drawn as flat blobs reads as childish balloons. A stage curtain falling and rising is a classier carrier for "festival".
+- A solid shadow of a peacock feather reads as a balloon. Cut its rings thin, like a translucent leather puppet, so the eye pattern survives in shadow.
+- Shadow play hides the flatness of vector human figures. Use it wherever people must act.

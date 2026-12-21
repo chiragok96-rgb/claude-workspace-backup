@@ -53,7 +53,7 @@ export function durbar(c, look, o = {}) {
   c.fillStyle = lg(c, 0, 1240, 0, H, [[0, '#1d0d07'], [1, '#090403']]); c.fillRect(0, 1270, W, 650);
   shape(c, k => { k.moveTo(400, 1270); k.lineTo(680, 1270); k.lineTo(1000, H); k.lineTo(80, H); k.closePath(); }, lg(c, 0, 1270, 0, H, [[0, '#5e1610'], [1, '#2a0806']]));
   // the minister, hands joined — or turned round, looking over his shoulder
-  man(c, 300, 1300, 1.0, { pose: look ? 'look' : 'namaskar', kurta: '#efe6d4', jacket: '#3d3a3e', hair: '#bdb3a6', brow: '#8a8076', glasses: true, lit: '255,200,140' });
+  man(c, 300, 1300, 1.0, { pose: look ? 'look' : 'namaskar', turn: o.turn, kurta: '#efe6d4', jacket: '#3d3a3e', hair: '#bdb3a6', brow: '#8a8076', glasses: true, lit: '255,200,140' });
   glow(c, 960, 620, 700, '255,150,60', .10);
   // the summons — a red scroll, and the clerk's brass seal just lifting off it
   const sx = 720, sy = 1150;

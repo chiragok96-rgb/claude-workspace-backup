@@ -6,6 +6,7 @@
 import { W, H, clamp, lerp, RND, mk, lg, rg, glow, shape, grain, vig, txt, feather, caption } from './kit.js';
 import { durbar, coin, kansaBrass } from './frames.js';
 import { F4 as clothA, F5 as clothB } from './frames2.js';
+import { back, CAPS2 } from './back.js';
 
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const sp = (t, a, b) => ss((t - a) / (b - a));
@@ -22,7 +23,7 @@ const CAPS = [
   [19.64, 21.38, ['Amapali village becomes *Gopapura*.']],
 ];
 function caps(c, t) {
-  for (const [a, b, l] of CAPS) { const k = ss((t - a + .04) / .36) * (1 - ss((t - b + .26) / .32)); if (k <= 0) continue;
+  for (const [a, b, l] of [...CAPS, ...CAPS2]) { const k = ss((t - a + .04) / .36) * (1 - ss((t - b + .26) / .32)); if (k <= 0) continue;
     c.save(); c.globalAlpha = k; caption(c, l); c.restore(); }
 }
 const view = (c, cx, cy, k) => { c.translate(W / 2, H / 2); c.scale(k, k); c.translate(-cx, -cy); };
@@ -183,7 +184,7 @@ function plane(c, src, pitch, cyS) {
 
 const cv = document.getElementById('c'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
 (async () => {
-  for (const f of ['600 50px "CormorantG"', 'italic 600 56px "CormorantG"', '600 74px "Odia"', '600 120px "Odia"', '600 30px "Odia"']) await document.fonts.load(f);
+  for (const f of ['600 50px "CormorantG"', 'italic 600 56px "CormorantG"', '600 74px "Odia"', '600 120px "Odia"', '600 30px "Odia"', '600 40px "Odia"', '600 230px "Odia"']) await document.fonts.load(f);
   window.render = t => {
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.globalCompositeOperation = 'source-over';
     c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
@@ -191,6 +192,7 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H; const c = 
       if (t < 3.92) segA(c, t);
       else {
         const cam = t < 13.7 ? segB(c, t) : { cy: 0, k: 1 };
+        if (t >= 21.6) { back(c, t); vig(c, .35); grain(c, .045); caps(c, t); return; }
         if (t > 12.85 && t < 13.75) plane(c, clothView(t), lerp(1.35, 0, eio((t - 12.85) / .9)), lerp(2500, 960, eio((t - 12.85) / .9)));
         if (t >= 13.75) clothCam(c, t);
         else featherAt(c, t, cam);
@@ -198,5 +200,5 @@ const cv = document.getElementById('c'); cv.width = W; cv.height = H; const c = 
       vig(c, .35); grain(c, .045); caps(c, t);
     } catch (e) { console.error('ANIM ' + e.stack); throw e; }
   };
-  window.DUR = 21.6; window.READY = true;
+  window.DUR = 67.7; window.READY = true;
 })();

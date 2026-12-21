@@ -4,7 +4,30 @@
 - Reworked frames: 07 (boats), 19, 20 (beams on the open walls) and 23.
 - Files: `projects/konark/blender/{build_v4,shot_v4,finish_sb_v4}.py`, `projects/konark/storyboard_v4/`, green-screen brief `projects/konark/PEOPLE_GREENSCREEN.md`.
 
-## Dhanu Yatra (Bargarh) — round 3 opening + v3 board out for approval (2026-12-21)
+## Dhanu Yatra (Bargarh) — FULL FILM v1 delivered (2026-12-21, round 4)
+- `deliverables/DHANUYATRA_full_v1.mp4`: 67.7 s, one continuous camera, loops, with a full score and foley (`/home/user/dhanuyatra/mix.py`, −14 LUFS).
+  Source: `projects/dhanuyatra/`, with `back.js` for 21.6–67.7 and `anim.js` for the opening. Build dir: `/home/user/dhanuyatra`, `index.html?v=anim`.
+- Second-half carriers:
+  - The ikat hangs on a torch-lit wall, where Kansa's elephant shadow summons the officers; a white Ambassador with a red beacon brings the CM, who bows.
+  - Tilt to the torch. Its smoke writes "?", then ୧୯୪୮, which lands as the caption of a sepia photo: the flag is hoisted, petals fall, five moons cross ("a few months").
+  - Dive through a dark door into a linocut: a chained wrist on a jhoti; the chain breaks on ଘା', and a fresh wound shows on ତାଜା.
+  - The carved rays become the petromax beams of a village shadow play: Kansa and Krishna, and an audience hand with the same scar.
+  - Kansa's shadow morphs into a British officer (topi, cane). Krishna's puppet feather blooms into colour, with a dawn and a rising flag in its eye.
+  - Into the eye: eleven lamps, the last one lit; the bow snaps on ବଧ and the crown falls down the steps.
+  - Pull back to the whole town: fireworks, the curtain falls and rises, and it opens on Kansa's court again, where the minister looks round (the loop).
+- Round-4 decisions:
+  - Abir blobs were cut (they read as childish balloons) for a stage curtain.
+  - F12's chakra wheel was still present in v2/v3 despite my earlier claim; it is now gone.
+  - Captions now have a soft dark glow behind each line, so they stay legible on gold and sepia.
+- Checks: longest near-still stretch 0.70 s. All scene handovers pass the pop scan after fixes (lamp sway, overlay tone, foreground parallax, lamp wash tied to zoom).
+  The only large frame diffs are the two fast dives (door at 36.1–36.4 s, feather eye at 54.3–54.5 s): fast motion, not cuts.
+- Known weak spots:
+  - Human figures are flat vector.
+  - The dives are quick (0.7 s).
+  - About 0.3 s of near-empty navy at 54.5 s before the throne room.
+- Awaiting the owner's verdict.
+
+## Dhanu Yatra (Bargarh) — round 3 opening + v3 board (2026-12-21, superseded by the full film above)
 - Owner VO 67.71 s (`/home/user/dhanuyatra/vo.mp3`, backed up in `projects/dhanuyatra/`). Word map: `VO_DHANUYATRA_WORDMAP.md` (onsets approximate).
 - Board: 15 held moments (~13 picture changes/min), one camera, LOOPS (frame 15 = frame 1, minister in Kansa's durbar).
   Through-line: a peacock feather (Krishna, whose name may not be said) drifts through every world and ends as the eye → Ashoka chakra.
