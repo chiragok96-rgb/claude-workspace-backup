@@ -16,6 +16,13 @@ export function crown(c, x, y, s, fill, line) {
   c.restore();
 }
 // the durbar of Kansa at night: a cusped gold arch, the throne, the king seated in shadow
+export function stamp(c, x, y) {
+  c.save(); c.translate(x, y); c.scale(1, .5);
+  c.fillStyle = 'rgba(176,24,18,.9)'; c.strokeStyle = 'rgba(176,24,18,.95)'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(-82, -40, 164, 80, 10); c.stroke(); c.beginPath(); c.roundRect(-76, -34, 152, 68, 8); c.stroke();
+  crown(c, 0, -6, .085, 'rgba(176,24,18,.95)');
+  c.font = '600 30px "Odia"'; c.textAlign = 'center'; c.fillText('ଜୋରିମାନା', 0, 28); c.restore();
+}
 export function durbar(c, look, o = {}) {
   c.fillStyle = lg(c, 0, 0, 0, H, [[0, '#0b0403'], [.5, '#1c0a06'], [1, '#070302']]); c.fillRect(0, 0, W, H);
   const B = mk(), b = B.getContext('2d');
@@ -34,13 +41,14 @@ export function durbar(c, look, o = {}) {
     k.bezierCurveTo(490, 650, 590, 650, 580, 720); k.lineTo(580, 760); k.quadraticCurveTo(600, 770, 650, 800); k.bezierCurveTo(680, 860, 680, 960, 670, 1140); k.closePath(); }, '#150806');
   crown(b, 540, 680, .42, lg(b, 500, 0, 580, 0, [[0, '#8a5a1a'], [.5, '#ffd77a'], [1, '#8a5a1a']]), '#4a2c0c');
   b.fillStyle = 'rgba(255,205,110,.85)'; for (let i = 0; i < 9; i++) { b.beginPath(); b.arc(500 + i * 10, 800 + Math.sin(i / 8 * Math.PI) * 26, 3.4, 0, 7); b.fill(); }
+  if (o.eyes) { b.fillStyle = `rgba(255,210,120,${o.eyes})`; for (const ex of [527, 553]) { b.beginPath(); b.ellipse(ex, 702, 7, 3, 0, 0, 7); b.fill(); } }
   // the sword across his knees
   b.strokeStyle = '#d8d2c4'; b.lineWidth = 6; b.beginPath(); b.moveTo(420, 1010); b.lineTo(690, 960); b.stroke();
   // steps
   for (let i = 0; i < 4; i++) shape(b, k => k.rect(300 - i * 40, 1140 + i * 36, 480 + i * 80, 36), i % 2 ? '#3a1a10' : '#4a2414');
   c.save(); c.filter = 'blur(5px)'; c.drawImage(B, 0, 0); c.restore();
   // the torches, either side
-  for (const [tx, sd] of [[120, 3], [960, 5]]) { c.fillStyle = '#2b1a10'; c.fillRect(tx - 7, 620, 14, 500); flame(c, tx, 620, 90, sd); }
+  for (const [tx, sd] of [[120, 3], [960, 5]]) { c.fillStyle = '#2b1a10'; c.fillRect(tx - 7, 620, 14, 500); flame(c, tx, 620, 90 * (1 + .09 * Math.sin((o.t || 0) * 13 + sd) + .05 * Math.sin((o.t || 0) * 29 + sd * 2)), sd + Math.floor((o.t || 0) * 9) % 3); }
   // the floor and its red carpet running to the throne
   c.fillStyle = lg(c, 0, 1240, 0, H, [[0, '#1d0d07'], [1, '#090403']]); c.fillRect(0, 1270, W, 650);
   shape(c, k => { k.moveTo(400, 1270); k.lineTo(680, 1270); k.lineTo(1000, H); k.lineTo(80, H); k.closePath(); }, lg(c, 0, 1270, 0, H, [[0, '#5e1610'], [1, '#2a0806']]));
@@ -53,17 +61,16 @@ export function durbar(c, look, o = {}) {
   shape(c, k => { k.moveTo(sx - 60, sy + 40); k.lineTo(sx + 240, sy + 40); k.lineTo(sx + 230, sy - 10); k.lineTo(sx - 50, sy - 10); k.closePath(); }, '#e4d3b0');
   shape(c, k => { k.ellipse(sx - 56, sy + 15, 14, 28, 0, 0, 7); k.ellipse(sx + 236, sy + 15, 14, 28, 0, 0, 7); }, '#b23a22');
   if (!look) {
-    if (o.imprint !== false) { shape(c, k => k.ellipse(sx + 168, sy + 14, 46, 16, 0, 0, 7), '#a01a12');
-    c.save(); c.translate(sx + 168, sy + 14); c.scale(1, .34); crown(c, 0, 26, .16, '#5e0b08'); c.restore(); }
+    if (o.imprint !== false) stamp(c, sx + 168, sy + 14);
     c.save(); c.translate(0, o.sealY || 0);
     // the seal and the clerk's arm in a red sleeve, entering from the right
     shape(c, k => { k.moveTo(W + 20, 860); k.quadraticCurveTo(980, 900, 900, 960); k.lineTo(930, 1010); k.quadraticCurveTo(1010, 960, W + 20, 960); k.closePath(); }, lg(c, 900, 0, W, 0, [[0, '#c0472c'], [1, '#5a160c']]));
     shape(c, k => { k.ellipse(890, 980, 34, 40, 0, 0, 7); }, '#a8714a');
     shape(c, k => { k.rect(866, 940, 44, 150); }, lg(c, 866, 0, 910, 0, [[0, '#7a5216'], [.5, '#f2c96a'], [1, '#7a5216']]));
-    shape(c, k => { k.ellipse(888, 1090, 40, 13, 0, 0, 7); }, '#c9963c');
+    shape(c, k => { k.ellipse(888, 1090, 84, 24, 0, 0, 7); }, '#c9963c'); shape(c, k => { k.rect(804, 1066, 168, 24); }, '#a87828');
     c.restore();
     if (o.imprint !== false) glow(c, sx + 168, sy + 10, 120, '255,90,40', .35);
-  } else shape(c, k => k.ellipse(sx + 168, sy + 14, 46, 16, 0, 0, 7), '#a01a12');
+  } else stamp(c, sx + 168, sy + 14);
   vig(c, .65);
 }
 
@@ -135,7 +142,7 @@ export function kansaBrass(c, cx, cy, s, o = {}) {
   for (const sd of [-1, 1]) {
     c.strokeStyle = '#5a360c'; c.lineWidth = 11; c.lineCap = 'round'; c.beginPath(); c.moveTo(sd * 22, -40); c.quadraticCurveTo(sd * 70, -78, sd * 118, -46); c.stroke();
     shape(c, k => { k.moveTo(sd * 28, -4); k.quadraticCurveTo(sd * 70, -36, sd * 112, -6); k.quadraticCurveTo(sd * 70, 14, sd * 28, -4); k.closePath(); }, '#f6e2a8', { stroke: '#5a360c', lw: 4 });
-    shape(c, k => k.arc(sd * 70 + 16, -6, 11, 0, 7), '#24160a');
+    shape(c, k => k.arc(sd * 70 + 16 * (o.look ?? 1), -6, 11, 0, 7), '#24160a');
   }
   shape(c, k => { k.moveTo(-8, -20); k.lineTo(-30, 96); k.quadraticCurveTo(0, 112, 30, 96); k.lineTo(8, -20); k.closePath(); }, 'rgba(250,215,130,.55)', { stroke: 'rgba(90,54,12,.7)', lw: 3 });
   const mo = k => { k.moveTo(0, 124); k.bezierCurveTo(-50, 106, -120, 118, -150, 90); k.bezierCurveTo(-178, 66, -172, 30, -146, 36); k.bezierCurveTo(-160, 62, -140, 82, -110, 130);

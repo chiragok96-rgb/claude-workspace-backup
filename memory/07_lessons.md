@@ -191,3 +191,6 @@ very end, after the last frame landed.
 - An unlinked collection with no users is dropped on save. Set `use_fake_user`.
 - Reuse the Srimandir caption functions verbatim (pull them with ast from `finish.py`); the owner wants one caption system across films.
 - 2026-12-21 Konark v3→v4: never CG humans in religious films (read as naked); metaphors or owner's green screen instead. reset() slot-link bug.
+
+## 2026-12-21 Dhanu Yatra round 3
+- The owner tests independence with planted bad ideas; judge every frame myself. Every phrase must be visual and readable with no sound and no English. Nothing may hold still for more than 1 s. A fast pan reads as a swipe.

@@ -1,7 +1,7 @@
 // Dhanu Yatra — round 2 rebuilds: the ikat pallu (F4, F5), the held photograph (F8), the freed wrist (F9),
 // Krishna's feather (F12), the festival (F14). v1 versions stay in frames_v1.js.
 import { W, H, RND, mk, lg, rg, glow, shape, inside, vig, txt } from './kit.js';
-import { F8 as F8v1, crown } from './frames.js';
+import { F8 as F8v1, F6 as F6v1, crown } from './frames.js';
 
 // ── IKAT. Everything is drawn crisp, then every 3-px weft row is shifted a little — the tie-dyed
 // thread never lands exactly where it was tied, so every edge feathers sideways. Then the cloth hangs.
@@ -22,9 +22,9 @@ function diyaMotif(g, x, y, s, lit) {
   g.fillRect(x - 10 * s, y + 14 * s, 20 * s, 14 * s);
   if (lit) { g.fillStyle = GD; g.beginPath(); g.moveTo(x, y - 46 * s); g.quadraticCurveTo(x + 14 * s, y - 14 * s, x, y - 4 * s); g.quadraticCurveTo(x - 14 * s, y - 14 * s, x, y - 46 * s); g.fill(); }
 }
-function bowMotif(g, x, y, s) {
+function bowMotif(g, x, y, s, str = 1) {
   g.strokeStyle = GD; g.lineWidth = 12 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 200 * s, y + 30 * s); g.quadraticCurveTo(x, y - 90 * s, x + 200 * s, y + 30 * s); g.stroke();
-  g.strokeStyle = CR; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x - 200 * s, y + 30 * s); g.lineTo(x + 200 * s, y + 30 * s); g.stroke();
+  g.strokeStyle = CR; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x - 200 * s, y + 30 * s); g.lineTo(x - 200 * s + 400 * s * str, y + 30 * s); g.stroke();
   g.fillStyle = '#9a2a20'; g.fillRect(x - 16 * s, y - 52 * s, 32 * s, 34 * s);
 }
 function house(g, x, y, s, col = CR) {
@@ -36,7 +36,7 @@ function templeMotif(g, x, y, s) {
   g.beginPath(); g.arc(x, y - 172 * s, 14 * s, 0, 7); g.fill(); g.fillRect(x - 2 * s, y - 220 * s, 4 * s, 40 * s);
   g.fillStyle = '#b8321f'; g.beginPath(); g.moveTo(x + 2 * s, y - 220 * s); g.lineTo(x + 34 * s, y - 210 * s); g.lineTo(x + 2 * s, y - 198 * s); g.fill();
 }
-function nameLayer(s, size, col) { const T = mk(), t = T.getContext('2d'); t.font = `600 ${size}px "Odia"`; t.textAlign = 'center'; t.fillStyle = col; t.fillText(s, 540, 0 + size * .72); return T; }
+function nameLayer(s, size, col) { const T = mk(), t = T.getContext('2d'); t.font = `600 ${size}px "Odia"`; t.textAlign = 'center'; t.fillStyle = col; t.fillText(s, 540, size * 1.02); return T; }
 function cow(g, x, y, s, dir = 1) {
   g.save(); g.translate(x, y); g.scale(dir * s, s); g.fillStyle = CR;
   g.fillRect(-40, -26, 76, 30); g.fillRect(30, -40, 26, 22); g.fillRect(50, -48, 6, 10); g.fillRect(36, -48, 6, 10);
@@ -59,27 +59,27 @@ function hang(c, src, o = {}) {
 
 // F4 · 12.7–17.4 · ଧନୁଯାତ୍ରା, eleven days, the town becomes Mathura. o.lamps 0..11, o.name 0..1 (the shuttle's pass)
 export function F4(c, o = {}) {
-  const lamps = o.lamps ?? 11, nm = o.name ?? .62;
+  const lamps = o.lamps ?? 11, nm = o.name ?? .62, bw = o.bow ?? 1;
   const A = mk(), g = A.getContext('2d');
   g.fillStyle = MR; g.fillRect(0, 0, W, H);
   spires(g, 150, 110, false);
   // the woven bow and the festival's name — Dhanu Yatra
-  bowMotif(g, 540, 380, 1);
-  g.drawImage(nameLayer('ଧନୁଯାତ୍ରା', 64, CR), 0, 400);
+  bowMotif(g, 540, 380, 1, bw);
+  g.drawImage(nameLayer('ଧନୁଯାତ୍ରା', 64, CR), 0, 400 - 64 * .3);
   // eleven lamps, one for each day of the yatra
   for (let i = 0; i < 11; i++) diyaMotif(g, 90 + i * 90, 560, .9, i < lamps);
   // the black field with the town's name: above the shuttle it is already Mathura; below it, still Bargarh
   g.fillStyle = BK; g.fillRect(60, 620, 960, 380);
   const ys = 650 + nm * 330;
-  g.save(); g.beginPath(); g.rect(60, 620, 960, ys - 620); g.clip(); g.drawImage(nameLayer('ମଥୁରା', 200, GD), 0, 650); g.restore();
-  g.save(); g.beginPath(); g.rect(60, ys, 960, 1000 - ys); g.clip(); g.drawImage(nameLayer('ବରଗଡ଼', 200, CR), 0, 650); g.restore();
+  g.save(); g.beginPath(); g.rect(60, 620, 960, ys - 620); g.clip(); g.drawImage(nameLayer('ମଥୁରା', 200, GD), 0, 650 - 200 * .3); g.restore();
+  g.save(); g.beginPath(); g.rect(60, ys, 960, 1000 - ys); g.clip(); g.drawImage(nameLayer('ବରଗଡ଼', 200, CR), 0, 650 - 200 * .3); g.restore();
   // the town itself: houses, and the temple at its heart
-  for (let i = 0; i < 9; i++) if (i !== 4) house(g, 80 + i * 115, 1170, .9, i % 2 ? CR : GD);
-  templeMotif(g, 540, 1210, .9);
-  spires(g, 1250, 110, true);
+  for (let i = 0; i < 9; i++) if (i !== 4) house(g, 80 + i * 115, 1110, .9, i % 2 ? CR : GD);
+  templeMotif(g, 540, 1150, .9);
+  spires(g, 1210, 110, true);
   for (let y = 1400; y < H; y += 90) for (let x = 40; x < W; x += 120) { g.fillStyle = CR; g.beginPath(); g.arc(x + (y / 90 % 2) * 60, y, 7, 0, 7); g.fill(); }
   const B = ikatify(A, 5);
-  hang(c, B, { amp: 14 });
+  hang(c, B, { amp: 14, ph: o.ph || 0 });
   // the shuttle on its pass, the cream weft thread trailing behind it
   if (nm > 0 && nm < 1) { const sx = 160 + nm * 700;
     c.strokeStyle = 'rgba(240,226,196,.9)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(40, ys); c.lineTo(sx, ys); c.stroke();
@@ -90,30 +90,30 @@ export function F4(c, o = {}) {
 
 // F5 · 17.8–21.4 · the Jira becomes the Yamuna (indigo dye running down the grey river), Amapali becomes Gopapura
 export function F5(c, o = {}) {
-  const dye = o.dye ?? .42;
+  const dye = o.dye ?? .55, cows = o.cows ?? 1, gp = o.gopa ?? 1;
   const A = mk(), g = A.getContext('2d');
   g.fillStyle = MR; g.fillRect(0, 0, W, H);
   spires(g, 150, 110, false);
-  g.fillStyle = BK; g.fillRect(40, 300, 1000, 1040);
-  // the river — a woven S down the field. Grey Jira above the dye front, indigo Yamuna below it
-  const rv = y => 330 + Math.sin((y - 300) / 1040 * Math.PI * 1.4) * 170 + (y - 300) * .12;
-  const front = 300 + dye * 1040;
-  for (let y = 300; y < 1340; y += 3) { const x = rv(y), w = 190;
-    g.fillStyle = y < front - 40 ? '#8d8880' : y < front ? '#4a5490' : IND; g.fillRect(x - w / 2, y, w, 3); }
-  // fish in the Yamuna — the machha of Sambalpuri cloth
-  for (const y of [900, 1080, 1230]) if (y > front) { const x = rv(y); g.fillStyle = CR;
-    g.beginPath(); g.ellipse(x, y, 40, 14, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + 36, y); g.lineTo(x + 62, y - 16); g.lineTo(x + 62, y + 16); g.fill(); g.fillStyle = IND; g.fillRect(x - 26, y - 3, 6, 6); }
-  g.save(); g.translate(0, 0); const JL = nameLayer('ଜିରା', 90, '#2a2622'); g.drawImage(JL, rv(420) - 540, 380); g.restore();
-  const YL = nameLayer('ଯମୁନା', 110, '#c8d6f6'); g.drawImage(YL, rv(1120) - 540, 1050);
-  // Amapali — the mango village — and the cattle walking in: Gopapura
-  for (let i = 0; i < 3; i++) mango(g, 690 + i * 120, 470, 1);
-  for (let i = 0; i < 3; i++) house(g, 700 + i * 120, 600, .95, i % 2 ? GD : CR);
-  for (let i = 0; i < 4; i++) cow(g, 660 + i * 95, 790 + (i % 2) * 18, .9, i % 2 ? 1 : -1);
-  g.fillStyle = GD; g.save(); g.translate(950, 880); g.rotate(-.5); g.fillRect(-60, -4, 120, 8); g.restore();   // a flute, left on the bank
-  g.drawImage(nameLayer('ଗୋପପୁର', 84, GD), 300, 900);
-  g.drawImage(nameLayer('ଆମ୍ବପାଲି', 40, 'rgba(239,226,196,.7)'), 300, 296);
-  spires(g, 1340, 100, true);
-  hang(c, ikatify(A, 8), { amp: 14, ph: 1.4 });
+  g.fillStyle = BK; g.fillRect(40, 300, 1000, 910);
+  // the river, a woven S down the left of the field: grey Jira above the dye front, indigo Yamuna below
+  const rv = y => 300 + Math.sin((y - 300) / 910 * Math.PI * 1.3) * 130 + (y - 300) * .05;
+  const front = 300 + dye * 910;
+  for (let y = 300; y < 1210; y += 3) { const x = rv(y), w = 200;
+    g.fillStyle = y > front + 36 ? '#8d8880' : y > front ? '#4a5490' : IND; g.fillRect(x - w / 2, y, w, 3); }
+  for (const y of [760, 1000]) if (y < front - 30) { const x = rv(y) - 10; g.fillStyle = CR;
+    g.beginPath(); g.ellipse(x, y, 36, 13, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + 32, y); g.lineTo(x + 56, y - 14); g.lineTo(x + 56, y + 14); g.fill(); g.fillStyle = IND; g.fillRect(x - 22, y - 3, 6, 6); }
+    // the Jira's name is carried away downstream ahead of the dye; Yamuna is woven where the indigo has reached
+  { g.save(); g.beginPath(); g.rect(0, front, W, H); g.clip(); g.drawImage(nameLayer('ଜିରା', 90, '#2a2622'), rv(560) - 540, 500 - 90 * .3); g.restore(); }
+  { g.save(); g.beginPath(); g.rect(0, 0, W, Math.min(front, 1210)); g.clip(); g.drawImage(nameLayer('ଯମୁନା', 96, '#c8d6f6'), rv(560) - 540, 500 - 96 * .3); g.restore(); }
+  // the village on the right: its name, mango trees, houses — then the cattle walk in and it is Gopapura
+  g.drawImage(nameLayer('ଆମ୍ବପାଲି', 46, 'rgba(239,226,196,.85)'), 290, 330 - 46 * .3);
+  for (let i = 0; i < 3; i++) mango(g, 700 + i * 115, 560, .95);
+  for (let i = 0; i < 3; i++) house(g, 700 + i * 115, 650, .9, i % 2 ? GD : CR);
+  g.save(); g.beginPath(); g.rect(560, 700, 480, 200); g.clip();
+  for (let i = 0; i < 4; i++) cow(g, 650 + i * 100 + (1 - cows) * 460, 800 + (i % 2) * 16, .85, -1); g.restore();
+  g.save(); g.beginPath(); g.rect(0, 1080 - gp * 140, W, 140); g.clip(); g.drawImage(nameLayer('ଗୋପପୁର', 80, GD), 290, 960 - 80 * .3); g.restore();
+  spires(g, 1210, 110, true);
+  hang(c, ikatify(A, 8), { amp: 14, ph: (o.ph || 0) + 1.4 });
   vig(c, .35);
 }
 
@@ -182,19 +182,33 @@ export function F12(c) {
   // the eye: copper-saffron, pearl white, green, and the navy wheel at its heart
   const E = (rx, ry, col, cy = 600) => { c.save(); c.filter = 'blur(2.5px)'; shape(c, k => { k.moveTo(540, cy - ry * 1.08);
       k.bezierCurveTo(540 + rx * 1.2, cy - ry, 540 + rx * 1.05, cy + ry * .7, 540, cy + ry); k.bezierCurveTo(540 - rx * 1.05, cy + ry * .7, 540 - rx * 1.2, cy - ry, 540, cy - ry * 1.08); k.closePath(); }, col); c.restore(); };
-  E(270, 300, rg(c, 540, 560, 60, 300, [[0, '#ffb05a'], [1, '#c4621e']])); E(222, 250, '#f6f1e4'); E(178, 200, rg(c, 540, 560, 30, 200, [[0, '#4fae5e'], [1, '#1f6a36']])); E(132, 150, '#f4efe2');
-  c.save(); c.translate(540, 610); c.strokeStyle = '#1d2a78'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 96, 0, 7); c.stroke();
-  c.lineWidth = 2.6; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * 94, Math.sin(a) * 94); c.stroke(); }
-  c.fillStyle = '#1d2a78'; c.beginPath(); c.arc(0, 0, 15, 0, 7); c.fill(); c.restore();
+  // a real feather's eye: copper-bronze (saffron in this light), a thin pale-gold band, emerald, a sliver of turquoise, the navy heart
+  E(270, 300, rg(c, 500, 520, 60, 300, [[0, '#e0904a'], [1, '#9a4c18']]));
+  E(214, 242, 'rgba(232,214,160,.9)');
+  E(196, 222, rg(c, 540, 560, 30, 222, [[0, '#3fa060'], [1, '#14603a']]));
+  E(136, 156, '#2a8a8a');
+  E(120, 140, rg(c, 540, 600, 10, 140, [[0, '#1c2c78'], [1, '#0a1240']]));
+  // the wheel, only as fine gold hairlines in the dark heart — the feather's own structure
+  c.save(); c.translate(540, 610); c.strokeStyle = 'rgba(255,224,150,.8)'; c.lineWidth = 1.4; c.beginPath(); c.arc(0, 0, 70, 0, 7); c.stroke();
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a) * 9, Math.sin(a) * 9); c.lineTo(Math.cos(a) * 68, Math.sin(a) * 68); c.stroke(); } c.restore();
+  // barbs crossing in front of the eye
+  { const r2 = RND(41); for (let i = 0; i < 120; i++) { const x = 300 + r2() * 480, y = 320 + r2() * 560; c.strokeStyle = `rgba(${r2() < .5 ? '140,210,170' : '230,190,110'},.22)`; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 30, y - 40, x + 24 + r2() * 40, y - 120); c.stroke(); } }
   glow(c, 470, 470, 340, '170,255,230', .14);
   // the shaft, down into the crown
-  c.strokeStyle = '#efe4c6'; c.lineWidth = 5; c.beginPath(); c.moveTo(540, 1270); c.quadraticCurveTo(548, 1000, 540, 880); c.stroke();
+  c.strokeStyle = 'rgba(239,228,198,.75)'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(540, 1270); c.quadraticCurveTo(552, 800, 540, 280); c.stroke();
   // the child Krishna's mukuta, seen close from behind: dark curls, the gold band, the feather tucked in it
   shape(c, k => { k.moveTo(120, H); k.bezierCurveTo(140, 1330, 300, 1240, 540, 1236); k.bezierCurveTo(780, 1240, 940, 1330, 960, H); k.closePath(); }, '#0c0a12');
   for (let i = 0; i < 18; i++) { const x = 190 + i * 40; c.fillStyle = '#16121e'; c.beginPath(); c.arc(x, 1268 + Math.abs(i - 8.5) * 5, 22, 0, 7); c.fill(); }
   shape(c, k => { k.moveTo(250, 1320); k.bezierCurveTo(360, 1220, 720, 1220, 830, 1320); k.lineTo(820, 1350); k.bezierCurveTo(710, 1260, 370, 1260, 260, 1350); k.closePath(); },
     lg(c, 250, 0, 830, 0, [[0, '#6a4410'], [.5, '#ffd77a'], [1, '#6a4410']]));
   c.fillStyle = '#b8321f'; for (let i = 0; i < 9; i++) { const u = i / 8, x = 290 + u * 500, y = 1306 - Math.sin(u * Math.PI) * 52; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); }
+  c.save(); c.translate(560, 1190); c.rotate(-.42);
+  shape(c, k => k.rect(-330, -12, 660, 24), lg(c, 0, -12, 0, 12, [[0, '#f0cf86'], [1, '#8a5a22']]));
+  for (const x of [-290, 230, 290]) shape(c, k => k.rect(x, -13, 12, 26), '#d4a030');
+  c.fillStyle = '#3a2010'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(-120 + i * 40, 0, 4.5, 0, 7); c.fill(); }
+  c.strokeStyle = '#b8321f'; c.lineWidth = 3; c.beginPath(); c.moveTo(300, 12); c.quadraticCurveTo(310, 60, 296, 100); c.moveTo(306, 12); c.quadraticCurveTo(322, 56, 318, 96); c.stroke();
+  c.restore();
   vig(c, .5);
 }
 
@@ -231,3 +245,17 @@ export function F14(c) {
     c.restore(); }
   vig(c, .4);
 }
+
+// F6 v3 · the summons — and the Chief Minister is told by his car: the white Ambassador with the red beacon
+export function F6(c) {
+  F6v1(c);
+  // the official car at the kerb, its red beacon turning
+  c.save(); c.translate(860, 1400);
+  shape(c, k => { k.moveTo(-40, 0); k.lineTo(-40, -70); k.quadraticCurveTo(-30, -96, 0, -100); k.lineTo(40, -150); k.quadraticCurveTo(120, -170, 200, -150);
+    k.lineTo(250, -100); k.lineTo(300, -96); k.lineTo(320, 0); k.closePath(); }, lg(c, 0, -170, 0, 0, [[0, '#f4eee2'], [1, '#8a8478']]));
+  shape(c, k => { k.moveTo(60, -140); k.quadraticCurveTo(120, -158, 186, -142); k.lineTo(222, -104); k.lineTo(52, -104); k.closePath(); }, '#2a2a30');
+  for (const wx of [20, 240]) { shape(c, k => k.arc(wx, 0, 34, 0, 7), '#141010'); shape(c, k => k.arc(wx, 0, 14, 0, 7), '#8a8478'); }
+  shape(c, k => k.rect(108, -178, 26, 16), '#d02818'); glow(c, 121, -172, 160, '255,40,20', .55);
+  c.restore();
+}
+

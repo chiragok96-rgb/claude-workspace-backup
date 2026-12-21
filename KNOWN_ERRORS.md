@@ -45,6 +45,9 @@ _Read before rendering, before any error handling, or when something fails._
 | Render chunks produce non-identical frames between helpers | A helper rendered at different settings | Check frame diffs (must be 0); helpers use the same render.py with the same blend file |
 
 ## Opuscar / canvas
+- 2026-12-21: a fast full-screen lateral pan reads as a SWIPE (frame diff ~26). Use a pull-back then a push along one surface, and repeat panels sideways so a pull-back shows no black edges.
+- 2026-12-21: Odia matras get clipped when text is drawn into a clip box at its baseline. Leave about 0.3 × the font size of headroom above the glyphs.
+- 2026-12-21: text that falling coins or particles cross must be drawn last and given a dark halo, or it turns unreadable on the gold.
 
 | Symptom | Cause | Verified fix |
 |---|---|---|
