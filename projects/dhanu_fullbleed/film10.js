@@ -14,39 +14,65 @@ const ctx = cv.getContext('2d');
 const KEY = [
   // Nothing travels sideways until she does. The fire going out carries the opening; the camera
   // only leaves the room when she leaves it.
-  [  -1.0,   398,  1016, 1.068],
-  [   0.0,   399,  1012, 1.060],
-  [   2.00,  406,  1002, 1.022],
-  [   3.40,  414,   994, 0.992],
-  [   4.88,  430,   986, 0.962],
-  [   5.60,   610,  984, 0.950],
-  [   6.30,   900,  980, 0.918],
-  [   7.00,  1240,  972, 0.880],
-  [   7.70,  1620,  966, 0.840],
-  [   8.40,  2020,  960, 0.790],
-  [   9.10,  2390,  800, 0.740],
-  [   9.80,  2760,  560, 0.700],
-  [  10.60,  3140,  340, 0.672],
-  // the top of the rise: the moons are at their fullest, and then the camera crests behind her
-  [  11.00,  3290,  300, 0.668],
-  // down the far face to the sanctum door — the question arrives as we go in. The fall is spread
-  // over a second and a half: a dive this steep taken quickly reads as a lurch, not as a crest.
-  [  11.70,  3620,  560, 0.716],
-  [  12.40,  3990,  830, 0.786],
-  [  13.10,  4360,  890, 0.832],
-  [  13.60,  4620,  900, 0.852],   // the plate nobody has filled, centred on "ରାନ୍ଧିବେ"
-  [  14.40,  4900,  900, 0.856],
-  [  15.70,  5250,  900, 0.852],   // the lamp finds Ma Yashoda as the voice names her
-  [  16.80,  5700,  900, 0.842],
-  [  17.60,  6120,  900, 0.822],   // out through the courtyard gate: "our own homes"
-  [  18.70,  6640,  900, 0.802],
-  [  20.20,  7100,  900, 0.792],   // the lane the bride goes up
-  [  21.60,  7560,  900, 0.790],
-  [  22.90,  8020,  900, 0.800],   // the far doorway comes in on "then the son"
-  [  24.30,  8420,  900, 0.830],   // the mother's hand on the ladle
-  [  25.60,  8570,  900, 0.880],   // and the shot settles in on the one doorway
-  [  27.00,  8680,  900, 0.930],
-  [  28.40,  8770,  900, 0.960],
+  [   -1.00,   398,  1016, 1.068],
+  [     0.00,   399,  1012, 1.060],
+  [     2.00,  406,  1002, 1.014],
+  [     3.40,  414,   994, 0.966],
+  [     4.88,  430,   986, 0.930],
+  [     5.60,   610,  984, 0.916],
+  [     6.30,   900,  980, 0.892],
+  [     7.00,  1240,  972, 0.862],
+  [     7.70,  1620,  966, 0.828],
+  [     8.40,  2020,  960, 0.790],
+  [     9.10,  2390,  800, 0.740],
+  [     9.80,  2760,  560, 0.700],
+  [   10.60,  3140,  340, 0.672],
+  // She goes on over the crest, smaller, and walks out of the top of the frame. The camera lets
+  // her go, holds on the empty road — that hold is the question — and comes down with whoever
+  // rises over the same crest coming the other way.
+  [   11.30,  3400,  330, 0.700],
+  [   12.30,  3520,  400, 0.780],
+  [   13.40,  3480,  500, 0.850],
+  [   14.60,  3420,  610, 0.930],
+  [   15.80,  3360,  710, 1.000],
+  [   16.80,  3330,  790, 1.060],   // ମା ଯଶୋଦା on the road, with her pot of butter
+  // the camera turns off her to where she has come from, and the valley opens below
+  [   17.30,  3450,  900, 0.955],
+  [   17.85,  3760, 1010, 0.850],
+  [   18.45,  4080, 1066, 0.775],
+  [   18.80,  4200, 1072, 0.768],   // ବୋହୂ ବାପଘର ଗଲେ — her door, and she goes
+  [   19.85,  4530, 1072, 0.800],
+  [   20.90,  5000, 1066, 0.862],   // ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ — the next door
+  [   21.95,  5160, 1056, 0.940],
+  [   23.90,  5250, 1042, 1.030],
+  [   26.60,  5286, 1022, 1.106],
+  // ସେଥିପାଇଁ ଏ ମାସ ସାରା — the camera lifts off her doorway and climbs back out of the valley.
+  // The month runs across the sky above it, and the first light comes up behind the crest.
+  [   27.60,  5302,  858, 1.032],
+  [   28.59,  5208,  560, 0.930],
+  [   29.54,  4900,   60, 0.840],
+  [   30.33,  4400, -240, 0.790],
+  [   31.01,  3860, -360, 0.754],   // ପ୍ରତିଦିନ ଭୋରରୁ · କୁଆ ରାବିବା ଆଗରୁ
+  [   31.75,  3200, -200, 0.726],
+  // ମହାପ୍ରଭୁଙ୍କୁ ଲାଗେ — back down the same road, past the deul, in by the same opening
+  [   32.58,  2480,  380, 0.740],
+  [   33.71,  1620,  860, 0.800],
+  [   34.70,  1100, 1016, 0.852],
+  [   35.30,   952, 1052, 0.902],   // ନାଁ ତାର?
+  [   36.00,   866, 1064, 0.956],
+  [   36.70,   802, 1068, 1.008],   // ପହିଲି ଭୋଗ — the lamp goes up
+  [   37.40,   742, 1094, 1.048],   // ஘ିଅ ଖେଚୁଡ଼ି
+  [   38.50,   770, 1116, 1.086],
+  [   39.40,   806, 1138, 1.112],   // ଗରମ ପିଠା
+  [   40.40,   848, 1130, 1.120],   // ଆଉ ଧନୁ ମୁଆଁ
+  // ମକର ସଂକ୍ରାନ୍ତିରେ ମା ଲକ୍ଷ୍ମୀ ଫେରିବେ — the camera turns to the opening as she comes in by it
+  [   41.60,  1030, 1100, 0.930],
+  [   42.80,  1036, 1074, 0.902],
+  // and the last image keeps pushing in gently, so it never sits still
+  [   44.00,  1040, 1042, 0.918],
+  [   45.60,  1043, 1010, 0.944],
+  [   47.20,  1046,  980, 0.970],
+  [   48.60,  1048,  956, 0.992],
 ];
 // A monotone cubic (Fritsch-Carlson) through the keys, on real time. The old spline normalised
 // each segment separately, so the camera's speed jumped at every key and the move read as a lag.
@@ -79,14 +105,33 @@ const LINES = [
   [4.58,  6.46, ['She is going to her *father\u2019s house*.']],
   [6.70,  8.14, ['For a whole month.']],
   [8.56, 10.88, ['From *Dhanu* Sankranti to *Makar* Sankranti.']],
-  [11.60, 13.95, ['Then who will cook for *Mahaprabhu*?']],
-  [14.55, 15.48, ['Tradition says \u2014']],
-  [15.64, 16.72, ['*Ma Yashoda*.']],
-  [17.10, 18.42, ['Just as in our own homes \u2014']],
-  [18.59, 21.95, ['when the *bride* goes to her', 'father\u2019s house,']],
-  [22.85, 24.10, ['then the son']],
-  [24.23, 27.10, ['eats his *mother\u2019s* cooking again.']],
+  // from here every card is one phrase of the voiceover, on its own words. See VO_DHANU_WORDMAP.md
+  [11.51, 12.08, ['Then\u2026']],
+  [12.17, 13.95, ['Who will *cook*?']],
+  [14.52, 15.46, ['Tradition says \u2014']],
+  [15.64, 16.66, ['*Ma Yashoda*.']],
+  [17.07, 18.24, ['Just as in our own homes \u2014']],
+  [18.59, 19.94, ['when the *bride* goes to her', 'father\u2019s house,']],
+  [20.16, 21.96, ['the son eats his *mother\u2019s*', 'cooking again.']],
+  [22.80, 23.98, ['And a mother is always a mother.']],
+  [24.23, 27.00, ['Before the son ever feels *hunger* \u2014']],
+  [27.42, 29.12, ['so, all this month,']],
+  [29.35, 30.70, ['every day from *dawn*,']],
+  [30.91, 32.16, ['before the crow calls \u2014']],
+  [32.36, 34.80, ['a special *bhoga* is offered', 'to Mahaprabhu.']],
+  [35.10, 35.88, ['Its name?']],
+  [37.26, 38.98, ['Ghee *khechudi*,']],
+  [39.13, 40.06, ['hot *pitha*,']],
+  [40.23, 41.22, ['and *Dhanu Muan*.']],
+  [41.51, 43.78, ['On *Makar Sankranti*,', 'Ma Lakshmi returns.']],
+  [44.13, 44.92, ['Until then \u2014']],
+  [45.25, 46.40, ['the Lord of the Universe']],
+  [46.70, 48.14, ['is only his *mother\u2019s son*.']],
 ];
+// ପହିଲି ଭୋଗ. The name of the thing, set once, in Odia, as a title and not as a subtitle —
+// the one frame of the film worth screenshotting. Noto Sans Oriya 600, because Serif Oriya
+// 1.051 mis-renders the conjunct.
+const NAME = [36.06, 37.20, '\u0b2a\u0b39\u0b3f\u0b32\u0b3f \u0b2d\u0b4b\u0b17', 'Pahili Bhoga'];
 const ss = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 const sg = (t, a, b) => clamp((t - a) / (b - a));
 function capLine(c, ln, y) {
@@ -105,10 +150,36 @@ function captions(c, t) {
     const k = ss(sg(t, a - .04, a + .32)) * (1 - ss(sg(t, b - .26, b + .06))); if (k <= 0) continue;
     c.save(); c.globalAlpha = k; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const gd = c.createLinearGradient(0, 1300, 0, 1920);
-    gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(1, 'rgba(20,11,5,.34)');
+    gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(.42, 'rgba(20,11,5,.36)'); gd.addColorStop(1, 'rgba(20,11,5,.58)');
     c.fillStyle = gd; c.fillRect(0, 1300, W, 620);   // all the way down: a wash that ends mid-frame leaves a seam
     lines.forEach((ln, i) => capLine(c, ln, lines.length === 1 ? 1470 : (i ? 1470 : 1408)));
     c.restore();
+  }
+  {
+    const [a, b, od, en] = NAME;
+    const k = ss(sg(t, a - .04, a + .34)) * (1 - ss(sg(t, b - .30, b + .06)));
+    if (k > 0) {
+      c.save(); c.globalAlpha = k; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      const gd = c.createLinearGradient(0, 1300, 0, 1920);
+      gd.addColorStop(0, 'rgba(20,11,5,0)'); gd.addColorStop(.42, 'rgba(20,11,5,.40)');
+      gd.addColorStop(1, 'rgba(20,11,5,.62)');
+      c.fillStyle = gd; c.fillRect(0, 1300, W, 620);
+      const put = (txt, font, sp, col, y, blur) => {
+        c.letterSpacing = sp; c.font = font; c.fillStyle = col;
+        c.shadowColor = 'rgba(8,3,2,.85)'; c.shadowBlur = blur; c.shadowOffsetY = 1.8;
+        c.fillText(txt, W / 2, y);
+        c.shadowBlur = 2; c.shadowOffsetY = 0; c.fillText(txt, W / 2, y);
+      };
+      put(od, '600 70px "Odia"', '6px', '#f0c672', 1396, 15);
+      // a hairline between the name and its reading — a title plate, not a subtitle
+      c.shadowBlur = 0; c.shadowOffsetY = 0;
+      const rg = c.createLinearGradient(W / 2 - 150, 0, W / 2 + 150, 0);
+      rg.addColorStop(0, 'rgba(240,198,114,0)'); rg.addColorStop(.5, 'rgba(240,198,114,.42)');
+      rg.addColorStop(1, 'rgba(240,198,114,0)');
+      c.fillStyle = rg; c.fillRect(W / 2 - 150, 1428, 300, 1.2);
+      put(en, 'italic 600 34px "CormorantG"', '4.2px', 'rgba(246,236,220,.80)', 1470, 10);
+      c.restore();
+    }
   }
 }
 
@@ -127,7 +198,10 @@ function toothCv() {
 
 const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 (async () => {
-  try { await document.fonts.load('600 50px "CormorantG"'); await document.fonts.ready; } catch (e) {}
+  try { await document.fonts.load('600 50px "CormorantG"');
+        await document.fonts.load('italic 600 56px "CormorantG"');
+        await document.fonts.load('600 74px "Odia"');
+        await document.fonts.ready; } catch (e) {}
   initPatta(await img('assets/patta.png'));
   window.render = t => {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
@@ -151,6 +225,6 @@ const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(
       captions(ctx, t);
     } catch (e) { console.error('FILM10 ' + e.stack); throw e; }
   };
-  window.DUR = 27.4;
+  window.DUR = 48.2;
   window.READY = true;
 })();

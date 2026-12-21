@@ -109,3 +109,11 @@ Known flaws are listed in CURRENT_STATE.md — the lion gate / 22 steps beat is 
   grows 28 % while it is named instead of 5 %; the 26 s spray curtain leads the cut instead of
   arriving two frames late; the Rekha Deula no longer shrinks during its own naming line. The
   camera reversal at out 57.4-58.8 s is only partly improved (+7 %) and still wants restaging.
+
+## 2026-12-18 — DHANU / Pahili Bhoga
+
+`deliverables/DHANU_48s_oneshot_v1.mp4` — the full 48.17 s, one continuous shot, all 28 voiceover
+phrases on screen on their own words (see `VO_DHANU_WORDMAP.md`). Source in
+`projects/dhanu_fullbleed/`, build dir `/home/user/dhanu_fb`. −14.4 LUFS; max luma jump 5.0;
+0 referents off-screen. Supersedes `DHANU_27s_oneshot_v2.mp4` and `DHANU_PahiliBhoga_v1.mp4`
+(both kept).

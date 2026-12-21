@@ -560,3 +560,135 @@ Extends the approved v5 first 10 s to 27 s. Still one continuous camera, no cut 
 - Known flaws: the crest dive (11.5–12.5 s) is the fastest move in the film; 22.4–23.2 s is the
   thinnest stretch of picture.
 - Still to build: 27–48 s (Pahili Bhoga, khechudi / pitha / Dhanu Muan, the return, the close).
+
+### 2026-12-18 — DHANU_27s_oneshot_v2.mp4 (27 s) — 11–27 s rebuilt from scratch
+v1 was killed. Owner's faults, all confirmed in the code: captions a full line out of step from
+20.16 s; her walk clamped so she froze on the crest; a **second temple invented** on the far side
+when she had just left the only one; four separate things faded in from nothing.
+**The one shot was never the problem — the missing carrier was.** 0–10 s had one (the road).
+From 11 s v1 had none and bolted three sets together.
+
+v2: one road, two women. Ma Lakshmi walks on over the crest and out of frame — she never stops.
+The camera holds on the empty road (that hold IS ରାନ୍ଧିବେ କିଏ?), and **Ma Yashoda rises over the
+same crest coming the other way**, hidden by the hill until she is on it — no fade. The camera
+comes down with her, turns off her at ଠିକ ଆମ ଘର ପରି, and the valley she came from opens below:
+a village, drawn figures with faces, lamplight. The bride goes ON ବୋହୂ ବାପଘର ଗଲେ; the mother and
+son are in frame the moment ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ starts.
+
+Killed in the rebuild: the second temple, every fade-in, the freeze at 12.6 s, the black
+silhouettes (he praised the detailing of the face — silhouettes threw faces away).
+
+Checks: **0 off-screen referents** (new check, below); camera 1.64–24.4 px/frame after the
+opening hold, largest frame-to-frame change 3.07 at the turn; audio −14.3 LUFS, peak −2.2 dBFS.
+Sync now comes from `VO_DHANU_WORDMAP.md`, never from audio energy.
+Known weak points: 17.3–17.7 s (the turn) is the thinnest picture; the boy's face is small.
+Still to build: 27–48 s.
+
+## 2026-12-18 — DHANU / Pahili Bhoga, full 48 s, one shot (`deliverables/DHANU_48s_oneshot_v1.mp4`)
+
+The whole voiceover is now on screen, 0:00–48:17, as one continuous camera move. Built on the
+approved 27 s v2; nothing of it was thrown away.
+
+Fixed from the owner's v2 notes:
+- **The stagnant ending (22.80–26.95).** `ଆଉ ମା ତ ମା / ପୁଅକୁ ଭୋକ ଲାଗିବା ଆଗରୁ ଖାଇବା ତିଆରି କରିଦିଅନ୍ତି`
+  is now an errand, not a pose: the mother is over the fire, straightens off it at `ମା ତ ମା` with
+  the bowl in her hand, **walks** it the few steps to her son at `ଭୋକ ଲାଗିବା ଆଗରୁ`, bends and
+  **puts the food down on his plate** at 26.0, and only then does he reach for it.
+- **The bride no longer stands in the lane for ever** — she walks on and the next house hides her.
+
+New, 27 → 48 s (carrier = the same road, a third time, at dawn):
+- P16 `ସେଥିପାଇଁ ଏ ମାସ ସାରା` — the camera lifts off her doorway and climbs out of the valley; the
+  month's nine moons run across the sky above it.
+- P17 `ପ୍ରତିଦିନ ଭୋରରୁ` — above the village, first light behind the crest; the palette runs back
+  from night to the pigment day the film opened in (`nightAt` 27.60→31.40).
+- P18 `କୁଆ ରାବିବା ଆଗରୁ` — the crow crosses the dawn sky.
+- P19 `ମହାପ୍ରଭୁଙ୍କୁ ଲାଗେ ଏକ ବିଶେଷ ଭୋଗ` — back down the same road, past the deul, in by the same
+  opening she left by at 7.7 s, to the vedi. The hearth is relit.
+- P20–P21 `ନାଁ ତାର? / ପହିଲି ଭୋଗ` — the plate; Ma Yashoda lifts the arati lamp.
+- P22–P24 `ଘିଅ ଖେଚୁଡ଼ି · ଗରମ ପିଠା · ଧନୁ ମୁଆଁ` — each is **put** on the plate on its own word
+  (37.26 / 39.13 / 40.23), a 0.16 s settle from above. Never a fade.
+- P25 `ମକର ସଂକ୍ରାନ୍ତିରେ ମା ଲକ୍ଷ୍ମୀ ଫେରିବେ` — she walks back in by that opening. She is not faded
+  in: the wall hides her and she comes out from behind its edge.
+- P26–P28 — the last image: Mahaprabhu, Ma Yashoda, Ma Lakshmi returned, the bhoga steaming.
+  The camera keeps pushing in slowly so it never sits still.
+
+Checks: referent projection **0 of 17 off-screen**; camera motion max 27.6 px/f, largest
+frame-to-frame change 3.97; **max luma jump 5.0 (was 10.2 in v2)**; −14.4 LUFS; 48.17 s.
+`film_gate.py` not run on this film, by standing instruction.
+
+Open: the owner's note that Ma Lakshmi's exit around 12–13 s is "manageable" — not touched.
+
+## 2026-12-18 — DHANU 48 s v2 (`deliverables/DHANU_48s_oneshot_v2.mp4`)
+
+Five notes came back on v1. What was real, what was not, and what was done:
+
+1. **"No catchy element in the first 3–5 s."** Real. The opening held on two standing figures with
+   a near-static camera. The hearth fire is now a live fire for the first two seconds, gutters up
+   once at 1.95 s and goes out **across** ମା ଲକ୍ଷ୍ମୀ ରାନ୍ଧିବେ ନାହିଁ (2.10–3.45) instead of before
+   it; embers go up off it; the smoke becomes a tall curling plume from 2.2 s, rising in the gap
+   between the two figures (never across Mahaprabhu's face); and two diyas burn on the vedi, so
+   something is alive in frame the whole hold. A global warm wash was tried first and **discarded**
+   — it flattened the pigment.
+2. **"One hand very long, one small — is it an issue?"** Measured: the far arm is 147 units against
+   a near arm of 328–420. So the observation is right. **Both attempted fixes were rejected on
+   sight and the arm is back exactly as it was**, byte-identical to the v1 build: a longer far arm
+   read bad, and capping the near arm's reach made the elbow fold, which is worse than the length.
+   Left alone deliberately. Not a religious problem; a drawing one, and the cure was worse.
+3. **"29–31 s shifting not fluent."** Real, and measurable: the camera surged 23.7 → 35.1 → 29.8
+   px/frame inside half a second. The keys in that window were re-spaced by **screen arc length**
+   rather than by clock, and the entry key moved along the path. Now a clean ramp holding 25–27
+   px/frame; largest frame-to-frame change 1.2 (was 4.0).
+4. **"Should ପହିଲି ଭୋଗ be written in Odia?"** Yes. Added as a **title**, not a subtitle: the name in
+   Noto Sans Oriya 600 in gold, a hairline under it, the reading in small letterspaced italic.
+   One moment, at 36.06.
+5. **"At 40 s Yashoda's right hand is bigger."** Same cause as (2); left as it is with it.
+
+Checks: 0 of 17 referents off-screen; camera max 28.3 px/f, largest change 2.25; max luma jump
+5.0; −14.4 LUFS; 48.17 s.
+
+## 2026-12-18 — DHANU 48 s v3 (`deliverables/DHANU_48s_oneshot_v3.mp4`) — the one to use
+
+**The arm is settled.** `pfig.js` is restored from commit `6609fef0` — the 220-line file with the
+one-piece near arm and **no elbow**. The owner sent a screenshot of the v1 frame to show what the
+arm must look like; this file is that frame's code, checked out, not re-derived.
+
+What went wrong: I added a two-bone arm solver (`armAt`) while investigating his question about
+hand length. It is anatomically correct and it **folds the elbow**, and the fold is what he was
+objecting to all along — through three rounds. The measurement (far arm 147 vs near arm 328–420)
+was true and irrelevant: the flat Pattachitra arm is a single smooth curve by convention, and a
+reach that bends reads as a broken limb.
+
+Opening (0–5 s), his idea, judged and taken: the smoke **billows while she is still cooking**,
+then thins, shortens and goes out from the top down as the fire gutters (2.1–3.5) and is gone by
+4.7. The fire flares once at 1.95 s and dies across ମା ଲକ୍ଷ୍ମୀ ରାନ୍ଧିବେ ନାହିଁ; her hand comes off
+the pot at 1.70–2.60; two diyas burn on the vedi throughout. Nothing else was added — the note was
+"do not overdo".
+
+Carried from v2: the 29–31 s keys spaced by screen arc length, and ପହିଲି ଭୋଗ as a gold title plate
+at 36.06. −14.4 LUFS, 48.17 s.
+
+## 2026-12-18 — DHANU 48 s v4 (`deliverables/DHANU_48s_oneshot_v4.mp4`) — current
+
+Seven notes, all taken. `pfig.js` untouched (the arm stays exactly as in `6609fef0`).
+
+- **The fire now goes out at once.** It burns, gutters up at 2.18 and is out at 2.5 — a quarter
+  of a second, not a slow dying. A soft airy puff is mixed in at 2.50 (`out/mix48b.wav`), low
+  enough to sit under the voice. The smoke **lets go of the hearth** on the same beat: the column
+  lifts off the ash in one piece, thins and is gone by 4.6.
+- **Her head comes down further** (bow .105 → .152, at 2.62–3.46, after the hand).
+- **A deeper pull-back** through the opening: k 1.060 → 0.930 by 4.88 (was 0.962), carried smoothly
+  into the walk.
+- **The moons are no longer up there waiting.** Each is drawn in turn from 8.30, one every 0.34 s,
+  as a stroke closing round the disc — the month counted out across ଧନୁ ସଂକ୍ରାନ୍ତିରୁ ମକର ସଂକ୍ରାନ୍ତି
+  ଯାଏ, on her path, while she walks.
+- **The crow flies on and out of the top of the frame** (to 34.40) instead of ceasing to exist.
+- **Ma Lakshmi's lotus is visible again at the end** — her walk now ends at x 1306 so her far hand
+  clears the doorway's clip edge at 1530.
+- **Something happens at the close.** On ଜଗତର ନାଥ her hand comes up in an offering; on
+  କେବଳ ମାଙ୍କ ପୁଅ **his mother raises her hand to him**. Two small held movements, nothing more.
+
+**Ma Yashoda's sari is the same green `#2f6b5c` at 16 s and at 36 s** — the colour is passed
+explicitly and never tinted. It reads bluer on the road because the night palette is cold around
+it. Continuity holds; nothing to fix.
+
+Checks: 0 of 17 referents off-screen; camera max 28.3 px/f, largest change 2.25; −14.4 LUFS.

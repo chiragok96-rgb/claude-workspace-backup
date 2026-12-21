@@ -139,3 +139,20 @@ never by replacing the picture when a new phrase starts. One phrase does NOT equ
 
 This is what "one shot, no cut" means in numbers, and a beat plan can be judged against it
 before a single frame is drawn.
+
+## The rule book (2026-12-18) — these apply to every film, not just Dhanu
+
+1. **The first frame and the last frame must be the same image.** The reel loops; the join must be
+   invisible. Decide the closing framing before building the opening. (Missed on Dhanu 48 s —
+   the film opens on the sanctum and closes on it, but not on the same frame.)
+2. **Kill and discard before showing.** Judge your own render first. If it is bad, it does not get
+   sent — it gets rebuilt or dropped.
+3. **A question is not a work order.** When asked "is this an issue?", measure, answer, and change
+   nothing unless asked to change it.
+4. **Never fade anything in.** A thing is revealed by the camera arriving, by occlusion, by being
+   drawn, or by walking in through a door that is already there. Nothing is ever drawn into
+   existence by alpha.
+5. **Nothing ever ceases to exist on screen.** What leaves must leave — out of frame, behind
+   something, or over the horizon.
+6. **No element is already waiting in the sky.** If it belongs to a line, it is made on that line.
+7. **Do not overdo.** When the thing is refined, add nothing. Fix only what was asked.

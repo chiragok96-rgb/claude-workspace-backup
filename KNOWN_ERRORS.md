@@ -388,3 +388,82 @@ The first village was built three times too tall for a 9:16 frame at that lens, 
 a flat slab of wall with no roof in it, and the figures came out larger than their own houses.
 At k ≈ 0.8 the frame holds about 1600 world units above the ground line — size the set from that
 number first, then size the people from the doorways.
+
+### Never derive sync from RMS energy gaps (Dhanu, 2026-12-18)
+Splitting English captions across measured silences put 20–27 s **a whole line out of step**:
+ବୋହୂ ବାପଘର ଗଲେ is 18.59–19.79 and got a card 3.4 s long, while ପୁଅ ପୁଣି ମାଙ୍କ ହାତରନ୍ଧା ଖାଏ
+(20.16–21.81) got no card at all. Odia puts the verb last, so English phrase order is not audio
+order. The owner's own phrase map was in the project all along. It is now `VO_DHANU_WORDMAP.md`.
+
+### Check that the subject is ON SCREEN on its own word (Dhanu, 2026-12-18)
+Strips, px/frame and LUFS all passed while the thing a phrase named was outside the frame.
+Project every (word time → referent world x,y) through the camera and assert
+`40 ≤ screen x ≤ 1040` and `screen y ≤ CAP_TOP`. It caught two in v2 before rendering.
+
+### Nothing fades in. Ever. (Dhanu, 2026-12-18)
+Four fade-ins in one build — an interior, a figure, a village, a bride — and the owner read every
+one as "a door appearing out of nowhere". A thing is revealed by the camera arriving at it, by a
+hill or a wall uncovering it, or by someone walking in through a door that is already there.
+
+### Don't invent a duplicate of a place already established
+v1 built a second temple front on the far side of the hill, when she had just walked out of the
+only sanctum in the film. Reuse the place, or carry the meaning some other way.
+
+## 2026-12-18 — a draw-block camera guard is a cut
+
+`night.js` opened with `if (cam.x < 3500) return;` as a cheap skip. When the camera crossed that
+x the whole valley/village block stopped drawing **in one frame**, and the frame jumped brighter.
+That single line produced every large luma jump in the 27 s v2 (10.2 at 17.43, 9.5 at 31.67,
+8.6 at 11.97, 7.6 at 13.00). Lowering the guards to 2300 / 2400, well outside anything the frame
+can hold, dropped the worst jump in the whole 48 s film to 5.0.
+
+**Rule: a `return` guard on a draw block must sit far enough outside the frame that nothing it
+draws can ever be on screen when it fires. Otherwise it is a cut.** Check it with the luma scan,
+not by eye — at these speeds it reads as a flicker, not as a cut.
+
+## 2026-12-18 — PCHIP stalls where two channels turn on the same key
+
+A camera key where x, y and k all reverse direction gives m = 0 in every channel at once and the
+frame stops dead for a few frames. Offsetting the turning points (x min on one key, k max on
+another, y max on a third) keeps something moving at all times. Measured as mean screen
+displacement of four world points, not of the camera numbers — a pure zoom has to count.
+
+## 2026-12-18 — a figure drawn from `if (t > T)` is a pop
+
+Ma Lakshmi's return was `if (t > 41.51)` and she appeared out of nothing; the luma scan caught it
+as 7.1 at 41.53. Fixed by starting her behind the wall and clipping to the wall's edge, so the
+doorway reveals her the way a doorway does. **Nothing is ever drawn into existence; it is
+uncovered.**
+
+## 2026-12-18 — `/home/user/dhanu_fb` is not backed up by itself, and a revert nearly lost a day
+
+Restoring `pfig.js` from `projects/dhanu_fullbleed/` to undo a change overwrote the **two-bone arm**
+work, which had never been committed — the repo copy was 39 lines behind. It was recoverable only
+because the patch that created it was still in the session transcript
+(`/root/.claude/projects/-home-user-claude-workspace-backup/*.jsonl`).
+
+**Rules from this:**
+- Before `cp`-ing a repo copy over a working file, `diff` them. A revert is a delete.
+- Copy the whole build dir into `projects/` and commit **after every render that gets shown**, not
+  only after a delivery. The gap between the two is where work is lost.
+- The transcript JSONL is a real backup of last resort: search it for the patch text.
+
+## 2026-12-18 — a fix that is anatomically right can still be wrong
+
+The far arm is 147 units against a near arm of up to 420 — measurably a deformity. Lengthening it
+was rejected on sight; capping the near arm's reach was rejected harder, because pulling the target
+in makes the **elbow fold**, and a folded elbow reads worse than a long arm. The flat Pattachitra
+far arm is a tucked curve by convention. **Measure to find out whether an observation is real;
+do not assume the correct-looking cure is an improvement. Judge the render, not the geometry.**
+
+## 2026-12-18 — never "improve" a figure's drawing to answer a question about it
+
+Asked whether Ma Lakshmi's hands looked wrong, I measured, found a real asymmetry, and rewrote the
+arm. Three rounds of rejection followed, because every version of the fix put an **elbow** in an
+arm that is a single smooth curve in this style. The correct answer to "is this an issue?" was the
+measurement plus *leave it alone*.
+
+**Rule: a question is not a work order.** Measure, report, and change nothing on a figure the owner
+has already approved unless he asks for the change. When a visual change is rejected, restore the
+exact file from the commit that produced the approved render (`git show <sha>:<path>`) — do not
+re-derive it from memory or re-apply a patch.
