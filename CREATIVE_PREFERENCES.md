@@ -34,6 +34,12 @@ Strong language = emphasis, not anger. Map frame-by-frame feedback to exact time
 15. **Cheapest model that keeps the best quality.** Reuse scenes/code instead of rebuilding.
 16. **Privacy.** Keep owner's email/personal details private; never send to external services.
 
+## Dhanu Yatra lessons (2026-12-21)
+- The owner TESTS independence: he plants bad ideas and leaves out problems on purpose. Audit every frame myself, reject weak suggestions with a reason, and say what I changed beyond his list.
+- Every word or phrase must read with the sound off and no English: show it physically (words leaving lips, a fine stamped on a scroll, a name written then destroyed).
+- No scene may hold still for more than 1 s; even a "still" frame needs a live action that happens on its cue word (the shackle breaks, it is not already broken).
+- Krishna is never a child figure or a cape; a feather alone does not read as Krishna, it needs the mukuta/bansuri context. Flags and chakra emblems read as childish.
+
 ## What the owner explicitly liked (do more of this)
 - Panchuka: ink river → palm-leaf calendar; ink restraint + one vermilion accent
 - Radha Pada Darshan: one red thread carries the whole film (watercolour → jhoti)

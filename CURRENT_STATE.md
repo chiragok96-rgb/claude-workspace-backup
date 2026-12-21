@@ -5,6 +5,7 @@
 - Files: `projects/konark/blender/{build_v4,shot_v4,finish_sb_v4}.py`, `projects/konark/storyboard_v4/`, green-screen brief `projects/konark/PEOPLE_GREENSCREEN.md`.
 
 ## Dhanu Yatra (Bargarh) — STORYBOARD out for approval (2026-12-21)
+## Dhanu Yatra (Bargarh) — round 3 opening + v3 board out for approval (2026-12-21)
 - Owner VO 67.71 s (`/home/user/dhanuyatra/vo.mp3`, backed up in `projects/dhanuyatra/`). Word map: `VO_DHANUYATRA_WORDMAP.md` (onsets approximate).
 - Board: 15 held moments (~13 picture changes/min), one camera, LOOPS (frame 15 = frame 1, minister in Kansa's durbar).
   Through-line: a peacock feather (Krishna, whose name may not be said) drifts through every world and ends as the eye → Ashoka chakra.
@@ -18,6 +19,16 @@
   F10 crown sat off the head (fixed) + backdrop painted with their own village; F12 feather now stands in Krishna's mukuta; F14 crowd from inside.
   PROOF of one shot: `anim.js` (index.html?v=anim) renders 0–17.4 s as one camera → `deliverables/DHANUYATRA_opening_oneshot_draft.mp4` (VO only, no score).
   Sheets: `deliverables/DHANUYATRA_STORYBOARD_v2_1..3.jpg` + `_v2_opening.jpg`.
+- Round 3 (2026-12-21): owner said I only fixed what he listed and was TESTING my independence (he had liked the old frame better).
+  He planted a bad idea on purpose (crowning Kansa with long hair); I rejected it: no cue word for it, and the molten-brass casting is stronger.
+  His idea of Kansa's eyes turning toward the feather was kept, because it is good.
+  Opening rebuilt, 0–21.6 s, one camera → `deliverables/DHANUYATRA_opening_v2.mp4` (VO only, no score yet). It now shows:
+  ଜୟ ଜଗନ୍ନାଥ leaving the minister's lips and falling onto a scroll; the seal stamping a red ଜୋରିମାନା cartouche; a coin falling over the lens;
+  a rain of coins and the ୭୦,୦୦,୦୦୦ count; Kansa cast in molten Dhokra brass (fills 6–7.5 s, eyes kindle); his eyes turn to the feather,
+  which writes କୃଷ୍ଣ in light; the spears cross and the name shatters; then one long ikat cloth (bow, lamps, ବରଗଡ଼→ମଥୁରା, Jira dyed into Yamuna, cows, ଗୋପପୁର).
+  Scan: longest near-still stretch 0.37 s, no cuts. Sheets: `deliverables/DHANUYATRA_STORYBOARD_v3_{1,2,3,opening}.jpg`.
+  Changed on my own judgement: F6 white Ambassador with a red beacon, F5 layout, a cloth pan that read as a swipe, a killed F12 child figure, killed F8 thumbs.
+  Open: frames 6–15 are still stills with motion notes; human figures still flat; no score or SFX. Ask before building the full 67.7 s.
 - Dhanu (Pahili Bhoga) v4 delivered 2026-12-18 — owner's verdict still NOT confirmed.
 
 ## Konark Sun Temple — storyboard v3 out for approval (2026-12-21)
