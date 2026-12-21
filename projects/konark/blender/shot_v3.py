@@ -17,6 +17,7 @@ TEMPLE = [o for o in O if o.users_collection and o.users_collection[0].name == '
 EXTRA = [o for o in O if o.users_collection and o.users_collection[0].name == 'extras']
 BASE = {o.name: o.location.copy() for o in O}
 BASE_M = {o.name: o.matrix_world.copy() for o in O}
+BASE_L = {o.name: [(sl.link, sl.material) for sl in o.material_slots] for o in O if o.type == 'MESH'}   # niche statues use OBJECT-linked stone over skin data
 def bbz(o): return max((o.matrix_world @ Vector(c)).z for c in o.bound_box)
 def bbminz(o): return min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
 ZMAX = {o.name: bbz(o) for o in TEMPLE}; ZMIN = {o.name: bbminz(o) for o in TEMPLE}
@@ -71,8 +72,9 @@ def reset():
     O['terrain'].modifiers['pit'].show_render = False
     for o in O:
         if o.type == 'MESH':
-            for sl in o.material_slots:
-                if sl.link == 'OBJECT': sl.link = 'DATA'
+            for sl, (lk, m) in zip(o.material_slots, BASE_L.get(o.name, [])):
+                sl.link = lk
+                if lk == 'OBJECT': sl.material = m
     sc.cycles.transparent_max_bounces = 64
     sc.world.mist_settings.start = 0; sc.view_settings.exposure = 0
 
@@ -147,7 +149,7 @@ def _(): temple(3); extras(); people(True); sun(24, 128); camera((40, -27.5, 2.6
 @shot('11')   # ସାତଟି ପଥର ଘୋଡ଼ା
 def _(): temple(3); extras(); people(True); sun(20, 118); sc.view_settings.exposure = .2; camera((50, -20, 1.5), (37, -8.5, 2.6), 30)
 @shot('12')   # ଚକ କ'ଣ ଖାଲି ସଜା ପାଇଁ?
-def _(): temple(3); extras(); people(True, ('crowd_deck',)); sun(30, 140); camera((HX + 6.5, HY - 8.5, 1.7), (HX - 2.2, HY, 2.4), 28)
+def _(): temple(3); extras(); people(False); sun(30, 140); camera((HX + 6.5, HY - 8.5, 1.7), (HX - 2.2, HY, 2.4), 28)
 @shot('13')   # ସୂର୍ଯ୍ୟଘଡ଼ି: the spoke's shadow on the hub tells the hour
 def _(): temple(3); extras(); people(False); sun(34, 118); camera((HX + .9, HY - 7.4, 2.15), (HX, HY, 2.05), 36)
 @shot('14')   # ସୂର୍ଯ୍ୟଦେବ ବିରାଜିବେ କେଉଁଠି?
