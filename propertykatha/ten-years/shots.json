@@ -2,307 +2,325 @@
  {
   "id": 1,
   "a": 0,
-  "b": 1.75,
-  "vo": "ରାମ ବାବୁ ଜମି କିଣିଲେ।",
-  "en": "Ram Babu bought land.",
-  "see": "His plot rises out of the sale deed like a living model: laterite soil, palms, boundary stones, Ram Babu standing proud on it. The question is on screen from frame one.",
-  "snd": "Soft earth rumble, one bright gold note"
+  "b": 2.53,
+  "vo": "ଦଶ ବର୍ଷ ଆଗରୁ ଜମି କିଣି ଘର କଲେ।",
+  "en": "Ten years ago he bought land and built a home.",
+  "see": "His finished home glows on its own plot, palms swaying, Ram Babu at the front. It stands on the sale deed. The question is on screen from frame one.",
+  "snd": "Warm evening air, one soft piano note"
  },
  {
   "id": 2,
-  "a": 2.02,
-  "b": 2.96,
-  "vo": "Registry ବି କଲେ।",
-  "en": "He even got it registered.",
-  "see": "The brass seal lifts away from the deed, leaving a fresh wine-red REGISTERED mark.",
-  "snd": "Deep seal thud"
+  "a": 2.96,
+  "b": 4.52,
+  "vo": "ଆଜି ସରକାରୀ Notice ଆସିଲା—",
+  "en": "Today a government notice came.",
+  "see": "The light turns cold. A tall white notice slides in and stands before the house like a wall. Ram Babu looks up at it.",
+  "snd": "Paper slides in, piano stops"
  },
  {
   "id": 3,
-  "a": 3.34,
-  "b": 4.2,
-  "vo": "ହେଲେ Bank…",
-  "en": "But the bank…",
-  "see": "The desk turns into a grand little bank. Ram Babu stands small at its steps, holding hope.",
-  "snd": "Music drops out, low hum"
- },
- {
-  "id": 4,
-  "a": 4.43,
-  "b": 6.01,
-  "vo": "Loan ଦେବାକୁ ମନା କରିଦେଲା।",
-  "en": "…refused to give the loan.",
-  "see": "The hardest hit in the film. A heavy stamp slams “LOAN REFUSED” across his application. The whole desk jumps.",
+  "a": 4.82,
+  "b": 5.75,
+  "vo": "“ଜମି ଫେରାନ୍ତୁ!”",
+  "en": "“Return the land!”",
+  "see": "The hardest hit in the film. A heavy stamp slams RETURN THE LAND across the notice and the whole desk jumps.",
   "snd": "One huge stamp slam, then silence"
  },
  {
+  "id": 4,
+  "a": 6.22,
+  "b": 7.1,
+  "vo": "Registry ଥିଲା।",
+  "en": "The registry was done.",
+  "see": "His registered deed lies in warm light, seal and all. He did everything he knew.",
+  "snd": "Paper settles, a small hopeful note"
+ },
+ {
   "id": 5,
-  "a": 6.33,
-  "b": 6.81,
-  "vo": "କାରଣ…",
-  "en": "Why?",
-  "see": "Everything goes dark except one pool of light on the patta. The magnifier slides in. We do not see the name yet.",
-  "snd": "Silence, glass sliding on paper"
+  "a": 7.46,
+  "b": 9.2,
+  "vo": "ହେଲେ ଗୋଟିଏ କାଗଜ ନ ଥିଲା।",
+  "en": "But one paper was missing.",
+  "see": "Deed, patta, rent receipt, neatly laid out. The fourth place is empty: a glowing outline of a paper that never existed. This gap runs through the film.",
+  "snd": "Three paper taps, then a hollow beat"
  },
  {
   "id": 6,
-  "a": 7.07,
-  "b": 9.27,
-  "vo": "ପଟ୍ଟାରେ ଏବେ ବି ପୁରୁଣା ମାଲିକଙ୍କ ନାଁ!",
-  "en": "The patta still carries the old owner’s name!",
-  "see": "The lens stops on the owner line. It does not say Ram Babu. It says Hari Babu, the old owner.",
-  "snd": "Heartbeat, then a low string"
+  "a": 9.9,
+  "b": 12.5,
+  "vo": "ଜମି ବିକିଥିବା ମାଲିକ ଥିଲେ ST ବର୍ଗର।",
+  "en": "The seller belonged to a Scheduled Tribe.",
+  "see": "Ten years earlier: the owner and family on their own land, shown with dignity, in copper and hand-woven cloth. Golden evening light.",
+  "snd": "Soft flute-like air, birds far away"
  },
  {
   "id": 7,
-  "a": 9.64,
-  "b": 10.93,
-  "vo": "ରାମ ବାବୁ ଭାବୁଥିଲେ…",
-  "en": "Ram Babu had assumed…",
-  "see": "Close on Ram Babu, looking up at the patta as if it already belongs to him. Warm, dreamy light.",
-  "snd": "Gentle piano returns"
+  "a": 12.94,
+  "b": 16.13,
+  "vo": "ST ଜମି କିଣିବା ପାଇଁ ଦରକାର Sub-Collector ଙ୍କ ଅନୁମତି।",
+  "en": "To buy ST land you need the Sub-Collector’s permission.",
+  "see": "In a dark town one office lights up: the Sub-Collector. A golden permission letter waits at its steps on a line of light.",
+  "snd": "Light switch, warm bell"
  },
  {
   "id": 8,
-  "a": 11.33,
-  "b": 12.65,
-  "vo": "Registry ସରିଲା ମାନେ…",
-  "en": "…that once registry is over…",
-  "see": "The deed is rolled, ribbon tied, wax sealed. In his mind the job is finished.",
-  "snd": "Ribbon pull, soft wax press"
+  "a": 16.55,
+  "b": 18.1,
+  "vo": "ଆଉ ସେଇ ଅନୁମତି ହିଁ ନ ଥିଲା।",
+  "en": "And that very permission was not there.",
+  "see": "We open his file. Where the permission should be, the lamp finds only the glowing empty outline. Ram Babu leans over it.",
+  "snd": "File opens, silence"
  },
  {
   "id": 9,
-  "a": 12.87,
-  "b": 14.24,
-  "vo": "ପଟ୍ଟାରେ ବି ନାଁ ବଦଳିଗଲା।",
-  "en": "…the name on the patta changed too.",
-  "see": "A gold nib writes “Ram Babu” on the owner line in wet, shining gold. The most beautiful shot of the first half.",
-  "snd": "Pen on paper, rising shimmer"
+  "a": 18.55,
+  "b": 19.45,
+  "vo": "ଅନୁମତି ବିନା,",
+  "en": "Without permission,",
+  "see": "A bridge between two plots with its middle plank gone. Ram Babu stops at the edge.",
+  "snd": "Wood creak, wind"
  },
  {
   "id": 10,
-  "a": 14.52,
-  "b": 15.84,
-  "vo": "ହେଲେ ସେମିତି ହୁଏ ନାହିଁ—",
-  "en": "But that is not how it works.",
-  "see": "The gold lifts off the paper and blows away as dust. Hari Babu’s name was underneath the whole time.",
-  "snd": "Reverse shimmer, a breath of wind"
+  "a": 19.64,
+  "b": 21.6,
+  "vo": "ଦଲିଲ ପ୍ରଥମ ଦିନରୁ ଅବୈଧ।",
+  "en": "the deed is void from day one.",
+  "see": "The second slam: VOID across the registered deed. Beside it, a calendar leaf shows day 1.",
+  "snd": "Second slam, darker"
  },
  {
   "id": 11,
-  "a": 16.14,
-  "b": 17.76,
-  "vo": "Registry ତ କେବଳ ଆରମ୍ଭ।",
-  "en": "Registry is only the beginning.",
-  "see": "Pull back: the deed is just the first stone on a long golden road through a dark town.",
-  "snd": "Wide whoosh, night air"
+  "a": 22.02,
+  "b": 23.33,
+  "vo": "ଦଶ ବର୍ଷ ରହିଲେ ବି,",
+  "en": "Even after living there ten years,",
+  "see": "Ten calendar years stand around the house in a half circle, like dominoes. Time passed, nothing healed.",
+  "snd": "Ten quick soft ticks"
  },
  {
   "id": 12,
-  "a": 18.02,
-  "b": 20.35,
-  "vo": "ତା’ପରେ, Sub-Registrar Office…",
-  "en": "After that, the Sub-Registrar Office…",
-  "see": "One building lights up in the dark town: the Sub-Registrar Office. A sheet marked FORM 3 slides out of its door.",
-  "snd": "Switch click, paper slide"
+  "a": 23.5,
+  "b": 24.89,
+  "vo": "ଜମି ତାଙ୍କର ହୁଏ ନାହିଁ।",
+  "en": "the land does not become his.",
+  "see": "The plot slides out from under the house. The home is left on bare desk, and Ram Babu with it.",
+  "snd": "Earth dragging away"
  },
  {
   "id": 13,
-  "a": 20.35,
-  "b": 22.1,
-  "vo": "…Tahasil କୁ Form 3 ପଠାଏ।",
-  "en": "…sends Form 3 to the Tahasil.",
-  "see": "Form 3 glides along the gold line and reaches the Tahasil, which glows awake.",
-  "snd": "Whoosh along the line, warm bell"
+  "a": 25.42,
+  "b": 27.01,
+  "vo": "ଓଡ଼ିଶାରେ ଦୁଇଟି ନିୟମ ଅଛି।",
+  "en": "Odisha has two rules.",
+  "see": "Two heavy leather law books land side by side under the lamp, 1 and 2 in gold.",
+  "snd": "Two deep book thumps"
  },
  {
   "id": 14,
-  "a": 22.35,
-  "b": 23.92,
-  "vo": "ସେଠି Mutation Case ଖୋଲେ—",
-  "en": "There, a Mutation Case is opened.",
-  "see": "A fresh government file lands on the desk with Ram Babu’s Form 3 on top. Case number visible.",
-  "snd": "File thump, page flutter"
+  "a": 27.43,
+  "b": 30.23,
+  "vo": "ପ୍ରଥମ— SC ବା ST ବର୍ଗର ଜମି",
+  "en": "First: land of an SC or ST owner…",
+  "see": "Rule one. The owner stands on their plot with a clear board: SC / ST land.",
+  "snd": "Page turn, soft wood knock"
  },
  {
   "id": 15,
-  "a": 24.15,
-  "b": 26.19,
-  "vo": "ପଟ୍ଟାରେ ନାଁ ବଦଳିବାର Case।",
-  "en": "The case for changing the name on the patta.",
-  "see": "Two name slips over the owner line: the old name peels up, the new gold name waits to take its place.",
-  "snd": "Paper peel"
+  "a": 30.39,
+  "b": 32.09,
+  "vo": "ଅନ୍ୟ ବର୍ଗର ଲୋକ କିଣିପାରିବେ,",
+  "en": "…can be bought by someone from another category,",
+  "see": "An ivory buyer steps up with coins. A golden line starts to grow between buyer and land, but it stops halfway.",
+  "snd": "Coins, a line of light humming"
  },
  {
   "id": 16,
-  "a": 26.39,
-  "b": 29.16,
-  "vo": "କିନ୍ତୁ Case ଖୋଲିବା ମାନେ ନାଁ ବଦଳିଯିବା ନୁହେଁ।",
-  "en": "But opening a case does not mean the name has changed.",
-  "see": "The case file is open, but on the patta the name box is still empty. Ram Babu waits beside it.",
-  "snd": "Clock tick"
+  "a": 32.39,
+  "b": 34.87,
+  "vo": "କେବଳ Sub-Collector ଙ୍କ ଆଗୁଆ ଅନୁମତିରେ।",
+  "en": "only with the Sub-Collector’s prior permission.",
+  "see": "The missing paper at last: a permission letter with gold writing and a green seal. It lies on top. The deed waits underneath, second.",
+  "snd": "Seal press, gold shimmer"
  },
  {
   "id": 17,
-  "a": 29.42,
-  "b": 30.6,
-  "vo": "କାଗଜରେ ଭୁଲ୍…",
-  "en": "If there is a mistake in the papers…",
-  "see": "Deed says plot 412. Patta says plot 421. A red pencil circles both.",
-  "snd": "Two quick pencil strokes"
+  "a": 35.31,
+  "b": 37.2,
+  "vo": "ଦ୍ୱିତୀୟ— Scheduled Area ରେ,",
+  "en": "Second: in a Scheduled Area,",
+  "see": "Rule two. A forested plot ringed with boundary stones and a board: Scheduled Area.",
+  "snd": "Forest air, low drum"
  },
  {
   "id": 18,
-  "a": 30.6,
-  "b": 31.94,
-  "vo": "…ବା କାହାର ଆପତ୍ତି ଥିଲେ,",
-  "en": "…or if someone objects,",
-  "see": "A letter of OBJECTION drops on the file. The dark walnut figure steps up and stands on it.",
-  "snd": "Paper slap, low drum"
+  "a": 37.36,
+  "b": 40.07,
+  "vo": "ST ବର୍ଗର ଜମି ଅନ୍ୟମାନେ କିଣିପାରିବେ ନାହିଁ।",
+  "en": "others cannot buy ST land.",
+  "see": "A red cord on brass posts closes the way. The buyer stops outside, coins still in front. The family stays safe on its land.",
+  "snd": "Cord pulls tight, coins stop"
  },
  {
   "id": 19,
-  "a": 32.13,
-  "b": 33.76,
-  "vo": "Case ମାସ ମାସ ଅଟକିପାରେ—",
-  "en": "…the case can be stuck for months,",
-  "see": "Red thread ties the file shut. Calendar leaves for month after month pile up around it while a watch ticks.",
-  "snd": "Thread creak, ticking, pages falling"
+  "a": 40.34,
+  "b": 41.81,
+  "vo": "ସେଠି ଅନୁମତି ବି ମିଳେ ନାହିଁ।",
+  "en": "There, even permission is not given.",
+  "see": "Rule book 2 is closed, and a brass padlock holds the glowing permission outline shut.",
+  "snd": "Heavy lock click"
  },
  {
   "id": 20,
-  "a": 33.99,
-  "b": 35.11,
-  "vo": "ଖାରଜ ମଧ୍ୟ ହୋଇପାରେ।",
-  "en": "…or even be rejected.",
-  "see": "A second stamp lands on the file: ଖାରଜ, REJECTED. Ram Babu’s figure has tipped over beside it.",
-  "snd": "Second slam, darker than the first"
+  "a": 42.24,
+  "b": 44.98,
+  "vo": "ଓଡ଼ିଶାର ପ୍ରାୟ ଅଧା ଅଞ୍ଚଳ ହିଁ Scheduled Area!",
+  "en": "Nearly half of Odisha is Scheduled Area!",
+  "see": "The wow shot. A carved map of Odisha: the seven fully Scheduled districts rise in solid gold, the six partly covered ones in pale copper. Real district borders.",
+  "snd": "Districts rise one by one, deep swell"
  },
  {
   "id": 21,
-  "a": 35.38,
-  "b": 36.9,
-  "vo": "ଆଉ ପଟ୍ଟାରେ ନାଁ ନ ଥିଲେ,",
-  "en": "And if your name is not on the patta,",
-  "see": "The patta stands tall like a wall. Ram Babu looks tiny before the empty place where his name should be.",
-  "snd": "Hollow wind"
+  "a": 45.29,
+  "b": 47.69,
+  "vo": "ଦୁଇ ହଜାର ତେଇଶରେ ବଦଳିବା କଥା ଉଠିଥିଲା,",
+  "en": "In 2023 there was talk of changing it,",
+  "see": "A 2023 proposal slides over rule book 2, a pen ready above it. For a moment it looks like the rule will change.",
+  "snd": "Paper slide, pen cap click"
  },
  {
   "id": 22,
-  "a": 36.9,
-  "b": 38.79,
-  "vo": "ଜମି ବିକିବା ବେଳେ ବି ଅସୁବିଧା।",
-  "en": "selling the land becomes a problem too.",
-  "see": "FOR SALE board on his plot. The ivory buyer turns away and the gold coins slide back with them.",
-  "snd": "Coins dragging away"
+  "a": 47.95,
+  "b": 49.71,
+  "vo": "ହେଲେ ନିୟମ ଆଜି ବି ସେମିତି।",
+  "en": "but the rule is still the same today.",
+  "see": "The proposal is pushed aside, stamped WITHDRAWN. The rule book sits exactly where it was.",
+  "snd": "Stamp thud, book settles"
  },
  {
   "id": 23,
-  "a": 39.02,
-  "b": 40.3,
-  "vo": "ତେଣୁ Registry ପରେ—",
-  "en": "So, after registry:",
-  "see": "Morning light sweeps the desk clean. The mood turns from worry to control. Three brass markers: 1, 2, 3.",
-  "snd": "Curtain, birds, piano lifts"
+  "a": 50.15,
+  "b": 51.2,
+  "vo": "ଏ ନିୟମ କାହିଁକି?",
+  "en": "Why this rule?",
+  "see": "Everything goes dark except one small pool of light: the family, standing close together.",
+  "snd": "Silence, one low note"
  },
  {
   "id": 24,
-  "a": 40.6,
-  "b": 43.4,
-  "vo": "ପ୍ରଥମ, Bhulekh ରେ “Mutation Case Status” ଖୋଲି…",
-  "en": "First, open “Mutation Case Status” on Bhulekh…",
-  "see": "A phone on the desk, a simple land-record page. The line “Mutation Case Status” lifts and glows.",
-  "snd": "Clean tap"
+  "a": 51.61,
+  "b": 53.55,
+  "vo": "ଯେମିତି କେହି ଠକି କି ଶସ୍ତାରେ,",
+  "en": "So that nobody, by cheating or for cheap,",
+  "see": "A brass balance. On one side a whole piece of land with its palm, on the other just three coins. The unfairness is visible in one look.",
+  "snd": "Balance creaks down, three coins clink"
  },
  {
   "id": 25,
-  "a": 43.4,
-  "b": 45.36,
-  "vo": "…ନିଜ Case ଦେଖନ୍ତୁ।",
-  "en": "…and look up your own case.",
-  "see": "His own case appears: number, name, plot, status. Ram Babu stands beside it, watching.",
-  "snd": "Soft chime"
+  "a": 53.7,
+  "b": 55.74,
+  "vo": "ଏହି ପରିବାରଙ୍କ ଜମି ନେଇ ନ ପାରନ୍ତି।",
+  "en": "can take these families’ land.",
+  "see": "A clear glass dome settles over the family and their land. The rule is not a wall. It is protection.",
+  "snd": "Glass settles with a soft ring"
  },
  {
   "id": 26,
-  "a": 45.63,
-  "b": 47.75,
-  "vo": "ଦ୍ୱିତୀୟ, Case ଅଟକିଥିଲେ,",
-  "en": "Second, if the case is stuck,",
-  "see": "Status turns amber: PENDING. The red-threaded file sits right behind the phone.",
-  "snd": "Low double tap"
+  "a": 56.03,
+  "b": 57.41,
+  "vo": "ତେଣୁ Advance ପୂର୍ବରୁ,",
+  "en": "So, before you pay any advance,",
+  "see": "Morning. The mood turns from worry to control. Ram Babu keeps the coins on his side of a small brass line.",
+  "snd": "Curtain, birds, piano returns"
  },
  {
   "id": 27,
-  "a": 47.95,
-  "b": 49.5,
-  "vo": "Deed ର କପି ନେଇ…",
-  "en": "take a copy of the deed…",
-  "see": "The original deed, and a grey photocopy sliding out from it, stamped COPY.",
-  "snd": "Paper slide"
+  "a": 57.58,
+  "b": 59.53,
+  "vo": "ପଟ୍ଟାରେ ମାଲିକଙ୍କ ଜାତି ଦେଖନ୍ତୁ।",
+  "en": "check the owner’s caste on the patta.",
+  "see": "The magnifier glides down the patta and stops on one line: Caste.",
+  "snd": "Glass slides on paper, clear note"
  },
  {
   "id": 28,
-  "a": 49.5,
-  "b": 51.43,
-  "vo": "…Tahasil ରେ କାରଣ ପଚାରନ୍ତୁ।",
-  "en": "…and ask the Tahasil the reason.",
-  "see": "The Tahasil in daylight now, friendly and open. Ram Babu walks up with the copy in front of him.",
-  "snd": "Footsteps, courtyard birds"
+  "a": 59.87,
+  "b": 61.22,
+  "vo": "SC ବା ST ହେଲେ,",
+  "en": "If it says SC or ST,",
+  "see": "Two name slips, SC and ST, lifted off the patta and ringed in red pencil: stop and check.",
+  "snd": "Two pencil strokes"
  },
  {
   "id": 29,
-  "a": 51.5,
-  "b": 52.6,
-  "vo": "ତୃତୀୟ, Case ସରିଲେ,",
-  "en": "Third, once the case is over,",
-  "see": "The red thread falls loose. The file carries a green “ସମାପ୍ତ, CLOSED” mark.",
-  "snd": "Snip, thread falls"
+  "a": 61.37,
+  "b": 63.63,
+  "vo": "ଜମିଟି Scheduled Area ରେ ପଡ଼ୁଛି କି ନାହିଁ,",
+  "en": "find out if the land falls in a Scheduled Area,",
+  "see": "The Odisha map again, now in morning light. A red pin drops right on the border between gold and ivory: which side is it on?",
+  "snd": "Pin tap, small question note"
  },
  {
   "id": 30,
-  "a": 52.6,
-  "b": 55.04,
-  "vo": "ନୂଆ ପଟ୍ଟାରେ ନିଜ ନାଁ ନିଶ୍ଚିତ କରନ୍ତୁ।",
-  "en": "make sure your own name is on the new patta.",
-  "see": "The payoff. Morning sun crosses a new patta and “Ram Babu” shines in gold. This time it stays.",
-  "snd": "Full warm chord, gold shimmer"
+  "a": 63.81,
+  "b": 64.95,
+  "vo": "Tahasil ରେ ବୁଝନ୍ତୁ।",
+  "en": "ask at the Tahasil.",
+  "see": "The Tahasil in friendly daylight. Ram Babu walks up with the patta in front of him.",
+  "snd": "Footsteps, courtyard birds"
  },
  {
   "id": 31,
-  "a": 55.34,
-  "b": 56.28,
-  "vo": "Loan ବେଳେ ନୁହେଁ—",
-  "en": "Not at loan time.",
-  "see": "Quick flash back to the refused loan paper, pushed into shadow, watch beside it: too late.",
-  "snd": "Watch stops"
+  "a": 65.4,
+  "b": 67.68,
+  "vo": "ଦଶ ବର୍ଷ ପରେ Notice ପାଇବା ଅପେକ୍ଷା,",
+  "en": "Rather than get a notice ten years later,",
+  "see": "A short look back: the stamped notice in shadow, a stopped watch lying on it. Too late.",
+  "snd": "Watch ticks, then stops"
  },
  {
   "id": 32,
-  "a": 56.51,
-  "b": 59.02,
-  "vo": "Registry ପରେ ହିଁ ପଟ୍ଟା ଯାଞ୍ଚ କରନ୍ତୁ।",
-  "en": "Check the patta right after registry.",
-  "see": "Deed and patta side by side at last. The magnifier now shows his own name in gold.",
-  "snd": "Glass slide, confident note"
+  "a": 67.88,
+  "b": 69.33,
+  "vo": "ଆଜି ଯାଞ୍ଚ କରିବା ଭଲ।",
+  "en": "it is better to check today.",
+  "see": "The payoff. The same four places as shot 5, now in morning sun, and the missing permission letter drops into its gap in gold. Complete.",
+  "snd": "Full warm chord, gold shimmer"
  },
  {
   "id": 33,
-  "a": 59.36,
-  "b": 62.09,
-  "vo": "ଏହି Reel ଟି ଭବିଷ୍ୟତ ପାଇଁ Save କରି ରଖନ୍ତୁ।",
-  "en": "Save this Reel for later.",
-  "see": "A silk bookmark ribbon, cut exactly like Instagram’s save shape, slides down over the finished file.",
-  "snd": "Silk slide, soft click"
+  "a": 69.7,
+  "b": 72.27,
+  "vo": "ଜମି କିଣିବା ଆଗରୁ କେଉଁ କାଗଜ ଯାଞ୍ଚ କରିବେ?",
+  "en": "Which papers should you check before buying land?",
+  "see": "Ram Babu before a fan of papers, only their edges showing. The viewer wants to turn them over.",
+  "snd": "Cards fanning, curious pluck"
  },
  {
   "id": 34,
-  "a": 62.32,
-  "b": 66.3,
+  "a": 72.6,
+  "b": 74.04,
+  "vo": "Comment ରେ ‘ଜମି’ ଲେଖନ୍ତୁ,",
+  "en": "Comment the word “ଜମି” (land),",
+  "see": "A phone with a simple comment box. The word ଜମି is typed and ready to send.",
+  "snd": "Key taps, send swoosh"
+ },
+ {
+  "id": 35,
+  "a": 74.24,
+  "b": 75.89,
+  "vo": "checklist DMରେ ପାଇଯିବେ।",
+  "en": "and get the checklist in your DM.",
+  "see": "The reply arrives, and the checklist slides out of the phone as real paper.",
+  "snd": "Message chime, paper slide"
+ },
+ {
+  "id": 36,
+  "a": 76.17,
+  "b": 79.8,
   "vo": "ଆଉ Property ବିଷୟରେ ଏମିତି ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Follow କରନ୍ତୁ।",
   "en": "Follow for more essential property facts like this.",
-  "see": "Back to the plot from frame one, now with a home and sunrise. Logo, name, Follow. The light dips and it loops to the first shot.",
-  "snd": "Final chord, loops clean"
+  "see": "The house from frame one in full sunrise, safe on its plot. Logo, name, Follow, with a slow camera pan to the last frame.",
+  "snd": "Final chord"
  }
 ]
