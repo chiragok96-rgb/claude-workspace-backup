@@ -231,6 +231,7 @@ X.add(fx, X.whoosh(.6, .4), 49.27, .3, 0); X.add(fx, X.creak(.4), 49.45, .2, .2)
 pad('cellos', 'D2', 50.0, 2.0, .12, -.2)
 line([('A4', .3), ('D5', .5), ('E5', .4), ('F#5', .9)], 50.98, .19, pan=-.1)   # କୃଷ୍ଣଙ୍କ: the flute again
 pad('violins', 'D4', 51.0, 1.6, .07, .3, .4, .6)
+line([('D5', .45), ('E5', .3), ('F#5', .9), (None, .25), ('A5', .35), ('F#5', .35), ('E5', .3), ('D5', 1.1)], 44.6, .12, pan=.35)   # v3: he lifts the flute and plays — quiet, under the voice
 
 # ———————— 52.15–54.75 the feather: a dawn, the flag in Krishna's eye (D major in full) ————————
 swell(51.95, .6, .7, 600, 9000)
@@ -273,6 +274,11 @@ note('cellos_pizz', 'D2', 66.08, .8, .35, .42, -.2); hit('nepal_bells', None, 66
 note('glockenspiel', 'A6', 66.15, 1.0, .14, .26, -.3); note('glockenspiel', 'A6', 66.7, 1.0, .12, .24, .3)   # the eyes glint · ଚାହିଁନେବେ
 note('vibraphone_bowed', 'D#4', 67.1, 1.2, .12, .3, 0, .3)   # and the seal is about to fall again (it lands at 2.50 of the loop)
 X.add(fx, X.whoosh(.3, .25), 67.16, .2, .3)
+# v3 beats: the word swallowed back, Kansa's eyes kindling as he hesitates, the second glance
+d = .18; tm = tt(d); y = np.sin(2 * np.pi * (220 - 300 * tm) * tm) * np.exp(-tm * 30) * .03; stereo(fx, y, 64.95, 1, -.2)   # a dry swallow
+note('vibraphone_bowed', 'D#5', 64.9, .8, .1, .26, -.2, .05, .4)
+note('tubular_bells', 'D#3', 65.6, 2.2, .2, .34, .2); hit('timpani', None, 65.62, .3, .32, .2)   # Kansa's eyes
+X.add(fx, X.whoosh(.25, .3), 66.7, .25, -.3); note('cellos_pizz', 'D#2', 66.72, .7, .3, .4, -.2)   # he looks behind him again
 
 # ———————— mix ————————
 E = np.clip(env * 4, 0, 1)

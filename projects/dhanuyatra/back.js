@@ -219,11 +219,18 @@ function photo(t) {
       const y0 = top + i * fh, y1 = top + (i + 1) * fh, wv = k => Math.sin(t * 3.2 - k * 2.2) * 9 * open;
       p.fillStyle = col; p.beginPath(); p.moveTo(320, y0); p.bezierCurveTo(320 + fw * .45, y0 - 14 + wv(.45), 320 + fw * .8, y0 + 16 + wv(.8), 320 + fw, y0 + 4 + wv(1));
       p.lineTo(320 + fw, y1 + 4 + wv(1)); p.bezierCurveTo(320 + fw * .8, y1 + 16 + wv(.8), 320 + fw * .45, y1 - 14 + wv(.45), 320, y1); p.closePath(); p.fill(); });
+    { const wv = k => Math.sin(t * 3.2 - k * 2.2) * 9 * open; chakra(p, 320 + fw * .5, top + fh * 1.5 + 1 + wv(.5) * .9, fh * .4, 'rgba(40,52,100,.72)', Math.max(.05, open) * (.82 + .18 * Math.cos(t * 3.2 - 1.1))); }
     // petals, drifting down
     const r = RND(9), pu = t - 34.62; if (pu > 0) for (let i = 0; i < 26; i++) { const v = 40 + r() * 70, x = 330 + (r() - .2) * 200 + Math.sin(pu * 2 + i) * 14, y = top + 30 + pu * v + pu * pu * 18;
       if (y > 760) continue; p.fillStyle = r() < .6 ? 'rgba(230,140,50,.75)' : 'rgba(240,200,90,.75)'; p.beginPath(); p.ellipse(x, y, 4, 2.4, pu * 3 + i, 0, 7); p.fill(); } }
   p.drawImage(photoEmulsion(), 0, 0);
   return P;
+}
+function chakra(p, x, y, r, col, sx = 1) {   // the Ashoka chakra: a rim, a hub, 24 spokes
+  p.save(); p.translate(x, y); p.scale(sx, 1); p.strokeStyle = col; p.fillStyle = col;
+  p.lineWidth = Math.max(.6, r * .12); p.beginPath(); p.arc(0, 0, r, 0, 7); p.stroke();
+  p.lineWidth = Math.max(.35, r * .05); p.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; p.moveTo(0, 0); p.lineTo(Math.cos(a) * r, Math.sin(a) * r); } p.stroke();
+  p.beginPath(); p.arc(0, 0, r * .16, 0, 7); p.fill(); p.restore();
 }
 function moon(p, x, y, r, ph) {
   p.save(); p.beginPath(); p.arc(x, y, r, 0, 7); p.clip();
@@ -234,6 +241,7 @@ function moon(p, x, y, r, ph) {
 function photoGroup(c, t) {
   if (t < 32.6) return;
   const dy = (1 - eo((t - 32.6) / .85)) * 1750;
+  { const m = c.getTransform(); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(10,7,5,${.72 * sp(t, 32.7, 33.5)})`; c.fillRect(0, 0, W, H); c.setTransform(m); c.restore(); }   // the torch burns low behind the photograph: the wall, the elephant and the beacon sink into the dark
   c.save(); c.translate(0, dy);
   c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 40; shape(c, k => k.rect(70, 230, 940, 1090), '#e6dccb'); c.restore();
   c.drawImage(photo(t), 110, 270);
@@ -379,20 +387,30 @@ function kansaShadow(m, x, y, sc, mo, walk, ph) {
   m.restore();
 }
 const KT = 863;   // the top of Krishna's head on the cloth; his head and feather are the F12 drawing at 0.12
-function krishnaBody(m, x, walk, ph) {
-  m.save(); m.translate(x, 1245); m.lineCap = 'round'; const sw = Math.sin(ph) * 14 * walk;
-  m.beginPath(); m.moveTo(-46, -300); m.quadraticCurveTo(-52, -220, -40, -170); m.lineTo(-58, -50); m.lineTo(-26 - sw, -46); m.lineTo(-20 - sw, 0); m.lineTo(-4 - sw, 0);
-  m.lineTo(0, -120); m.lineTo(4 + sw, 0); m.lineTo(20 + sw, 0); m.lineTo(26 + sw, -46); m.lineTo(58, -50); m.lineTo(40, -170); m.quadraticCurveTo(52, -220, 46, -300); m.closePath(); m.fill();
-  m.lineWidth = 18; m.beginPath(); m.moveTo(-40, -290); m.quadraticCurveTo(-72, -220, -58, -158); m.moveTo(40, -290); m.quadraticCurveTo(72, -220, 58, -158); m.stroke();
+// Krishna in shadow: the boy with the flute at his lips, legs crossed in his own stance (tribhanga) — readable with no face at all
+function krishnaBody(m, x, walk, ph, play = 0, cross = 0) {
+  m.save(); m.translate(x, 1245); m.lineCap = 'round'; m.lineJoin = 'round'; const sw = Math.sin(ph) * 14 * walk;
+  m.save(); m.translate(0, -120); m.rotate(.06 * cross); m.translate(0, 120);   // the hip sways out as he settles
+  m.beginPath(); m.moveTo(-46, -300); m.quadraticCurveTo(-52, -220, -40, -170); m.lineTo(-60, -52); m.quadraticCurveTo(0, -40, 60, -52); m.lineTo(40, -170); m.quadraticCurveTo(52, -220, 46, -300); m.closePath(); m.fill();
+  // arms: hanging as he walks in; raised to the flute when he plays
+  m.lineWidth = 17; const A = (a, b) => lerp(a, b, play);
+  m.beginPath(); m.moveTo(-40, -290); m.quadraticCurveTo(A(-72, -92), A(-220, -262), A(-58, -104), A(-158, -326)); m.stroke();
+  m.beginPath(); m.moveTo(40, -290); m.quadraticCurveTo(A(72, 46), A(-220, -250), A(58, -30), A(-158, -334)); m.stroke();
+  if (play > 0) { m.lineWidth = 8; m.beginPath(); m.moveTo(-8, -338); m.lineTo(lerp(-8, -150, play), lerp(-338, -318, play)); m.stroke();
+    m.lineWidth = 3; m.beginPath(); m.moveTo(-150 * play + 6, -318); m.quadraticCurveTo(-150 * play + 2, -296, -150 * play - 8, -282); m.stroke(); }   // the flute, and its tassel
+  m.restore();
+  // legs: walking, then the right foot crossed over the left, toe down
+  m.lineWidth = 24; const lf = [lerp(-12 - sw, -6, cross), 0], rf = [lerp(12 + sw, -46, cross), lerp(0, -8, cross)];
+  m.beginPath(); m.moveTo(-16, -60); m.lineTo(lf[0], lf[1]); m.moveTo(16, -60); m.quadraticCurveTo(lerp(16, 18, cross), lerp(-30, -34, cross), rf[0], rf[1]); m.stroke();
   m.restore();
 }
 function krishnaHead(m, x, t, shadow) { m.save(); m.translate(x - 540 * .12, KT - 1236 * .12); m.scale(.12, .12); f12art(m, { t, shadow }); m.restore(); }
 function stageCam(t) {
   if (t < 43.4) return { cx: 540, cy: lerp(520, 900, eio((t - 42.1) / 1.3)), k: 1 };
   if (t < 46.58) return { cx: 540, cy: 900, k: 1 + .05 * sp(t, 43.4, 46.58) };
-  if (t < 48.6) return zc([540, 900], 1.05, [360, 860], 1.45, eio((t - 46.58) / 2.02));
-  if (t < 50.8) return { cx: 360, cy: 860, k: 1.45 + .05 * sp(t, 48.6, 50.8) };
-  if (t < 51.5) return zc([360, 860], 1.5, [800, 880], 1.9, eio((t - 50.8) / .7));
+  if (t < 48.6) return zc([540, 900], 1.05, [560, 880], 1.3, eio((t - 46.58) / 2.02));   // both of them in frame: the tyrant and the boy with the flute
+  if (t < 50.8) return { cx: 560, cy: 880, k: 1.3 + .05 * sp(t, 48.6, 50.8) };
+  if (t < 51.5) return zc([560, 880], 1.35, [800, 880], 1.9, eio((t - 50.8) / .7));
   if (t < 52.15) return zc([800, 880], 1.9, [800, 1236 * .12 + KT - 1236 * .12 - 33.12 + 0], 25 / 3, eio((t - 51.5) / .65));
   return { cx: 800, cy: KT - 33.12, k: 25 / 3 };
 }
@@ -406,7 +424,7 @@ function sStage(c, t) {
   const kx = lerp(-200, 330, eo((t - 42.6) / .9)), kw = 1 - sp(t, 43.3, 43.6), mo = sp(t, 49.27, 49.85);
   const qx = lerp(1180, 800, eo((t - 43.57) / .8)), qw = 1 - sp(t, 44.2, 44.5);
   c.save(); c.beginPath(); c.rect(40, 470, 1000, 780); c.clip();
-  shadowLayer(c, m => { m.save(); m.translate(sx, 0); kansaShadow(m, kx, 1245, .85, mo, kw, kx / 30); m.restore(); if (t > 43.57) { krishnaBody(m, qx, qw, qx / 26); krishnaHead(m, qx, t, true); } }, .8, 3);
+  shadowLayer(c, m => { m.save(); m.translate(sx, 0); kansaShadow(m, kx, 1245, .85, mo, kw, kx / 30); m.restore(); if (t > 43.57) { krishnaBody(m, qx, qw, qx / 26, sp(t, 44.35, 44.85), sp(t, 44.55, 45.05)); krishnaHead(m, qx, t, true); } }, .8, 3);
   c.restore();
   // the lamp's light, and the dark
   c.fillStyle = rg(c, lx, ly + 320, 150, 1150, [[0, `rgba(20,16,16,${1 - light})`], [1, `rgba(20,16,16,${1 - .45 * light})`]]); c.fillRect(-2000, -2000, W + 4000, H + 4000);
@@ -434,9 +452,10 @@ function sStage(c, t) {
     backHead(c, x, y, s, { veil: veil ? ['#4a1e1a', '#1e3442', '#4e4420', '#2e2036'][vc] : null, col: '#1c140e', ra: (.55 - row * .1) * light }); }
   c.restore();
   const hu = eo((t - 44.35) / .6); if (hu > 0) { const y0 = lerp(1950, 760, hu) + Math.sin(t * 2.3) * 4;
-    c.save(); c.translate(-152, y0); c.scale(.55, .55);
+    c.save(); c.translate(-60, y0); c.scale(.55, .55);
     shape(c, hand, '#140e0a');
     inside(c, hand, () => { const rr = RND(19); band(c, rr); c.fillStyle = lg(c, 0, 895, 0, 985, [[0, '#3e0a06'], [.5, '#9a2416'], [1, '#3e0a06']]); c.fill(); });
+    glow(c, 500, 940, 170, '235,80,45', .55 * light * sp(t, 44.6, 45.0));   // the same fresh wound as the linocut wrist: their own story
     c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,200,130,${.45 * light})`; c.lineWidth = 5; c.filter = 'blur(2px)'; c.beginPath(); hand(c); c.stroke();
     c.restore(); }
   c.restore();
@@ -469,7 +488,8 @@ function f12art(c, o = {}) {
     if (dawn > 0) { c.fillStyle = lg(c, 0, 560, 0, 715, [[0, 'rgba(233,150,70,0)'], [1, `rgba(240,160,80,${.7 * dawn})`]]); c.fillRect(400, 540, 280, 180); glow(c, 520, lerp(745, 704, dawn), 90, '255,190,110', .7 * dawn); }
     if (fl > 0) { const fy = lerp(716, 556, eo(fl)), wv = (k, i) => Math.sin(t * 4.2 - k * 3 + i * .3) * 4 * k;
       [[222, 140, 60], [240, 234, 220], [70, 150, 90]].forEach(([R, G, B], i) => { const y0 = fy + i * 12, y1 = y0 + 12; c.fillStyle = `rgba(${R},${G},${B},.92)`;
-        c.beginPath(); c.moveTo(582, y0); c.quadraticCurveTo(611, y0 + wv(.5, i), 640, y0 + 2 + wv(1, i)); c.lineTo(640, y1 + 2 + wv(1, i)); c.quadraticCurveTo(611, y1 + wv(.5, i), 582, y1); c.closePath(); c.fill(); }); }
+        c.beginPath(); c.moveTo(582, y0); c.quadraticCurveTo(611, y0 + wv(.5, i), 640, y0 + 2 + wv(1, i)); c.lineTo(640, y1 + 2 + wv(1, i)); c.quadraticCurveTo(611, y1 + wv(.5, i), 582, y1); c.closePath(); c.fill(); });
+      chakra(c, 611, fy + 18 + wv(.5, 1) * .5, 4.6, 'rgba(30,44,120,.95)'); }
     c.fillStyle = '#060818'; c.beginPath(); c.moveTo(400, 710); c.quadraticCurveTo(540, 698, 680, 710); c.lineTo(680, 780); c.lineTo(400, 780); c.fill();
     c.strokeStyle = 'rgba(12,14,34,.95)'; c.lineWidth = 3; c.beginPath(); c.moveTo(580, 708); c.lineTo(580, 552); c.stroke();
     c.restore(); }
@@ -482,17 +502,19 @@ function f12art(c, o = {}) {
   c.restore();
   if (!sh) glow(c, 470 + Math.sin(t * .8) * 30, 470, 340, '170,255,230', .14 * (1 - near));
   c.strokeStyle = 'rgba(239,228,198,.75)'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(540, 1270); c.quadraticCurveTo(552, 800, 540, 280); c.stroke();
+  if (sh) { c.save(); c.translate(540, 0); c.scale(.6, 1); c.translate(-540, 0); }   // in shadow: a boy's head under the crown band, not the macro's wide dome
   shape(c, k => { k.moveTo(120, H); k.bezierCurveTo(140, 1330, 300, 1240, 540, 1236); k.bezierCurveTo(780, 1240, 940, 1330, 960, H); k.closePath(); }, '#0c0a12');
   for (let i = 0; i < 18; i++) { const x = 190 + i * 40; c.fillStyle = '#16121e'; c.beginPath(); c.arc(x, 1268 + Math.abs(i - 8.5) * 5, 22, 0, 7); c.fill(); }
   shape(c, k => { k.moveTo(250, 1320); k.bezierCurveTo(360, 1220, 720, 1220, 830, 1320); k.lineTo(820, 1350); k.bezierCurveTo(710, 1260, 370, 1260, 260, 1350); k.closePath(); },
     lg(c, 250, 0, 830, 0, [[0, '#6a4410'], [.5, '#ffd77a'], [1, '#6a4410']]));
   c.fillStyle = '#b8321f'; for (let i = 0; i < 9; i++) { const u = i / 8, x = 290 + u * 500, y = 1306 - Math.sin(u * Math.PI) * 52; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); }
-  c.save(); c.translate(560, 1190); c.rotate(-.42);
+  if (sh) c.restore();
+  if (!sh) { c.save(); c.translate(560, 1190); c.rotate(-.42);
   shape(c, k => k.rect(-330, -12, 660, 24), lg(c, 0, -12, 0, 12, [[0, '#f0cf86'], [1, '#8a5a22']]));
   for (const x of [-290, 230, 290]) shape(c, k => k.rect(x, -13, 12, 26), '#d4a030');
   c.fillStyle = '#3a2010'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(-120 + i * 40, 0, 4.5, 0, 7); c.fill(); }
   c.strokeStyle = '#b8321f'; c.lineWidth = 3; c.beginPath(); c.moveTo(300, 12); c.quadraticCurveTo(310 + Math.sin(t * 2) * 4, 60, 296, 100); c.moveTo(306, 12); c.quadraticCurveTo(322 + Math.sin(t * 2 + 1) * 4, 56, 318, 96); c.stroke();
-  c.restore();
+  c.restore(); }
 }
 function sFeather(c, t) {
   let k = 1 + .04 * sp(t, 52.7, 54.1), cx = 540, cy = 600 + 360 / k;
@@ -616,20 +638,28 @@ function s14(c, t) {
 }
 
 // ════════ S15 · 63.55–67.7 · Kansa's court again: he begins "Jay Jagannath" — stops — looks round. (→ the first frame)
+// the payoff, mirrored on the opening: he begins "ଜୟ…" — the word leaves his lips at full size — he stops, swallows it back,
+// Kansa's eyes kindle, he glances behind him, back, and behind him again; then we pull back to the very first frame.
 function endWords(d, t) {
-  const r = sp(t, 64.12, 64.8) * .62 * (1 - sp(t, 64.92, 65.45)); if (r <= .001) return;
-  d.save(); d.translate(372, 452); d.scale(.55, .55); d.font = '600 64px "Odia"'; const w = d.measureText('ଜୟ ଜଗନ୍ନାଥ').width;
-  d.beginPath(); d.rect(-w / 2 - 10, -80, (w + 20) * r, 120); d.clip();
+  if (t < 64.12 || t > 65.4) return;
+  const out = eo((t - 64.12) / .45), back = eio((t - 64.9) / .45), u = out * (1 - back);
+  d.save(); d.font = '600 64px "Odia"'; const w0 = d.measureText('ଜୟ ଜଗନ୍ନାଥ').width, wj0 = d.measureText('ଜୟ').width;
+  const s = lerp(.4, 1.05, u), jx = lerp(392, 482, u), y = lerp(446, 392, u) + Math.sin(t * 2.4) * 5 * u + Math.sin(t * 40) * 2.2 * sp(t, 64.55, 64.9) * (1 - back);
+  const x = jx + (w0 / 2 - wj0 / 2) * s;   // place it by where ଜୟ itself sits: just in front of his lips, out into the dark
+  d.translate(x, y); d.scale(s, s);
+  const w = w0, wj = wj0, rev = Math.min(sp(t, 64.12, 64.5), 1 - back) * (wj + 14);
+  d.beginPath(); d.rect(-w / 2 - 10, -80, rev, 120); d.clip();
   d.shadowColor = 'rgba(255,190,90,.8)'; d.shadowBlur = 22; d.fillStyle = '#f6d58a'; d.textAlign = 'center'; d.fillText('ଜୟ ଜଗନ୍ନାଥ', 0, 20); d.restore();
 }
 export function endScene(c, t) {
   const tt = t - 67.7;
-  const turn = sp(t, 66.08, 66.34) * (1 - sp(t, 67.16, 67.44));
-  const eyes = sp(t, 66.12, 66.45) * (1 - sp(t, 67.1, 67.42)) * (.75 + .25 * Math.sin(t * 9));
-  const D = mk(), d = D.getContext('2d'); durbar(d, false, { sealY: -100, imprint: false, t: tt, eyes: eyes > 0 ? eyes : 0, turn: turn > 0 ? turn : undefined });
-  endWords(d, t); motes(d, tt);
-  const u = clamp((t - 63.55) / (67.7 - 63.55)), w = Math.pow(Math.sin(Math.PI * u), 2);
-  c.save(); view(c, lerp(540, 430, w), lerp(960, 900, w), 1 + .045 * w); c.drawImage(D, 0, 0); c.restore();
+  const g1 = sp(t, 66.06, 66.2) * (1 - sp(t, 66.42, 66.56)), g2 = sp(t, 66.72, 66.86) * (1 - sp(t, 67.12, 67.3)), turn = Math.max(g1, g2);
+  const eyes = sp(t, 65.6, 65.85) * (1 - sp(t, 67.2, 67.5)) * (.75 + .25 * Math.sin(t * 9));
+  // in on his face as he speaks; a small drift after each glance; back out to the wide court for the loop (drawn at the zoomed scale: sharp)
+  const pin = eio((t - 63.55) / .9) * (1 - eio((t - 66.95) / .75)), dx = -14 * g1 + -14 * g2;
+  c.save(); view(c, lerp(540, 470 + dx, pin), lerp(960, 620, pin), lerp(1, 1.45, pin));
+  durbar(c, false, { sealY: -100, imprint: false, t: tt, eyes: eyes > 0 ? eyes : 0, turn: turn > 0 ? turn : undefined });
+  endWords(c, t); motes(c, tt); c.restore();
 }
 
 export const CAPS2 = [

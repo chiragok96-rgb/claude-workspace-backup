@@ -4,7 +4,20 @@
 - Reworked frames: 07 (boats), 19, 20 (beams on the open walls) and 23.
 - Files: `projects/konark/blender/{build_v4,shot_v4,finish_sb_v4}.py`, `projects/konark/storyboard_v4/`, green-screen brief `projects/konark/PEOPLE_GREENSCREEN.md`.
 
-## Dhanu Yatra (Bargarh) — FULL FILM v2 delivered (2026-12-21, round 4; v1 kept beside it)
+## Dhanu Yatra (Bargarh) — FULL FILM v3 delivered (2026-12-22; v1, v2 kept beside it)
+- The owner liked v2 and asked for an unbiased review, then "fix whatever you feel best". Shadow play kept over costumed actors.
+- v3 = `deliverables/DHANUYATRA_full_v3.mp4`. Changes from v2:
+  - Ending payoff: push in on the minister. ଜୟ leaves his lips at full size and is swallowed back; Kansa's eyes kindle; he glances behind him twice; pull back to frame 1. The court is drawn at the zoomed scale, so it stays sharp.
+  - Ashoka chakra on both flags (the 1948 photo, and the flag in the feather's eye). It was missing in v1/v2.
+  - Krishna's shadow: flute at his lips from 44.35, crossed-leg stance, a narrower head under the crown band. The camera keeps both him and Kansa in frame for 46.6–50.8, and the officer's cane points at him.
+  - The audience hand's scar glows. The wall dims behind the 1948 photo.
+  - New sounds: Krishna's flute, a swallow, Kansa's eyes, the second glance (`mix.py`, old copy `mix_v1.py`).
+- Still open:
+  - Flat vector figures.
+  - Two quick 0.7 s dives.
+  - A ~0.15 s near-black frame at 36.5 s (through the doorway).
+  - At 63.6–65 s "before Jay Jagannath" sits over the minister's white dhoti; the caption glow keeps it legible.
+  - The score has not been heard by me; the owner must judge it.
 - v2 = `deliverables/DHANUYATRA_full_v2.mp4`. Fixes vs v1:
   - Subtitles no longer cross picture text (P5 now starts 13.50 s, after the cloth's ଧନୁଯାତ୍ରା/ବରଗଡ଼ rise clear; P10 ends 28.0; P12 ends 32.65).
   - The s14 tilt now stops at cy 900, so the stage lip clears the caption.
