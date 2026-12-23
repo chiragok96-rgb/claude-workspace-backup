@@ -180,3 +180,7 @@ before a single frame is drawn.
 - Abir and colour powder drawn as flat blobs reads as childish balloons. A stage curtain falling and rising is a classier carrier for "festival".
 - A solid shadow of a peacock feather reads as a balloon. Cut its rings thin, like a translucent leather puppet, so the eye pattern survives in shadow.
 - Shadow play hides the flatness of vector human figures. Use it wherever people must act.
+
+## Real photos before building (owner rule, 2026-12-23)
+- Before modelling any real thing (temple part, statue, boat, lamp), look at real photos of it first. If they can't be reached, ask the owner to send them. Do not build from memory.
+- Photos are for study only; never put them in the film.

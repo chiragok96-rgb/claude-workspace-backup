@@ -1,8 +1,9 @@
-## Konark horse, rebuilt in Blender (2026-12-23) — stills sent for approval
+## Konark horse, rebuilt in Blender (2026-12-23) — APPROVED by the owner
 - Owner disliked v4 overall. He declined the Hugging Face token, so do not ask for it again; no AI 3D services.
 - Striding harnessed stone horse: trunk from Poly Haven CC0 `horse_statue_01`; neck, head, legs, mane, tail and harness are our own geometry. Two mirrored variants, A and B.
 - Rebuild order: `blender/horse/look.py` → `make.py dress` and `make.py dress B` → `blender/horse_v5.py` (v4 → `konark_v5.blend`) → `shot_v5.py`. Stills in `projects/konark/horse_v5/`.
 - Open: plain muzzle (no nostrils or mouth), striped pedestal texture. Only frame 11 and the close-up are rendered from v5; the other frames are still v4.
+- Next, once real photos are in hand: horse nostrils and mouth, plain pedestal (the zebra stripes come from the wave bump in the `carve` material), wall carving on the jagamohana and deula, a smooth crown for frames 21 and 23 (now coarse facets), boat at 3/4 with its convoy, a real flame in 23.
 
 ## Konark v4 storyboard (2026-12-21) — sent for approval
 - After v3 feedback: all CG humans removed. Niches now hold lotus medallions, there are no terrace figures, artisans become 1,200 lamps, and Dharmapada becomes one flame on the crown.
