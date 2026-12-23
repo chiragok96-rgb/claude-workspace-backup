@@ -128,5 +128,8 @@ Working example of a finished character: `projects/sevayat/`.
 - `Hunyuan3D-2` (image → textured mesh): needs 6 GB VRAM for shape, 16 GB with texture. Licence excludes EU, UK and South Korea (India is covered). The one useful repo; run it on a free Hugging Face Space, Colab or Kaggle.
 - `UniRig` (auto-rig): needs a CUDA GPU with 8 GB or more.
 - `map-anything` (photos → 3D reconstruction): GPU; use the Apache model (`facebook/map-anything-apache`) for commercial work.
-- `mcp-for-blender` (installed in `tools3d/.venv-bmcp`): needs a GUI Blender; its add-on does not start in background mode. Adds nothing to our headless bpy scripts.
+- `mcp-for-blender` (installed in `tools3d/.venv-bmcp`): needs a GUI Blender; its add-on does not start in background mode. It does carry cloud routes (Hyper3D, Hunyuan, Tripo), which is how it works on PCs without a GPU.
 - Tripo and Hyper3D/Rodin free tiers: non-commercial output (secondary sources), so not for monetized reels. Poly Haven: CC0, already reachable.
+- Tested live 2026-12-23, no model obtained yet:
+  - Hyper3D shared trial key (from the add-on): `API_INSUFFICIENT_FUNDS`.
+  - Hunyuan3D-2.1 Space without a token: textured (`/generation_all`) refused, 270 s exceeds the non-PRO GPU limit; shape-only (`/shape_generation`) refused, anonymous quota used up. Next try: shape-only with a free Hugging Face token, then our own stone material. Script: `scripts/hunyuan_shape.py`.
