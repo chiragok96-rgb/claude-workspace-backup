@@ -103,12 +103,14 @@ function manRaw(c, x, y, s, o = {}) {
   // neck
   shape(c, k => { k.moveTo(-20, -790); k.lineTo(-22, -826); k.lineTo(26, -826); k.lineTo(26, -792); k.closePath(); }, side(SKN, dk(SKN, .45)));
   // the head — turned back over the shoulder when looking around
-  c.save(); if (o.pose === 'look') { c.translate(4, 0); c.scale(-1, 1); }
+  // the head turn: o.turn 0 → 1 swings the head round through profile (1 = looking back over the shoulder)
+  const tu = o.turn ?? (o.pose === 'look' ? 1 : 0), headT = k => { if (tu > 0) { const sx = Math.cos(Math.PI * tu); k.translate(4 * tu, 0); k.scale((sx < 0 ? -1 : 1) * Math.max(.16, Math.abs(sx)), 1); } };
+  c.save(); headT(c);
   const head = k => { k.moveTo(-8, -968); k.bezierCurveTo(-60, -962, -74, -900, -52, -852); k.quadraticCurveTo(-40, -828, -34, -808);
     k.lineTo(22, -808); k.lineTo(28, -818); k.quadraticCurveTo(44, -812, 47, -828); k.lineTo(50, -842); k.quadraticCurveTo(55, -847, 50, -852);
     k.quadraticCurveTo(56, -858, 54, -866); k.lineTo(58, -868); k.quadraticCurveTo(70, -874, 67, -882); k.lineTo(55, -910);
     k.quadraticCurveTo(57, -918, 52, -924); k.bezierCurveTo(56, -946, 40, -966, -8, -968); k.closePath(); };
-  const hf = o.pose === 'look' ? !front : front;
+  const hf = tu > .5 ? !front : front;
   shape(c, head, lg(c, hf ? 70 : -70, 0, hf ? -70 : 70, 0, [[0, SKN], [.5, SKN], [1, dk(SKN, .42)]]));
   // hair, ear, eye, brow, moustache
   shape(c, k => { k.moveTo(48, -936); k.bezierCurveTo(40, -968, -10, -982, -48, -956); k.bezierCurveTo(-74, -930, -70, -880, -54, -856);
@@ -121,7 +123,7 @@ function manRaw(c, x, y, s, o = {}) {
   c.restore();
   // rim light along the lit edge (a warm hairline that keeps the figure from becoming a blob)
   if (o.rim !== false) { c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(${lit},.55)`; c.lineWidth = 3;
-    c.filter = 'blur(1.5px)'; c.beginPath(); kurta(c); c.stroke(); c.beginPath(); c.save(); if (o.pose === 'look') { c.translate(4, 0); c.scale(-1, 1); } head(c); c.restore(); c.stroke(); c.restore(); }
+    c.filter = 'blur(1.5px)'; c.beginPath(); kurta(c); c.stroke(); c.beginPath(); c.save(); headT(c); head(c); c.restore(); c.stroke(); c.restore(); }
   c.restore();
 }
 
@@ -174,6 +176,11 @@ export function capLine(c, ln, y) {
 export function caption(c, lines) {
   c.save();
   c.fillStyle = lg(c, 0, 1300, 0, 1920, [[0, 'rgba(14,8,4,0)'], [.42, 'rgba(14,8,4,.36)'], [1, 'rgba(14,8,4,.58)']]); c.fillRect(0, 1300, W, 620);
-  lines.forEach((ln, i) => capLine(c, ln, lines.length === 1 ? 1470 : (i ? 1470 : 1408)));
+  const ys = lines.map((ln, i) => lines.length === 1 ? 1470 : (i ? 1470 : 1408));
+  c.save(); c.filter = 'blur(26px)'; c.fillStyle = 'rgba(10,6,3,.5)';   // a soft dark breath behind each line: legible on light picture, invisible on dark
+  lines.forEach((ln, i) => { let w = 0; ln.split('*').forEach((p, j) => { c.font = j % 2 ? 'italic 600 56px "CormorantG"' : '600 50px "CormorantG"'; w += c.measureText(p).width; });
+    c.beginPath(); c.ellipse(W / 2, ys[i] - 16, w / 2 + 60, 40, 0, 0, 7); c.fill(); });
+  c.restore();
+  lines.forEach((ln, i) => capLine(c, ln, ys[i]));
   c.restore();
 }

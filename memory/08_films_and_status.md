@@ -123,3 +123,5 @@ Konark Sun Temple (owner's script + VO, 83 s): storyboard v3 out for approval 20
 - 2026-12-21 Konark: v3 storyboard rejected (naked-looking figures); v4 storyboard with no humans, khondalite colour, fatter halls.
 
 - 2026-12-21 Dhanu Yatra: round 3 sent → opening v2 (0–21.6 s, one camera) + storyboard v3. Awaiting the owner's verdict and a go-ahead for the full 67.7 s.
+- 2026-12-21 Dhanu Yatra: FULL FILM v1 delivered (`deliverables/DHANUYATRA_full_v1.mp4`, 67.7 s, one camera, loops, scored). Awaiting verdict.
+- 2026-12-22 Dhanu Yatra: v3 delivered (ending payoff, flag chakra, Krishna flute shadow). Awaiting verdict.
