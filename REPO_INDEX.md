@@ -122,3 +122,11 @@ which is what every script in the `zack-3d-short` skill hardcodes.
 Check: `ls /root/.config/blender/5.0/extensions/.user/user_default/mpfb/data` shows
 `clothes eyebrows eyelashes eyes hair packs proxymeshes skins targets teeth tongue`.
 Working example of a finished character: `projects/sevayat/`.
+
+## 3D generation tools (evaluated 2026-12-23), cloned in /home/user/tools3d (re-clone if the container is fresh)
+- Container limits: no GPU, about 3 GB free disk. Do **not** pip-install torch or these repos' requirements here.
+- `Hunyuan3D-2` (image → textured mesh): needs 6 GB VRAM for shape, 16 GB with texture. Licence excludes EU, UK and South Korea (India is covered). The one useful repo; run it on a free Hugging Face Space, Colab or Kaggle.
+- `UniRig` (auto-rig): needs a CUDA GPU with 8 GB or more.
+- `map-anything` (photos → 3D reconstruction): GPU; use the Apache model (`facebook/map-anything-apache`) for commercial work.
+- `mcp-for-blender` (installed in `tools3d/.venv-bmcp`): needs a GUI Blender; its add-on does not start in background mode. Adds nothing to our headless bpy scripts.
+- Tripo and Hyper3D/Rodin free tiers: non-commercial output (secondary sources), so not for monetized reels. Poly Haven: CC0, already reachable.
