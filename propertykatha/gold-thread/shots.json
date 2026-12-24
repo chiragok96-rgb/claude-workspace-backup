@@ -5,8 +5,8 @@
   "b": 2.35,
   "vo": "SC/ST ମାଲିକଙ୍କ ଜମି କିଣୁଛନ୍ତି କି?",
   "en": "Buying land from an SC/ST owner?",
-  "see": "We look through carved paper arches into a glowing paper world. A family plot hangs from one gold thread. A buyer steps in with coins.",
-  "snd": "Soft paper layers opening, one plucked string, birds"
+  "see": "A family’s whole home and land floats in golden light, hanging from one gold thread. Below, a buyer lifts his coins toward it.",
+  "snd": "Wind, one plucked string, coins in a palm"
  },
  {
   "id": 2,
@@ -14,8 +14,8 @@
   "b": 3.52,
   "vo": "ସାବଧାନ!",
   "en": "Careful!",
-  "see": "The thread snaps tight. The whole paper world turns laterite red and folds into rings around the plot.",
-  "snd": "Thread snap, deep drum hit, then silence"
+  "see": "The thread snaps tight. The sky turns red, the land shakes and stones fall away beneath the home.",
+  "snd": "Thread snap, deep drum hit, stones falling, silence"
  },
  {
   "id": 3,
@@ -23,8 +23,8 @@
   "b": 6.02,
   "vo": "ଓଡ଼ିଶାରେ ଏଭଳି ଜମି କିଣିବା ପାଇଁ",
   "en": "In Odisha, to buy this kind of land,",
-  "see": "The rings unfold flat into a stacked paper map of Odisha. The gold thread draws its border.",
-  "snd": "Paper unfolding, a rising string, thread sliding"
+  "see": "We dive through cloud over a real relief map of Odisha, hills and rivers in evening light. The gold thread traces its border.",
+  "snd": "Rush of air, a rising string, thread sliding"
  },
  {
   "id": 4,
@@ -32,7 +32,7 @@
   "b": 8.21,
   "vo": "ବିଶେଷ ଆଇନଗତ ନିୟମ ରହିଛି।",
   "en": "there are special legal rules.",
-  "see": "The map folds up as a pop-up law book. A paper court rises from its pages, scales in the middle.",
+  "see": "The map folds up into a pop-up law book. A paper court rises from its pages, scales in the middle.",
   "snd": "Big page turn, wooden creak, bell"
  },
  {
@@ -41,8 +41,8 @@
   "b": 11.98,
   "vo": "Scheduled Areaରେ ST ମାଲିକଙ୍କ ଜମି",
   "en": "In a Scheduled Area, an ST owner’s land",
-  "see": "We glide off the page into layered forest hills. Thread stitches a border around a family’s painted home.",
-  "snd": "Forest air, needle stitches in rhythm, flute"
+  "see": "Morning in a hill village. A family stands before their tiled, hand-painted home. The gold thread stitches a border around their land.",
+  "snd": "Forest air, birds, needle stitches in rhythm, flute"
  },
  {
   "id": 6,
@@ -50,7 +50,7 @@
   "b": 14.27,
   "vo": "Non-ST ବ୍ୟକ୍ତି କିଣିପାରିବେ ନାହିଁ।",
   "en": "cannot be bought by a non-ST person.",
-  "see": "The stitches rise into a tall curtain of gold threads. The buyer stops outside; the family glows beyond it.",
+  "see": "The stitches rise into a wall of gold threads. The buyer reaches out, and stops. The family stands safe behind the threads.",
   "snd": "Harp-like threads rising, footsteps stop, low thud"
  },
  {
@@ -59,7 +59,7 @@
   "b": 17.93,
   "vo": "ଏହା ହେଉଛି Fifth Schedule ଅନୁସାରେ ଘୋଷିତ ଅଞ୍ଚଳ,",
   "en": "These are areas declared under the Fifth Schedule,",
-  "see": "Threads become the gilded border of a hand-illuminated page from the Constitution. The thread is its bookmark.",
+  "see": "The threads become the gilded border of a hand-illuminated page from the Constitution. The thread is its bookmark.",
   "snd": "Old page turning, quill, warm cello"
  },
  {
@@ -68,8 +68,8 @@
   "b": 20.3,
   "vo": "ଯେଉଁଠି ଆଦିବାସୀଙ୍କ ଜମି",
   "en": "where Adivasi people’s land",
-  "see": "The page opens into a village green. Paper people, cut from one sheet, stand hand in hand in a ring around their tree.",
-  "snd": "Soft hand drum, anklets, paper chain unfolding"
+  "see": "The page border becomes a circle of people. Hand in hand, a whole village stands around its oldest tree in golden light.",
+  "snd": "Hand drum, anklets, leaves in the wind"
  },
  {
   "id": 9,
@@ -77,8 +77,8 @@
   "b": 22.03,
   "vo": "ଓ ଅଧିକାରର ସୁରକ୍ଷା ପାଇଁ",
   "en": "and their rights are protected,",
-  "see": "A great Pipili appliqué canopy opens above the village like a ceremonial umbrella and shelters every home.",
-  "snd": "Cloth and paper opening, bells on the fringe"
+  "see": "A great Pipili appliqué canopy opens above the family like a ceremonial umbrella and shelters every home.",
+  "snd": "Cloth opening, small bells on the fringe"
  },
  {
   "id": 10,
@@ -86,7 +86,7 @@
   "b": 23.43,
   "vo": "ବିଶେଷ ଆଇନ ରହିଛି।",
   "en": "a special law stands.",
-  "see": "The law book now stands behind the village as tall as a monument, wrapped in the thread and sealed. Dawn breaks behind it.",
+  "see": "The canopy folds into a law book as tall as a monument, sealed with the thread. It stands guard as the sun rises behind it.",
   "snd": "Deep stone thud, choir swell, seal press"
  },
  {
@@ -95,7 +95,7 @@
   "b": 25.63,
   "vo": "କିନ୍ତୁ Scheduled Area ବାହାରେ",
   "en": "But outside the Scheduled Area",
-  "see": "We rise straight up. The stitched border splits the paper land in two: forest inside, open plots outside. The buyer crosses out.",
+  "see": "We rise like a drone. The stitched border splits the land: forest behind it, open plots in front. The buyer walks on, outside.",
   "snd": "Wind lifting, one bright chime, new beat"
  },
  {
@@ -104,8 +104,8 @@
   "b": 27.58,
   "vo": "ST ଜମି Non-ST",
   "en": "ST land to a non-ST buyer,",
-  "see": "Two paper cliffs face each other: the ST owner’s land and the non-ST buyer. The bridge between them has a gap.",
-  "snd": "Rope bridge creak, wind in the gap"
+  "see": "The land splits into a deep red canyon. ST owner on one side, non-ST buyer on the other. The bridge has a gap marked ଅନୁମତି?",
+  "snd": "Rock cracking, rope creak, wind in the gap"
  },
  {
   "id": 13,
@@ -113,7 +113,7 @@
   "b": 30.76,
   "vo": "ଏବଂ SC ଜମି Non-SC ବ୍ୟକ୍ତି",
   "en": "and SC land to a non-SC buyer:",
-  "see": "We sink down one level. A second bridge, SC to non-SC, with exactly the same missing piece.",
+  "see": "We sink down the cliff. A second bridge, SC to non-SC, with exactly the same missing piece.",
   "snd": "Second creak, same note one tone lower"
  },
  {
@@ -122,8 +122,8 @@
   "b": 32.08,
   "vo": "କିଣିବାକୁ Sub-Collectorଙ୍କ",
   "en": "to buy, the Sub-Collector’s",
-  "see": "The mist parts on the Sub-Collector’s office, a paper lantern of a building with every window lit.",
-  "snd": "Windows lighting one by one, soft ticks"
+  "see": "Mist parts on the Sub-Collector’s office at dusk, windows glowing. The thread runs up its steps; owner and buyer walk in together.",
+  "snd": "Windows lighting one by one, footsteps on stone"
  },
  {
   "id": 15,
@@ -131,7 +131,7 @@
   "b": 33.77,
   "vo": "ପୂର୍ବ ଲିଖିତ Permission ଦରକାର।",
   "en": "prior written permission is needed.",
-  "see": "A window opens and the letter flies to us. Big, sharp and readable, tied with the thread, sealed as granted.",
+  "see": "The doors open and the letter flies out to us. Big, sharp and readable, sealed as granted.",
   "snd": "Paper flutter, seal press, warm chord"
  },
  {
@@ -140,7 +140,7 @@
   "b": 35.42,
   "vo": "ଏହି ଅନୁମତି ପାଇଁ",
   "en": "But for this permission",
-  "see": "Closer, on the officer’s desk: the pen waits above an unsigned line. There is one condition.",
+  "see": "Down on the officer’s desk, the pen waits above an unsigned line. There is one condition.",
   "snd": "Room tone, clock tick, nib touching paper"
  },
  {
@@ -149,7 +149,7 @@
   "b": 38.21,
   "vo": "ବଜାର ଦରରେ କିଣିବାକୁ ଇଚ୍ଛୁକ ଯୋଗ୍ୟ",
   "en": "an eligible buyer, willing to pay the market price",
-  "see": "Paper scales: the plot on one side, real coins on the other. The coins stack until both sides are exactly level.",
+  "see": "Gold scales: the whole home and its land on one side, real coins on the other. The coins stack until both are level.",
   "snd": "Coins landing one by one, beam settling"
  },
  {
@@ -158,7 +158,7 @@
   "b": 40.72,
   "vo": "SC/ST କ୍ରେତା ନଥିବା ଆବଶ୍ୟକ।",
   "en": "from the SC/ST community must not be available.",
-  "see": "A long wall with people-shaped openings, all empty. Only light comes through. No such buyer has come forward.",
+  "see": "A thick wall with people-shaped openings, all empty. Only light comes through. No such buyer has come forward.",
   "snd": "Hollow room, distant footsteps fading"
  },
  {
@@ -167,7 +167,7 @@
   "b": 42.79,
   "vo": "ତେଣୁ Advance ଦେବା ପୂର୍ବରୁ",
   "en": "So before you pay any advance,",
-  "see": "The buyer’s money, ready to go. The gold thread loops around the envelope and pulls into a knot: wait.",
+  "see": "We step through one opening into daylight: the buyer’s money, ready to go. The thread knots around it. Wait.",
   "snd": "Coins, then thread pulling tight, stop"
  },
  {
@@ -176,7 +176,7 @@
   "b": 45.87,
   "vo": "Tahasilରୁ Scheduled Area Status ଯାଞ୍ଚ କରନ୍ତୁ",
   "en": "check the Scheduled Area status at the Tahasil",
-  "see": "At the Tahasil counter, a real magnifying glass moves over the area register and finds the plot’s status.",
+  "see": "At the Tahasil, a real magnifying glass moves over the register and finds the land’s status.",
   "snd": "Glass sliding on paper, page rustle, tick"
  },
  {
@@ -185,7 +185,7 @@
   "b": 47.9,
   "vo": "ଏବଂ ଆବଶ୍ୟକ Permissionର",
   "en": "and, where needed, get the permission’s",
-  "see": "Back at the bridge. The letter flies down and folds into the missing plank. The thread ties it in.",
+  "see": "Back at the canyon. The letter lands and becomes the missing plank. Owner and buyer step onto the bridge and greet each other.",
   "snd": "Paper flutter, wooden click, chord resolves"
  },
  {
@@ -203,7 +203,7 @@
   "b": 52.02,
   "vo": "ଏମିତି ଜରୁରୀ Property ତଥ୍ୟ ପାଇଁ",
   "en": "For more property facts that matter,",
-  "see": "We pull back. Everything we travelled through was one open pop-up book: map, village, office, bridge, all joined by the thread.",
+  "see": "We pull back. Everything we travelled through was one miniature world: map, village, office, bridge, joined by the thread.",
   "snd": "All the film’s sounds return softly together"
  },
  {
@@ -212,7 +212,7 @@
   "b": 54.28,
   "vo": "Property Kathaକୁ Follow କରନ୍ତୁ।",
   "en": "Follow PropertyKatha.",
-  "see": "The book closes to its cover. The gold thread writes its last loop around the Follow button, ties a bow, and holds to the final frame.",
+  "see": "The same home we met in shot 1, now safe: family and buyer side by side. The thread ties a bow around Follow and holds.",
   "snd": "Warm final chord, soft tap on Follow"
  }
 ]
