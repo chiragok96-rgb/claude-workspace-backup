@@ -128,6 +128,10 @@ for k in sorted(SB):
     if lab and 'label' in ex: name_label(im, (0, 0, (), lab, '', ''), ex['label'], 1.0, 1.0)
     if top: draw_line(im, top, 540, 352, 1.0, 82 if 'Pagoda' in top else 60)
     if k == '25': end_title(im)
+    # a soft shade under the subtitle, only as strong as the picture needs it
+    band = np.asarray(im.convert('L'), np.float32)[1330:1490, 100:980]; need = min(1, max(0, (band.mean() - 40) / 110) + band.std() / 90) * .42
+    yy = np.arange(1920, dtype=np.float32); al = np.exp(-((yy - 1412) / 135) ** 2) * need * 255
+    im.alpha_composite(Image.merge('RGBA', [Image.new('L', im.size, v) for v in (14, 9, 6)] + [Image.fromarray(np.repeat(al[:, None], 1080, 1).astype(np.uint8))]))
     subtitle(im, eng, 1.0)
     stamp(im, k, t)
     im = im.convert('RGB'); im.save(os.path.join(FIN, 'k_%s.jpg' % k), quality=91); ims.append(im)

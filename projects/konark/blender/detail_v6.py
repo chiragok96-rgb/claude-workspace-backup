@@ -237,12 +237,14 @@ for e in edges(TP.plan(JW, 1), JX, 0):
             a, b = at(e, t); w = ((hw - .62) if len(cols) == 2 else (hw - 1.25) / 2) * .86
             if H < 3: put('jaga', 'niche', a, b, za + .06, n, w, 1.6, (H - .1) / 2.42)
             else: put('jaga', 'niche', a, b, za + .06, n, w, 1.8, H * .64 / 2.42); run('jaga', 'vine', (a, b, n, w * 2.2), za + H * .69, .6, 1.6, 1.1); put('jaga', 'chai', a, b, za + H * .875, n, w * .62, 1.6, w * .62 if w * .62 < H * .11 else H * .11)
-    for z, f in ((JB + 3.35, 1.03), (JB + 8.7, 1.05)): run('jaga', 'dent', (x + n[0] * JW * (f - 1), y + n[1] * JW * (f - 1), n, l), z - .16, 1.0, 1.6)
+    for z, f in ((JB + 3.35, 1.03), (JB + 8.7, 1.05)):
+        if raha and z < JB + 5: continue
+        run('jaga', 'dent', (x + n[0] * JW * (f - 1), y + n[1] * JW * (f - 1), n, l), z - .16, 1.0, 1.6)
     run('jaga', 'vine', (x + n[0] * JW * .08, y + n[1] * JW * .08, n, l), JB + 9.2, .9, 1.4, 1.35)
 # (the old frames sat inside the projecting central bay: bring them out to its face)
 for a in range(4):
     n = [(1, 0), (0, 1), (-1, 0), (0, -1)][a]
-    for q in ('doorframe', 'door'): o = O['jaga_%s%d' % (q, a)]; o.location.x += n[0] * 1.5; o.location.y += n[1] * 1.5
+    for q in ('doorframe', 'door'): o = O['jaga_%s%d' % (q, a)]; o.location.x += n[0] * 1.95; o.location.y += n[1] * 1.95
 for a in range(4): O['jaga_door%d' % a].data.materials[0] = hol
 hol.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0
 bpy.context.view_layer.update()

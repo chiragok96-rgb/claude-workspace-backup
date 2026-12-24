@@ -1,7 +1,9 @@
-## Konark v6 storyboard (2026-12-24) — carved detail from the owner's reference pack; stills being rendered
+## Konark v6 storyboard (2026-12-24) — all 25 stills sent for approval
 - Reference: `projects/konark/reference/owner_reference_pack.pdf` (12 AI-made pages, study only, never shown in the film).
 - Build order: v5 blend → `blender/detail_v6.py` (runs `props_v6.py`) → `konark_v6.blend` → `shot_v6.py` → `finish_sb_v6.py`.
 - New: carved hall and tower walls, elephant row, wheels, doorways (they were buried in the wall before), smooth crowns, boats, lamp, horse nostrils/mouth and plain base. No human figures.
+- Stills in `projects/konark/storyboard_v6/` (clean versions in `plates/`). Reworked framing: 01, 02, 07, 08, 09, 10, 17, 19, 21, 22, 23, 25.
+- Known weak spots: 06 is mostly sand; 03 is plain on purpose; the pit in 09 is shallow in view; the 05/06 lines look white more than gold/red; frame 11 shows only three of the seven horses.
 - No video until the owner approves the stills.
 
 ## Konark horse, rebuilt in Blender (2026-12-23) — APPROVED by the owner

@@ -70,7 +70,7 @@ def reset():
         if o.name in BASE_M and o.parent is None: o.matrix_world = BASE_M[o.name]
         elif o.name in BASE: o.location = BASE[o.name]
         o.color = (1, 1, 1, 1)
-    O['terrain'].modifiers['pit'].show_render = False
+    dig(False)
     for o in O:
         if o.type == 'MESH':
             for sl, (lk, m) in zip(o.material_slots, BASE_L.get(o.name, [])):
@@ -79,6 +79,31 @@ def reset():
     sc.cycles.transparent_max_bounces = 64
     sc.world.mist_settings.start = 0; sc.view_settings.exposure = 0
 
+def dig(on):
+    """open the foundation pit: drop the sand inside its walls (the old boolean cut failed silently)"""
+    T = O['terrain']; T.modifiers['pit'].show_render = False; m = T.modifiers.get('dig')
+    if not m:
+        vg = T.vertex_groups.new(name='dig'); vg.add([v.index for v in T.data.vertices if -52 < v.co.x < 50 and abs(v.co.y) < 33], 1, 'ADD')
+        m = T.modifiers.new('dig', 'MASK'); m.vertex_group = 'dig'; m.invert_vertex_group = True
+    m.show_render = on
+    if on:      # a sloped sand pit with a flat lip that overlaps the opening
+        rect = lambda g, z, w=0: [(-1 - (51 - g) , -33 + g, z), (-1 + (51 - g), -33 + g, z), (-1 + (51 - g), 33 - g, z), (-1 - (51 - g), 33 - g, z)]
+        V = []; rows = [(-4.5, .27), (0, .30), (.5, .1), (5, -3.2), (5.8, -3.35), (10, -7), (30, -7)]
+        for g, z in rows: V += rect(g, z)
+        F_ = [(r * 4 + i, r * 4 + (i + 1) % 4, r * 4 + 4 + (i + 1) % 4, r * 4 + 4 + i) for r in range(len(rows) - 1) for i in range(4)]
+        me = bpy.data.meshes.new('pit6'); me.from_pydata(V, [], F_); me.materials.append(T.data.materials[0]); o = O.new('pit6', me); sc.collection.objects.link(o)
+        m = bpy.data.materials.get('foundation6')      # dressed foundation blocks with real joints
+        if not m:
+            m = bpy.data.materials['khondalite'].copy(); m.name = 'foundation6'; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
+            for n in N:
+                if n.type == 'MAPPING' and n.inputs['Scale'].default_value[2] < .1: n.inputs['Scale'].default_value = (.4, .4, .4)
+            g = N.new('ShaderNodeNewGeometry'); s = N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'], s.inputs[0]); a = N.new('ShaderNodeMath'); L.new(s.outputs[0], a.inputs[0]); L.new(s.outputs[1], a.inputs[1])
+            c = N.new('ShaderNodeCombineXYZ'); L.new(a.outputs[0], c.inputs[0]); L.new(s.outputs[2], c.inputs[1]); k = N.new('ShaderNodeTexBrick'); L.new(c.outputs[0], k.inputs['Vector'])
+            for q, v in (('Scale', 1), ('Brick Width', 2.2), ('Row Height', .72), ('Mortar Size', .035), ('Color1', (1, 1, 1, 1)), ('Color2', (.72, .7, .68, 1)), ('Mortar', (.12, .1, .09, 1))): k.inputs[q].default_value = v
+            x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; p, q = [i for i in x.inputs if i.type == 'RGBA']; L.new(b.inputs['Base Color'].links[0].from_socket, p); L.new(k.outputs[0], q); L.new([o for o in x.outputs if o.type == 'RGBA'][0], b.inputs['Base Color'])
+        for f in O:
+            if f.name.startswith('found_'):
+                for sl in f.material_slots: sl.link = 'OBJECT'; sl.material = m
 S = {}
 def shot(i):
     def deco(f): S[i] = f; return f
@@ -96,6 +121,10 @@ def ghost(objs, strength=1.25):
         mx = N.new('ShaderNodeMixShader'); rm = N.new('ShaderNodeFloatCurve'); L.new(lw.outputs['Facing'], rm.inputs['Value'])
         cv = rm.mapping.curves[0]; cv.points[0].location = (0, .05); cv.points[1].location = (1, 1.0); cv.points.new(.6, .22); rm.mapping.update()
         L.new(rm.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], out.inputs['Surface'])
+    N, L = g.node_tree.nodes, g.node_tree.links
+    if not [n for n in N if n.type == 'WIREFRAME']:
+        wf = N.new('ShaderNodeWireframe'); wf.inputs['Size'].default_value = .05; mxs = [n for n in N if n.type == 'MIX_SHADER'][0]
+        k = N.new('ShaderNodeMath'); k.operation = 'MULTIPLY_ADD'; k.inputs[1].default_value = .55; k.inputs[2].default_value = .012; L.new(wf.outputs[0], k.inputs[0]); L.new(k.outputs[0], mxs.inputs[0])
     [n for n in g.node_tree.nodes if n.type == 'EMISSION'][0].inputs['Strength'].default_value = strength
     for o in objs:
         if o.type != 'MESH': continue
@@ -109,14 +138,11 @@ def _crowd_old(name, pts, figs='figs_haul'):
 SUNAZ = 68.0
 HX, HY = HERO.x, HERO.y
 
-@shot('01')   # HOOK: the finished temple at sunrise, from among the horses — same frame the film ends on
-def _():
-    sc.view_settings.exposure = -1.1; temple(6); extras(); people(True, ('crowd_deck', 'crowd_foot')); sun(4.2, SUNAZ)
-    sun(3.4, SUNAZ); a = math.radians(SUNAZ - 2.5); d = Vector((math.sin(a), math.cos(a), 0)); c = Vector((-4, 0, 0)) - d * 560 + Vector((0, 0, 3))
-    camera(tuple(c), tuple(c + d * 570 + Vector((0, 0, 33))), 95)
+@shot('01')   # HOOK: the finished temple in the first gold light, low from the sand, so it towers
+def _(): sc.view_settings.exposure = .15; temple(6); extras(); people(False); sun(9, 122); camera((54, -76, 2.6), (-2, -2, 29), 19.5)
 @shot('02')   # ଚନ୍ଦ୍ରଭାଗା କୂଳରେ: the camera rises, the temple is only a promise of gold over empty sand
 def _():
-    sc.view_settings.exposure = .5; temple(6); extras(); people(False); ghost([o for o in TEMPLE if not o.hide_render], .28); sun(1.2, SUNAZ); camera((150, -170, 95), (-14, 14, 4), 26)
+    sc.view_settings.exposure = .5; temple(6); extras(); people(False); ghost([o for o in TEMPLE if not o.hide_render], .45); sun(1.2, SUNAZ); camera((150, -170, 95), (-14, 14, 4), 26)
 @shot('03')   # ସାଧାରଣ ଦେଉଳ କାହିଁକି?
 def _():
     sc.view_settings.exposure = .4; temple(0); extras('plainT_'); people(False); sun(3, SUNAZ); camera((26, -30, 4), (0, 0, 9), 30)
@@ -135,22 +161,22 @@ def _():
 def _():
     temple(0); extras('boat'); people(False); sun(16, 215); sc.view_settings.exposure = -.3
     b0 = O['boat0_hull'].location; camera((b0.x + 27, b0.y - 2, 5.2), (b0.x - 8, b0.y + 5, 4.6), 24)
-@shot('08')   # ବାଲି ଉପରେ ଭାରି ରଥ ବସିଯିବ
+@shot('08')   # ବାଲି ଉପରେ ଭାରି ରଥ ବସିଯିବ: the far end has already gone under
 def _():
-    temple(2); extras(); people(False); sun(14, 112)
+    temple(3); extras(); people(False); sun(16, 124)
     from mathutils import Matrix
-    piv = Vector((PX1, -PHW, 0)); Rm = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-4.0), 4, 'X') @ Matrix.Rotation(math.radians(2.0), 4, 'Y') @ Matrix.Translation(-piv)
-    for o in PLINTH + WHEELS:
-        o.matrix_world = Matrix.Translation((0, 0, -2.3)) @ Rm @ o.matrix_world
-    camera((HX + 9, HY - 13, 1.1), (HX - 7, HY + 1, .4), 22)
+    [show(o, False) for o in HORSES]
+    piv = Vector((PX1, -PHW, 0)); Rm = Matrix.Translation(piv) @ Matrix.Rotation(math.radians(-5), 4, 'Y') @ Matrix.Rotation(math.radians(5), 4, 'X') @ Matrix.Translation(-piv)
+    for o in PLINTH + WHEELS: o.matrix_world = Matrix.Translation((0, 0, -.7)) @ Rm @ o.matrix_world
+    camera((37, -30, 3.2), (12, -17, .9), 24)
 @shot('09')   # ଗଭୀର ମୂଳଦୁଆ… ଉଚ୍ଚ ପଥର ମଞ୍ଚ: the section through the pit, strata, people at work
 def _():
-    temple(1); extras('found_', 'pit_walls'); people(False); sun(52, 150); O['terrain'].modifiers['pit'].show_render = True
+    temple(1); extras('found_'); people(False); sun(52, 150); dig(True)
     for o in PLINTH: o.location.z -= 1.6          # the platform is still rising out of the pit
     import random; Rr = random.Random(5)
     pts = [(Rr.uniform(-40, 18), Rr.choice((-1, 1)) * Rr.uniform(18.9, 20.4), .02) for _ in range(46)]
     crowd('pitcrew', pts)
-    camera((41, -24.0, 3.2), (8, -19.5, -5.5), 20)
+    camera((60, -47, 12), (17, -19, -2.5), 23); sun(34, 112); sc.view_settings.exposure = -.3
 @shot('10')   # ଚବିଶଟି ଚକ: the platform, wide and long, people on its deck and at its foot
 def _(): temple(3); extras(); people(True); sun(24, 128); camera((30.6, -23.6, 1.9), (17, -PHW - .3, 2.5), 22)
 @shot('11')   # ସାତଟି ପଥର ଘୋଡ଼ା
@@ -168,12 +194,12 @@ def _(): temple(4); extras(); people(True); sun(38, 232); camera((54, -84, 16), 
 @shot('16')   # Black Pagoda, from a ship at sunset
 def _(): temple(4); extras('ship'); people(False); sun(1.5, 290); camera((660, -34, 7.5), (-20, 0, 36), 62)
 @shot('17')   # ଭକ୍ତମାନେ ଏକାଠି ହେବେ କେଉଁଠି?
-def _(): temple(4); extras('red_hall'); people(False); sun(4, 282); sc.view_settings.exposure = .5; camera((92, -36, 9), (10, 0, 14), 26)
+def _(): temple(4); extras('red_hall'); people(False); sun(7, 222); sc.view_settings.exposure = .4; camera((92, -36, 9), (10, 0, 14), 26)
 @shot('18')   # ଜଗମୋହନ: three tiers, two terraces of musicians
 def _(): temple(6); extras(); people(False); sun(13, 205); sc.view_settings.exposure = .1; camera((62, -66, 14), (12, 0, 24), 26)
 @shot('19')   # ଏତେ ଭାରି ଛାତ ଧରିବ କିଏ?
 def _():
-    temple(6); extras('red_hall'); people(False); sun(3, 255); sc.view_settings.exposure = .8
+    temple(6); extras('red_hall'); people(False); sun(8, 205); sc.view_settings.exposure = .4
     for o in JAGA:
         if ZMIN[o.name] > 15.4: o.location.z += 9.0
     O['red_hall'].location.z = 15.6 - PH - .05
@@ -202,7 +228,7 @@ def _():
     c = (DX + 27, -37, 51); camera(c, (DX, 0, 62.5), 34); m = moon_at(c, (DX - c[0] - 7, 37), 27.5, 36)
 @shot('22')   # ବାରଶହ ଶିଳ୍ପୀ: the night camp of 1,200 artisans
 def _():
-    sc.view_settings.exposure = -.1; temple(6); extras('torch'); people(False); night((-.4, .7, .45), .45)
+    sc.view_settings.exposure = .9; temple(6); extras('torch'); people(False); night((.35, -.8, .5), .5)
     camera((96, -118, 38), (-4, 0, 14), 24)
 @shot('23')   # ଧର୍ମପଦ: one flame on the crown; far below, the 1,200 lamps
 def _():
@@ -217,8 +243,8 @@ def _():
     bpy.context.view_layer.update(); print('MOON', wc(sc, CAM, bpy.context.object.location), CAM.data.clip_end)
 @shot('24')   # ଆଜି ବି ସେଇ ଚକ ଉପରେ ସମୟ ଚାଲେ
 def _(): temple(6); extras(); people(True, ('crowd_deck',)); sun(9, 108); sc.view_settings.exposure = .2; camera((HX + 4.6, HY - 6.6, 1.9), (HX, HY, 2.1), 34)
-@shot('25')   # ଅଭିନନ୍ଦନ: the whole temple at dawn — loops into frame 1
-def _(): sc.view_settings.exposure = .35; temple(6); extras(); people(True); sun(4, SUNAZ); camera((150, -92, 15), (14, 0, 24), 30)
+@shot('25')   # ଅଭିନନ୍ଦନ: the same light, further back, sky left for the title; loops into frame 1
+def _(): sc.view_settings.exposure = .15; temple(6); extras(); people(False); sun(9, 122); camera((70, -98, 5), (4, 0, 41), 22)
 
 OUTD = os.path.join(HERE, 'out_v6'); os.makedirs(OUTD, exist_ok=True)
 KEEP = {o.name for o in O}
