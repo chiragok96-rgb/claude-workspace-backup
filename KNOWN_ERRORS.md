@@ -504,3 +504,7 @@ re-derive it from memory or re-apply a patch.
 
 ## Wikimedia Commons returns 429 from the container (2026-12-23)
 - The hosts are allowed, but Commons rate-limits the shared server address even after the requested waits. worldhistory.org and sahapedia.org are not allowed by the network settings. Ask the owner for photos.
+
+## Konark: two Blender renders at once run out of memory (2026-12-24)
+- One process already uses all 4 cores. Render one at a time. In the glass "ghost" frames (02, 05) hide the small carved objects.
+- Objects a shot adds (moon, lamps) must be removed before the next shot: `shot_v6.py` does this with `KEEP`.

@@ -1,3 +1,9 @@
+## Konark v6 storyboard (2026-12-24) — carved detail from the owner's reference pack; stills being rendered
+- Reference: `projects/konark/reference/owner_reference_pack.pdf` (12 AI-made pages, study only, never shown in the film).
+- Build order: v5 blend → `blender/detail_v6.py` (runs `props_v6.py`) → `konark_v6.blend` → `shot_v6.py` → `finish_sb_v6.py`.
+- New: carved hall and tower walls, elephant row, wheels, doorways (they were buried in the wall before), smooth crowns, boats, lamp, horse nostrils/mouth and plain base. No human figures.
+- No video until the owner approves the stills.
+
 ## Konark horse, rebuilt in Blender (2026-12-23) — APPROVED by the owner
 - Owner disliked v4 overall. He declined the Hugging Face token, so do not ask for it again; no AI 3D services.
 - Striding harnessed stone horse: trunk from Poly Haven CC0 `horse_statue_01`; neck, head, legs, mane, tail and harness are our own geometry. Two mirrored variants, A and B.
