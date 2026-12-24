@@ -2,3 +2,6 @@ node_modules
 assets
 audio/*.wav
 out/
+audio/*.wav
+out
+__pycache__

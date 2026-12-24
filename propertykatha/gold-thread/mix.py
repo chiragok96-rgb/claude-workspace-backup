@@ -1,0 +1,20 @@
+# python3 mix.py 3d|paper [mus dB] [fx dB]  -> audio/<film>_mix.wav (-14 LUFS, true peak <= -1.5 dB); voice first, everything else breathes under it
+import sys,os,re,subprocess as sp,numpy as np
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from band import *
+FM=sys.argv[1];md=float(sys.argv[2]) if len(sys.argv)>2 else -6.;fd=float(sys.argv[3]) if len(sys.argv)>3 else -7.5;n=int(55.4*SR)
+def lufs(f):
+    o=sp.run(['ffmpeg','-hide_banner','-i',f,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr;return float(re.findall(r'\n\s+I:\s+(-?[\d.]+)',o)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+)',o)[-1])
+def ld(f):
+    x=wavfile.read(f)[1].astype(float);x=x if x.ndim==2 else np.stack([x,x],1);x=x[:n];return np.vstack([x,np.zeros((n-len(x),2))])
+sp.run('ffmpeg -v error -y -i audio/vo.mp3 -af "volume=enable=\'between(t,8.6,9.08)\':volume=0,highpass=f=75,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2.2:attack=8:release=120:makeup=2" -ar 48000 -c:a pcm_f32le audio/vo_clean.wav',shell=True,check=True)
+g=lambda f,to:ld(f)*10**((to-lufs(f)[0])/20)
+v=g('audio/vo_clean.wav',-15.);m=g(f'audio/{FM}_mus.wav',-15.+md);x=g(f'audio/{FM}_fx.wav',-15.+fd)
+e=np.sqrt(F((v.mean(1))**2,6,'low',1).clip(0));e=np.maximum.accumulate(e.reshape(-1,480).max(1)[None],0)[0];r=np.zeros_like(e);y=0.
+for i,q in enumerate(e):y=max(q,y*.965);r[i]=y
+k=np.clip(r/ np.percentile(r,75),0,1)**.6;k=np.convolve(k,np.hanning(15)/np.hanning(15).sum(),'same');k=np.interp(np.arange(n),np.arange(len(k))*480+240,k)[:,None]
+b=F(m,[900,4200],'band',1);m=(m-b*.38*k)*10**(3.2/20)*10**(-6.5*k/20);x=x*10**(1.5/20)*10**(-3.5*k/20)
+s=v+m+x;pre=f'audio/{FM}_pre.wav';out=f'audio/{FM}_mix.wav';wavfile.write(pre,SR,s.astype(np.float32));G=-14-lufs(pre)[0]
+for _ in range(2):
+    sp.run(f'ffmpeg -v error -y -i {pre} -af "volume={G}dB,aresample=192000,alimiter=limit=0.8:attack=4:release=80:level=disabled,aresample=48000" -c:a pcm_s16le {out}',shell=True,check=True);l=lufs(out);G+=-14-l[0]
+print(FM,'LUFS',l[0],'peak',l[1],'| voice over music while speaking (dB):',round(20*np.log10(np.sqrt((v[k[:,0]>.7]**2).mean()/(m[k[:,0]>.7]**2).mean())),1),'over fx',round(20*np.log10(np.sqrt((v[k[:,0]>.7]**2).mean()/(x[k[:,0]>.7]**2).mean())),1))
