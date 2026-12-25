@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><script type=importmap>{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script><canvas id=c></canvas><script type=module>
+import * as THREE from 'three';import {loadCast,person} from '../cast.js';import {load} from '../kit.js';
+try{const R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});const q=new URLSearchParams(location.search);const W=+q.get('w')||1800,H=+q.get('h')||900;R.setSize(W,H);R.shadowMap.enabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;const _f=window.fetch;window.fetch=(u,o)=>_f(String(u).startsWith('cast')?'../'+u:u,o);await loadCast();
+const s=new THREE.Scene();s.background=new THREE.Color('#b9a68a');s.add(new THREE.HemisphereLight('#fff0dc','#8a6a4a',1.6));const l=new THREE.DirectionalLight('#ffe0b0',3.2);l.position.set(-3,4,5);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-3,right:3,top:2,bottom:-1});s.add(l);const g=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:'#a98a62'}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;s.add(g);
+const mode=q.get('m')||'line';const cam=new THREE.PerspectiveCamera(20,W/H,.1,50);const P=[];const add=(k,o,x,ry,f)=>{const p=person(k,o);p.position.x=x;p.rotation.y=ry;f&&f(p.userData);p.userData.anim(1.3);s.add(p);P.push(p)};
+if(mode==='line'){['man','woman','girl','buyer','elder'].forEach((k,i)=>add(k,{},(i-2)*.52,.0));cam.position.set(0,.75,5.4);cam.lookAt(0,.52,0)}
+if(mode==='back'){['man','woman','girl','buyer','elder'].forEach((k,i)=>add(k,{},(i-2)*.52,[2.6,3.4,2.8,Math.PI/2,.7][i]));cam.position.set(0,.75,5.4);cam.lookAt(0,.52,0)}
+if(mode==='face'){['man','woman','girl','buyer','elder'].forEach((k,i)=>add(k,{},(i-2)*.24,[.35,-.35,0,.5,-.3][i],k==='girl'?u=>u.G.position.y=.27:0));cam.position.set(0,.93,1.75);cam.lookAt(0,.90,0)}
+if(mode==='walk'){for(let i=0;i<8;i++)add(i<5?'buyer':i<7?'man':'woman',{},(i-3.5)*.5,Math.PI/2,u=>{u.stride=1;u.sl=.2;u.ph=i<5?i/4*Math.PI:i*1.1});cam.position.set(0,.75,7.2);cam.lookAt(0,.5,0)}
+if(mode==='pose'){add('buyer',{},-1.5,.3,u=>{u.arm=[0,1.3]});add('man',{L:[-.02,.55,.15],R:[.02,.55,.15]},-.9,.5);add('girl',{},-.4,0,u=>{u.arm=[0,2.5]});add('woman',{},.1,-.2,u=>{u.arm=[0,2.3];u.nod=.3});add('man',{L:[-.4,.47,.03],R:[.4,.47,.03]},.9,0);add('buyer',{},1.6,-.9,u=>{u.arm=[.3,.5];u.armz=[-.5,.5]});cam.position.set(0,.75,6);cam.lookAt(0,.52,0)}
+R.render(s,cam);window.OK=1}catch(e){window.ERR=e.stack}
+</script>

@@ -140,7 +140,7 @@ def Kn(n,t,g=.4,pan=0.,rate=1.,d=None):H(KE+n+'.ogg',t,g,pan,'fx',d,rate)
 def steps(ts,g=.22,pan=0.):[Kn('footstep_%d'%(i*3%10),q,g*(.8+.4*R.random()),pan,.9+.2*R.random()) for i,q in enumerate(ts)]
 def pap(t,g=.5,pan=0.,k=1,rate=1.):Kn('book_flip_%d'%k,t,g,pan,rate)
 bells=sorted(glob.glob(V+'Miscellania Raw/Misc 2/NepaleseBells/fx1_short*.wav'));bel=lambda t,g=.12,p=0.,i=0:H(bells[i%len(bells)],t,g,p,'fx',1.6)
-W=lambda t,g=.5,d=.75,a=200,b=1300,p=0.:fx(Y.whoosh(d,a,b),t-d*.55,g*1.6,p)
+W=lambda t,g=.5,d=.75,a=200,b=1300,p=0.:fx(Y.whoosh(d+.45,a*.6,min(b,1500)*.6),t-(d+.45)*.5,g*1.25,p)
 sl=lambda t,g=.25,r=1.:H(V+'Miscellania Raw/Misc 2/sleighbell1_hit_%d.wav'%(1+int(t*7)%3),t,g,0,'fx',.8,r)
 bird=lambda t0,f=3200,p=.5,g=.05:[fx(np.sin(2*np.pi*np.cumsum(f*(1+.22*np.sin(np.pi*Y.tt(.09)/.09*1.5)))/SR)*Y.hann(.09),t0+k*.13,g,p) for k in range(3)]
 air=Y.lp(Y.nz(DUR),300);fx(air,0,.02,-.3);fx(Y.lp(Y.nz(DUR),260),0,.02,.3)
@@ -154,11 +154,11 @@ fx(Y.riser(.5,220,3000),2.25,.7);H(V+'VSCO 1 Percussion/varWood/slapstick2.wav',
 if not A:[Kn('cloth_%d'%(1+i%4),2.8+i*.09,.3,(i%3-1)*.6,1.5) for i in range(6)]
 # 3 map
 if A:fx(Y.whoosh(1.0,160,900),3.45,.9)
-else:Kn('knife_slice',3.55,.4);fx(Y.paper(.55,900,7000,1.),3.55,1.3);[Kn('book_place_%d'%(1+i),4.35+i*.3,.55,(i-1)*.4) for i in range(3)];[fx(Y.tick(1800+i*150),4.95+i*.07,.13) for i in range(8)]
+else:W(3.84,.5,.7);[Kn('book_place_%d'%(1+i),4.35+i*.3,.55,(i-1)*.4) for i in range(3)];[fx(Y.tick(1800+i*150),4.95+i*.07,.13) for i in range(8)]
 fx(Y.shimmer(1.4,81),4.1,.22)
 # 4 law book
 W(6.1,.5,.6,200,1500)
-Kn('book_open',6.25,.9);pap(6.5,.7,-.2,2);fx(Y.thud(82,.4,12,.7),6.9,.5)
+Kn('book_open',6.25,.9);pap(6.62,.6,-.2,2);fx(Y.thud(82,.4,12,.7),6.9,.5)
 if A:[(Kn('book_place_1',6.95+i*.18,.55),fx(Y.stone(130+30*i),7.0+i*.18,.3)) for i in range(2)]
 else:[(pap(6.55+i*.2,.6,(i-1)*.4,1+i,1.2),Kn('book_place_2',6.95+i*.2,.4)) for i in range(3)]
 Kn('metal_pot_1',7.2,.14,0,1.3);[bel(7.35+i*.42,.10*(1-i*.25),0,3) for i in range(3)]
@@ -182,11 +182,11 @@ for i in range(5):
 W(20.28,.5,.7,140,1100);fx(Y.flap(.7,11),20.25,.9);Kn('cloth_3',20.3,.6);Kn('cloth_1',20.55,.5,.3);[bel(20.75+i*.11,.09,(i%2)-.5,i) for i in range(7)];steps([21.3,21.62],.16)
 # 10 the law stands
 if A:fx(Y.whoosh(.5,120,900),22.1,.9);fx(Y.grit(1.),22.65,.8)
-else:Kn('knife_slice_2',21.9,.35);pap(22.05,.9,0,2,.7)
+else:W(22.1,.5,.6)
 fx(Y.stone(90),22.6,.9);fx(Y.boom(34,2.4,2.),22.6,.8);Kn('book_place_1',22.6,.9,0,.6);Kn('cloth_belt_2',22.75,.35);fx(Y.thud(95,.4,12,1.),23.1,.7);Kn('book_place_3',23.1,.45,0,.8)
 # 11 the border
 if A:fx(Y.whoosh(.9,200,1100),23.35,1.)
-else:pap(23.45,.8,0,1,.75);[fx(Y.tick(1500+i*70),23.5+i*.05,.12,(i%5-2)*.3) for i in range(12)]
+else:W(23.75,.5,.8);[fx(Y.tick(1500+i*70),23.5+i*.05,.12,(i%5-2)*.3) for i in range(12)]
 for i in range(12):fx(Y.tick(2500+i*60),23.9+i*.1,.15,-.6+i*.1)
 steps([24.1,24.44,24.78,25.12],.3,.3);bel(24.4,.12,.3,8)
 # 12-13 canyon
@@ -200,10 +200,9 @@ W(30.8,.5,.6,200,1500)
 if not A:[(pap(30.5+i*.16,.6,(i-1)*.4,1+i,1.1),Kn('book_place_1',30.85+i*.16,.4)) for i in range(3)]
 [(Kn('metal_click',30.66+i*.13,.22,(i%2)-.5,1.2),fx(Y.tick(2200),30.66+i*.13,.12)) for i in range(5)];steps([30.75,31.08,31.4,31.72],.3,.1);Kn('door_open_2',31.75,.4)
 # 15 letter
-W(32.1,.6,.7,300,2400);pap(32.0,.8,.2,1);pap(32.35,.6,-.2,3,1.1);fx(Y.whoosh(.35,300,1500),32.68,.6);Kn('book_place_2',33.02,.9,0,.7);fx(Y.thud(78,.45,11,1.),33.02,.9);[bel(33.1+i*.09,.08,.2*i-.2,3+i) for i in range(3)]
+W(32.1,.6,.7,300,2400);pap(32.35,.6,-.2,3,1.1);fx(Y.whoosh(.35,300,1500),32.68,.6);Kn('book_place_2',33.02,.9,0,.7);fx(Y.thud(78,.45,11,1.),33.02,.9);[bel(33.1+i*.09,.08,.2*i-.2,3+i) for i in range(3)]
 # 16 pen
-if A:W(34.1,.4,.6)
-else:pap(33.95,.7,0,2,.8)
+W(34.2,.4,.6)
 [fx(Y.tick(2500 if i%2 else 2100),33.95+i*.5+.2,.22,.4) for i in range(3)];Kn('metal_click',34.3,.12,.3,1.5);fx(Y.tick(1700),34.8,.3,.2)
 # 17 coins on the scale
 W(35.5,.35,.5);Kn('metal_pot_2',35.6,.12,0,1.2)
@@ -223,7 +222,7 @@ Kn('book_open' if not A else 'book_flip_1',42.95,.7);pap(43.2,.5,.2,2);[Kn('clot
 W(46.0,.4,.6,300,2200);fx(Y.flap(.9,12),45.9,1.,.2);Kn('chop',46.85,.6);fx(Y.wood(300,.2),46.85,1.);Kn('book_place_3',46.86,.5);Kn('cloth_belt',46.95,.4);steps([47.1,47.35,47.6],.32,-.2);steps([47.2,47.45,47.7],.26,.2);bel(47.0,.1,0,4)
 # 22 wax
 if A:W(48.05,.4,.6)
-else:Kn('knife_slice',47.8,.35);fx(Y.paper(.5,900,7000,1.),47.8,1.)
+else:W(48.05,.4,.6)
 for i in range(7):fx(Y.tick(700+i*60,.8),48.36+i*.075,.22,.2)
 fx(Y.whoosh(.3,300,1400),48.6,.6);Kn('book_place_1',48.86,1.,.1,.6);fx(Y.thud(70,.55,9,1.),48.86,1.);fx(Y.metal([420,980,1730,2900],.8,7),48.88,.14);bel(48.95,.12,.1,0)
 # 23 the whole world
@@ -232,7 +231,7 @@ if not A:[(pap(49.45+.15*i,.45,(i%3-1)*.5,1+i%3,1.1),Kn('book_place_%d'%(1+i%3),
 fx(Y.shimmer(1.3,81),50.0,.24);[bel(50.2+i*.23,.07,(i%3-1)*.5,i) for i in range(6)]
 # 24 follow
 if A:fx(Y.whoosh(.9,200,1100),51.75,.9)
-else:pap(51.85,.8,0,1,.75)
+else:W(52.15,.5,.8)
 bel(52.4,.14,0,10);Kn('cloth_belt_2',53.0,.35);Kn('cloth_belt',53.6,.35,0,1.2);fx(Y.shimmer(.8,86),52.95,.2);fx(Y.tick(1500,1.2),54.02,.5);Kn('metal_click',54.02,.25,0,1.4);steps([54.2,54.5] if A else [54.3],.1)
 f=verb(F(MX.b['fx'],35,'high'),.10,d=1.3,seed=5)
 fade=np.ones(MX.n);k=int(.45*SR);fade[-k:]=np.cos(np.linspace(0,np.pi/2,k))**1.2
