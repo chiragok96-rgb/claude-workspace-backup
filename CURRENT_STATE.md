@@ -1,4 +1,12 @@
-## Konark v6 storyboard (2026-12-24) — all 25 stills sent for approval
+## Konark v7 storyboard (2026-12-25) — 22 stills sent for approval
+- v6 was REJECTED: Jagamohana unlike his picture, empty frames, no people, no stacking, no sea, weak Dharmapada scene.
+- v7: Jagamohana rebuilt from the measured outline; sea beside the temple (gone in "today"); clothed MPFB2 workers in 14 poses; stone-by-stone stages; Dharmapada at the crown and leaping toward the sea.
+- Plan and the carrier between every two frames: `projects/konark/PLAN_v7.md`. Stills: `projects/konark/storyboard_v7/` (`plates/` = no captions, `jagamohana_compare.jpg`).
+- Build: `people7.py all` → `hall7.py` (needs `konark_v6.blend`) → `world7.py` → `shot_v7.py <pct> <samples> <ids|all>` → `finish_sb_v7.py`. About 1 min per still at 67%.
+- Known weak spots: hall walls still plainer and more even in colour than the picture; faces are for mid-distance only; people are still poses, not yet animated; pulling teams share one pose; only 2 of 7 horses are fully seen in 09; Nata Mandira not built; frame 21 does not show how far the sea went.
+- No video until the owner approves the stills.
+
+## Konark v6 storyboard (2026-12-24) — REJECTED 2026-12-25
 - Reference: `projects/konark/reference/owner_reference_pack.pdf` (12 AI-made pages, study only, never shown in the film).
 - Build order: v5 blend → `blender/detail_v6.py` (runs `props_v6.py`) → `konark_v6.blend` → `shot_v6.py` → `finish_sb_v6.py`.
 - New: carved hall and tower walls, elephant row, wheels, doorways (they were buried in the wall before), smooth crowns, boats, lamp, horse nostrils/mouth and plain base. No human figures.

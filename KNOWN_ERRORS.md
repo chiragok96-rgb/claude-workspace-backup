@@ -508,3 +508,10 @@ re-derive it from memory or re-apply a patch.
 ## Konark: two Blender renders at once run out of memory (2026-12-24)
 - One process already uses all 4 cores. Render one at a time. In the glass "ghost" frames (02, 05) hide the small carved objects.
 - Objects a shot adds (moon, lamps) must be removed before the next shot: `shot_v6.py` does this with `KEEP`.
+
+## Konark v7 build (2026-12-25)
+- `bpy.ops.file.pack_all()` packs the file on disk, not edited pixels. Call `image.pack()` right after changing pixels, or the skin tint is lost.
+- Materials and meshes with no users are dropped on save. Set `use_fake_user` on anything a later script needs.
+- A flat sea plane shows up inside any pit dug below sea level. Build the water only where there is no land.
+- AgX turns strong orange light pale pink. Keep hot iron at strength 2 or lower with a deep red-orange colour.
+- Scale comes first: the v6 Jagamohana had a crown 0.14 of the hall width against about 0.36 in the owner's picture. No amount of carving fixes a wrong outline.

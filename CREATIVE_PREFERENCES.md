@@ -168,7 +168,17 @@ before a single frame is drawn.
 - **The monument must look like the real one when the viewer googles it.** For Konark that means: a very wide, long, high platform that people stand on; the 3 m wheels nearly filling the platform wall; the three-tier jagamohana with terraces. Check the real proportions before modelling.
 - **The bar is the finished Srimandir film.** A storyboard below that level is "pathetic". Detail and refinement are the point of using Blender.
 
-## Konark v3 feedback (2026-12-21): NO CG humans that can read as unclothed
+## Konark v6 feedback (2026-12-25): fill the world, and bring people back, fully clothed
+- **Supersedes the 2026-12-21 "no CG humans" rule.** The owner now wants realistic people doing tasks. The safety reason still stands, so:
+  - Every figure is covered from neck to ankle: long sleeves, dhoti or saree, waist cloth, turban or veil.
+  - Tops are only white, indigo or green. Rust, salmon, tan or pink next to the chest reads as bare skin from far away.
+  - Test one figure close, at mid distance and at the smallest size before filling a scene. No nude-looking statues.
+- **The Jagamohana IS Konark.** Match the owner's picture: measure its outline and compare renders side by side from the same angle before anything else.
+- **No minimal frames.** Every frame needs a working world: people with tasks, stones, tools, boats, palms, sea, sky, birds.
+- **Show the stacking** stone by stone (scaffold, rope teams, timber cranes), as in the Puri film.
+- **The sea was beside the temple** and later moved away. Ancient scenes: sea next to the platform. Today: gone.
+
+## Konark v3 feedback (2026-12-21): (superseded 2026-12-25, see above) NO CG humans that can read as unclothed
 - The owner: every CG person (crowds, workers, terrace musicians, niche statues, Dharmapada) looked **naked**. In a religious film that is a real safety risk ("they will attack me at my home").
 - **Rule:** never put base-mesh/metaball humans in a frame, not even far away or as "stone statues".
   - Turn human beats into metaphors: lamps for artisans, one flame for a person.
