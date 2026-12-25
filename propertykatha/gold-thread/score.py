@@ -148,7 +148,7 @@ def bed(a,b,lo,hi,g,p=0.):d=b-a;x=Y.bp(Y.nz(d),lo,hi);e=np.minimum(1,np.minimum(
 for q in(.25,1.6,9.6,10.7,11.6,18.7,19.6,23.0,24.6,46.6,47.6,50.3,51.2,52.9,54.3):bird(q,2900+R.random()*900,R.random()*1.6-.8)
 bed(0,2.6,250,1200,.05);bed(9.2,12.1,300,1800,.05);bed(23.6,27.6,200,900,.09);bed(26,30.8,120,500,.13);bed(38.3,41,90,300,.13);bed(45.9,48,250,1100,.05);bed(49.9,55.3,300,1500,.035)
 # 1 plot on a thread, coins
-Kn('creak_1',.05,.22,-.2);Kn('creak_2',1.5,.18,.2);steps([.05,.4,.75],0,-.4 if A else .4);Kn("handle_coins",.35,.42,-.3 if A else .3);W(2.6,.55,.6,300,2600)
+Kn('creak_1',.05,.22,-.2);Kn('footstep_3',2.12,.30,-.3,.95);Kn('footstep_6',2.98,.34,-.3,.9);Kn('creak_2',1.5,.18,.2);steps([.05,.4,.75],0,-.4 if A else .4);Kn("handle_coins",.35,.42,-.3 if A else .3);W(2.6,.55,.6,300,2600)
 # 2 the snap
 fx(Y.riser(.5,220,3000),2.25,.7);H(V+'VSCO 1 Percussion/varWood/slapstick2.wav',2.74,.45,0,'fx');fx(Y.boom(36,2.2,2.2),2.75,.8);fx(Y.slam(.8),2.75,.5);fx(Y.crack(.6),2.8,.55,.3);fx(Y.grit(1.),2.95,.8 if A else .2)
 if not A:[Kn('cloth_%d'%(1+i%4),2.8+i*.09,.3,(i%3-1)*.6,1.5) for i in range(6)]
