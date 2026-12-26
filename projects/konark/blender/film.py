@@ -4,7 +4,7 @@ import bpy, math, sys, os, ast, random, json
 import numpy as np
 from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__)) + '/'; sys.path.insert(0, HERE); from geo import *
-bpy.ops.wm.open_mainfile(filepath=HERE + 'film_base.blend'); D = bpy.data; O = D.objects; sc = bpy.context.scene; R = random.Random(5); NR = np.random.default_rng(5); pi = math.pi
+bpy.ops.wm.open_mainfile(filepath=HERE + 'film_base.blend'); D = bpy.data; O = D.objects; sc = bpy.context.scene; sc.cycles.transparent_max_bounces = 64; R = random.Random(5); NR = np.random.default_rng(5); pi = math.pi
 FPS, DUR, NF = 24, 86.0, 2064
 CW = D.collections['w7']; JX, PH, DX, PHW, SEA = 14.0, 4.0, -20.5, 18.0, sc['seaz']; mt = D.materials
 S0, wood, bam, rope, thatch, mud, iron, coal, hotm = [mt[n] for n in ('khondalite', 'timber', 'bamboo', 'coir', 'thatch', 'mudwall', 'ironbar', 'coal', 'hotiron')]; torch = mt['torch']
