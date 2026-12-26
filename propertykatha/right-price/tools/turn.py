@@ -18,11 +18,12 @@ def one(i):
     d=.42*d+.58*14*r;d=d*(1.045-.085*np.sqrt(np.abs(np.cos(th*9))+.02))                                         # plus how far it looks, with the arches' scallops
     u=(t-T0)/(T1-T0);F=-.4+24*u**1.7;z=np.maximum(.12,.030*F+.12)                                               # front, and the width of each paper layer
     e=F-d;aa=np.maximum(.03,.004*np.maximum(d,1));c=x
-    sh=np.exp(-np.maximum(-e,0)/np.minimum(.9*z+.08,.32))*(e<0)*.34;c=c*(1-sh[...,None])                                     # the sheet's shadow falls on the 3D land ahead of it
+    sh=np.exp(-np.maximum(-e,0)/np.minimum(.9*z+.08,.32))*(e<0)*np.where(sky,.2,.34);c=c*(1-sh[...,None])                                     # the sheet's shadow falls on the 3D land ahead of it
     fib=1+.022*(G(np.random.default_rng(9).standard_normal((H,W)),.7)*2.2).clip(-1,1)
     for j,col in enumerate([(158,52,28),(226,164,58),(246,232,204)]):                                           # stacked paper: laterite, gold, ivory
         q=e-j*z;al=ss(0,1,q/aa*.5+.5);k=fib*(1-.30*np.exp(-np.maximum(z-q,0)/(.35*z))*(q<z));c=c*(1-al[...,None])+np.array(col,float)*k[...,None]*al[...,None]
     q=e-3*z;al=ss(0,1,q/aa*.5+.5);c=c*(1-al[...,None])+y*al[...,None]
+    k=np.asarray(Image.open(cp),float)[...,3]/255;gl=np.clip(G(k,W*.011)*2.6,0,1)*.9*ss(6.5,8,F)*(1-ss(17,20,F));c=c*(1-gl[...,None])+np.array([244,228,198.])*gl[...,None]   # light behind the words while the petals pass
     q=Image.fromarray(c.clip(0,255).astype(np.uint8));k=Image.open(cp);q.paste(k,(0,0),k);q.save(o,quality=95)
 if __name__=='__main__':
     with Pool(4) as p:p.map(one,range(f0,f1))
