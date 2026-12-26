@@ -19,7 +19,7 @@ mkdir -p $W/frames
 if [ ! -x $PY ]; then export PATH=/root/.local/bin:$PATH; uv venv -q --python 3.11 /home/user/bpyenv; uv pip install -q --python $PY bpy==5.0.1 numpy; fi
 cd $SRC
 echo "[$(date +%T)] frames $F0-$F1"
-$PY render.py scene.blend $W/frames $F0 $F1 1 100 12 > $W/render.log 2>&1 || { tail -30 $W/render.log; exit 1; }
+$PY render.py scene.blend $W/frames $F0 $F1 1 ${RPCT:-100} ${RSPP:-12} > $W/render.log 2>&1 || { tail -30 $W/render.log; exit 1; }
 grep -q "ALL DONE" $W/render.log
 # this dir holds THIS part only, so the count is the count of THIS part
 N=$(ls $W/frames | grep -c '^f_.*\.png$'); [ "$N" -eq $((F1 - F0 + 1)) ] || { echo "only $N frames of $((F1 - F0 + 1))"; exit 1; }
