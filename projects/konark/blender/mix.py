@@ -243,9 +243,9 @@ def mid_cut(x, k):                             # under speech, clear 700-4500 Hz
     m = np.stack([X.bp(x[:, c], 700, 4500) for c in (0, 1)], 1); return x - m * (k * act)[:, None]
 mw = S.room(mus, size=.62, mix=.30); dw = S.room(drm, size=.45, mix=.14); fw = S.room(fx, size=.40, mix=.13)
 ins = np.zeros(NT); ins[int(57.9 * SR):int(65.6 * SR)] = 1; ins = smooth(ins, .3); wet = S.room(fx * ins[:, None].astype(np.float32), size=.85, mix=1.); fw = fw + wet[:NT] * .5
-G = dict(mus=float(os.environ.get('GM', 1.0)), drm=float(os.environ.get('GD', .85)), fx=float(os.environ.get('GF', 1.05)), amb=.95)
+G = dict(mus=float(os.environ.get('GM', 1.32)), drm=float(os.environ.get('GD', .85)), fx=float(os.environ.get('GF', .97)), amb=.95)
 bus = lambda x, g, dk, mc: mid_cut(np.asarray(x[:NT], np.float32), mc) * (g * (1 - dk * act))[:, None]
-bed = [bus(mw, G['mus'], .36, .40), bus(dw, G['drm'], .30, .25), bus(fw, G['fx'], .30, .30), bus(amb, G['amb'], .28, .2)]
+bed = [bus(mw, G['mus'], .40, .50), bus(dw, G['drm'], .30, .25), bus(fw, G['fx'], .30, .30), bus(amb, G['amb'], .28, .2)]
 gap = np.ones(NT); a0, a1 = int(74.46 * SR), int(74.95 * SR); gap[a0:a1] = .12; gap = smooth(gap, .05)   # the half second in which the lamp falls
 bed = [x * gap[:, None] for x in bed]; vo2 = np.repeat(vo[:, None], 2, 1) * .92
 full = sum(bed); full[:NT - N] += full[N:]; full = full[:N]; out = full + vo2[:N]

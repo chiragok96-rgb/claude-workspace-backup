@@ -12,7 +12,7 @@ for _f in range(_f0, _f1 + 1, _st):
     _p = os.path.join(_out, 'f_%05d.png' % _f)
     if os.path.exists(_p): continue
     _t = min(_f * _K, NF - 1) / 24; _w = time.time(); state(_t); _s = time.time() - _w
-    sc.cycles.samples = _spp * 2 if 57.6 < _t < 65.62 else _spp      # the forge interior has the least light
+    sc.cycles.samples = round(_spp * 1.4) if 57.6 < _t < 65.62 else _spp      # the forge interior has the least light
     sc.render.filepath = _p + '.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(_p + '.tmp.png', _p)
     print('frame', _f, 'state', round(_s, 1), 'total', round(time.time() - _w, 1), flush=True)
 print('ALL DONE', flush=True)

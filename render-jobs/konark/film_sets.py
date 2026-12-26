@@ -320,9 +320,12 @@ with grp('dial', (29.0, 38.75)):
 with grp('pin', (29.0, 38.75), (76.9, 79.7)):
     add('pin', cyl((HX, HY - .3, 2.05), (HX, HY - 1.02, 2.05), .075, 14), S0, smooth=True); BD = []
     for i in range(33): a = math.radians(203 + i * 134 / 32); o = add('bd', ell_((0, 0, 0), .034, 1.0), bead, (HX + 1.60 * math.cos(a), HY - .30, 2.05 + 1.60 * math.sin(a)), 0, True); BD.append((o, a % (2 * pi)))
+    HM_ = D.materials.new('shadowhand'); HM_.use_nodes = True; hn, hl = HM_.node_tree.nodes, HM_.node_tree.links; hp_ = hn['Principled BSDF']; hp_.inputs['Base Color'].default_value = (.012, .007, .004, 1); hp_.inputs['Roughness'].default_value = 1; hp_.inputs['Specular IOR Level'].default_value = 0; hp_.inputs['Alpha'].default_value = .92      # the axle's shadow, read as the hand of the clock
+    HAND = add('hand', ([(.10, 0, -.07), (1.50, 0, -.11), (1.68, 0, 0), (1.50, 0, .11), (.10, 0, .07)], [(0, 1, 2, 3, 4)]), HM_, (HX, HY - .43, 2.05)); HAND.visible_shadow = False
 @upd('pin')
 def _(t):
     el, az = math.radians(L_NOW[0]), math.radians(L_NOW[1]); sx, sy, sz = math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el); a = math.atan2(-sz, -sx) % (2 * pi)
+    HAND.rotation_euler = (0, -a, 0); HAND.hide_render = not (sy < 0 and sz > .02 and (t > 32.75 or t < 5) and GR['pin']['on'])
     for o, b in BD: v = t > 32.95 and (t < 40 or t > 77.05) and b <= a + .02 and sy < 0; o.data.materials[0] = bead if v else bd0; o.scale = (1.15,) * 3 if v else (1,) * 3
 
 # ——— the empty seat ———
@@ -408,22 +411,22 @@ for i in range(13): SHK.append((53.1 + i * .22, .028)); dust(53.0 + i * .23, JX 
 with grp('inside', (56.9, 65.63)):
     for a in (-1, 1):
         for b in (-1, 1): o = add('pil', [boxv(-1, -1, 4, 1, 1, 13.9), boxv(-1.15, -1.15, 4, 1.15, 1.15, 4.7), boxv(-1.12, -1.12, 8.6, 1.12, 1.12, 9.0), boxv(-1.3, -1.3, 13.9, 1.3, 1.3, 14.4), boxv(-1.6, -1.6, 14.4, 1.6, 1.6, 14.98)], S0, (JX + a * 5, b * 5, 0)); bevel(o, .05)
-    PRP = [add('prop', [cyl((0, 0, 0), (.05, 0, 6.1), .10, 8), cyl((.05, 0, 6.05), (0, 0, 12.15), .10, 8)], bam, (x, y, 4)) for x, y in ((11.2, -1.8), (16.6, 1.5), (12.8, 2.6), (15.4, -3.2))]
-    for x, y, a, p in ((11.9, -2.4, 40, 'hoist'), (17.4, 1.9, 200, 'hoist'), (9.6, 1.6, -30, 'point'), (17.6, 4.8, 215, 'stand'), (8.0, -1.0, 10, 'stand'), (18.6, -6.0, 130, 'point')): man(p, x, y, 4.02, a, 'in', None, 0)
-    BX, BY, BZ = 13.5, 0.0, 4.92; [add('anv', boxv(-.7, -.55, 0, .7, .55, .62), S0, (BX + q, BY, 4.28)) for q in (-3.4, 0, 3.4)]; [add('anv', boxv(-.9, -.75, 0, .9, .75, .3), S0, (BX + q, BY, 4.0)) for q in (-3.4, 0, 3.4)]
+    PRP = [add('prop', [cyl((0, 0, 0), (.05, 0, 5.6), .10, 8), cyl((.05, 0, 5.55), (0, 0, 11.13), .10, 8)], bam, (x, y, 5.02)) for x, y in ((11.2, -1.8), (16.6, 1.5), (12.8, 2.6), (15.4, -3.2))]
+    for x, y, a, p in ((11.9, -2.4, 40, 'hoist'), (17.4, 1.9, 200, 'hoist'), (9.6, 1.6, -30, 'point'), (17.6, 4.8, 215, 'stand'), (8.0, -1.0, 10, 'stand'), (18.6, -6.0, 130, 'point')): man(p, x, y, 5.02, a, 'in', None, 0)
+    BX, BY, BZ = 13.5, 0.0, 5.92; [add('anv', boxv(-.7, -.55, 0, .7, .55, .62), S0, (BX + q, BY, 5.28)) for q in (-3.4, 0, 3.4)]; [add('anv', boxv(-.9, -.75, 0, .9, .75, .3), S0, (BX + q, BY, 5.0)) for q in (-3.4, 0, 3.4)]
     HT0, HTD = 61.08, .36; hot2 = fire('hot_f', (.40, .035, .003), (1.0, .20, .015), (1.0, .50, .09), 1, 3.2); BAR = []
     for i in range(13):
         x = -5.33 + i * .82; h = abs(i - 6); o = add('bp', [boxv(0, -.19, 0, .80, .19, .27)], iron, (BX + x, BY, BZ)); q = add('bph', [boxv(0, -.195, -.005, .80, .195, .275)], hot2, (BX + x, BY, BZ)); BAR.append((o, q, x, HT0 + HTD * (h if h < 6 else 6) - .12, R.uniform(-.8, .8), 1 if i >= 6 else -1))
-    for k, (t_, sd) in enumerate(((-.95, 1), (.25, -1), (1.45, 1))): CLK['h%d' % k] = (lambda k: lambda t: ((t - (HT0 + k * HTD)) / (3 * HTD) + .5) * 1.5)(k); man('hammer', BX + t_, BY + sd * 1.22, 4.02, -90 * sd, 'smith', 1.0, 0, 0, 'h%d' % k)
-    man('push', BX - 6.6, BY, 4.02, 0, 'smith', 1.0, 1); man('boystand', BX + 3.0, BY + 2.6, 4.02, 235, 'smith', 1.0, 1)
-    add('forge', [boxv(-1.6, -1.1, -.2, 1.6, -.8, .75), boxv(-1.6, .8, -.2, 1.6, 1.1, .75), boxv(-1.6, -1.1, -.2, -1.3, 1.1, .75), boxv(1.3, -1.1, -.2, 1.6, 1.1, .75)], mud, (9.6, 3.4, 4.1), .3); cv = [((R.uniform(-1.2, 1.2), R.uniform(-.75, .75), R.uniform(.45, .72)), R.uniform(.10, .19)) for _ in range(90)]; add('coalf', [boxv(a - s_, b - s_, c - s_, a + s_, b + s_, c + s_) for (a, b, c), s_ in cv], coal, (9.6, 3.4, 4.1), .3)
-    FG = lamp((9.8, 3.2, 5.7), 420, (1, .42, .12), .5); BGL = lamp((BX, BY, 5.8), 150, (1, .40, .10), .3); HTL = lamp((BX + .3, BY - .3, 5.6), 0, (1, .7, .3), .1); TOPL = lamp((JX + 3, -2, 10.5), 120, (1, .72, .45), 1.2); lamp((20, -4, 9), 90, (.8, .85, 1), 1.5)
+    for k, (t_, sd) in enumerate(((-.95, 1), (.25, -1), (1.45, 1))): CLK['h%d' % k] = (lambda k: lambda t: ((t - (HT0 + k * HTD)) / (3 * HTD) + .5) * 1.5)(k); man('hammer', BX + t_, BY + sd * 1.22, 5.02, -90 * sd, 'smith', 1.0, 0, 0, 'h%d' % k)
+    man('push', BX - 6.6, BY, 5.02, 0, 'smith', 1.0, 1); man('boystand', BX + 3.0, BY + 2.6, 5.02, 235, 'smith', 1.0, 1)
+    add('forge', [boxv(-1.6, -1.1, -.2, 1.6, -.8, .75), boxv(-1.6, .8, -.2, 1.6, 1.1, .75), boxv(-1.6, -1.1, -.2, -1.3, 1.1, .75), boxv(1.3, -1.1, -.2, 1.6, 1.1, .75)], mud, (9.6, 3.4, 5.1), .3); cv = [((R.uniform(-1.2, 1.2), R.uniform(-.75, .75), R.uniform(.45, .72)), R.uniform(.10, .19)) for _ in range(90)]; add('coalf', [boxv(a - s_, b - s_, c - s_, a + s_, b + s_, c + s_) for (a, b, c), s_ in cv], coal, (9.6, 3.4, 5.1), .3)
+    FG = lamp((9.8, 3.2, 6.7), 420, (1, .42, .12), .5); BGL = lamp((BX, BY, 6.8), 150, (1, .40, .10), .3); HTL = lamp((BX + .3, BY - .3, 6.6), 0, (1, .7, .3), .1); TOPL = lamp((JX + 3, -2, 10.5), 120, (1, .72, .45), 1.2); lamp((20, -4, 9), 90, (.8, .85, 1), 1.5)
     BEAMS = []
     for k, (y, tb) in enumerate(((-5, 63.55), (5, 63.75))): BEAMS.append((add('bmL', [boxv(-6.5, -.32, 0, 6.5, .32, .55)] + [boxv(-6.5 + i * .82, -.34, -.02, -6.44 + i * .82, .34, .57) for i in range(16)], iron, (JX, y, 0)), 15.0, tb, 1.05))
     for i in range(5): BEAMS.append((add('bmX', [boxv(-.36, -6.3, 0, .36, 6.3, .5)] + [boxv(-.38, -6.3 + j * .82, -.02, .38, -6.24 + j * .82, .52) for j in range(16)], iron, (JX + (-4, 4, -2, 2, 0)[i], 0, 0)), 15.56, 64.0 + i * .22, .85 if i < 4 else .72))
     RPS = [(rod('brp', rope, .035), b, s_) for b in BEAMS for s_ in (-4.4, 4.4)]
     for s_ in (-1, 1):
-        for i in range(4): man('hoist', JX + s_ * (1.6 + i * 1.1), -7.6 * s_, 4.02, 90 * s_, 'hst', None, 1)
+        for i in range(4): man('hoist', JX + s_ * (1.6 + i * 1.1), -7.6 * s_, 5.02, 90 * s_, 'hst', None, 1)
 @upd('inside')
 def _(t):
     cr = .10 * ss(58.9, 59.05, t) - .04 * ss(59.6, 59.7, t); [setattr(o, 'scale', (1 + 3.5 * cr, 1, 1 - .06 * cr)) for o in PRP]; pr = 63.3 < t; [setattr(o, 'hide_render', t > 64.6) for o in PRP]
@@ -431,14 +434,14 @@ def _(t):
     h = (t - HT0) % HTD; k_ = math.exp(-h * 14) if HT0 <= t < 63.3 else 0; HTL.data.energy = 900 * k_; hot2.node_tree.nodes['Emission'].inputs[1].default_value = .24 + .42 * k_; BGL.data.energy = 150 * (1 - ss(63.2, 63.7, t)); FG.data.energy = 420 * (1 + .12 * math.sin(t * 13) + .08 * math.sin(t * 29))
     TOPL.data.energy = 120 + 620 * ss(63.2, 63.8, t)
     for o, zf, tb, du in BEAMS:
-        u = cl((t - tb) / du); v = u * u * (3 - 2 * u); z = lerp(4.9, zf, v); o.location.z = z + (.0 if u >= 1 else .02 * math.sin(t * 11)); o.rotation_euler.x = 0; o.rotation_euler.y = .03 * math.sin(t * 5) * (1 - v) if u > 0 else 0; o.hide_render = t < 63.25
+        u = cl((t - tb) / du); v = u * u * (3 - 2 * u); z = lerp(5.9, zf, v); o.location.z = z + (.0 if u >= 1 else .02 * math.sin(t * 11)); o.rotation_euler.x = 0; o.rotation_euler.y = .03 * math.sin(t * 5) * (1 - v) if u > 0 else 0; o.hide_render = t < 63.25
     for r, (o, zf, tb, du), s_ in RPS: p = o.location; q = Vector((p.x + s_, p.y, p.z + .5)) if zf < 15.3 else Vector((p.x, p.y + s_, p.z + .5)); r.hide_render = t < 63.25 or t > tb + du + .1; span(r, q, (q.x, q.y, 16.25))
 for i in range(6): SHK.append((HT0 + HTD * i, .010))
 k_ = 0
-while HT0 + k_ * HTD < 63.3: t_ = HT0 + k_ * HTD; SPK.burst(t_, BX + (-.95, .25, 1.45)[k_ % 3] * .5, BY, 5.25, 130, 5.5, .012, .8, .55, 4.02, .06); EV.append((t_, 'hammer', 0)); k_ += 1
+while HT0 + k_ * HTD < 63.3: t_ = HT0 + k_ * HTD; SPK.burst(t_, BX + (-.95, .25, 1.45)[k_ % 3] * .5, BY, 6.25, 130, 5.5, .012, .8, .55, 5.02, .06); EV.append((t_, 'hammer', 0)); k_ += 1
 for t_, k in ((58.92, .05), (59.62, .04), (60.3, .03)): SHK.append((t_, k)); EV.append((t_, 'creak', 0))
 for o, zf, tb, du in BEAMS: SHK.append((tb + du, .03)); EV.append((tb + du, 'beam', 0)); dust(tb + du, o.location.x, o.location.y * .8, 15.4, 2.2, .9, .4)
-for i in range(26): t_ = 58.6 + i * .09; SAND.burst(t_, JX + R.uniform(-5, 5), R.uniform(-4, 4), 16.0, 60, .5, .022, .1, 1.6, 4.0, .35, 9.8)
+for i in range(26): t_ = 58.6 + i * .09; SAND.burst(t_, JX + R.uniform(-5, 5), R.uniform(-4, 4), 16.0, 60, .5, .022, .1, 1.6, 5.02, .35, 9.8)
 [dust(58.95 + i * .3, JX + R.uniform(-4, 3), R.uniform(-3, 3), 13.6, 2.6, 1.6, .30, (.7, .58, .44), -1.6) for i in range(6)]
 
 # ——— the crown stone on its ropes ———
@@ -508,7 +511,7 @@ def _(t):
     for a, b, i in RG:
         r = RV * (t - TS) - i * 2.1; vis = r > .3; a.hide_render = b.hide_render = not vis
         if not vis: continue
-        w = .24 + .012 * r - .03 * i; h = .13 * math.exp(-r / 26) * (1 - .13 * i) + .02; c = []; l = []
+        w = .24 + .012 * r - .03 * i; h = .055 * math.exp(-r / 26) * (1 - .13 * i) + .012; c = []; l = []
         for k in range(nr):
             q = 2 * pi * k / nr; cs, sn = math.cos(q), math.sin(q); cut = inland(WC.x + r * cs, WC.y + r * sn) < 2
             for d, hh in ((-w * 3, 0), (-w * 1.4, .35), (0, 1), (w * 1.4, .35), (w * 3, 0)): c += [WC.x + (r + d) * cs, WC.y + (r + d) * sn, SEA + .09 + hh * h if cut else -9]
