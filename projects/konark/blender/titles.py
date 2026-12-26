@@ -19,6 +19,7 @@ def wheel(d, cx, cy, r, w):       # the Konark wheel, small: rim, hub, eight bro
         if i % 2 == 0: m = r * .5; e = r * .085; d.ellipse([S * (cx + math.cos(a) * m - e), S * (cy + math.sin(a) * m - e), S * (cx + math.cos(a) * m + e), S * (cy + math.sin(a) * m + e)], fill=255)
 class Title:
     """lines: (text, centre x, baseline y, size, 'od'|'en'); orn: (cx, y, half width) or None"""
+    dk = 1
     def __init__(s, lines, orn=None, small=0):
         M = np.zeros((H, W), np.float32); col = np.zeros((H, W, 3), np.float32)
         for tx, cx, by, sz, kind in lines:
@@ -43,8 +44,8 @@ class Title:
         hot = np.exp(-((s.xx + .22 * s.yy - front) / 46) ** 2) * (1 - ss(.75, 1.1, u)) * out
         gt = (t - a - .75) / .9; gx = -120 + (s.w + 240) * gt; glint = (np.exp(-((s.xx + .45 * s.yy - gx) / 20) ** 2) + .35 * np.exp(-((s.xx + .45 * s.yy - gx + 44) / 9) ** 2)) * out if -.1 < gt < 1.1 else 0
         r = f[s.y0:s.y1, s.x0:s.x1]; al = lambda k: (k * q)[..., None]
-        r = r * (1 - al(s.sh2 * .62) * np.float32((.72, .80, .90))); r = r * (1 - al(s.sh * .80)) + np.float32((34, 16, 6)) * al(s.sh * .80); r = r * (1 - al(s.edge * .92)) + np.float32((48, 23, 7)) * al(s.edge * .92)
-        br = .30 + .55 * math.exp(-max(0, t - a - .3) * 1.6) + .05 * math.sin(t * 2.6); g = (np.clip(s.gl, 0, 1.2) * (br * q + hot * .9))[..., None] * np.float32((255, 168, 62)); r = 255 - (255 - r) * (1 - np.clip(g / 255, 0, 1) * .75)
+        r = r * (1 - al(np.clip(s.sh2 * (.34 if s.dk == 1 else .95), 0, 1)) * np.float32((.72, .80, .90))); r = r * (1 - al(s.sh * .80)) + np.float32((34, 16, 6)) * al(s.sh * .80); r = r * (1 - al(s.edge * .92)) + np.float32((48, 23, 7)) * al(s.edge * .92)
+        br = .52 + .55 * math.exp(-max(0, t - a - .3) * 1.6) + .05 * math.sin(t * 2.6); g = (np.clip(s.gl, 0, 1.2) * (br * q + hot * .9))[..., None] * np.float32((255, 168, 62)); r = 255 - (255 - r) * (1 - np.clip(g / 255, 0, 1) * .75)
         c = s.c + (255 - s.c) * np.clip(hot * .9 + glint * .95, 0, 1)[..., None] if not isinstance(glint, int) else s.c + (255 - s.c) * np.clip(hot * .9, 0, 1)[..., None]
         k = al(s.m); r = r * (1 - k) + c * k; f[s.y0:s.y1, s.x0:s.x1] = np.clip(r, 0, 255)
 def T(text, cx, by, sz, kind='od'):
@@ -53,3 +54,5 @@ TOP = [(0.35, 1.95, ('ଚନ୍ଦ୍ରଭାଗା *କୂଳ*', 770, 336, 62)
  (41.6, 44.3, ('*୨୩୦ ଫୁଟ* ଶିଖର', 540, 336, 86)), (44.55, 46.1, ('*ରେଖା* ଦେଉଳ', 540, 336, 98)), (47.3, 49.88, ('*BLACK* PAGODA', 540, 326, 78, 'en')), (56.46, 57.9, ('*ଜଗମୋହନ*', 540, 336, 98)), (63.62, 65.6, ('*୩୫ ଫୁଟ* ଲୁହା ବରଗା', 540, 350, 82)), (67.0, 69.45, ('*ଦଧିନଉତି*', 540, 336, 94)),
  (70.95, 73.15, ('*ଧର୍ମପଦ*', 770, 336, 94)), (75.05, 76.75, ('*୧୨୦୦* ଶିଳ୍ପୀ', 540, 350, 92))]
 CARD_T = [(a, z, T(*q)) for a, z, q in TOP] + [(80.5, 83.05, Title([('ଆପଣ ତୋଳିଦେଲେ', 775, 300, 46, 'od'), ('*କୋଣାର୍କ*', 768, 432, 126, 'od'), ('ସୂର୍ଯ୍ୟ ମନ୍ଦିର', 775, 526, 58, 'od')], (775, 590, 235))), (83.35, 85.75, Title([('ଏଥର କେଉଁ *ମନ୍ଦିର*', 770, 366, 66, 'od'), ('ଗଢ଼ିବା?', 770, 456, 72, 'od'), ('କମେଣ୍ଟରେ ଲେଖନ୍ତୁ', 770, 590, 38, 'od')], (770, 516, 200)))]
+for a_, z_, q_ in CARD_T:
+    if a_ in (56.46, 63.62, 67.0): q_.dk = 2          # these stand over stone or iron, not sky
