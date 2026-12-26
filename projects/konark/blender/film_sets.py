@@ -227,7 +227,31 @@ V, F_ = [], []; nw = 14
 for j in range(nw + 1):
     for i in range(nw + 1): u, v = i / nw, j / nw; V.append(((u - .5) * 5.6, (v - .5) * 7.4, .55 * math.sin(pi * u) * (.6 + .4 * math.sin(pi * v)) + .02 * math.sin(v * 40)))
 F_ = [(j * (nw + 1) + i, j * (nw + 1) + i + 1, (j + 1) * (nw + 1) + i + 1, (j + 1) * (nw + 1) + i) for j in range(nw) for i in range(nw)]
-with grp('wipe', (18.2, 19.0)): WS = kid(add('wsail', (V, F_), mt['sail'], smooth=True), CAM); WS2 = kid(add('wmast', [cyl((-2.85, -3.9, 0), (-2.85, 3.9, 0), .07, 8)] + [cyl((-2.8, q, .05), (2.8, q, .06), .03, 6) for q in (-3.6, 3.6)], wood), CAM)
+wsm = D.materials.new('wsail'); wsm.use_nodes = True; N_, L_ = wsm.node_tree.nodes, wsm.node_tree.links; B_ = N_['Principled BSDF']; B_.inputs['Roughness'].default_value = .95      # hand-sewn sailcloth: panels, seams, folds, a madder border
+def nd(ty, **k):
+    n = N_.new('ShaderNode' + ty)
+    for a_, v in k.items(): setattr(n, a_, v)
+    return n
+def mth(op, a_, b_=None, c_=None):
+    n = nd('Math', operation=op)
+    for i, v in enumerate((a_, b_, c_)):
+        if v is None: continue
+        if isinstance(v, (int, float)): n.inputs[i].default_value = v
+        else: L_.new(v, n.inputs[i])
+    return n.outputs[0]
+tc_ = nd('TexCoord'); sx = nd('SeparateXYZ'); L_.new(tc_.outputs['Object'], sx.inputs[0]); X_, Y_ = sx.outputs[0], sx.outputs[1]
+mp_ = nd('Mapping'); mp_.inputs['Scale'].default_value = (1.5, .32, 1); L_.new(tc_.outputs['Object'], mp_.inputs[0]); fo = nd('TexNoise'); fo.inputs['Scale'].default_value = 1.3; fo.inputs['Detail'].default_value = 4; fo.inputs['Distortion'].default_value = .5; L_.new(mp_.outputs[0], fo.inputs['Vector'])
+st_ = nd('TexNoise'); st_.inputs['Scale'].default_value = 2.2; st_.inputs['Detail'].default_value = 6; L_.new(tc_.outputs['Object'], st_.inputs['Vector'])
+sd = mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', mth('ADD', mth('MULTIPLY', X_, 1.45), 10)), .5)); seam = mth('SUBTRACT', 1, mth('SMOOTH_MIN', mth('MULTIPLY', sd, 26), 1, .1)); rd = mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', mth('ADD', mth('MULTIPLY', Y_, .55), 10.2)), .5)); reef = mth('SUBTRACT', 1, mth('SMOOTH_MIN', mth('MULTIPLY', rd, 34), 1, .1))
+band = mth('MAXIMUM', mth('LESS_THAN', mth('ABSOLUTE', mth('SUBTRACT', mth('ABSOLUTE', X_), 1.45)), .23), mth('LESS_THAN', mth('ABSOLUTE', mth('SUBTRACT', mth('ABSOLUTE', X_), 1.10)), .045))
+def mixc(f, a_, b_):
+    n = nd('Mix', data_type='RGBA'); L_.new(f, n.inputs[0]) if not isinstance(f, float) else None
+    for i, v in ((6, a_), (7, b_)): (L_.new(v, n.inputs[i]) if hasattr(v, 'links') else setattr(n.inputs[i], 'default_value', (*v, 1)))
+    return n.outputs[2]
+cl_ = mixc(st_.outputs['Fac'], (.25, .17, .095), (.40, .30, .185)); cl_ = mixc(band, cl_, (.115, .012, .008)); fs = nd('MapRange'); fs.inputs[1].default_value = .36; fs.inputs[2].default_value = .62; fs.inputs[3].default_value = .55; L_.new(fo.outputs['Fac'], fs.inputs[0])
+mu = nd('Mix', data_type='RGBA', blend_type='MULTIPLY'); mu.inputs[0].default_value = 1; L_.new(cl_, mu.inputs[6]); L_.new(fs.outputs[0], mu.inputs[7]); cl_ = mixc(mth('MULTIPLY', mth('MAXIMUM', seam, reef), .65), mu.outputs[2], (.14, .09, .05)); L_.new(cl_, B_.inputs['Base Color'])
+bp_ = nd('Bump'); bp_.inputs['Strength'].default_value = .9; bp_.inputs['Distance'].default_value = .25; L_.new(mth('SUBTRACT', fo.outputs['Fac'], mth('MULTIPLY', seam, .12)), bp_.inputs['Height']); L_.new(bp_.outputs[0], B_.inputs['Normal'])
+with grp('wipe', (18.2, 19.0)): WS = kid(add('wsail', (V, F_), wsm, smooth=True), CAM); WS2 = kid(add('wmast', [cyl((-2.85, -3.9, 0), (-2.85, 3.9, 0), .07, 8)] + [cyl((-2.8, q, .05), (2.8, q, .06), .03, 6) for q in (-3.6, 3.6)], wood), CAM)
 @upd('wipe')
 def _(t):
     for o in (WS, WS2): o.location = (5.9 - 11.8 * (t - 18.28) / .68, 0, -2.5)
