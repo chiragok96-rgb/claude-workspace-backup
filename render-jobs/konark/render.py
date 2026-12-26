@@ -4,6 +4,8 @@
 import sys, os, time
 _A = sys.argv[1:]; sys.argv = ['film']; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from film import *
+_miss = [i.name for i in D.images if i.source == 'FILE' and not i.packed_file]      # a texture that is not inside the file renders magenta on a worker
+if _miss: sys.exit('TEXTURES NOT PACKED: %s' % _miss)
 _out, _f0, _f1, _st, _pct, _spp = _A[1], int(_A[2]), int(_A[3]), int(_A[4]), int(_A[5]), int(_A[6]); _K = int(os.environ.get('KDRAFT', '1'))
 os.makedirs(_out, exist_ok=True); sc.render.resolution_percentage = _pct; sc.render.image_settings.file_format = 'PNG'
 for _f in range(_f0, _f1 + 1, _st):
