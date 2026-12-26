@@ -204,7 +204,7 @@ def _(t):
     TRAIL.run(t)
 for i in range(36):
     t_ = 5.7 + i * .05; u = cl((t_ - 5.25) / 2.3); d = 270 * (1 - u) ** 2.1 + 9 * (1 - u); p = S + SD * (d + 9); TRAIL.burst(t_, p.x, p.y, .5 + 19 * (1 - u) ** 1.7 + 2.2 * math.sin(pi * u), 26, 2.2, .06, .6, .8, -.9, 1.3, 1.5)
-SAND.burst(7.62, S.x + 2, S.y + 1, .3, 1500, 9, .055, 1.5, 1.35, .25, 1.6); [SAND.burst(5.04 + i * .05, S.x + 1.5 * math.sin(i * 2.4), S.y - .5 + 1.3 * math.cos(i * 2.4), max(.5, 5.9 - 7.4 * (i / 17) ** 1.45), 230, .7, .015, 0, .7, .25, .42, dr=(0, 0, -1.2)) for i in range(17)]; [dust(5.2 + i * .14, S.x - 2 + 1.4 * i, S.y - 2.0, .4, 3.4, 1.3, .5) for i in range(3)]; [dust(7.5 + i * .06, S.x + dx, S.y + dy, .3, 4.6, 1.5, .6) for i, (dx, dy) in enumerate(((0, 0), (-3, -1), (3.4, 1), (1, -2)))]; SHK.append((7.62, .10))
+SAND.burst(7.62, S.x + 2, S.y + 1, .3, 2600, 4.2, .015, .9, .78, .25, 1.9); [SAND.burst(5.04 + i * .05, S.x + 1.5 * math.sin(i * 2.4), S.y - .5 + 1.3 * math.cos(i * 2.4), max(.5, 5.9 - 7.4 * (i / 17) ** 1.45), 230, .7, .015, 0, .7, .25, .42, dr=(0, 0, -1.2)) for i in range(17)]; [dust(5.2 + i * .14, S.x - 2 + 1.4 * i, S.y - 2.0, .4, 3.4, 1.3, .5) for i in range(3)]; [dust(7.5 + i * .06, S.x + dx, S.y + dy, .3, 4.6, 1.5, .6) for i, (dx, dy) in enumerate(((0, 0), (-3, -1), (3.4, 1), (1, -2)))]; SHK.append((7.62, .10))
 
 # ——— the chariot-temple drawn in light on the sand; the drawing stands up; the stone fills it ———
 MS_ = .168; MX = lambda x: (x + 4) * MS_
