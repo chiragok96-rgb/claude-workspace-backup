@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC = '/home/user/srimandir/finish.py'; FF = '/home/user/tools/ffmpeg/bin/ffmpeg'
 WANT = ['od', 'cg', 'cgn', 'cgr', 'parts_of', 'draw_line', '_sub_words', '_sub_font', '_sub_w', '_sub_lay', '_sub_draw', 'subtitle', 'ss']
-G = {'os': os, 'sys': sys, 'math': math, 'Image': Image, 'ImageDraw': ImageDraw, 'ImageFont': ImageFont, 'ImageFilter': ImageFilter, 'np': np, 'FD': '/home/user/srimandir/fonts', 'GOLD': (240, 198, 104), 'SUB_TRACK': 1.7, 'SUB_SZ': 48, 'SUB_W': 880, 'SUB_CREAM': (249, 243, 233), 'SUB_GOLD': (240, 198, 114)}
+G = {'os': os, 'sys': sys, 'math': math, 'Image': Image, 'ImageDraw': ImageDraw, 'ImageFont': ImageFont, 'ImageFilter': ImageFilter, 'np': np, 'FD': '/home/user/srimandir/fonts', 'GOLD': (240, 198, 104), 'SUB_TRACK': 1.7, 'SUB_SZ': 54, 'SUB_W': 900, 'SUB_CREAM': (249, 243, 233), 'SUB_GOLD': (240, 198, 114)}
 for nd in ast.parse(open(SRC).read()).body:
     if isinstance(nd, ast.FunctionDef) and nd.name in WANT: exec(compile(ast.Module([nd], []), SRC, 'exec'), G)
 tr = ast.parse(open(os.path.join(HERE, 'finish_sb_v7.py')).read()); od = G['od']
@@ -22,13 +22,19 @@ SUB = [(0.10, 3.55, 'If you were to build the Sun God a temple on the *Chandrabh
 #      from   to     text   x    y    size
 TOP = [(0.35, 1.9, 'ଚନ୍ଦ୍ରଭାଗା *କୂଳ*', 770, 330, 54), (9.88, 11.55, 'ପଥରର *ରଥ*', 540, 352, 74), (12.35, 15.1, 'ଖାଲି *ବାଲି*', 540, 352, 74), (25.5, 27.92, '*୨୪* ଚକ', 540, 352, 84), (28.1, 29.95, '*୭* ପଥର ଘୋଡ଼ା', 540, 352, 74), (33.98, 37.75, '*ସୂର୍ଯ୍ୟଘଡ଼ି*', 540, 352, 74),
  (41.6, 44.3, '*୨୩୦ ଫୁଟ* ଶିଖର', 540, 330, 70), (44.55, 46.05, '*ରେଖ* ଦେଉଳ', 540, 330, 84), (47.3, 49.85, '“*Black Pagoda*”', 540, 352, 84), (56.46, 57.85, '*ଜଗମୋହନ*', 540, 330, 84), (63.62, 65.6, '*୩୫ ଫୁଟ* ଲୁହା ବରଗା', 540, 352, 70), (67.0, 69.45, '*ଦଧିନଉତି*', 540, 330, 80),
- (70.95, 73.12, '*ଧର୍ମପଦ*', 540, 330, 80), (75.05, 76.75, '*୧୨୦୦* ଶିଳ୍ପୀ', 540, 352, 74)]
+ (70.95, 73.12, '*ଧର୍ମପଦ*', 780, 330, 80), (75.05, 76.75, '*୧୨୦୦* ଶିଳ୍ପୀ', 540, 352, 74)]
 W, H = 1080, 1920
 def layer(fn): im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(im); return np.asarray(im, np.float32)
 def title(im): lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); G2['end_title'](lay); lay = lay.crop((180, 340, 900, 740)).resize((576, 320), Image.LANCZOS); im.alpha_composite(lay, (484, 262))
 def cta(im): G['draw_line'](im, 'ଏଥର କେଉଁ *ମନ୍ଦିର*', 762, 372, 1.0, 62); G['draw_line'](im, 'ଗଢ଼ିବା?', 762, 456, 1.0, 62); G['draw_line'](im, 'କମେଣ୍ଟରେ ଲେଖନ୍ତୁ', 762, 532, 1.0, 34)
 def shade(im): yy = np.arange(H, dtype=np.float32); al = np.exp(-((yy - 1415) / 130) ** 2) * .30 * 255; im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (14, 9, 6)] + [Image.fromarray(np.repeat(al[:, None], W, 1).astype(np.uint8))]))
-CARDS = [(a, z, layer(lambda im, x=x: (shade(im), G['subtitle'](im, x, 1.0))), 0) for a, z, x in SUB] + [(a, z, layer(lambda im, q=(x, cx, y, s): G['draw_line'](im, q[0], q[1], q[2], 1.0, q[3])), 14) for a, z, x, cx, y, s in TOP] + [(80.5, 83.0, layer(title), 14), (83.35, 85.7, layer(cta), 14)]
+DX_ = {'It is said that': -180}      # keep the line off Dharmapada, who climbs on the right
+def sub(im, x):              # the owner wants no plate: a tight dark edge and a wide soft one, both cast by the letters themselves
+    t = Image.new('RGBA', (W, H), (0, 0, 0, 0)); G['SUB_SZ'] = 47 if x.startswith('It is said that') else 54; G['subtitle'](t, x, 1.0); q = np.asarray(t, np.float32); g = Image.fromarray(np.where((q[..., :3].max(2) > 110), q[..., 3], 0).astype(np.uint8)); shade(im)
+    for r, k in ((26, 1.5), (9, 1.5), (3, 1.25)): al = np.clip(np.asarray(g.filter(ImageFilter.GaussianBlur(r)), np.float32) * k, 0, 215); im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (16, 9, 5)] + [Image.fromarray(al.astype(np.uint8))]))
+    im.alpha_composite(t)
+def moved(im, x): d = next((v for k, v in DX_.items() if x.startswith(k)), 0); t = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sub(t, x); im.paste(t, (d, 0))
+CARDS = [(a, z, layer(lambda im, x=x: moved(im, x)), 0) for a, z, x in SUB] + [(a, z, layer(lambda im, q=(x, cx, y, s): G['draw_line'](im, q[0], q[1], q[2], 1.0, q[3])), 14) for a, z, x, cx, y, s in TOP] + [(80.5, 83.0, layer(title), 14), (83.35, 85.7, layer(cta), 14)]
 def box(a): m = a[..., 3] > 0; r = np.nonzero(m.any(1))[0]; c = np.nonzero(m.any(0))[0]; return (r[0], r[-1] + 1, c[0], c[-1] + 1) if len(r) else (0, 1, 0, 1)
 CARDS = [(a, z, (lambda q, b_: (q[b_[0]:b_[1], b_[2]:b_[3]], b_))(l, box(l)), rise) for a, z, l, rise in CARDS]
 yy, xx = np.mgrid[0:H, 0:W]; VIG = np.clip(1 - .22 * (((xx - W / 2) / (W / 1.25)) ** 2 + ((yy - H * .45) / (H / 1.15)) ** 2), .6, 1)[..., None].astype(np.float32); ss = G['ss']

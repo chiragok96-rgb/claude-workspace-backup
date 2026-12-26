@@ -498,7 +498,9 @@ WC = Vector((-9, 65)); TS = 74.98; RV = 21.0
 with grp('sea12', (74.38, 76.955)):
     DB2, DF2 = diya(0, 0, 0, 2.2); L2 = lamp((0, 0, 0), 260, (1, .55, .2), .1); nr = 160; RG = []
     glt = mat_emit('ringl', (1, .58, .20), 2.2)
-    for i in range(5): V = [(0, 0, 0)] * (nr * 5); RG.append((add('ring', (V, [(k * 5 + j, ((k + 1) % nr) * 5 + j, ((k + 1) % nr) * 5 + j + 1, k * 5 + j + 1) for k in range(nr) for j in range(4)]), mt['water7'], smooth=True), add('ringl', ([(0, 0, 0)] * (nr * 2), [(k * 2, ((k + 1) % nr) * 2, ((k + 1) % nr) * 2 + 1, k * 2 + 1) for k in range(nr)]), glt), i))
+    gsm = D.materials.new('ringglow'); gsm.use_nodes = True; gN, gL = gsm.node_tree.nodes, gsm.node_tree.links; gN.clear(); gA = gN.new('ShaderNodeAttribute'); gA.attribute_name = 'g'; gE = gN.new('ShaderNodeEmission'); gE.inputs[0].default_value = (1, .42, .10, 1); gE.name = 'E'; gT = gN.new('ShaderNodeBsdfTransparent'); gM = gN.new('ShaderNodeMixShader'); gO = gN.new('ShaderNodeOutputMaterial'); gL.new(gA.outputs['Fac'], gM.inputs[0]); gL.new(gT.outputs[0], gM.inputs[1]); gL.new(gE.outputs[0], gM.inputs[2]); gL.new(gM.outputs[0], gO.inputs[0]); gsm.cycles.emission_sampling = 'NONE'      # light lying on the water, not a wall of it
+    for i in range(5): V = [(0, 0, 0)] * (nr * 5); RG.append((add('ring', (V, [(k * 5 + j, ((k + 1) % nr) * 5 + j, ((k + 1) % nr) * 5 + j + 1, k * 5 + j + 1) for k in range(nr) for j in range(4)]), gsm), add('ringl', ([(0, 0, 0)] * (nr * 2), [(k * 2, ((k + 1) % nr) * 2, ((k + 1) % nr) * 2 + 1, k * 2 + 1) for k in range(nr)]), glt), i))
+    for a_, b_, i_ in RG: at_ = a_.data.attributes.new('g', 'FLOAT', 'POINT'); at_.data.foreach_set('value', [(0, .16, .62, .16, 0)[j] * (1 - .16 * i_) for k in range(nr) for j in range(5)]); a_.visible_shadow = b_.visible_shadow = False
     ART = []; cnt = 0
     for row in range(17):
         for col in range(72):
@@ -513,13 +515,13 @@ def _(t):
     for a, b, i in RG:
         r = RV * (t - TS) - i * 2.1; vis = r > .3; a.hide_render = b.hide_render = not vis
         if not vis: continue
-        w = .24 + .012 * r - .03 * i; h = .055 * math.exp(-r / 26) * (1 - .13 * i) + .012; c = []; l = []
+        w = .16 + .016 * r; h = .01; c = []; l = []
         for k in range(nr):
             q = 2 * pi * k / nr; cs, sn = math.cos(q), math.sin(q); cut = inland(WC.x + r * cs, WC.y + r * sn) < 2
             for d, hh in ((-w * 3, 0), (-w * 1.4, .35), (0, 1), (w * 1.4, .35), (w * 3, 0)): c += [WC.x + (r + d) * cs, WC.y + (r + d) * sn, SEA + .09 + hh * h if cut else -9]
-            for d in (-.05, .05): l += [WC.x + (r + d * (1 + r * .03)) * cs, WC.y + (r + d * (1 + r * .03)) * sn, SEA + .11 + h if cut else -9]
+            for d in (-.022, .022): l += [WC.x + (r + d * (1 + r * .03)) * cs, WC.y + (r + d * (1 + r * .03)) * sn, SEA + .11 + h if cut else -9]
         a.data.vertices.foreach_set('co', c); a.data.update(); b.data.vertices.foreach_set('co', l); b.data.update()
-    glt.node_tree.nodes['Emission'].inputs[1].default_value = 2.6 * math.exp(-max(0, t - TS) * .5)
+    glt.node_tree.nodes['Emission'].inputs[1].default_value = 3.2 * math.exp(-max(0, t - TS) * .4); gsm.node_tree.nodes['E'].inputs[1].default_value = 1.5 * math.exp(-max(0, t - TS) * .4)
     for q, tl in ART: k = ss(tl, tl + .12, t); q.hide_render = k < .02
     for l, tl in AL: l.data.energy = 70 * ss(tl, tl + .2, t)
 SAND2 = Bits('drops_f', 260, mt['water7']); SAND2.burst(TS, WC.x, WC.y, SEA + .15, 240, 4.2, .045, 2.2, .8, SEA, .08); UP.append(('sea12', lambda t: SAND2.run(t)))

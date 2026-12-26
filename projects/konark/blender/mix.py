@@ -229,6 +229,9 @@ for t in np.arange(50, 52.6, .19): tm = tt(.09); put(amb, np.sin(2 * np.pi * 435
 rumble(52.95, 3.3, 1.5); grind(53.1, 3.0, .9); [creakw(t, .7, .6, p, 72) for t, p in ((53.5, -.5), (54.5, .5))]; stone(56.42, 1, 1.7); feet(53, 57.4, 1.8, 5, .5); whoosh(57.2, .9, 1.0, 0, 100, 1200)
 d = 8.2; put(amb, fade(X.lp(nz(d), 150) * .05, .7, .3), 57.5); fire(58, 65.5, 1.0); [stone(R.uniform(58.9, 60.8), .05, .35, R.uniform(-.7, .7)) for _ in range(22)]
 [whoosh(t - .17, .2, .5, 0, 300, 2500) for t, k, x in E_['ev'] if k == 'hammer']; d = 1.2; put(fx, X.bp(nz(d), 2500, 9000) * np.exp(-tt(d) * 2.2) * .05, 63.3); [creakw(t, .6, 1.0, p, 58) for t, p in ((63.6, .3), (64.1, -.3), (64.9, .3))]; whoosh(63.7, 1.4, .8, 0, 120, 1400); whoosh(65.25, .6, 1.5, 0, 90, 1100)
+def wood(t, v=1., pan=0., f=170): tm = tt(.7); put(fx, sum(np.sin(2 * np.pi * f * h * tm) * np.exp(-tm * k) * a for h, k, a in ((1, 9, 1), (2.35, 14, .55), (4.1, 22, .3))) * .16 * v + X.bp(nz(.7), 200, 2600) * np.exp(-tm * 38) * .16 * v, t, 1, pan)
+[(creakw(64.36 + j * .07, .45, .7, p_, 88), whoosh(64.62 + j * .04, .34, .55, p_, 200, 1800), wood(65.0 + j * .045, .8 - .1 * j, p_, 150 + 26 * j), wood(65.13 + j * .06, .3, p_, 210 + 20 * j)) for j, p_ in enumerate((-.45, .5, -.15, .3))]      # the props go: the iron has the roof
+rumble(65.32, .62, 1.0); whoosh(65.34, .56, 1.0, 0, 90, 1300); whoosh(21.46, .72, .75, 0, 900, 7000)      # iron, then sand, crossing the lens
 wind(65.6, 74.5, 1.2, 200, 1700); [creakw(t, 1.0, 1.0, p, 52) for t, p in ((65.9, -.3), (66.8, .3), (67.7, -.2), (69.0, .2), (70.6, -.2), (71.7, .1))]; surf(65.7, 77, .4); grind(71.7, .9, .8); grind(72.3, .3, 1.2)
 [foot(t, 1.0, 0, False) for t in np.arange(70.0, 70.9, .3)]; [foot(73.2 + i * .19, 1.25, .1, False) for i in range(7)]; whoosh(74.0, .9, 1.0, 0, 200, 3000)
 whoosh(74.55, .45, .35, 0, 700, 4000); splash(74.98, 1.1); lap(75.1, 76.8, 1.0); crowd(75.6, 77.0, .5); whoosh(76.45, .8, 1.5, 0, 90, 1500); fire(76.4, 77.3, 1.3)
