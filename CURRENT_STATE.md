@@ -1,11 +1,10 @@
-## Konark FULL FILM (2026-12-26) — v7 storyboard approved, final render running
-- 86.0 s, 24 fps, 2,064 frames, one take, exact loop. All Blender (Cycles). Plan: `projects/konark/PLAN_film.md`.
-- Render job: `render-jobs/konark/` (`film.py`, `film_sets.py`, packed `film_base.blend`). **Do not edit it while workers run**: they re-checkout stage after every chunk.
-- Fleet (Haiku sessions, `RSPP=10 bash scripts/tools/render_range_v10.sh konark <first> <last> <part>`, forge with `RSTEP=8`): 0-279 parts 0-13, 280-559 14-27, 560-839 28-41, 840-1119 42-55, 1120-1383 56-69, 1384-1479 100-111, 1480-1575 112-123, 1576-1815 70-81, 1816-2063 82-94. Branches `render/konark-pNNN`.
-- Frames 1816-1849 of parts 82-83 used the OLD lamp rings: render those again with the current `film_sets.py` (`render.py x <out> 1816 1849 1 100 10`) and lay them on top.
-- Patches found while rendering (2026-12-26): frames 441-453 (the sail over the lens was blank cream; now sewn cloth with a red band), 176-202 (the sun disc blinked out at 8.3 s instead of sinking) and 1840-1858 (clean plates, then `flame_wipe.py <clean> <out>` paints one diya flame over 1840-1855; the 3D flame read as cloth). Both use `projects/konark/blender/film_sets.py`, which is newer than the frozen one in `render-jobs/`. Overlay order: fleet parts, local 140-279 and 440-559, ring 1816-1849, patches, flame.
-- Finish: `scripts/tools/fetch_parts_konark.sh konark <dir> 0 123 png` → `mix.py` → `finish_film.py <dir> png <out.mp4> 1 1080x1920` → pop scan (`pops.py`), loudness −14, film gate, two-pass encode. Scripts in `projects/konark/blender/`.
-- Parts 700-799 and 900-959 on the render branches are low-resolution drafts, 800-801 canaries. Never mix them into the final.
+## Konark FULL FILM v1 (2026-12-26) — DELIVERED, waiting for the owner's verdict
+- `deliverables/Konark_Sun_Temple_v1.mp4` (86.0 s, 1080x1920, 24 fps, 2,064 frames, −14 LUFS). One take, exact loop, all Blender (Cycles). Plan: `projects/konark/PLAN_film.md`.
+- Scenes and camera: `projects/konark/blender/film.py` + `film_sets.py` (same as `render-jobs/konark/`). Rendered by Haiku sessions with `RSPP=10 bash scripts/tools/render_range_v10.sh konark <first> <last> <part>`; branches `render/konark-pNNN`.
+- Which render wins for each frame: `overlay.py`, in order: parts 0-123; local 140-279 and 440-559; rings 1816-1839; patches 176-202, 441-453, 652-773 (parts 200-204, camera rises to show all seven horses), 1840-1858; `flame_wipe.py` over 1840-1855. Parts 700-799 and 900-959 are drafts, never mix them in.
+- To change a shot: edit `film.py`/`film_sets.py`, render only that frame range, put the frames in `patch/`, run `overlay.py`, `ev.py` + `mix.py` if timing moved, then `finish_film.py <dir> png <out.mov> 1 1080x1920`, `mux.sh`, two-pass encode. Assembly takes about 12 minutes.
+- Known limits, told to the owner: faces are made for middle distance; workers wear covered tops as a respect choice, not strict 13th-century dress; Dharmapada's leap is shown as sunrise light and a lamp falling on the sea; the sound was measured, not heard.
+- Open: owner feedback; cover image not made.
 
 ## Konark v7 storyboard (2026-12-25) — 22 stills sent for approval
 - v6 was REJECTED: Jagamohana unlike his picture, empty frames, no people, no stacking, no sea, weak Dharmapada scene.

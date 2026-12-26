@@ -525,3 +525,8 @@ re-derive it from memory or re-apply a patch.
 - Glowing coals and hot iron clip to flat pink under AgX. Use a dark-to-orange noise at strength under 0.5.
 - A raised ring mesh on water reads as stone steps. Use a flat strip whose glow fades to transparent.
 - A test script whose output goes through `| grep` shows nothing if it is killed: print to a file.
+- Cloth or flame that fills the lens reads as a blank card. Give a sail seams and a coloured band; paint a flame as one soft diya shape, never a wall of fire (people nearby would look burnt).
+- A white-out goes grey under the vignette and shows the caption shade as a dark band. `finish_film.py` now warms bright frames, drops the vignette and fades the caption there.
+- "Seven horses" must be countable: check that every number in the script can be counted in the picture.
+- Finished worker sessions refuse a follow-up message from this session. Archive them and create new ones with the full prompt.
+- Background commands stop after 2 hours at most: split long local render queues.

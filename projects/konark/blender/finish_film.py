@@ -41,10 +41,11 @@ yy, xx = np.mgrid[0:H, 0:W]; VIG = np.clip(1 - .22 * (((xx - W / 2) / (W / 1.25)
 def one(a):
     p, t = a; im = Image.open(p).convert('RGB'); im = im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im
     s = im.resize((W // 8, H // 8), Image.BILINEAR); g = np.asarray(s, np.float32); hi = np.clip(g - 205, 0, 50) * 2.2; bl = np.asarray(Image.fromarray(np.clip(hi, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC), np.float32) * np.float32((1, .86, .66))
-    f = np.asarray(im, np.float32); f = 255 - (255 - f) * (255 - bl * .55) / 255; m = f.mean(2, keepdims=True); f = m + (f - m) * 1.07; f = f * VIG
+    f = np.asarray(im, np.float32); f = 255 - (255 - f) * (255 - bl * .55) / 255; m = f.mean(2, keepdims=True); f = m + (f - m) * 1.07; hot = float(ss((float(np.percentile(g.mean(2), 35)) - 150) / 70)); f = f * (VIG + (1 - VIG) * hot)
+    if hot > 0: wm = np.clip((f.min(2, keepdims=True) - 150) / 90, 0, 1) * hot; f = f * (1 - wm * (1 - np.float32((1, .925, .76))))   # a full white-out is warm sunlight, never grey
     for a_, z, (l, (y0, y1, x0, x1)), rise in CARDS:
         if not a_ <= t <= z: continue
-        k = ss((t - a_) / .22) * ss((z - t) / .18); dy = int(round(rise * (1 - ss((t - a_) / .35)))); al = l[..., 3:] / 255 * k; f[y0 + dy:y1 + dy, x0:x1] = f[y0 + dy:y1 + dy, x0:x1] * (1 - al) + l[..., :3] * al
+        k = ss((t - a_) / .22) * ss((z - t) / .18); k = k * (1 - hot); dy = int(round(rise * (1 - ss((t - a_) / .35)))); al = l[..., 3:] / 255 * k; f[y0 + dy:y1 + dy, x0:x1] = f[y0 + dy:y1 + dy, x0:x1] * (1 - al) + l[..., :3] * al
     return np.clip(f, 0, 255).astype(np.uint8)
 def small(a): return np.asarray(Image.fromarray(one(a[:2])).resize(a[2], Image.LANCZOS)).tobytes() if a[2] != (W, H) else one(a[:2]).tobytes()
 if __name__ == '__main__':

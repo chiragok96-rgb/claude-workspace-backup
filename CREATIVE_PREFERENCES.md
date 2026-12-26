@@ -194,3 +194,9 @@ before a single frame is drawn.
 ## Real photos before building (owner rule, 2026-12-23)
 - Before modelling any real thing (temple part, statue, boat, lamp), look at real photos of it first. If they can't be reached, ask the owner to send them. Do not build from memory.
 - Photos are for study only; never put them in the film.
+
+## Konark film (owner, 2026-12-25)
+- Every spoken phrase gets its own picture (ordinary temple, chariot of the sun, stone by river, 24 wheels, 7 horses, sundial).
+- Everything that falls, stacks or walks has its own film-like sound, under a real score.
+- People must move and be dressed as Odia karigars, fully clothed. Dharmapada is a 12-year-old. The Dharmapada night colouring is the benchmark.
+- End with an on-screen question in Odia (which temple next) that does not break the loop.
