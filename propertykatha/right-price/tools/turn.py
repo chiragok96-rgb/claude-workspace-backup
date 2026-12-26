@@ -14,8 +14,8 @@ def one(i):
     x=np.asarray(Image.open(a),float);y=np.asarray(Image.open(b),float);m=np.asarray(Image.open(a.replace('.jpg','.png')).convert('RGB'),float);H,W=m.shape[:2]
     d=(m[...,0]+m[...,1]/255)/255*40;sky=(m[...,0]>254)&(m[...,1]>254);v=np.linspace(1,0,H)[:,None]
     cx,cy=json.load(open(a.replace('.jpg','.json')));X=(np.arange(W)[None,:]-cx*W)/H;Y=(np.arange(H)[:,None]-cy*H)/H;r=np.hypot(X,Y*.92);th=np.arctan2(Y,X)
-    wt=G((~sky).astype(float),W*.007);d=G(np.where(sky,0,d),W*.007)/np.maximum(wt,1e-3);d=np.where(sky,10.5,np.minimum(d,10.5))      # how far that bit of the world really is
-    d=.42*d+.58*14*r;d=d*(1.045-.085*np.sqrt(np.abs(np.cos(th*9))+.02))                                         # plus how far it looks, with the arches' scallops
+    wt=G((~sky).astype(float),W*.02);d=G(np.where(sky,0,d),W*.02)/np.maximum(wt,1e-3);d=np.where(sky,10.5,np.minimum(d,10.5))      # how far that bit of the world really is
+    d=.30*d+.70*14*r;d=d*(1.045-.085*np.sqrt(np.abs(np.cos(th*9))+.02))                                         # plus how far it looks, with the arches' scallops
     u=(t-T0)/(T1-T0);F=-.4+24*u**1.7;z=np.maximum(.12,.030*F+.12)                                               # front, and the width of each paper layer
     e=F-d;aa=np.maximum(.03,.004*np.maximum(d,1));c=x
     sh=np.exp(-np.maximum(-e,0)/np.minimum(.9*z+.08,.32))*(e<0)*np.where(sky,.2,.34);c=c*(1-sh[...,None])                                     # the sheet's shadow falls on the 3D land ahead of it

@@ -1,9 +1,10 @@
-# python3 score.py 3d|paper  -> audio/<film>_mus.wav, audio/<film>_fx.wav      Two scores on one tempo map; every hit lands on the picture.
+# python3 score.py film  -> audio/film_mus.wav, audio/film_fx.wav      One score for the mixed film; every hit lands on the picture.
 import sys,os,glob,json,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from band import *;import foley as Y
 FM=sys.argv[1];A=FM=='3d';DUR=json.load(open('film.json'))['dur'];MX=Mix(DUR);R=np.random.default_rng(7)
-SEG=[(0,2.75,8),(2.75,9.0,20),(9.0,14.6,18),(14.6,18.2,12),(18.2,22.6,14),(22.6,27.65,16),(27.65,33.02,18),(33.02,38.3,18),(38.3,43.0,16),(43.0,48.86,20),(48.86,52.2,12),(52.2,55.4,8)]
+n_=[18,12,8,16,12,16,12,18,12,16,20,6,10];b_=[0,5.8,9.68,12.34,17.74,21.99,27.63,31.91,37.84,41.64,46.7,53.43,55.5,DUR]
+SEG=[(b_[i],b_[i+1],n_[i]) for i in range(13)]
 def T(s,b):a,z,n=SEG[s];return a+(z-a)*b/n
 def L(s,b,l):return T(s,b+l)-T(s,b)
 OC={'harp':0,'piano':0,'pianos':0};I={}
@@ -35,105 +36,55 @@ def line(n,s,notes,v=.5,rel=.35,att=.03,grace=0,leg=.06):
         m=M(m);t=T(s,b);d=L(s,b,l)
         if grace and R.random()<grace:P(n,m+2,t-.07,.06,v*.6,.05)
         P(n,m,t,d+leg,v*(.9+.2*R.random()),rel,att)
-if A:
-    CS=chords({0:[(0,'Dm9'),(4,'Bb')],1:[(0,'D5'),(4,'Gm'),(8,'Bb'),(11,'C'),(14,'Dm'),(17,'A')],2:[(0,'F'),(4,'CE'),(7,'Bb'),(10,'Dm'),(14,'A5')],3:[(0,'Bb'),(4,'F'),(8,'C')],4:[(0,'Dm'),(4,'Bb'),(7,'F'),(10,'C')],5:[(0,'D'),(4,'Bb'),(7,'C'),(11,'Dm'),(14,'Am')],6:[(0,'Gm'),(4,'Dm'),(8,'A'),(11,'F'),(15,'C')],7:[(0,'F'),(3,'C'),(5,'Dm'),(9,'Gm'),(12,'Bb'),(15,'F')],8:[(0,'Dm'),(4,'Gm'),(7,'A'),(10,'Bb'),(14,'A')],9:[(0,'F'),(4,'C'),(7,'Bb'),(10,'F'),(14,'C'),(17,'Bb')],10:[(0,'C'),(4,'D'),(7,'G'),(10,'A')],11:[(0,'D'),(3,'GD'),(5,'D')]})
-    LV={0:.30,1:.42,2:.42,3:.5,4:.5,5:.62,6:.5,7:.48,8:.36,9:.6,10:.8,11:.72}
-    for t,e,c,s,b in CS:
-        r,v=CH[c];g=LV[s];q=.45 if (s==7 and 5<=b<9) else 1
-        for k,m in enumerate(v):P(['cello','vla','vla','vln'][k%4],m if k<3 else m+0,t-.06,e-t+.25,.17*g*q,.55,.22)
-        P('bass',r if r>=33 else r+12,t-.03,e-t+.1,.30*g*q,.4,.06)
-        if s in(0,2,3,8,10,11) or (s==7 and b<5):P('piano',r+12 if r<38 else r,t,e-t+.6,.34*g,.8)
-    # piano / harp figure: broken chords on the eighths
-    PT=[0,2,1,3,2,1,3,2]
-    for t,e,c,s,b in CS:
-        r,v=CH[c];n=SEG[s][2];w=(SEG[s][1]-SEG[s][0])/n;k=int(round((e-t)/w));up=[x+12 for x in v]+[v[0]+24]
-        for i in range(k):
-            tt_=t+i*w
-            if (s==1 and b<4) or (s==7 and 5<=b<9):continue
-            a=up[PT[i%8]%len(up)];I_=.20+.10*(i%2==0)
-            if s in(0,3,8,11):P('pianos' if s!=11 else 'piano',a,tt_,w*2.4,I_*.95,.5)
-            elif s in(2,10):P('harp',a,tt_,None,I_*1.3)
-            elif s in(1,4,5,6,7,9):
-                P('vpizz',a,tt_,None,I_*.72);
-                if s in(5,6,9) and i%2==0:P('cspic',v[0]-12*(i%4==2),tt_,.25,.26)
-                if s==4:P('cpizz',r+12*(i%4==2),tt_,None,.30*(i%2==0)+.05)
-    line('piano',0,[(0,'A4',1),(1,'D5',1),(2,'F5',1),(3,'E5',2),(5,'D5',1),(6,'C5',1),(7,'Bb4',1)],.42,.8,0)
-    line('vln',1,[(4,'G4',2),(6,'Bb4',2),(8,'D5',3),(11,'E5',3),(14,'F5',3),(17,'E5',3)],.24);line('horn',1,[(14,'D4',3),(17,'C#4',3)],.2)
-    line('flute',2,[(0,'A5',3),(3,'C6',1),(4,'G5',2),(6,'E5',1),(7,'D5',1),(8,'F5',2)],.36);line('celloF',2,[(10,'F4',2),(12,'E4',1),(13,'D4',1),(14,'C#4',2.6)],.36)
-    line('celloF',3,[(0,'D4',2),(2,'F4',2),(4,'A4',3),(7,'G4',1),(8,'E4',2),(10,'G4',2)],.46);line('glock',3,[(8,'E6',1),(10,'G6',1)],.07)
-    line('flute',4,[(0,'D5',1),(1,'F5',1),(2,'A5',1),(3,'F5',1),(4,'D5',2),(6,'F5',1),(7,'A5',2),(9,'C6',1),(10,'G5',3.6)],.34)
-    line('horn',5,[(0,'F#4',2),(2,'A4',2),(4,'D5',3),(7,'E5',2)],.36);line('vlnF',5,[(4,'D5',3),(7,'E5',2),(9,'G5',2),(11,'F5',3),(14,'E5',2)],.26)
-    line('celloF',6,[(0,'Bb3',4),(4,'A3',4),(8,'E4',3)],.4);line('piano',6,[(11,'A4',1),(12,'C5',1),(13,'F5',2),(15,'E5',2)],.42,.8,0)
-    line('vlnF',7,[(0,'A5',3),(3,'G5',2)],.28);line('celloF',7,[(9,'D4',3),(12,'F4',3),(15,'A4',3)],.36);line('glock',7,[(0,'F5',2),(0,'A5',2)],.10)
-    line('flutes',8,[(0,'A4',3),(3,'F4',1),(4,'D5',3),(7,'C#5',3)],.32);line('piano',8,[(10,'D5',1),(11,'F5',1),(12,'Bb5',2),(14,'A5',1.6)],.40,.5,0)
-    line('vlnF',9,[(0,'A4',2),(2,'C5',2),(4,'G4',3),(7,'D5',3),(10,'C5',2),(12,'F5',2),(14,'E5',3),(17,'D5',3)],.30);line('horn',9,[(10,'A4',4),(14,'G4',3),(17,'F4',3)],.26)
-    for n,v in(('vlnF',.42),('flute',.26)):line(n,10,[(0,'E5',2),(2,'G5',2),(4,'F#5',3),(7,'B5',3),(10,'A5',2)],v)
-    line('horn',10,[(0,'G4',4),(4,'A4',3),(7,'D5',3),(10,'C#5',2)],.36)
-    for n,v in(('vlnF',.34),('piano',.5)):line(n,11,[(0,'D5',1),(1,'F#5',1),(2,'A5',1),(3,'B5',2),(5,'A5',2.6)],v,.9)
-    line('celloF',11,[(0,'F#4',3),(3,'G4',2),(5,'F#4',2.6)],.3)
-    line('cello',1,[(0,'D2',3.4)],.4);[P('vtrem',m,2.78,1.2,.16,.4) for m in(74,77,81)];[P('vtrem',m,26.0,4.6,.07,.6) for m in(69,74)];[P('vtrem',m,38.4,2.6,.05,.6) for m in(74,77)]
-    tm='Timpani/Timpani';H(Pc+tm+'2_Hit_v4_rr1_Sum.wav',2.75,.55);H(Pc+'BDrumNewhit_v7_rr1_Sum.wav',2.75,.75);H(Pc+tm+'2_Hit_v4_rr2_Sum.wav',22.6,.6);H(Pc+'BDrumNewhit_v7_rr2_Sum.wav',22.6,.7);H(Pc+'BDrumNewhit_v5_rr1_Sum.wav',33.02,.4);H(Pc+'BDrumNewhit_v6_rr1_Sum.wav',48.86,.7);H(Pc+tm+'2_Hit_v3_rr1_Sum.wav',48.86,.45);H(Pc+'BDrumNewhit_v5_rr2_Sum.wav',52.2,.4)
-    for s,l in((4,range(0,14)),(5,range(4,16)),(6,range(0,11)),(9,range(0,20)),(10,range(0,12))):
-        for i in l:
-            q=i%8;t=T(s,i)
-            if q in(0,3,6):H(Pc+'Tumba-HitN_v2_rr%d_Sum.wav'%(1+i%2),t,.20 if s!=4 else .3,.2)
-            if q in(2,5,7):H(Pc+'Conga-Tap1_v1_rr%d_Sum.wav'%(1+i%2),t,.12 if s!=4 else .2,-.2)
-            if s==4 and q%2:H(Pc+'Quinto-Tap1_v1_rr1_Sum.wav',t,.14,.3)
-    swell(22.55,.34);swell(49.85,.3);swell(48.84,.14,'susCymb1-cresc-Short_v1.wav');H(Pc+'cymbal-crash1_pp_rr1.wav',22.6,.3);H(Pc+'cymbal-crash1_pp_rr2.wav',48.88,.2)
-    gliss(4.1,1.4,True,.26,(0,2,3,7,8),55);gliss(12.2,.8,True,.28,(0,3,5,7,10),50);gliss(20.25,.75,True,.3,(0,2,4,7,9),53);gliss(32.0,.7,True,.24,(0,2,4,7,9),53);gliss(49.75,.8,True,.34,(0,2,4,7,9),50);gliss(52.9,.9,True,.24)
-    for i,m in enumerate((50,57,62,66,69,74,78,81)):P('harp',m,T(11,5)+i*.045,None,.3)
-    P('glock',M('D6'),T(11,5)+.38,None,.12);P('glock',M('A6'),54.02,None,.13);H(Pc+'BellTree_Stroke1_v1_Sum.wav',52.35,.07,.4)
-else:
-    dr={0:[(0,'D5'),],1:[(0,'D5'),(4,'D'),(8,'Bm'),(11,'D5'),(14,'Bm'),(17,'A5')],2:[(0,'D'),(4,'G'),(7,'D'),(10,'Dm'),(14,'D5')],3:[(0,'Bm'),(4,'D'),(8,'A5')],4:[(0,'D'),(4,'G'),(7,'D'),(10,'Bm')],5:[(0,'D'),(4,'G'),(7,'A5'),(11,'Dm'),(14,'F')],6:[(0,'Gm'),(4,'Dm'),(8,'A5'),(11,'D'),(15,'G')],7:[(0,'D'),(3,'A5'),(5,'D5'),(9,'Bm'),(12,'G'),(15,'D')],8:[(0,'Dm'),(4,'F'),(7,'A5'),(10,'G'),(14,'A5')],9:[(0,'D'),(4,'Bm'),(7,'G'),(10,'D'),(14,'Bm'),(17,'G')],10:[(0,'A5'),(4,'D'),(7,'G'),(10,'A5')],11:[(0,'D'),(3,'G'),(5,'D')]};CS=chords(dr)
-    LV={0:.5,1:.5,2:.6,3:.45,4:.85,5:.7,6:.55,7:.55,8:.3,9:.85,10:1.0,11:.8}
-    # drone, like a tanpura: plucked fifth, octave, octave, root
-    t=0.;w=.62;i=0
-    while t<54.6:
-        a=[57,62,62,50][i%4]
-        if not(2.7<t<3.9):P('harp',a,t,None,.17);P('cpizz',a if a>45 else a,t,None,.08)
-        t+=w;i+=1
-    P('cello',38,0,2.7,.10,.4,.4)
-    for t,e,c,s,b in CS:
-        r,v=CH[c];g=LV[s];q=.3 if (s==7 and 5<=b<9) else 1
-        for k,m in enumerate(v):P(['cello','vla','vln','vln'][k%4],m,t-.05,e-t+.25,.115*g*q,.5,.25)
-        n=SEG[s][2];w=(SEG[s][1]-SEG[s][0])/n;kk=int(round((e-t)/w))
-        for i in range(kk):
-            x=t+i*w
-            if (s==1 and b<4) or (s==7 and 5<=b<9):continue
-            if i%4==0:P('cpizz',r if r>=36 else r+12,x,None,.42*g+.08)
-            elif i%4==3 and g>.5:P('cpizz',(r if r>=36 else r+12)+7,x,None,.24*g)
-            up=[z+12 for z in v];
-            if g>=.5:P('vpizz',up[(i*2+1)%len(up)],x+w/2,None,.13*g)
-            if s in(2,4,5,9,10):P('mar',up[(i*3)%len(up)],x,None,.15*g)
-    fl=lambda s,n,v=.42:line('flute',s,n,v*.84,.22,.015,.35,.02)
-    fl(0,[(0,'A5',1),(1,'B5',1),(2,'A5',1),(3,'F#5',1),(4,'E5',1),(5,'F#5',1),(6,'D5',2)])
-    line('mar',1,[(4,'D4',1),(5,'E4',1),(6,'F#4',1),(7,'A4',1),(8,'B4',1),(9,'D5',1),(10,'E5',1)],.34);fl(1,[(8,'B5',2),(10,'A5',1),(11,'F#5',2.6),(14,'A5',1),(15,'F#5',1),(16,'E5',1),(17,'D5',3)],.36)
-    fl(2,[(0,'F#5',1),(1,'A5',1),(2,'B5',2),(4,'D6',1),(5,'B5',1),(6,'A5',1),(7,'F#5',2),(9,'E5',1)]);line('celloF',2,[(10,'D4',1),(11,'F4',1),(12,'G4',1),(13,'F4',1),(14,'D4',2.6)],.36)
-    line('celloF',3,[(0,'B3',2),(2,'D4',2),(4,'F#4',3),(7,'E4',1),(8,'D4',2),(10,'E4',2)],.4);line('harp',3,[(0,'D5',2),(2,'F#5',2),(4,'A5',3),(7,'B5',1),(8,'A5',2),(10,'E5',2)],.34)
-    fl(4,[(0,'D5',.5),(.5,'E5',.5),(1,'F#5',1),(2,'A5',.5),(2.5,'F#5',.5),(3,'E5',1),(4,'F#5',.5),(4.5,'A5',.5),(5,'B5',1),(6,'A5',1),(7,'D6',2),(9,'B5',1),(10,'A5',1),(11,'F#5',1),(12,'A5',2)],.46)
-    line('horn',5,[(0,'F#4',2),(2,'A4',2)],.36);fl(5,[(4,'B5',1),(5,'A5',1),(6,'F#5',1),(7,'E5',1),(8,'F#5',1),(9,'A5',2),(11,'A4',1),(12,'C5',1),(13,'D5',1),(14,'C5',2)],.4)
-    line('celloF',6,[(0,'G3',2),(2,'F3',2),(4,'D3',4),(8,'A3',3)],.38);fl(6,[(11,'D5',1),(12,'F#5',1),(13,'A5',2),(15,'B5',1),(16,'A5',1),(17,'F#5',1)],.38)
-    fl(7,[(0,'A5',2),(2,'F#5',1),(3,'E5',2)],.4);[P('mar',M(m),T(7,9+i),None,.36) for i,m in enumerate(['D4','E4','F#4','A4','B4','D5','E5','F#5','A5'])];[P('glock',M(m),T(7,9+i),None,.07) for i,m in enumerate(['D5','E5','F#5','A5','B5','D6','E6','F#6','A6'])]
-    line('flutes',8,[(0,'A4',2),(2,'C5',1),(3,'D5',1),(4,'F5',2),(6,'D5',1),(7,'C5',3)],.34);line('harp',8,[(10,'D5',1),(11,'F#5',1),(12,'E5',2)],.4)
-    fl(9,[(0,'F#5',.5),(.5,'A5',.5),(1,'B5',1),(2,'A5',1),(3,'F#5',1),(4,'E5',1),(5,'F#5',1),(6,'A5',1),(7,'B5',3),(10,'D6',1),(11,'B5',1),(12,'A5',2),(14,'F#5',1),(15,'A5',1),(16,'B5',1),(17,'D6',3)],.44)
-    fl(10,[(0,'B5',1),(1,'A5',1),(2,'F#5',1),(3,'E5',1),(4,'F#5',1),(5,'A5',1),(6,'B5',1),(7,'D6',2),(9,'B5',1),(10,'A5',2)],.48);line('vlnF',10,[(4,'F#5',3),(7,'B5',3),(10,'A5',2)],.24);line('vlnF',11,[(0,'A4',3),(3,'B4',2),(5,'A4',2.6)],.2,.8)
-    fl(11,[(0,'A5',1),(1,'B5',1),(2,'A5',1),(3,'F#5',1),(4,'E5',1),(5,'D5',2.6)],.44)
-    # hand drums and anklet bells
-    D={0:.35,1:.4,2:.5,3:.0,4:1.,5:.7,6:.45,7:.5,8:.0,9:.85,10:1.,11:.55}
-    for s,(a,z,n) in enumerate(SEG):
-        for i in range(n*2):
-            b=i/2;t=T(s,b);q=i%16;g=D[s]
-            if g==0 or(s==1 and b<4) or(s==2 and b>=14) or(s==6 and 8<=b<11) or(s==7 and 5<=b<9) or(s==11 and b>5):continue
-            if q in(0,6,10):H(Pc+'Tumba-HitN_v%d_rr%d_Sum.wav'%(3 if q==0 else 2,1+i%2),t,g*(.42 if q==0 else .30),.15)
-            if q in(4,12,14):H(Pc+'Conga-HitN_v%d_rr%d_Sum.wav'%(2 if q==12 else 1,1+i%2),t,g*.26,-.15)
-            if q in(2,3,7,8,11,15) and g>.45:H(Pc+'Quinto-Tap1_v1_rr%d_Sum.wav'%(1+i%2),t+R.normal()*.004,g*(.10+.08*R.random()),.3)
-            if q%4==0 and s in(4,9,10):H('Miscellania Raw/Misc 2/sleighbell1_hit_quiet.wav',t,.12*g,-.3)
-            if q%2==0 and s in(5,9,10):H('VSCO 1 Percussion/varWood/maraca%d.wav'%(1+i%4),t,.05*g,.4)
-    H(Pc+'BDrumNewhit_v7_rr1_Sum.wav',2.75,.7);H(Pc+'Tumba-HitN_v3_rr1_Sum.wav',2.75,.6);H(Pc+'BDrumNewhit_v6_rr1_Sum.wav',22.6,.6);H(Pc+'BDrumNewhit_v5_rr1_Sum.wav',48.86,.5);swell(49.85,.2);H(Pc+'gongHit_p.wav',22.6,.22,d=3.)
-    [P('vtrem',m,2.78,1.1,.13,.4) for m in(74,77,81)];gliss(4.2,1.2,True,.24);gliss(20.25,.75,True,.3);gliss(49.75,.8,True,.32);gliss(52.9,.9,True,.24)
-    for i,m in enumerate((50,57,62,66,69,74,78,81)):P('harp',m,T(11,5)+i*.045,None,.3)
-    P('glock',M('A6'),54.02,None,.13)
-mus=MX.b['mus'];mus=F(mus,38,'high');mus=mus+F(mus,2600,'high',1)*.55;mus=verb(mus,.17,d=2.4 if A else 1.7,seed=3)
+CS=chords({0:[(0,'D5'),(1,'Dm'),(6,'Bb'),(11,'Gm'),(15,'A5')],1:[(0,'Dm'),(4,'Bb'),(8,'A5')],2:[(0,'Bb'),(4,'C')],3:[(0,'Gm'),(4,'Bb'),(8,'C'),(10.5,'D')],4:[(0,'D5'),(4,'Bm'),(8,'G')],5:[(0,'D'),(4,'G'),(8,'Bm'),(12,'A5')],6:[(0,'D'),(4,'G'),(8,'A5')],7:[(0,'Bm'),(5,'G'),(9,'D'),(14,'A5')],8:[(0,'Bm'),(3,'G'),(5.4,'D')],9:[(0,'G'),(5,'D'),(10,'Bm'),(13,'A5')],10:[(0,'D'),(4,'G'),(8,'Bm'),(12,'G'),(16,'A5')],11:[(0,'G'),(3,'A5')],12:[(0,'D'),(4,'G'),(6,'D')]})
+LV={0:.62,1:.42,2:.5,3:.72,4:.55,5:.7,6:.75,7:.62,8:.85,9:.75,10:.7,11:1.,12:.9}
+for t,e,c,s,b in CS:
+    r,v=CH[c];g=LV[s];w=(SEG[s][1]-SEG[s][0])/SEG[s][2]
+    for q,m in enumerate(v):P(['cello','vla','vln','vln'][q%4],m,t-.05,e-t+.25,(.17 if s<4 or s in(8,11,12) else .115)*g,.55,.22)
+    P('bass',r if r>=33 else r+12,t-.03,e-t+.1,.28*g,.4,.06)
+    kk=int(round((e-t)/w));up=[z+12 for z in v]+[v[0]+24]
+    for i in range(kk):
+        x=t+i*w;rr_=r if r>=36 else r+12
+        if s in(0,1,2):
+            if x>.6:P('harp',up[[0,2,1,3][i%4]%len(up)],x,None,.17 if s else .13)
+        elif s==3:P('vpizz',up[(i*2)%len(up)],x,None,.20);P('cspic',v[0],x,.2,.16+.012*(b+i))
+        else:
+            if i%4==0:P('cpizz',rr_,x,None,.40*g+.06)
+            elif i%4==3:P('cpizz',rr_+7,x,None,.22*g)
+            P('vpizz',up[(i*2+1)%len(up)],x+w/2,None,.12*g);P('mar',up[(i*3)%len(up)],x,None,.16*g)
+            if s in(8,11,12) and i%2==0:P('cspic',v[0],x,.22,.24)
+fl=lambda s,n,v=.42:line('flute',s,n,v*.86,.22,.015,.35,.02)
+line('celloF',0,[(1.2,'D4',2.8),(4,'F4',2),(6,'D4',2),(8,'Bb3',3),(11,'G3',2),(13,'Bb3',2),(15,'A3',3)],.44);fl(1,[(0,'A4',2),(2,'D5',2),(4,'F5',3),(7,'E5',1),(8,'E5',3.6)],.36)
+line('vlnF',2,[(0,'F4',2),(2,'Bb4',2),(4,'C5',2),(6,'E5',2)],.26);line('horn',3,[(0,'G3',4),(4,'D4',4),(8,'E4',2.5),(10.5,'F#4',5)],.36);line('vlnF',3,[(0,'Bb4',4),(4,'D5',4),(8,'G5',2.5),(10.5,'A5',2.5),(13,'F#5',2.6)],.32)
+pt=[62,64,66,69,71];[P('mar',pt[i%5]+12*(i//5),13.7+2.2*(i/22)**.8,None,.16+.012*i) for i in range(16)];[P('glock',m,15.92+i*.05,None,.12) for i,m in enumerate((74,78,81,86))]
+fl(4,[(0,'D5',1),(1,'F#5',1),(2,'A5',2),(4,'B5',2),(6,'A5',1),(7,'F#5',1),(8,'G5',2),(10,'B5',2)],.38);TH=[(0,'A5',1),(1,'B5',1),(2,'A5',1),(3,'F#5',1),(4,'G5',2),(6,'B5',1),(7,'A5',1),(8,'F#5',2),(10,'D5',2),(12,'E5',3)];fl(5,TH,.44)
+fl(6,[(0,'F#5',1),(1,'A5',1),(2,'D6',2),(4,'B5',2),(6,'G5',2),(8,'A5',3)],.44);line('celloF',7,[(0,'B3',2),(2,'D4',3),(5,'G4',2),(7,'B4',2),(9,'A4',3),(12,'F#4',2),(14,'E4',4)],.42);fl(7,[(9,'F#5',1),(10,'A5',1),(11,'B5',1),(12,'A5',2),(14,'E5',1),(15,'F#5',1),(16,'A5',2)],.34)
+for t,m in((32.9,'D6'),(33.7,'F#6'),(34.3,'B6')):P('glock',M(m),t,None,.12)
+line('vlnF',8,[(0,'D5',3),(3,'E5',2.4),(5.4,'F#5',2.6),(8,'A5',4)],.36);line('horn',8,[(5.4,'D4',3),(8.4,'F#4',3.6)],.36);fl(9,[(0,'B5',2),(2,'A5',1),(3,'G5',2),(5,'F#5',1),(6,'A5',3),(10,'D6',2),(12,'B5',1),(13,'A5',3)],.42);line('horn',9,[(5,'A3',5),(10,'D4',5)],.24)
+fl(10,[(0,'F#5',1),(1,'A5',1),(2,'B5',2),(4,'D6',1),(5,'B5',1),(6,'G5',2),(8,'F#5',2),(10,'D5',2),(12,'G5',2),(14,'B5',2),(16,'A5',3.6)],.42);line('vlnF',10,[(12,'D5',4),(16,'E5',4)],.24)
+for n,v in(('vlnF',.42),('flute',.34)):line(n,11,[(0,'B5',2),(2,'D6',1),(3,'E6',3)],v)
+line('horn',11,[(0,'G4',3),(3,'A4',3)],.4);fl(12,[(0,'D6',1),(1,'A5',1),(2,'B5',1),(3,'A5',1),(4,'G5',1),(5,'B5',1),(6,'A5',3.4)],.46);line('vlnF',12,[(0,'F#5',4),(4,'G5',2),(6,'F#5',3.4)],.34)
+# hand drums and anklet bells, from the moment the world turns to paper
+D={5:.7,6:.9,7:.6,8:.9,9:.85,10:.75,11:.9,12:.7}
+for s,(a,z,n) in enumerate(SEG):
+    if s==3:
+        for i in range(21):H(Pc+'Tumba-HitN_v%d_rr%d_Sum.wav'%(1+(i>8)+(i>16),1+i%2),T(3,i/2),.10+.014*i,.1)
+    if s not in D:continue
+    for i in range(n*2):
+        t=T(s,i/2);q=i%16;g=D[s]
+        if s==12 and i>13:continue
+        if q in(0,6,10):H(Pc+'Tumba-HitN_v%d_rr%d_Sum.wav'%(3 if q==0 else 2,1+i%2),t,g*(.42 if q==0 else .30),.15)
+        if q in(4,12,14):H(Pc+'Conga-HitN_v%d_rr%d_Sum.wav'%(2 if q==12 else 1,1+i%2),t,g*.26,-.15)
+        if q in(2,3,7,8,11,15):H(Pc+'Quinto-Tap1_v1_rr%d_Sum.wav'%(1+i%2),t+R.normal()*.004,g*(.10+.08*R.random()),.3)
+        if q%4==0:H('Miscellania Raw/Misc 2/sleighbell1_hit_quiet.wav',t,.11*g,-.3)
+tm='Timpani/Timpani'
+for t,g in((.35,.75),(15.9,.5),(39.55,.55),(54.0,.6)):H(Pc+'BDrumNewhit_v7_rr1_Sum.wav',t,g);H(Pc+tm+'2_Hit_v4_rr1_Sum.wav',t,g*.7)
+[P('vtrem',m,.36,1.6,.17,.5) for m in(69,74,77)];swell(15.88,.26);swell(39.5,.2);swell(53.95,.3);H(Pc+'cymbal-crash1_pp_rr1.wav',54.0,.24)
+gliss(9.75,1.0,True,.22,(0,3,5,7,10),50);gliss(20.3,1.75,True,.36);gliss(38.5,1.0,True,.3);gliss(52.75,1.2,True,.34);gliss(55.45,.7,True,.26)
+for i,m in enumerate((50,57,62,66,69,74,78,81)):P('harp',m,T(12,6)+i*.045,None,.3)
+P('glock',M('A6'),56.75,None,.13)
+for t,m in zip((26.2,30.6,36.2,40.2,45.5),('D6','E6','F#6','A6','D7')):P('glock',M(m),t,None,.13)
+mus=MX.b['mus'];mus=F(mus,38,'high');mus=mus+F(mus,2600,'high',1)*.5;mus=verb(mus,.18,d=2.1,seed=3)
 # ---------------------------------------------------------------- foley (same clock as the picture)
 fx=lambda x,t,g=1.,pan=0.:MX.add('fx',np.asarray(x),t,g,pan)
 def Kn(n,t,g=.4,pan=0.,rate=1.,d=None):H(KE+n+'.ogg',t,g,pan,'fx',d,rate)
@@ -145,94 +96,28 @@ sl=lambda t,g=.25,r=1.:H(V+'Miscellania Raw/Misc 2/sleighbell1_hit_%d.wav'%(1+in
 bird=lambda t0,f=3200,p=.5,g=.05:[fx(np.sin(2*np.pi*np.cumsum(f*(1+.22*np.sin(np.pi*Y.tt(.09)/.09*1.5)))/SR)*Y.hann(.09),t0+k*.13,g,p) for k in range(3)]
 air=Y.lp(Y.nz(DUR),300);fx(air,0,.02,-.3);fx(Y.lp(Y.nz(DUR),260),0,.02,.3)
 def bed(a,b,lo,hi,g,p=0.):d=b-a;x=Y.bp(Y.nz(d),lo,hi);e=np.minimum(1,np.minimum(Y.tt(d)/.5,(d-Y.tt(d))/.5));fx(x*e*(1+.4*np.sin(2*np.pi*.3*Y.tt(d))),a,g,p)
-for q in(.25,1.6,9.6,10.7,11.6,18.7,19.6,23.0,24.6,46.6,47.6,50.3,51.2,52.9,54.3):bird(q,2900+R.random()*900,R.random()*1.6-.8)
-bed(0,2.6,250,1200,.05);bed(9.2,12.1,300,1800,.05);bed(23.6,27.6,200,900,.09);bed(26,30.8,120,500,.13);bed(38.3,41,90,300,.13);bed(45.9,48,250,1100,.05);bed(49.9,55.3,300,1500,.035)
-# 1 plot on a thread, coins
-Kn('creak_1',.05,.22,-.2);Kn('footstep_3',2.12,.30,-.3,.95);Kn('footstep_6',2.98,.34,-.3,.9);Kn('creak_2',1.5,.18,.2);steps([.05,.4,.75],0,-.4 if A else .4);Kn("handle_coins",.35,.42,-.3 if A else .3);W(2.6,.55,.6,300,2600)
-# 2 the snap
-fx(Y.riser(.5,220,3000),2.25,.7);H(V+'VSCO 1 Percussion/varWood/slapstick2.wav',2.74,.45,0,'fx');fx(Y.boom(36,2.2,2.2),2.75,.8);fx(Y.slam(.8),2.75,.5);fx(Y.crack(.6),2.8,.55,.3);fx(Y.grit(1.),2.95,.8 if A else .2)
-if not A:[Kn('cloth_%d'%(1+i%4),2.8+i*.09,.3,(i%3-1)*.6,1.5) for i in range(6)]
-# 3 map
-if A:fx(Y.whoosh(1.0,160,900),3.45,.9)
-else:W(3.84,.5,.7);[Kn('book_place_%d'%(1+i),4.35+i*.3,.55,(i-1)*.4) for i in range(3)];[fx(Y.tick(1800+i*150),4.95+i*.07,.13) for i in range(8)]
-fx(Y.shimmer(1.4,81),4.1,.22)
-# 4 law book
-W(6.1,.5,.6,200,1500)
-Kn('book_open',6.25,.9);pap(6.62,.6,-.2,2);fx(Y.thud(82,.4,12,.7),6.9,.5)
-if A:[(Kn('book_place_1',6.95+i*.18,.55),fx(Y.stone(130+30*i),7.0+i*.18,.3)) for i in range(2)]
-else:[(pap(6.55+i*.2,.6,(i-1)*.4,1+i,1.2),Kn('book_place_2',6.95+i*.2,.4)) for i in range(3)]
-Kn('metal_pot_1',7.2,.14,0,1.3);[bel(7.35+i*.42,.10*(1-i*.25),0,3) for i in range(3)]
-# 5 land: stitches, sign
-W(8.95,.55,.9,160,1500)
-for i in range(16):t=9.55+1.85*i/16;fx(Y.tick(2600+i*60),t,.16,-.6+i*.08)
-Kn('book_place_3' if not A else 'chop',9.87,.6,-.3);fx(Y.thud(110,.3,18,.7),9.87,.45,-.3)
-# 6 the wall of threads
-for i in range(24):t=12.25+i*.045;P('harp',[50,53,55,57,60][i%5]+12*(i//10),t,None,.13,bus='fx')
-steps([12.0,12.38,12.76,13.1],.38,-.3);H(V+Pc+'gongHit_p.wav',13.45,.10,0,'fx',1.6);[P('cpizz',m,13.45,None,.5,bus='fx') for m in(38,45)];fx(Y.boom(48,1.2,3.4),13.45,.5);steps([13.85,14.2],0,-.4);Kn('cloth_belt',13.6,.2)
-# 7 Constitution page
-W(14.6,.5,.7,140,1200)
-if A:fx(Y.paper(1.6,1200,6000,1.),14.85,.55);H(V+'VSCO 1 Percussion/varWood/maraca_shake.wav',15.2,.03,0,'fx')
-else:Kn('door_open_1',14.75,.35,0,1.2);pap(14.85,.8,-.4,1,.8);pap(14.95,.7,.4,3,.8);Kn('book_place_2',15.7,.4)
-bel(15.6,.13,.2,5);fx(Y.shimmer(1.1,83),15.6,.2)
-# 8 the ring dance: anklets on the beat
-W(18.15,.4,.6,300,2400)
-for i in range(5):
-    t=18.35+i*.46;sl(t,.26);sl(t+.23,.13);[Kn('footstep_%d'%((i*2+j)%10),t+j*.03,.24,(j-1)*.5,.85) for j in range(3)]
-# 9 canopy
-W(20.28,.5,.7,140,1100);fx(Y.flap(.7,11),20.25,.9);Kn('cloth_3',20.3,.6);Kn('cloth_1',20.55,.5,.3);[bel(20.75+i*.11,.09,(i%2)-.5,i) for i in range(7)];steps([21.3,21.62],.16)
-# 10 the law stands
-if A:fx(Y.whoosh(.5,120,900),22.1,.9);fx(Y.grit(1.),22.65,.8)
-else:W(22.1,.5,.6)
-fx(Y.stone(90),22.6,.9);fx(Y.boom(34,2.4,2.),22.6,.8);Kn('book_place_1',22.6,.9,0,.6);Kn('cloth_belt_2',22.75,.35);fx(Y.thud(95,.4,12,1.),23.1,.7);Kn('book_place_3',23.1,.45,0,.8)
-# 11 the border
-if A:fx(Y.whoosh(.9,200,1100),23.35,1.)
-else:W(23.75,.5,.8);[fx(Y.tick(1500+i*70),23.5+i*.05,.12,(i%5-2)*.3) for i in range(12)]
-for i in range(12):fx(Y.tick(2500+i*60),23.9+i*.1,.15,-.6+i*.1)
-steps([24.1,24.44,24.78,25.12],.3,.3);bel(24.4,.12,.3,8)
-# 12-13 canyon
-for q,f in((25.98,100),(27.62,86)):fx(Y.crack(.8),q-.02,.7,-.2);fx(Y.stone(f),q,.8);fx(Y.grit(1.1),q+.05,.7);fx(Y.boom(40,2.,2.4),q,.7);H(V+'Miscellania Raw/Misc 1/brick_scrape.wav',q+.05,.16,.2,'fx',1.)
-if not A:pap(25.95,.5,-.5,2,.7);pap(27.6,.5,.5,3,.7)
-Kn('creak_3',26.6,.4,0,.9);Kn('creak_2',28.4,.4,0,.8);W(27.75,.5,.9,120,700)
-for q in(26.95,28.85):Kn('cloth_belt',q,.4);P('cpizz',45 if q<28 else 43,q,None,.35,bus='fx');bel(q,.05,0,2)
-steps([27.0,27.25],.2,-.3);steps([28.65,28.95,29.2],.2,-.3)
-# 14 office windows
-W(30.8,.5,.6,200,1500)
-if not A:[(pap(30.5+i*.16,.6,(i-1)*.4,1+i,1.1),Kn('book_place_1',30.85+i*.16,.4)) for i in range(3)]
-[(Kn('metal_click',30.66+i*.13,.22,(i%2)-.5,1.2),fx(Y.tick(2200),30.66+i*.13,.12)) for i in range(5)];steps([30.75,31.08,31.4,31.72],.3,.1);Kn('door_open_2',31.75,.4)
-# 15 letter
-W(32.1,.6,.7,300,2400);pap(32.35,.6,-.2,3,1.1);fx(Y.whoosh(.35,300,1500),32.68,.6);Kn('book_place_2',33.02,.9,0,.7);fx(Y.thud(78,.45,11,1.),33.02,.9);[bel(33.1+i*.09,.08,.2*i-.2,3+i) for i in range(3)]
-# 16 pen
-W(34.2,.4,.6)
-[fx(Y.tick(2500 if i%2 else 2100),33.95+i*.5+.2,.22,.4) for i in range(3)];Kn('metal_click',34.3,.12,.3,1.5);fx(Y.tick(1700),34.8,.3,.2)
-# 17 coins on the scale
-W(35.5,.35,.5);Kn('metal_pot_2',35.6,.12,0,1.2)
-for i in range(28):fx(Y.coin(),35.75+i*.062,.16+.004*i,.35+.1*R.normal())
-Kn('handle_coins_2',36.3,.35,.4);Kn('creak_1',36.6,.12);fx(Y.metal([520,1240,2300],.8,6),37.5,.12);bel(37.55,.13,0,6)
-# 18 empty hall
-W(38.3,.5,.7,140,1000)
-for i,q in enumerate([38.35,38.7,39.05,39.35]):steps([q],.42,.4-.1*i);steps([q+.19],.13,-.3);steps([q+.38],.06,.2)
-fx(Y.bowl(62,3.2),39.4,.28);Kn('cloth_2',39.95,.3,.3)
-# 19 envelope, coins, knot
-pap(40.8,.7,.3,3);Kn('book_place_1',41.3,.5);[fx(Y.coin(),q,.5,p) for q,p in((41.42,-.4),(41.6,0),(41.8,.4))]
-Kn('cloth_belt_2',41.6,.35);Kn('belt_handle_1',42.0,.4);Kn('cloth_belt',42.36,.6,0,1.3);fx(Y.thud(130,.25,20,.6),42.42,.6);P('cpizz',50,42.42,None,.5,bus='fx')
-# 20 register and lens
-W(43.0,.4,.6,300,2200)
-Kn('book_open' if not A else 'book_flip_1',42.95,.7);pap(43.2,.5,.2,2);[Kn('cloth_%d'%k,q,.22,0,1.3) for k,q in((1,43.5),(2,44.05),(4,44.55))];Kn('metal_click',43.35,.2);bel(45.15,.12,-.2,9);fx(Y.tick(3000),45.15,.25)
-# 21 plank
-W(46.0,.4,.6,300,2200);fx(Y.flap(.9,12),45.9,1.,.2);Kn('chop',46.85,.6);fx(Y.wood(300,.2),46.85,1.);Kn('book_place_3',46.86,.5);Kn('cloth_belt',46.95,.4);steps([47.1,47.35,47.6],.32,-.2);steps([47.2,47.45,47.7],.26,.2);bel(47.0,.1,0,4)
-# 22 wax
-if A:W(48.05,.4,.6)
-else:W(48.05,.4,.6)
-for i in range(7):fx(Y.tick(700+i*60,.8),48.36+i*.075,.22,.2)
-fx(Y.whoosh(.3,300,1400),48.6,.6);Kn('book_place_1',48.86,1.,.1,.6);fx(Y.thud(70,.55,9,1.),48.86,1.);fx(Y.metal([420,980,1730,2900],.8,7),48.88,.14);bel(48.95,.12,.1,0)
-# 23 the whole world
-W(49.8,.6,.8,200,2200)
-W(25.85,.35,.7);W(40.95,.35,.6);W(52.3,.4,.9,160,1200)
-fx(Y.shimmer(1.3,81),50.0,.24);[bel(50.2+i*.23,.07,(i%3-1)*.5,i) for i in range(6)]
-# 24 follow
-if A:fx(Y.whoosh(.9,200,1100),51.75,.9)
-else:W(52.15,.5,.8)
-bel(52.4,.14,0,10);Kn('cloth_belt_2',53.0,.35);Kn('cloth_belt',53.6,.35,0,1.2);fx(Y.shimmer(.8,86),52.95,.2);fx(Y.tick(1500,1.2),54.02,.5);Kn('metal_click',54.02,.25,0,1.4);steps([54.2,54.5] if A else [54.3],.1)
+for q in(1.3,5.6,8.2,18.4,23.2,25.0,28.2,31.0,33.2,35.6,47.4,49.9,53.3,55.8,57.6):bird(q,2900+R.random()*900,R.random()*1.6-.8)
+bed(0,9.6,120,600,.07);bed(5.5,9.8,300,1500,.05);bed(41.6,46.6,90,300,.07);bed(52.9,55.6,250,1500,.11)
+def coins(a,b,n,g,p=0.,ease=1.):[fx(Y.coin(),a+(b-a)*(i/max(1,n-1))**ease,g*(.7+.5*R.random()),p+(R.random()-.5)*.3) for i in range(n)]
+clank=lambda t,g=.4,p=0.:(fx(Y.chain(.4,12),t,g,p),fx(Y.metal([410,960,1690],.4,12),t,g*.25,p))
+# 1 the land is torn out
+Kn('creak_1',.02,.35,-.2);clank(.05,.35,.3);fx(Y.boom(34,2.4,2.),.35,.95);fx(Y.stone(80),.35,1.);fx(Y.crack(.7),.36,.6);fx(Y.grit(1.6),.42,.95);clank(.36,.6,.35);[fx(Y.stone(150+90*R.random()),.8+i*.21+.08*R.random(),.22,(R.random()-.5)*1.2) for i in range(14)];steps([.95,1.25,1.55],.28,-.4);Kn('creak_2',2.1,.22,.2);Kn('creak_3',4.6,.16,.2);clank(3.0,.16,.4)
+coins(3.78,4.1,4,.42,-.2);Kn('handle_coins',3.95,.55,-.2);Kn('handle_coins_2',7.2,.3,-.2)
+# 2 ten, then forty-two
+W(9.45,.6,.9);coins(10.75,13.0,10,.42,-.35);Kn('book_place_1',12.55,.5,-.3);coins(13.8,15.8,38,.36,.25,.9);fx(Y.riser(1.9,200,2600),13.95,.35);Kn('book_place_2',14.75,.5,.3);fx(Y.shimmer(1.2,84),15.88,.32);coins(15.92,16.5,7,.25,.25,1.6)
+# 3 five things, and the world turns to paper
+W(17.55,.55,.8);[(fx(Y.thud(150,.18,24,.6),18.68+i*.38,.55),Kn('book_place_%d'%(1+i%3),18.68+i*.38,.45,(i%3-1)*.3)) for i in range(5)]
+Kn('book_open',20.25,.8);[pap(20.5+n*.25,.5+.05*n,(n%3-1)*.5,1+n%3,1.15-.05*n) for n in range(7)];fx(Y.flap(1.9,11),20.4,1.);W(21.4,.6,1.4,250,1900);Kn('cloth_2',21.7,.4,.4);[bel(21.6+i*.17,.08,(i%2)-.5,i) for i in range(4)]
+# 4-8 the checks
+Kn('creak_2',22.5,.25);coins(23.5,25.4,10,.36,.3);Kn('creak_1',25.6,.2);Kn('book_place_1',25.65,.5,.3);fx(Y.metal([420,980,1730],.8,6),25.9,.12)
+W(27.45,.5,.75);[(fx(Y.thud(95,.35,14,.8),t,.6,p),Kn('book_place_3',t,.5,p)) for t,p in((28.38,-.5),(29.08,.5))];coins(29.35,30.4,10,.4,-.05)
+W(31.7,.5,.75);[(clank(t,.42,p),fx(Y.wood(300,.2),t+.03,.5,p),Kn('cloth_belt',t+.05,.25,p)) for t,p in((32.85,-.4),(33.65,.05),(34.25,.45))]
+W(37.65,.5,.75);fx(Y.riser(.95,220,2600),38.55,.45);fx(Y.stone(70),38.6,.45);coins(39.35,39.8,12,.36,.35);fx(Y.boom(38,2.,2.4),39.55,.6);fx(Y.shimmer(1.1,84),39.55,.30);Kn('book_place_2',39.6,.5,.4);sl(39.75,.2)
+W(41.4,.5,.75);[fx(Y.tick(2300 if i%2 else 1800,1.1),42.3+i*.175,.30,-.15) for i in range(17)];[(fx(Y.bowl(76,2.2),t,.34),coins(t-.1,t+.2,3,.36,.1),Kn('book_place_1',t-.05,.4,.4)) for t in(43.6,45.05)]
+# 9 checklist
+W(46.5,.55,.8);[(Kn('book_place_%d'%(1+i%3),47.35+i*.3,.5,-.2),fx(Y.wood(420,.12),47.35+i*.3,.5,-.2)) for i in range(5)];pap(48.78,.8,-.3,1);pap(48.95,.7,.3,2);Kn('book_place_3',49.63,.8,.3,.8);fx(Y.thud(110,.25,16,.8),49.63,.6,.2);Kn('cloth_1',50.95,.45,0,1.3);[fx(Y.key_(1700+130*(i%4)),51.36+i*.115,.62,(i-4)*.05) for i in range(9)];bel(52.5,.14,0,3)
+# 10 the whole circle, home, follow
+W(53.1,.7,1.5,160,1400);[bel(53.9+i*.2,.08,(i%3-1)*.5,i) for i in range(6)];W(55.35,.6,1.1);Kn('cloth_belt_2',55.6,.35);Kn('cloth_3',55.98,.4);bel(55.6,.14,0,10);fx(Y.shimmer(.8,86),56.0,.2);fx(Y.tick(1500,1.2),56.75,.6);Kn('metal_click',56.75,.3,0,1.4);sl(57.0,.14)
 f=verb(F(MX.b['fx'],35,'high'),.10,d=1.3,seed=5)
 fade=np.ones(MX.n);k=int(.45*SR);fade[-k:]=np.cos(np.linspace(0,np.pi/2,k))**1.2
 for n,x in(('mus',mus),('fx',f)):x=x*fade[:,None];wavfile.write(f'audio/{FM}_{n}.wav',SR,x.astype(np.float32));print(FM,n,'peak',np.abs(x).max().round(2),'rms',np.sqrt((x**2).mean()).round(4))
