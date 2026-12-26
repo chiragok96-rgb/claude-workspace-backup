@@ -2,7 +2,7 @@
 - `deliverables/Konark_Sun_Temple_v1.mp4` (86.0 s, 1080x1920, 24 fps, 2,064 frames, −14 LUFS). One take, exact loop, all Blender (Cycles). Plan: `projects/konark/PLAN_film.md`.
 - Scenes and camera: `projects/konark/blender/film.py` + `film_sets.py` (same as `render-jobs/konark/`). Rendered by Haiku sessions with `RSPP=10 bash scripts/tools/render_range_v10.sh konark <first> <last> <part>`; branches `render/konark-pNNN`.
 - Which render wins for each frame: `overlay.py`, in order: parts 0-123; local 140-279 and 440-559; rings 1816-1839; patches 176-202, 441-453, 652-773 (parts 200-204, camera rises to show all seven horses), 1840-1858; `flame_wipe.py` over 1840-1855. Parts 700-799 and 900-959 are drafts, never mix them in.
-- To change a shot: edit `film.py`/`film_sets.py`, render only that frame range, put the frames in `patch/`, run `overlay.py`, `ev.py` + `mix.py` if timing moved, then `finish_film.py <dir> png <out.mov> 1 1080x1920`, `mux.sh`, two-pass encode. Assembly takes about 12 minutes.
+- To change a shot: edit `film.py`/`film_sets.py`, render only that frame range, put the frames in `patch/`, run `overlay.py`, `ev.py` + `mix.py` if timing moved, then `finish_film.py <dir> png <out.mov> 1 1080x1920`, `mux.sh` for the sound only (never `LEMO_COLOR=bt709` here), two-pass encode of the `.mov` picture. Assembly takes about 12 minutes.
 - Known limits, told to the owner: faces are made for middle distance; workers wear covered tops as a respect choice, not strict 13th-century dress; Dharmapada's leap is shown as sunrise light and a lamp falling on the sea; the sound was measured, not heard.
 - Open: owner feedback; cover image not made.
 

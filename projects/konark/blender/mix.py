@@ -246,6 +246,9 @@ def mid_cut(x, k):                             # under speech, clear 700-4500 Hz
     m = np.stack([X.bp(x[:, c], 700, 4500) for c in (0, 1)], 1); return x - m * (k * act)[:, None]
 mw = S.room(mus, size=.62, mix=.30); dw = S.room(drm, size=.45, mix=.14); fw = S.room(fx, size=.40, mix=.13)
 ins = np.zeros(NT); ins[int(57.9 * SR):int(65.6 * SR)] = 1; ins = smooth(ins, .3); wet = S.room(fx * ins[:, None].astype(np.float32), size=.85, mix=1.); fw = fw + wet[:NT] * .5
+lift = np.ones(NT)      # moments whose own sound sat under the music: raise only their foley (dB)
+for t0, t1, d in ((.15, 1.7, 4), (12.6, 14.5, 7), (15.5, 18.4, 7), (32.7, 37.6, 6), (60.95, 63.45, 7), (69.95, 70.95, 7), (73.1, 74.4, 5)): lift[int(t0 * SR):int(t1 * SR)] = 10 ** (d / 20)
+lift = smooth(lift, .12)[:, None].astype(np.float32); fw = fw[:NT] * lift; amb = amb[:NT] * (1 + (lift - 1) * .8)
 G = dict(mus=float(os.environ.get('GM', 1.32)), drm=float(os.environ.get('GD', .85)), fx=float(os.environ.get('GF', .97)), amb=.95)
 bus = lambda x, g, dk, mc: mid_cut(np.asarray(x[:NT], np.float32), mc) * (g * (1 - dk * act))[:, None]
 bed = [bus(mw, G['mus'], .40, .50), bus(dw, G['drm'], .30, .25), bus(fw, G['fx'], .30, .30), bus(amb, G['amb'], .28, .2)]

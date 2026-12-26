@@ -25,9 +25,12 @@ TOP = [(0.35, 1.9, 'ଚନ୍ଦ୍ରଭାଗା *କୂଳ*', 770, 330, 54), 
  (70.95, 73.12, '*ଧର୍ମପଦ*', 780, 330, 80), (75.05, 76.75, '*୧୨୦୦* ଶିଳ୍ପୀ', 540, 352, 74)]
 W, H = 1080, 1920
 def layer(fn): im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(im); return np.asarray(im, np.float32)
-def title(im): lay = Image.new('RGBA', (W, H), (0, 0, 0, 0)); G2['end_title'](lay); lay = lay.crop((180, 340, 900, 740)).resize((576, 320), Image.LANCZOS); im.alpha_composite(lay, (484, 262))
+def title(im):               # big, on the open sky right of the tower; a soft dark halo keeps gold readable on pale cloud
+    t = Image.new('RGBA', (W, H), (0, 0, 0, 0)); G['draw_line'](t, 'ଆପଣ ତୋଳିଦେଲେ', 775, 298, 1.0, 46); G['draw_line'](t, '*କୋଣାର୍କ*', 775, 440, 1.0, 124); G['draw_line'](t, 'ସୂର୍ଯ୍ୟ ମନ୍ଦିର', 775, 530, 1.0, 54); g = t.getchannel('A')
+    for r, k in ((30, .8), (8, .7)): al = np.clip(np.asarray(g.filter(ImageFilter.GaussianBlur(r)), np.float32) * k, 0, 170); im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (24, 14, 8)] + [Image.fromarray(al.astype(np.uint8))]))
+    im.alpha_composite(t)
 def cta(im): G['draw_line'](im, 'ଏଥର କେଉଁ *ମନ୍ଦିର*', 762, 372, 1.0, 62); G['draw_line'](im, 'ଗଢ଼ିବା?', 762, 456, 1.0, 62); G['draw_line'](im, 'କମେଣ୍ଟରେ ଲେଖନ୍ତୁ', 762, 532, 1.0, 34)
-def shade(im): yy = np.arange(H, dtype=np.float32); al = np.exp(-((yy - 1415) / 130) ** 2) * .30 * 255; im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (14, 9, 6)] + [Image.fromarray(np.repeat(al[:, None], W, 1).astype(np.uint8))]))
+def shade(im): yy = np.arange(H, dtype=np.float32); al = np.exp(-((yy - 1415) / 130) ** 2) * .11 * 255; im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (14, 9, 6)] + [Image.fromarray(np.repeat(al[:, None], W, 1).astype(np.uint8))]))
 DX_ = {'It is said that': -180}      # keep the line off Dharmapada, who climbs on the right
 def sub(im, x):              # the owner wants no plate: a tight dark edge and a wide soft one, both cast by the letters themselves
     t = Image.new('RGBA', (W, H), (0, 0, 0, 0)); G['SUB_SZ'] = 47 if x.startswith('It is said that') else 54; G['subtitle'](t, x, 1.0); q = np.asarray(t, np.float32); g = Image.fromarray(np.where((q[..., :3].max(2) > 110), q[..., 3], 0).astype(np.uint8)); shade(im)
@@ -41,7 +44,7 @@ yy, xx = np.mgrid[0:H, 0:W]; VIG = np.clip(1 - .22 * (((xx - W / 2) / (W / 1.25)
 def one(a):
     p, t = a; im = Image.open(p).convert('RGB'); im = im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im
     s = im.resize((W // 8, H // 8), Image.BILINEAR); g = np.asarray(s, np.float32); hi = np.clip(g - 205, 0, 50) * 2.2; bl = np.asarray(Image.fromarray(np.clip(hi, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC), np.float32) * np.float32((1, .86, .66))
-    f = np.asarray(im, np.float32); f = 255 - (255 - f) * (255 - bl * .55) / 255; m = f.mean(2, keepdims=True); f = m + (f - m) * 1.07; hot = float(ss((float(np.percentile(g.mean(2), 35)) - 150) / 70)); f = f * (VIG + (1 - VIG) * hot)
+    f = np.asarray(im, np.float32); f = 255 - (255 - f) * (255 - bl * .55) / 255; m = f.mean(2, keepdims=True); f = m + (f - m) * 1.07; hot = float(ss((float(np.percentile(g.mean(2), 35)) - 150) / 70)) if 73.9 < t < 75.2 or 76.7 < t < 77.4 else 0.; f = f * (VIG + (1 - VIG) * hot)
     if hot > 0: wm = np.clip((f.min(2, keepdims=True) - 150) / 90, 0, 1) * hot; f = f * (1 - wm * (1 - np.float32((1, .925, .76))))   # a full white-out is warm sunlight, never grey
     for a_, z, (l, (y0, y1, x0, x1)), rise in CARDS:
         if not a_ <= t <= z: continue

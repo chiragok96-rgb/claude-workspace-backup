@@ -530,3 +530,5 @@ re-derive it from memory or re-apply a patch.
 - "Seven horses" must be countable: check that every number in the script can be counted in the picture.
 - Finished worker sessions refuse a follow-up message from this session. Archive them and create new ones with the full prompt.
 - Background commands stop after 2 hours at most: split long local render queues.
+- **Washed-out final (2026-12-26):** `LEMO_COLOR=bt709 mux.sh` squeezes the range a second time when the picture is already limited range (Blender films from `finish_film.py`): blacks become 16, whites 235. Take only the sound from `mux.sh` and encode the picture straight from the `.mov`. Always compare black and white levels of the final MP4 with the graded frame.
+- Check every sound hit against the music (50 ms peak per stem). A hit under +3 dB is buried; lift only that moment (`lift` in the Konark `mix.py`).
