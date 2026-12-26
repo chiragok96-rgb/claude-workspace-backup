@@ -515,3 +515,13 @@ re-derive it from memory or re-apply a patch.
 - A flat sea plane shows up inside any pit dug below sea level. Build the water only where there is no land.
 - AgX turns strong orange light pale pink. Keep hot iron at strength 2 or lower with a deep red-orange colour.
 - Scale comes first: the v6 Jagamohana had a crown 0.14 of the hall width against about 0.36 in the owner's picture. No amount of carving fixes a wrong outline.
+
+## Konark film (2026-12-26): Blender film on a fleet
+- **Magenta frames on the workers** = textures that only exist on this machine. Pack every external image into the .blend; `render.py` now refuses to start if one is unpacked.
+- **People sunk to the waist in the hall**: the base mouldings of the hall are solid slabs, so the real floor inside was 1 m higher than the plinth. Ray-cast the floor before standing anyone on it.
+- Only about 9 worker sessions run at once. Archive finished ones before creating more.
+- Things that appear or vanish in view read as errors in a one-take film: beams now lie stacked from the start of the scene, props topple, and the camera only jumps when something fills the lens (sail, sand, iron, sunrise, flame).
+- A fast sideways run past carved wheels smears them. Orbit away from the wall and look along the row instead.
+- Glowing coals and hot iron clip to flat pink under AgX. Use a dark-to-orange noise at strength under 0.5.
+- A raised ring mesh on water reads as stone steps. Use a flat strip whose glow fades to transparent.
+- A test script whose output goes through `| grep` shows nothing if it is killed: print to a file.

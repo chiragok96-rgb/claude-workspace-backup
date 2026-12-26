@@ -1,10 +1,18 @@
+## Konark FULL FILM (2026-12-26) — v7 storyboard approved, final render running
+- 86.0 s, 24 fps, 2,064 frames, one take, exact loop. All Blender (Cycles). Plan: `projects/konark/PLAN_film.md`.
+- Render job: `render-jobs/konark/` (`film.py`, `film_sets.py`, packed `film_base.blend`). **Do not edit it while workers run**: they re-checkout stage after every chunk.
+- Fleet (Haiku sessions, `RSPP=10 bash scripts/tools/render_range_v10.sh konark <first> <last> <part>`, forge with `RSTEP=8`): 0-279 parts 0-13, 280-559 14-27, 560-839 28-41, 840-1119 42-55, 1120-1383 56-69, 1384-1479 100-111, 1480-1575 112-123, 1576-1815 70-81, 1816-2063 82-94. Branches `render/konark-pNNN`.
+- Frames 1816-1849 of parts 82-83 used the OLD lamp rings: render those again with the current `film_sets.py` (`render.py x <out> 1816 1849 1 100 10`) and lay them on top.
+- Finish: `scripts/tools/fetch_parts_konark.sh konark <dir> 0 123 png` → `mix.py` → `finish_film.py <dir> png <out.mp4> 1 1080x1920` → pop scan (`pops.py`), loudness −14, film gate, two-pass encode. Scripts in `projects/konark/blender/`.
+- Parts 700-799 and 900-959 on the render branches are low-resolution drafts, 800-801 canaries. Never mix them into the final.
+
 ## Konark v7 storyboard (2026-12-25) — 22 stills sent for approval
 - v6 was REJECTED: Jagamohana unlike his picture, empty frames, no people, no stacking, no sea, weak Dharmapada scene.
 - v7: Jagamohana rebuilt from the measured outline; sea beside the temple (gone in "today"); clothed MPFB2 workers in 14 poses; stone-by-stone stages; Dharmapada at the crown and leaping toward the sea.
 - Plan and the carrier between every two frames: `projects/konark/PLAN_v7.md`. Stills: `projects/konark/storyboard_v7/` (`plates/` = no captions, `jagamohana_compare.jpg`).
 - Build: `people7.py all` → `hall7.py` (needs `konark_v6.blend`) → `world7.py` → `shot_v7.py <pct> <samples> <ids|all>` → `finish_sb_v7.py`. About 1 min per still at 67%.
 - Known weak spots: hall walls still plainer and more even in colour than the picture; faces are for mid-distance only; people are still poses, not yet animated; pulling teams share one pose; only 2 of 7 horses are fully seen in 09; Nata Mandira not built; frame 21 does not show how far the sea went.
-- No video until the owner approves the stills.
+- (Approved 2026-12-26; the film is in production, see above.)
 
 ## Konark v6 storyboard (2026-12-24) — REJECTED 2026-12-25
 - Reference: `projects/konark/reference/owner_reference_pack.pdf` (12 AI-made pages, study only, never shown in the film).

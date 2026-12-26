@@ -196,3 +196,4 @@ very end, after the last frame landed.
 - The owner tests independence with planted bad ideas; judge every frame myself. Every phrase must be visual and readable with no sound and no English. Nothing may hold still for more than 1 s. A fast pan reads as a swipe.
 - 2026-12-21 Dhanu Yatra full: popscan every handover of a time-dispatched film; caption glow for light backgrounds; puppet-cut rings make a shadow feather read; abir blobs read childish.
 - 2026-12-25 Konark v6 rejected: wrong Jagamohana outline, empty frames, no people, no stacking, no sea. v7: measure the reference first; fully clothed MPFB2 workers; one living site.
+- 2026-12-26 Konark film: draft the whole film at 35% before the full render; the draft found sunk workers, vanishing props and two visible cuts that stills had missed.
