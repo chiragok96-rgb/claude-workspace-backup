@@ -198,3 +198,4 @@ very end, after the last frame landed.
 - 2026-12-25 Konark v6 rejected: wrong Jagamohana outline, empty frames, no people, no stacking, no sea. v7: measure the reference first; fully clothed MPFB2 workers; one living site.
 - 2026-12-26 Konark film: draft the whole film at 35% before the full render; the draft found sunk workers, vanishing props and two visible cuts that stills had missed.
 - 2026-12-26 Konark film v1: count every number on screen; lens-filling cloth, flame and white need detail or warmth; new sessions instead of follow-up messages to finished workers.
+- 2026-12-26 Konark film v2: owner spots inconsistent physics (one temple melts, another does not) and covered cuts; find a bad sound's source before changing music; look for flaws the owner missed (black dust patch at 25.9 s).

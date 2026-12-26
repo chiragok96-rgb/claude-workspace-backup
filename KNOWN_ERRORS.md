@@ -532,3 +532,11 @@ re-derive it from memory or re-apply a patch.
 - Background commands stop after 2 hours at most: split long local render queues.
 - **Washed-out final (2026-12-26):** `LEMO_COLOR=bt709 mux.sh` squeezes the range a second time when the picture is already limited range (Blender films from `finish_film.py`): blacks become 16, whites 235. Take only the sound from `mux.sh` and encode the picture straight from the `.mov`. Always compare black and white levels of the final MP4 with the graded frame.
 - Check every sound hit against the music (50 ms peak per stem). A hit under +3 dB is buried; lift only that moment (`lift` in the Konark `mix.py`).
+
+## Konark film v2 (2026-12-26)
+- **Dark patch where dust overlaps:** Cycles draws black after `transparent_max_bounces` (default 8) see-through layers. Set 64 in every film scene. `scripts/tools` has no check for it: count dust cards crossing one pixel (more than 7 is a risk).
+- **A burst of big grains reads as "black dots"** against a bright sky. Grains .015 or smaller, thrown low, falling.
+- **Solid things turning to sand:** cutting the model at a falling edge looks like draped cloth. Limit the edge to a cone slope (about 34 degrees), use the beach's own sand material on the melted part, and grow a real sand heap under it.
+- **"Roar" under a film:** ask what makes it before touching the music. Here it was the `creakw` wood creak (a low resonant buzz) in seven places, not the score.
+- **Fleet: at most 8 sessions run at once.** A session whose start was "refused for a limit" often does not start from a later message. Archive it and create it again when a slot is free.
+- Never copy files into a folder made of symlinks: the copy writes through to the original.

@@ -200,3 +200,12 @@ before a single frame is drawn.
 - Everything that falls, stacks or walks has its own film-like sound, under a real score.
 - People must move and be dressed as Odia karigars, fully clothed. Dharmapada is a 12-year-old. The Dharmapada night colouring is the benchmark.
 - End with an on-screen question in Odia (which temple next) that does not break the loop.
+
+## Konark film v1 feedback (owner, 2026-12-26)
+- The same idea must behave the same way everywhere: if one temple melts into sand, every temple melts into sand.
+- Whatever the voice names must be seen from an angle that shows it (stones on the boat = side view, coming to the shore).
+- "Not one shot" is said even for a covered cut (cloth wiping the lens). Keep the camera truly continuous.
+- Someone must be doing the work: horses are carved by hammering men, not revealed by themselves.
+- No growling or buzzing sounds. Sounds should be beautiful, fit the situation, and may be religious (bells, conch, flute, mardala).
+- Top titles: elegant, premium, glowing gold (Anek Odia wide + Cinzel, `titles.py`). Plain fonts were called "very simple". Bottom subtitles are liked as they are.
+- Spelling: ରେଖା ଦେଉଳ (with ଖା).
