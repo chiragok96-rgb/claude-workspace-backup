@@ -13,7 +13,7 @@ const BASE=[
  {i:8,a:246,k:[42.0,45.9],v:[37,53]},
  {i:9,a:280,k:[47.1,52.6],v:[41,57],tilt:44,y:2.25},
  {i:10,a:371,k:[55.7,70],v:[52.4,99]}];
-const PAPER={};
+const PAPER={1:{prune:12},7:{prune:12},10:{prune:12}};
 // only the deep outer cliff, for the wide view
 export function skirt(m){const p=m.geometry.attributes.position,x=m.geometry.index,K=[];for(let i=0;i<x.count;i+=3){const t=[x.getX(i),x.getX(i+1),x.getX(i+2)];if(t.some(j=>Math.max(Math.abs(p.getX(j)),Math.abs(p.getZ(j)))>26.9))K.push(...t)}m.geometry.setIndex(K);m.frustumCulled=false;return m}
 export function route(film,SC){const stops=BASE.map(b=>{const d={...b,...(film==='paper'?PAPER[b.i]:{})};const M=new THREE.Matrix4().makeRotationY(d.a*RAD),T=new THREE.Matrix4().makeTranslation(d.x||0,d.y||0,R0+(d.z||0));M.multiply(T);if(d.tilt)M.multiply(new THREE.Matrix4().makeRotationX(d.tilt*RAD));d.M=M;d.all=d.i!==1;if(d.tilt)d.legs=1;return d});
@@ -32,7 +32,7 @@ const P3={day:{sky:['#f3dcae','#f8e8c6','#dfe8d6','#a3c9c1'],key:'#ffd29a',ki:4.
 const PP={day:{...P3.day,sky:['#efdcb0','#f7e9c6','#f0dcae','#e2c48c'],key:'#ffe0ae',ki:3.6,ei:.5,exp:.86,sat:1.08,fog:'#ecd9ac',dome:1},eve:{...P3.eve,sky:['#c8662c','#dd8440','#8a3a1c','#260e08'],ei:.36,exp:1.0},red:P3.red};
 const TL=[[-1,'day'],[9.4,'day'],[11.2,'eve'],[17.0,'eve'],[18.6,'day'],[37.0,'day'],[38.6,'eve'],[45.6,'eve'],[47.2,'day'],[99,'day']];
 const cc=new Map(),col=c=>{if(!cc.has(c))cc.set(c,new THREE.Color(c));return cc.get(c)};
-export function light(film,t){const X=film==='paper'?PP:P3;let i=0;while(i<TL.length-2&&t>=TL[i+1][0])i++;const A=X[TL[i][1]],B=X[TL[i+1][1]],w=ss(TL[i][0],TL[i+1][0],t),n=k=>lerp(A[k],B[k],w),c=(a,b)=>col(a).clone().lerp(col(b),w);const o={};for(const k of ['ki','fi','ei','dome','exp','sat','scr','vig','bloom'])o[k]=n(k);for(const k of ['key','fill','dc','fog'])o[k]=c(A[k],B[k]);o.kp=A.kp.map((v,i)=>lerp(v,B.kp[i],w));o.sky=A.sky.map((v,i)=>c(v,B.sky[i]));o.scr=Math.max(o.scr,.42*ss(3.1,3.7,t)*(1-ss(9.4,9.9,t)),.42*ss(21.9,22.4,t)*(1-ss(37.4,38,t)));return o}
+export function light(film,t){const X=film==='paper'?PP:P3;let i=0;while(i<TL.length-2&&t>=TL[i+1][0])i++;const A=X[TL[i][1]],B=X[TL[i+1][1]],w=ss(TL[i][0],TL[i+1][0],t),n=k=>lerp(A[k],B[k],w),c=(a,b)=>col(a).clone().lerp(col(b),w);const o={};for(const k of ['ki','fi','ei','dome','exp','sat','scr','vig','bloom'])o[k]=n(k);for(const k of ['key','fill','dc','fog'])o[k]=c(A[k],B[k]);o.kp=A.kp.map((v,i)=>lerp(v,B.kp[i],w));o.sky=A.sky.map((v,i)=>c(v,B.sky[i]));if(film!=='paper')o.scr=Math.max(o.scr,.42*ss(3.1,3.7,t)*(1-ss(9.4,9.9,t)),.42*ss(21.9,22.4,t)*(1-ss(37.4,38,t)));return o}
 // ---- the land. h(x,z) is its height; gorges are cut where the bridges stand
 const loc=(x,z,a)=>{const c=Math.cos(a*RAD),s=Math.sin(a*RAD);return [x*c-z*s,x*s+z*c-R0]};
 export function height(x,z,hill=1){const r=Math.hypot(x,z),a=Math.atan2(x,z);let y=.05*(nz(x*.8+9,z*.8+9,3)-.5)+hill*3.0*ss(12.6,5.5,r)*(.75+.7*nz(x*.16+20,z*.16+20,3));const e=25.0+.9*Math.sin(a*5+1)+1.3*(nz(Math.cos(a)*3+7,Math.sin(a)*3+7,3)-.5);y-=9*ss(e,e+1.5,r)+ss(e-1.2,e,r)*.25+Math.max(0,r-e-1.5)*5;
