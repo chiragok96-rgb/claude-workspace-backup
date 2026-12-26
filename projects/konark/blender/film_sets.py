@@ -130,7 +130,7 @@ def goldobj(me, name, loc, root, s=1., rz=0.):
     o = inst(me, name, loc, rz, s)
     for sl in o.material_slots: sl.link = 'OBJECT'; sl.material = gold
     return kid(o, root)
-with grp('chariot', (5.0, 8.3)):
+with grp('chariot', (5.0, 8.42)):
     CH = EMPTY('chariot'); GH = []
     for ph in range(2):
         r = []
@@ -146,7 +146,7 @@ with grp('chariot', (5.0, 8.3)):
     kid(add('grays', P, gold), CH); CHL = kid(lamp((3.0, 0, 4.0), 2600, (1, .62, .26), .8), CH); TRAIL = Bits('trail_f', 700, line)
 @upd('chariot')
 def _(t):
-    u = cl((t - 5.25) / 2.3); d = 270 * (1 - u) ** 2.1 + 9 * (1 - u) - (14 * ei(7.5, 8.1, t, 1.3)); z = .25 + 19 * (1 - u) ** 1.7 + 2.6 * math.sin(pi * u) - 7.6 * ei(7.5, 8.05, t, 1.35); p = Vector((S.x, S.y, 0)) + SD * (d + 10); CH.location = (p.x, p.y, z); a = math.atan2(-SD.y, -SD.x); pit = -.10 * (1 - u) + .62 * ss(7.4, 7.9, t); CH.rotation_euler = (0, pit, a); k = .02 + .98 * ss(5.0, 6.2, t); CH.scale = (k * 1.8,) * 3; CHL.data.energy = 2600 * (1 + 2 * ss(7.3, 7.7, t))
+    u = cl((t - 5.25) / 2.3); d = 270 * (1 - u) ** 2.1 + 9 * (1 - u) - (14 * ei(7.5, 8.1, t, 1.3)); z = .25 + 19 * (1 - u) ** 1.7 + 2.6 * math.sin(pi * u) - 7.6 * ei(7.5, 8.05, t, 1.35) - 4.4 * ss(7.84, 8.38, t); p = Vector((S.x, S.y, 0)) + SD * (d + 10); CH.location = (p.x, p.y, z); a = math.atan2(-SD.y, -SD.x); pit = -.10 * (1 - u) + .62 * ss(7.4, 7.9, t); CH.rotation_euler = (0, pit, a); k = .02 + .98 * ss(5.0, 6.2, t); CH.scale = (k * 1.8,) * 3; CHL.data.energy = 2600 * (1 + 2 * ss(7.3, 7.6, t)) * (1 - ss(7.66, 7.95, t))
     for w in CHW: w.rotation_euler.y = -t * 11 * (1 if w.location.y < 0 else -1)
     for i, r in enumerate(GH):
         w0 = t * 2 * pi * 2.2 + i * 1.1
@@ -526,7 +526,8 @@ def _(t):
     for l, tl in AL: l.data.energy = 70 * ss(tl, tl + .2, t)
 SAND2 = Bits('drops_f', 260, mt['water7']); SAND2.burst(TS, WC.x, WC.y, SEA + .15, 240, 4.2, .045, 2.2, .8, SEA, .08); UP.append(('sea12', lambda t: SAND2.run(t)))
 fl2 = fire('bigflame', (.55, .05, .004), (1.0, .22, .02), (1.0, .58, .14), 1.35, 1.5, (1.6, 1.6, .5))
-with grp('flamewipe', (76.7, 77.2)): FW = kid(add('fw', lathe([(1e-3, -1), (.55, -.8), (.8, -.35), (.7, .25), (.35, .85), (1e-3, 1.4)], 20), fl2, smooth=True), CAM)
+# the flame over the lens at 76.95 is painted by flame_wipe.py on clean frames; the 3D one read as cloth
+with grp('flamewipe', (990, 991)      ): FW = kid(add('fw', lathe([(1e-3, -1), (.55, -.8), (.8, -.35), (.7, .25), (.35, .85), (1e-3, 1.4)], 20), fl2, smooth=True), CAM)
 @upd('flamewipe')
 def _(t): u = (t - 76.74) / .42; FW.location = (-1.25 + 2.5 * u, -.25, -.62); FW.rotation_euler = (0, 0, .15 * math.sin(t * 30)); FW.scale = (.95, .95, .95); fl2.node_tree.nodes['mv'].inputs['Location'].default_value = (0, 0, -t * 6)
 
