@@ -116,12 +116,57 @@ with grp('craft', (-1, 14.6), (77.96, 87)):
     for x, y, a, p in ((-8.6, 0, 0, 'stand'), (-9.6, 2.4, -10, 'point'), (-8.8, 5.0, -25, 'stand'), (-10.4, 6.6, -30, 'mnam'), (-9.9, -2.6, 12, 'stand'), (9.2, 3.0, 190, 'stand'), (10.4, 5.4, 205, 'point'), (9.6, 7.6, 215, 'stand'), (11.0, .4, 180, 'mnam'), (9.4, -2.4, 165, 'stand'), (12.2, 3.4, 190, 'stand'), (-11.8, 3.6, -8, 'stand')): man(p, S.x + x, S.y + y, then(S.x + x, S.y + y), a, 'crf', None, 0 if x < 0 and y < 3 else 1)
 
 # ——— "why an ordinary temple?": a plain little shrine ———
-plain_ = mat_basic('plain_f', (.60, .52, .42), .9)
-with grp('shrine', (3.3, 6.0)):
+plain_ = mat_basic('plain_f', (.60, .52, .42), .9); PLMIX = []
+def sandy(m):                 # let a plain colour turn into beach sand
+    N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 9; nz.inputs['Detail'].default_value = 9; r = N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (.40, .25, .14, 1); r.color_ramp.elements[1].color = (.62, .43, .27, 1); r.color_ramp.elements[0].position = .3; r.color_ramp.elements[1].position = .7; L.new(tc.outputs['Object'], nz.inputs['Vector']); L.new(nz.outputs['Fac'], r.inputs[0]); mx.inputs[6].default_value = (.60, .52, .42, 1); L.new(r.outputs[0], mx.inputs[7]); L.new(mx.outputs[2], b.inputs['Base Color']); bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .05; nf = N.new('ShaderNodeTexNoise'); nf.inputs['Scale'].default_value = 40; L.new(tc.outputs['Object'], nf.inputs['Vector']); L.new(nf.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal']); bp.inputs['Strength'].default_value = 0; PLMIX.append(mx); PLMIX.append(bp)
+sandy(plain_)
+SHO = []; NR2 = np.random.default_rng(77)
+def cnoise(x, y): return .45 * np.sin(x * 1.9 + .7) * np.sin(y * 2.3 + .4) + .30 * np.sin(x * 4.3 - y * 1.7) + .25 * np.sin(y * 5.1 + x * 2.2 + 1.3)
+def finer(me, size):          # cut every long face so a wall can be worn away anywhere, not only at its corners
+    import bmesh
+    b = bmesh.new(); b.from_mesh(me)
+    for _ in range(5):
+        e = [q for q in b.edges if q.calc_length() > size]
+        if not e: break
+        bmesh.ops.subdivide_edges(b, edges=e, cuts=1, use_grid_fill=True)
+    b.to_mesh(me); b.free()
+class SandHeap:               # the heap that a sand building leaves at its own foot: it grows, spreads and is gone
+    def __init__(s, x, y, hw, hd, lumps, nx=110, ny=80):
+        s.nx, s.ny = nx, ny; gx, gy = np.meshgrid(np.linspace(-hw, hw, nx), np.linspace(-hd, hd, ny)); s.x, s.y = gx.ravel(), gy.ravel(); s.l = lumps; s.n = cnoise(s.x * 1.3, s.y * 1.3); s.f = NR2.random(len(s.x)); s.o = add('heap', ([(a, b, -1) for a, b in zip(s.x, s.y)], [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]), T.data.materials[0], (x, y, S.z), 0, True); s.lim = np.clip(np.minimum((hw - abs(s.x)) / (hw * .3), (hd - abs(s.y)) / (hd * .3)), 0, 1)
+    def roof(s, objs):       # how high the building stands over every point of the grid
+        s.top = np.full(len(s.x), -9., 'f'); ox, oy = s.o.location.x, s.o.location.y; bpy.context.view_layer.update()
+        for o in objs:
+            iv = o.matrix_world.inverted()
+            for i, (a, b) in enumerate(zip(s.x, s.y)):
+                h_ = o.ray_cast(iv @ Vector((ox + a, oy + b, 40)), Vector((0, 0, -1)))
+                if h_[0]: s.top[i] = max(s.top[i], (o.matrix_world @ h_[1]).z - S.z)
+    def edge(s, top, lumps, dome, sl=0): d = np.max([np.exp(-(((s.x - cx) / rx) ** 2 + (s.y / ry) ** 2)) for cx, rx, ry, a in lumps], 0); return top + dome * d + .55 * cnoise(s.x, s.y) * min(1, dome) * (1 - .6 * min(1, sl)) - cone(s.x, s.y, lumps, sl)
+    def set(s, h, wide, H_=None):
+        z = sum(a * np.exp(-(((s.x - cx) / (rx * wide)) ** 2 + ((s.y) / (ry * wide)) ** 2) ** .8) for cx, rx, ry, a in s.l) * h; z = z * (1 + .16 * s.n) + .035 * s.f * min(1, h * 3) + .05 * np.sin(s.x * 3.1 + 1.2 * np.sin(s.y * 1.3)) * min(1, h * 2); z = z * s.lim - .09 - .12 * (1 - s.lim)
+        if H_ is not None:   # the worn top: loose sand lying on what is left of the walls
+            m = (s.top > H_).reshape(s.ny, s.nx); e = m.copy(); e[1:] &= m[:-1]; e[:-1] &= m[1:]; e[:, 1:] &= m[:, :-1]; e[:, :-1] &= m[:, 1:]; e = e.ravel(); z = np.where(e, np.maximum(z, H_ + .07 * s.f + .10 * s.n), z)
+        co = np.stack([s.x, s.y, z], 1).astype('f'); s.o.data.vertices.foreach_set('co', co.ravel()); s.o.data.update(); s.o.hide_render = h <= .012 and H_ is None
+def cone(x, y, lumps, s): return s * (np.sqrt(np.min([(x - cx) ** 2 + y ** 2 for cx, rx, ry, a in lumps], 0) + .35) - .6)
+def wear(V, NZ_, top, lumps, dome, sl=0):          # everything above the falling edge is gone; the edge is soft, domed over each mass and grainy
+    x, y, z = V.T; d = np.max([np.exp(-(((x - cx) / rx) ** 2 + (y / ry) ** 2)) for cx, rx, ry, a in lumps], 0); H_ = top + dome * d + .55 * cnoise(x, y) * min(1, dome) * (1 - .6 * min(1, sl)) + .10 * NZ_[:, 0] - cone(x, y, lumps, sl); q = V.copy(); over = z > H_; q[:, 2] = np.where(over, np.maximum(H_ - .35 - .3 * np.clip(z - H_, 0, 1), -.6), z)
+    soft = np.clip(1 - (H_ - z) / 1.1, 0, 1) * (~over); k = soft * .10; q[:, 0] += (NZ_[:, 1] - .5) * k * 2; q[:, 1] += (NZ_[:, 2] - .5) * k * 2; r = 1 - .10 * np.clip((z - H_) / 3, 0, 1); q[:, 0] = np.where(over, q[:, 0] * r + 0, q[:, 0]); return q
+with grp('shrine', (3.3, 7.4)):
     q = [(2.3, 0, .35), (2.05, .35, .7), (1.7, .7, 1.5), (1.72, 1.5, 2.2), (1.70, 2.2, 2.9), (1.95, 2.9, 3.15)] + [(1.75 - .2 * i, 3.15 + .38 * i, 3.50 + .38 * i) for i in range(6)]
     for i, (w, a, b) in enumerate(q):
-        parts = [boxv(-w, -w, a, w, w, b)] if not 2 <= i <= 4 else [boxv(-w, -w, a, -.5, w, b), boxv(.5, -w, a, w, w, b), boxv(-.5, -w + .5, a, .5, w, b)]; o = add('shr', parts, plain_, tuple(S)); bevel(o, .03); fly(o, 3.62 + i * .035, .42, 5.14 + (len(q) - i) * .016, (-2 + i % 3, 3, -3))
-    V, F_ = lathe([(.35, 0), (.62, .14), (.66, .3), (.5, .45), (.2, .52), (.16, .62), (.26, .74), (.2, .9), (.02, 1.15)], 28); o = add('shr', (V, F_), plain_, (S.x, S.y, S.z + 5.4), 0, True); fly(o, 4.05, .4, 5.12, (-1, 2, -5))
+        parts = [boxv(-w, -w, a, w, w, b)] if not 2 <= i <= 4 else [boxv(-w, -w, a, -.5, w, b), boxv(.5, -w, a, w, w, b), boxv(-.5, -w + .5, a, .5, w, b)]; o = add('shr', parts, plain_, tuple(S)); bevel(o, .03); fly(o, 3.62 + i * .035, .42, None, (-2 + i % 3, 3, -3)); SHO.append(o)
+    V, F_ = lathe([(.35, 0), (.62, .14), (.66, .3), (.5, .45), (.2, .52), (.16, .62), (.26, .74), (.2, .9), (.02, 1.15)], 28); o = add('shr', (V, F_), plain_, (S.x, S.y, S.z + 5.4), 0, True); fly(o, 4.05, .4, None, (-1, 2, -5)); SHO.append(o)
+    for o in SHO: finer(o.data, .34)
+    SHV = []
+    for o in SHO: c_ = np.empty(len(o.data.vertices) * 3, 'f'); o.data.vertices.foreach_get('co', c_); c_ = c_.reshape(-1, 3); SHV.append((o, c_, NR2.random((len(c_), 3)).astype('f')))
+    SHL = [(0, 2.6, 2.6, 1.0)]; SHEAP = SandHeap(S.x, S.y, 5.6, 5.0, [(0, 2.3, 2.2, 1.0)], 120, 108); SHEAP.roof(SHO)
+@upd('shrine')
+def _(t):
+    top = 6.9 - 7.9 * ei(5.02, 5.92, t, 1.45); SHEAP.set(1.55 * ss(5.1, 5.75, t) * (1 - ss(5.85, 7.1, t)), 1 + .35 * ss(5.3, 7.0, t), SHEAP.edge(top, SHL, .8, 1.5 * ss(5.05, 5.6, t)) if 5.0 < t < 5.98 else None); [setattr(q.inputs[0], 'default_value', ss(4.85, 5.2, t)) for q in PLMIX]
+    for o, c_, z_ in SHV:
+        if t < 5.0: q = c_
+        else: b0 = np.array((0, 0, o.location.z - S.z if o is SHO[-1] else 0), 'f'); q = wear(c_ + b0, z_, top, SHL, .8, 1.5 * ss(5.05, 5.6, t)) - b0
+        o.data.vertices.foreach_set('co', q.astype('f').ravel()); o.data.update()
+        if t > 5.98: o.hide_render = True
 for t_ in (3.75, 3.95): dust(t_, S.x, S.y - 2.4, .3, 3.2, 1.2, .45)
 
 # ——— the Sun God's chariot: seven horses of light, wheels, and the sun itself for its passenger ———
@@ -159,7 +204,7 @@ def _(t):
     TRAIL.run(t)
 for i in range(36):
     t_ = 5.7 + i * .05; u = cl((t_ - 5.25) / 2.3); d = 270 * (1 - u) ** 2.1 + 9 * (1 - u); p = S + SD * (d + 9); TRAIL.burst(t_, p.x, p.y, .5 + 19 * (1 - u) ** 1.7 + 2.2 * math.sin(pi * u), 26, 2.2, .06, .6, .8, -.9, 1.3, 1.5)
-SAND.burst(7.62, S.x + 2, S.y + 1, .3, 1500, 9, .055, 1.5, 1.35, .25, 1.6); SAND.burst(5.2, S.x, S.y, 2.5, 1500, 4.2, .06, .8, 1.1, .25, 1.5); SAND.burst(5.3, S.x, S.y, 1.2, 1200, 4.2, .06, .8, 1.1, .25, 1.7); [dust(5.15 + i * .08, S.x - 2 + 2 * i, S.y - 1.5, .4, 4.2, 1.5, .65) for i in range(3)]; [dust(7.5 + i * .06, S.x + dx, S.y + dy, .3, 4.6, 1.5, .6) for i, (dx, dy) in enumerate(((0, 0), (-3, -1), (3.4, 1), (1, -2)))]; SHK.append((7.62, .10))
+SAND.burst(7.62, S.x + 2, S.y + 1, .3, 1500, 9, .055, 1.5, 1.35, .25, 1.6); [SAND.burst(5.04 + i * .05, S.x + 1.5 * math.sin(i * 2.4), S.y - .5 + 1.3 * math.cos(i * 2.4), max(.5, 5.9 - 7.4 * (i / 17) ** 1.45), 230, .7, .015, 0, .7, .25, .42, dr=(0, 0, -1.2)) for i in range(17)]; [dust(5.2 + i * .14, S.x - 2 + 1.4 * i, S.y - 2.0, .4, 3.4, 1.3, .5) for i in range(3)]; [dust(7.5 + i * .06, S.x + dx, S.y + dy, .3, 4.6, 1.5, .6) for i, (dx, dy) in enumerate(((0, 0), (-3, -1), (3.4, 1), (1, -2)))]; SHK.append((7.62, .10))
 
 # ——— the chariot-temple drawn in light on the sand; the drawing stands up; the stone fills it ———
 MS_ = .168; MX = lambda x: (x + 4) * MS_
@@ -207,20 +252,23 @@ WHK = lambda i: True
 with grp('model', (9.6, 15.0)):
     idx = [i for i in range(n) if (is_['t'][i] or is_['h'][i] or is_['k'][i]) and SZ[i] > 2.6 or (is_['p'][i] and SZ[i] > 2.6) or is_['w'][i] and C[i][1] < 0 or (is_['H'][i] and 'nose' not in TO[i].name)]
     npo = [len(TO[i].data.polygons) for i in idx]; keep = [i for i, k in zip(idx, npo) if k < 1500 or is_['w'][i] and WHK(i) or TO[i].name.startswith('horse_') and TO[i].name[6:].isdigit()]; MODEL, MV = merged('model', keep, Matrix.Scale(MS_, 4) @ Matrix.Translation((4, 0, 0)), S0); MODEL.location = (S.x, S.y, S.z); MODEL.color = (1, 1, 0, 1); NZ = NR.random((len(MV), 3)).astype('f'); print('model polys', len(MODEL.data.polygons))
+MLP = [(-2.45, 2.3, 2.3, 1.0), (3.1, 2.2, 2.2, .75)]
+with grp('model', (9.6, 15.0)): MODEL.location.z = S.z; HEAPM = SandHeap(S.x, S.y, 11, 6.5, [(-2.45, 2.7, 2.2, 1.0), (3.1, 2.5, 2.1, .7)], 200, 118); HEAPM.roof([MODEL])
 SMIX = [mt[k].node_tree.nodes['sandmix'] for k in ('khondalite',)]
+for q in SMIX: [setattr([i_ for i_ in l2.to_node.inputs if i_.type == 'RGBA'][1], 'default_value', (.40, .235, .130, 1)) for l in q.outputs[0].links for l2 in l.to_node.outputs[0].links]
 @upd('model')
 def _(t):
     MODEL.location.z = S.z - 11.6 * (1 - eo(9.9, 11.05, t, 2.4)); [setattr(q.outputs[0], 'default_value', ss(11.9, 12.75, t)) for q in SMIX]
-    if t < 12.3: q = MV
-    else:
-        x, y, z = MV.T; tm = 12.3 + (1 - z / 11.2) * .95 + NZ[:, 0] * .10 + .10 * np.sin(x * 1.9) * np.sin(y * 2.3); s = np.clip((t - tm) / .5, 0, 1); s = s * s * (3 - 2 * s); md = (1.9 * np.exp(-((x + 2.4) / 3.0) ** 2 - (y / 2.4) ** 2) + 1.2 * np.exp(-((x - 3.2) / 2.6) ** 2 - (y / 2.6) ** 2)) * (1 - .75 * ss(13.6, 14.8, t)) - .06 + .10 * NZ[:, 1] * (1 - ss(13.8, 14.8, t)); q = MV.copy(); q[:, 2] = z * (1 - s) + md * s; q[:, 0] += s * (NZ[:, 0] - .5) * 1.3; q[:, 1] += s * (NZ[:, 2] - .5) * 1.3
-    MODEL.data.vertices.foreach_set('co', q.ravel()); MODEL.data.update()
-for i in range(15): t_ = 12.35 + i * .075; z = 11 - i * .72; SAND.burst(t_, S.x + (-2.7 if i % 3 else 3.0), S.y - .6, max(1, z if i % 3 else z * .55), 330, 2.4, .035, .5, 1.15, .25, 1.0, 9.8)
+    top = 12.4 - 13.6 * ei(12.22, 13.78, t, 1.5); HEAPM.set(2.5 * ss(12.5, 13.45, t) * (1 - ss(13.55, 14.9, t)), 1 + .5 * ss(12.8, 14.8, t), HEAPM.edge(top, MLP, 1.5, 1.55 * ss(12.35, 13.2, t)) if 12.2 < t < 13.86 else None); q = MV if t < 12.2 else wear(MV, NZ, top, MLP, 1.5, 1.55 * ss(12.35, 13.2, t))
+    MODEL.location.z = MODEL.location.z if t < 12.3 else S.z - 3.4 * ei(13.22, 13.84, t, 1.6)
+    if t > 13.86: MODEL.hide_render = True
+    MODEL.data.vertices.foreach_set('co', q.astype('f').ravel()); MODEL.data.update()
+for i in range(30): t_ = 12.24 + i * .05; z = 12.2 - 13.0 * ((t_ - 12.22) / 1.56) ** 1.5; xx = (-2.5, 3.1)[i % 2]; SAND.burst(t_, S.x + xx + 1.3 * math.sin(i * 2.4), S.y - .7 + 1.4 * math.cos(i * 1.7), max(.5, (z if i % 2 == 0 else min(z, 6.0)) - .9), 190, .7, .016, 0, .75, .25, .55, dr=(0, 0, -1.4))
 [dust(12.5 + i * .16, S.x + (-3, 3, 0, -5, 5, 1)[i], S.y - 2.4, .4 + (2.2 - i * .3), 3.8, 1.6, .55, (.60, .45, .29)) for i in range(6)]; [dust(10.0 + i * .12, S.x + (-5, 0, 5)[i], YB, .2, 3.0, 1.2, .45) for i in range(3)]
 
 # ——— stone from far away, down the river ———
-with grp('river', (6.9, 18.64)):
-    for i, (x, y, s_) in enumerate(((38, 62.5, 1.0), (14, 56.5, 1.0), (13, 72, 1.0), (-14, 63, 1.0), (-28, 78, 1.0), (-48, 58, 1.0), (-62, 71, 1.05), (-98, 64, 1.05), (-128, 84, 1.05), (-172, 74, 1.1), (-236, 80, 1.1), (-310, 90, 1.15))): boat(x, y, R.uniform(-.05, .05), s_, True, 3 if i < 5 else 1, True, 4.6, 17.0, 1 if i < 3 else 2)
+with grp('river', (6.9, 21.8)):
+    for i, (x, y, s_) in enumerate(((-20, 92, 1.0), (-44, 82, 1.0), (-84, 97, 1.0), (-150, 104, 1.0), (-205, 60, 1.0), (-48, 58, 1.0), (-62, 71, 1.05), (-98, 64, 1.05), (-128, 84, 1.05), (-172, 74, 1.1), (-236, 80, 1.1), (-310, 90, 1.15))): boat(x, y, R.uniform(-.05, .05), s_, True, 3 if i < 5 else 1, True, 4.6, 17.0, 1 if i < 3 else 2)
     for i in range(18): x, y = R.uniform(-46, 30), R.uniform(30, 40); walker(R.choice(('carry', 'walk')), x, y, R.choice((-90, -80, -110, 180)), 16, 'land', 1)
     for i in range(12): x, y = R.uniform(-46, 40), R.uniform(38, 42); man(R.choice(('point', 'stand')), x, y, then(x, y), 90 + R.uniform(-30, 30), 'land')
 V, F_ = [], []; nw = 14
@@ -251,15 +299,51 @@ def mixc(f, a_, b_):
 cl_ = mixc(st_.outputs['Fac'], (.25, .17, .095), (.40, .30, .185)); cl_ = mixc(band, cl_, (.115, .012, .008)); fs = nd('MapRange'); fs.inputs[1].default_value = .36; fs.inputs[2].default_value = .62; fs.inputs[3].default_value = .55; L_.new(fo.outputs['Fac'], fs.inputs[0])
 mu = nd('Mix', data_type='RGBA', blend_type='MULTIPLY'); mu.inputs[0].default_value = 1; L_.new(cl_, mu.inputs[6]); L_.new(fs.outputs[0], mu.inputs[7]); cl_ = mixc(mth('MULTIPLY', mth('MAXIMUM', seam, reef), .65), mu.outputs[2], (.14, .09, .05)); L_.new(cl_, B_.inputs['Base Color'])
 bp_ = nd('Bump'); bp_.inputs['Strength'].default_value = .9; bp_.inputs['Distance'].default_value = .25; L_.new(mth('SUBTRACT', fo.outputs['Fac'], mth('MULTIPLY', seam, .12)), bp_.inputs['Height']); L_.new(bp_.outputs[0], B_.inputs['Normal'])
-with grp('wipe', (18.2, 19.0)): WS = kid(add('wsail', (V, F_), wsm, smooth=True), CAM); WS2 = kid(add('wmast', [cyl((-2.85, -3.9, 0), (-2.85, 3.9, 0), .07, 8)] + [cyl((-2.8, q, .05), (2.8, q, .06), .03, 6) for q in (-3.6, 3.6)], wood), CAM)
+with grp('wipe', (990, 991)): WS = kid(add('wsail', (V, F_), wsm, smooth=True), CAM); WS2 = kid(add('wmast', [cyl((-2.85, -3.9, 0), (-2.85, 3.9, 0), .07, 8)] + [cyl((-2.8, q, .05), (2.8, q, .06), .03, 6) for q in (-3.6, 3.6)], wood), CAM)
 @upd('wipe')
 def _(t):
     for o in (WS, WS2): o.location = (5.9 - 11.8 * (t - 18.28) / .68, 0, -2.5)
 
+# ——— the landing: three boats run up the beach side-on, so the sail is a thin edge and the stone they carry is the picture ———
+LRZ = math.radians(-37); LD = Vector((math.cos(LRZ), math.sin(LRZ), 0)); SAILC = wsm.copy(); SAILC.name = 'sailc'; N_, L_ = SAILC.node_tree.nodes, SAILC.node_tree.links; tc_ = [q for q in N_ if q.type == 'TEX_COORD'][0]; dst = [l.to_socket for l in tc_.outputs['Object'].links]; sp_ = N_.new('ShaderNodeSeparateXYZ'); cb_ = N_.new('ShaderNodeCombineXYZ'); L_.new(tc_.outputs['Object'], sp_.inputs[0]); ma_ = N_.new('ShaderNodeMath'); ma_.operation = 'MULTIPLY'; ma_.inputs[1].default_value = .52; mb_ = N_.new('ShaderNodeMath'); mb_.operation = 'MULTIPLY'; mb_.inputs[1].default_value = .45; L_.new(sp_.outputs[1], ma_.inputs[0]); L_.new(sp_.outputs[2], mb_.inputs[0]); L_.new(ma_.outputs[0], cb_.inputs[0]); L_.new(mb_.outputs[0], cb_.inputs[1])
+for q in dst: L_.new(cb_.outputs[0], q)
+SAILM = BT['boat_sail'].copy(); SAILM.materials.clear(); SAILM.materials.append(SAILC); HERO = []
+for r_ in BOATS:              # the river convoy takes the same handwoven cloth; the harbour of the finished temple keeps its own
+    if r_[6] == 17.0: [setattr(k_, 'data', SAILM) for k_ in r_[0].children if k_.type == 'MESH' and k_.data == BT['boat_sail']]
+PALE = D.materials.new('pale'); PALE.use_nodes = True; N_, L_ = PALE.node_tree.nodes, PALE.node_tree.links; b_ = N_['Principled BSDF']; b_.inputs['Roughness'].default_value = .95; tc_ = N_.new('ShaderNodeTexCoord'); n1 = N_.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 2.2; n1.inputs['Detail'].default_value = 10; n1.inputs['Roughness'].default_value = .68; r1 = N_.new('ShaderNodeValToRGB'); r1.color_ramp.elements[0].position = .32; r1.color_ramp.elements[1].position = .70; r1.color_ramp.elements[0].color = (.27, .175, .105, 1); r1.color_ramp.elements[1].color = (.60, .435, .285, 1); n2 = N_.new('ShaderNodeTexVoronoi'); n2.inputs['Scale'].default_value = 5.5; n3 = N_.new('ShaderNodeBump'); n3.inputs['Strength'].default_value = .8; n3.inputs['Distance'].default_value = .09
+for x_, y_ in ((tc_.outputs['Object'], n1.inputs['Vector']), (tc_.outputs['Object'], n2.inputs['Vector']), (n1.outputs['Fac'], r1.inputs[0]), (r1.outputs[0], b_.inputs['Base Color']), (n2.outputs['Distance'], n3.inputs['Height']), (n3.outputs[0], b_.inputs['Normal'])): L_.new(x_, y_)
+def cargo(root):              # rough-hewn blocks from the quarry, two and three courses high, no two alike
+    rr = random.Random(9); P = []
+    for x0, cols, lv in ((-5.5, 4, 3), (3.1, 3, 2)):
+        for k in range(lv):
+            for i in range(cols - k):
+                for s_ in (-1, 1):
+                    w, d, h = .60 + rr.uniform(-.14, .02), .52 + rr.uniform(-.08, .02), .45 + rr.uniform(-.06, .0); x = x0 + (i + k * .5) * 1.22 + rr.uniform(-.05, .05); an = rr.uniform(-.09, .09); V, F = boxv(-w, -d, 0, w, d, 2 * h); V = [(v[0] * rr.uniform(.86, 1.03), v[1] * rr.uniform(.86, 1.03), v[2] * rr.uniform(.90, 1.02)) for v in V]; P.append(([(x + v[0] * math.cos(an) - v[1] * math.sin(an), s_ * .56 + v[0] * math.sin(an) + v[1] * math.cos(an), 1.26 + k * .87 + v[2]) for v in V], F))
+    bevel(kid(add('cargo', P, PALE), root), .08)
+_RS = R.getstate(); R.seed(41)      # own dice: every later person and stone stays where it was
+with grp('landing', (6.9, 21.8)):
+    for (x, y), T_, lag in (((17.2, 57.4), 17.55, 0), ((24.0, 75.5), 19.6, 2), ((38.5, 90.5), 21.5, 4)):
+        r = EMPTY('hero'); r.rotation_euler.z = LRZ
+        for k, me in (('hull', BT['hull']), ('r', BT['boat_rope']), ('s', SAILM), ('m', BT['boat_seam'])): h = kid(inst(me, 'bt', (0, 0, 0)), r); (lambda q: setattr(q, 'thickness', .03))(h.modifiers.new('s', 'SOLIDIFY')) if k == 'hull' else None
+        cargo(r); L0 = 0 if lag == 0 else 1
+        for act, px, py, pz, fa in (('hoist', .1, -.9, 1.74, 0), ('stand', 1.9, .5, 1.25, -60), ('point', 7.0, 0, 3.2, -20), ('stand', -7.1, .2, 3.2, 10), ('stand', 2.1, -.9, 1.25, -95)): man(act, px, py, pz, fa, 'crew', 1.0, L0, None, '', r)
+        HERO.append((r, x, y, T_, lag))
+    LF = -108
+    for i in range(16): f = i / 15; walker('carry' if i % 4 else 'walk', 22.5 - 14 * f + (1.0 if i % 2 else -1.0) + R.uniform(-.4, .4), 48.5 - 42 * f, LF + R.uniform(-4, 4), 17.6, 'unl', 0 if i in (4, 5, 8, 9) else 1)
+    for i in range(5): walker('walk', 13 + i * 2.1, 44 - i * 6.5, 180 + LF + R.uniform(-5, 5), 17.6, 'unl', 1)
+    for x, y, a, p in ((14.6, 45.5, 60, 'point'), (12.8, 44.6, 50, 'stand'), (20.6, 48.2, 115, 'hoist'), (27.0, 46.5, 140, 'stand'), (10.6, 43.0, 45, 'boypoint')): man(p, x, y, then(x, y), a, 'unl', None, 1)
+    haul(18.6, 38.5, LF, 5, 17.6, 1.25, 1); haul(11.4, 17.0, LF, 5, 17.6, 1.35, 1)
+R.setstate(_RS)
+@upd('landing')
+def _(t):
+    for r, x, y, T_, lag in HERO:
+        d = 2.9 * max(0, T_ - t) ** 1.22; k = ss(T_ - .5, T_ + .1, t); p = PT(t); b = 1 - .8 * k; r.location = (x - LD.x * d, y - LD.y * d, SEA - .62 + .28 * k + .07 * math.sin(p * 1.3 + x) * b); r.rotation_euler = (.03 * math.sin(p * 1.1 + x) * b, -.035 * k + .02 * math.sin(p * .9 + y) * b, LRZ)
+SHK.append((17.5, .03))
+
 # ——— a heavy chariot on sand ———
 CF = math.radians(-60); CP0 = Vector((13, -.4, .25)); fdist = lambda t: 2.6 * (ss(17.6, 19.7, t) - 1) + .10 * math.sin(max(0, t - 19.6) * 6.5) * ss(19.6, 19.9, t); fsink = lambda t: -1.02 * (ei(19.0, 21.3, t, 1.25))
 CLK['ct'] = lambda t: (fdist(t) + 5) / .794 + .55 * max(0, t - 19.6); CLK['ctb'] = lambda t: CLK['ct'](t) * .794 / .912; CLK['ctc'] = lambda t: CLK['ct'](t) * .794 / .588
-with grp('cart', (18.55, 21.86)):
+with grp('cart', (15.4, 21.86)):
     CR = EMPTY('cart'); CT_ = EMPTY('cartteam'); wdat = O['wheel_S09'].data; CW4 = [kid(inst(wdat, 'cw4', (x, s_ * 1.95, 1.18), pi if s_ < 0 else 0, .67), CR) for x in (-2.0, 2.0) for s_ in (-1, 1)]
     kid(add('axle', [cyl((x, -2.2, 1.18), (x, 2.2, 1.18), .16, 10) for x in (-2.0, 2.0)], wood), CR); o = kid(add('cbody', [boxv(-3.3, -1.55, 1.45, 3.3, 1.55, 1.75), boxv(-3.0, -1.35, 1.75, 3.0, 1.35, 2.0), boxv(-3.2, -1.5, 2.0, 3.2, 1.5, 2.2), boxv(-2.7, -1.2, 2.2, 2.7, 1.2, 3.1), boxv(-2.4, -1.05, 3.1, 2.4, 1.05, 3.35), boxv(-1.6, -.95, 3.35, 1.6, .95, 4.1), boxv(-1.8, -1.1, 4.1, 1.8, 1.1, 4.3)], S0), CR); bevel(o, .05); kid(add('crop', [boxv(q - .05, -1.62, 1.4, q + .05, 1.62, 1.46) for q in (-1.2, 1.2)] + [cyl((3.2, s_ * 1.1, 1.6), (5.6, s_ * 1.0, 1.15), .045, 6) for s_ in (-1, 1)], rope), CR)
     team(CT_, 8, 6.2, 1.0, 1.15, 0, ('ct', 'ctb', 'ctc')); kid(add('crope', [cyl((5.6, s_ * 1.0, 1.15), (15.6, s_ * 1.0, 1.08), .042, 6) for s_ in (-1, 1)], rope), CT_)
@@ -326,16 +410,32 @@ def _(t):
     for o, tw, y in RAW: o.location.z = 2.05 - 4.3 * (1 - ss(23.9 + (o.location.x + 40) / 160, 24.5 + (o.location.x + 40) / 160, t)); o.location.y = y + .72 * ss(tw - .05, tw + .30, t); o.hide_render = t > tw + .31
 
 # ——— seven stone horses ———
-HSH = []
+HSH = []; SLAB = []
 with grp('raws', (23.2, 31.15)):
     order = [2, 1, 0, 3, 4, 5, 6]
     for q, h in enumerate(order):
-        i = TIX['horse_%d' % h]; c = C[i]; th = 28.12 + q * .17; o = add('rawh', [boxv(-1.62, -.72, 0, 1.62, .72, 3.35)], S0, (c[0], c[1], .72)); bevel(o, .07); HSH.append((o, th)); CHIP.burst(th + .03, c[0], c[1], 3.2, 380, 4.0, .085, .7, 1.1, .25, .8); CHIP.burst(th + .16, c[0], c[1], 1.8, 260, 3.4, .07, .7, 1.0, .25, .8); dust(th + .02, c[0] + .8, c[1], 1.6, 3.0, 1.2, .55, (.60, .47, .36)); EV.append((th, 'horse', c[0])); SHK.append((th, .022))
+        i = TIX['horse_%d' % h]; c = C[i]; th = 28.12 + q * .10; o = add('rawh', [boxv(-1.62, -.72, 0, 1.62, .72, 3.35)], S0, (c[0], c[1], .72)); bevel(o, .07); HSH.append((o, th)); hx = c[0] + .35; hy = c[1] - .74
+        CHIP.burst(th + .01, hx, hy, 1.55, 170, 3.6, .055, .8, .8, .25, .12, dr=(0, -2.0, .4)); CHIP.burst(th + .42, c[0], c[1] - 1.1, .5, 220, 2.6, .07, .9, .8, .25, .7); dust(th + .03, hx, hy - .3, 1.3, 1.6, .8, .5, (.60, .47, .36)); dust(th + .40, c[0], c[1] - 1.2, .4, 3.0, 1.2, .5, (.60, .47, .36)); EV.append((th, 'horse', c[0])); SHK.append((th + .4, .02))
+        _RS = R.getstate(); R.seed(100 + q)
+        def shell(P0, U_, W_, N__, L_, H2, nu, nv):      # one face of the block as fitted, cracked plates
+            g = [[(L_ * (i / nu + (R.uniform(-.26, .26) / nu if 0 < i < nu else 0)), H2 * (j / nv + (R.uniform(-.24, .24) / nv if 0 < j < nv else 0))) for i in range(nu + 1)] for j in range(nv + 1)]
+            for j in range(nv):
+                for i in range(nu):
+                    q4 = [P0 + U_ * g[jj][ii][0] + W_ * g[jj][ii][1] for jj, ii in ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))]; p0 = sum(q4, Vector()) / 4; V_ = [tuple(v - p0) for v in q4] + [tuple((v - p0) * .9 - N__ * .20) for v in q4]; b_ = add('slab', (V_, [(0, 1, 2, 3), (7, 6, 5, 4), (4, 5, 1, 0), (5, 6, 2, 1), (6, 7, 3, 2), (7, 4, 0, 3)]), S0, tuple(p0))
+                    SLAB.append((b_, p0, th + .01 + .035 * abs(p0.x - hx) + .035 * abs(p0.z - 1.55) + (.04 if N__.y > 0 else 0) + R.uniform(0, .03), N__ * R.uniform(.35, .95) + Vector((R.uniform(-.25, .25), 0, 0)), (R.uniform(-1.6, 1.6), R.uniform(-1.2, 1.2), R.uniform(-.6, .6)), th))
+        A_, B_2, Z_ = c[0] - 1.62, c[1] - .72, .72; X1, Y1, UZ = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+        shell(Vector((A_, B_2, Z_)), X1, UZ, -Y1, 3.24, 3.35, 4, 4); shell(Vector((A_ + 3.24, B_2 + 1.44, Z_)), -X1, UZ, Y1, 3.24, 3.35, 3, 3); shell(Vector((A_, B_2 + 1.44, Z_)), -Y1, UZ, -X1, 1.44, 3.35, 2, 4); shell(Vector((A_ + 3.24, B_2, Z_)), Y1, UZ, X1, 1.44, 3.35, 2, 4); shell(Vector((A_, B_2, Z_ + 3.35)), X1, Y1, UZ, 3.24, 1.44, 3, 1)
+        R.setstate(_RS)
 with grp('rawp', (24.9, 31.15)):
     for x, y, a, p in ((38.9, -13.4, 120, 'chiselup'), (43.6, -8.0, 175, 'chiselup'), (43.6, 5.2, 160, 'point'), (43.8, 10.4, 185, 'chiselup'), (39.2, 9.0, 185, 'stand'), (45.6, 0.4, 180, 'stand'), (46.6, 1.6, 185, 'boypoint'), (41.6, 15.2, 220, 'stand')): man(p, x, y, .25, a, 'hc', None, 1)
+    for q, h in enumerate(order): c = C[TIX['horse_%d' % h]]; CLK['hh%d' % q] = (lambda th: lambda t: 1.5 * (min((t - th) / .95 + .5, .60 + .02 * ss(th, th + .6, t)) % 1 if t > th - .5 else ((t - th) / .95 + .5) % 1))(28.12 + q * .10); man('hammer', c[0] + .35, c[1] - .72 - 1.12, .25, 90, 'hm', 1.0, 0 if q < 3 else 1, 0, 'hh%d' % q)
 @upd('raws')
 def _(t):
-    for o, th in HSH: v = (1 - ei(th, th + .26, t, 1.2)) * ss(24.0, 24.7, t); o.scale = (1, 1, max(.001, v)); o.hide_render = v <= .002
+    for o, th in HSH: v = ss(24.0, 24.7, t); o.scale = (1, 1, max(.001, v)); o.hide_render = v <= .002 or t >= th
+    for o, p0, t0, v, w, th in SLAB:
+        o.hide_render = t < th
+        if t < th: continue
+        a = max(0, t - t0); fl = .33; disc = v.z ** 2 + 2 * 12.8 * max(0, p0.z - fl); tg = (v.z + math.sqrt(disc)) / 12.8; f = min(a, tg); o.location = (p0.x + v.x * f, p0.y + v.y * f, max(fl - .12 * ss(tg, tg + .25, a), p0.z + v.z * f - 6.4 * f * f)); o.rotation_euler = (w[0] * f, w[1] * f, w[2] * f); k = 1 - .62 * ss(tg - .02, tg + .12, a) - .22 * ss(tg + .2, tg + .9, a); o.scale = (k,) * 3
 
 # ——— the wheel that tells the time ———
 bead = mat_emit('bead_f', (1, .50, .12), 2.6); bd0 = mat_basic('bead0', (.42, .27, .17), .7)
