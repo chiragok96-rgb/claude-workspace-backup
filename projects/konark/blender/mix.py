@@ -119,7 +119,7 @@ pad(65.7 / (4 * Bt), (50, 57, 62, 66), .7, .4, att=.3); pad(25.15, A, .75, .42, 
 for i in range(11): nt('violins_trem', 69 + (0, 0, 2, 2, 4, 4, 5, 5, 7, 7, 9)[i], 65.9 + i * .31, .36, .3 + .04 * i, .22, -.3, .05, .25)
 hit('gran_cassa', None, 68.38, .9, .7)
 # 26-27 a boy, one lamp
-bansuri([(70.0, 66, .75), (70.8, 69, .45), (71.25, 71, .95), (72.25, 69, .3), (72.6, 74, .75)], .42, 0); nt('cellos', 47, 70.6, 2.0, .2, .26, .2, .8, .8)
+bansuri([(65.95, 74, .7), (66.65, 76, .3), (66.95, 78, .95), (68.0, 76, .3), (68.3, 74, .35), (68.7, 71, .85)], .34, -.1); bansuri([(70.0, 66, .75), (70.8, 69, .45), (71.25, 71, .95), (72.25, 69, .3), (72.6, 74, .75)], .42, 0); nt('cellos', 47, 70.6, 2.0, .2, .26, .2, .8, .8)
 for t in (70.3, 71.1, 71.85): put(drm, X.heartbeat(.5), t, .45)
 ghanta(72.58, 293.7, .9); boom(72.56, .6); pad(27.1, G_, .55, .5, att=.6, g=.36); nt('violins', 86, 73.45, .95, .5, .26, .2, .5, .25); swell(74.44, 1.15, 1.2)
 # 27.7-28 the lamp falls in silence; the ring lights twelve hundred
@@ -134,6 +134,13 @@ boom(79.5, 1.0); spic(29.58, 31.0, [(57, 61, 64, 69), (62, 66, 69, 74)], .6, 1.0
 nt('violins', 81, 79.5, .55, .7, .36, -.3, .04); nt('violins', 83, 80.05, .5, .75, .36, -.3, .04); nt('violins', 86, 80.6, 1.1, .85, .38, -.3, .04)
 swell(81.75, 1.1, 1.3); boom(81.75, 1.15); brass(81.75, (50, 57, 62, 66, 69), 1.5, 1.0, .36); pad(81.75 / (4 * Bt), D, 1.45, .62, att=.02, rel=2.2); ghanta(81.77, 587.3, 1.2); hit('sus_cymbal', None, 81.75, .85, .3); shankha(82.95, 2.4, .8)
 bansuri([(83.2, 69, .45), (83.65, 71, .3), (83.95, 74, .8), (84.8, 76, .3), (85.1, 74, .85)], .46); swell(86.0, .9, .7)
+
+# ———————— the temple's own sounds ————————
+for t, f, v in ((9.9, 587.3, .5), (21.84, 440.0, .5), (32.6, 587.3, .45), (38.4, 880.0, .32), (41.02, 587.3, .5), (53.0, 587.3, .5), (62.0, 293.7, .4), (79.52, 587.3, .5)): ghanta(t, f, v, .1)
+shankha(41.1, 1.7, .32); shankha(79.55, 1.8, .42)
+for t0, n, v in ((81.8, 20, .55), (41.02, 16, .4), (53.0, 16, .45)):
+    for i in range(n): gini(t0 + i * Bt / 2, v * (1 if i % 4 == 0 else .55), .4 if i % 2 else -.4, ring=i % 4 == 0)
+loop_(30.45, 31.9, 'G..n.tn.G.ntn.tn', .35, .45)
 
 # ———————— foley ————————
 def stone_s(sz, k):                            # a dressed block set down: body, crack, grit; bigger is lower and longer
@@ -176,6 +183,17 @@ def fire(t0, t1, v=1.):
     for _ in range(int(d * 26)): tm = tt(.018); put(amb, X.hp(nz(.018), 1600) * np.exp(-tm * 220) * R.uniform(.03, .13) * v, R.uniform(t0, t1), 1, R.uniform(-.5, .5))
 def splash(t, v=1.): tm = tt(1.1); put(fx, X.bp(nz(1.1), 500, 7000) * np.exp(-tm * 6) * np.minimum(1, tm / .01) * .16 * v, t); f = 330 + 900 * tm; put(fx, np.sin(2 * np.pi * np.cumsum(f[:int(.22 * SR)]) / SR) * np.exp(-tm[:int(.22 * SR)] * 16) * .22 * v, t + .05)
 
+def knock(t, v=1., pan=0., f=210):              # seasoned timber taking weight: a warm, short, woody 'tok' with a little air, never a groan
+    d = .5; tm = tt(d); put(fx, sum(np.sin(2 * np.pi * f * h * tm + h) * np.exp(-tm * k) * a for h, k, a in ((1, 15, 1), (1.98, 22, .5), (3.03, 34, .28), (5.4, 60, .12))) * np.minimum(1, tm / .003) * .15 * v + X.bp(nz(d), 400, 2400) * np.exp(-tm * 80) * .07 * v, t, 1, pan)
+def ropes(t, d=.5, v=1., pan=0.):               # hemp drawn tight: small dry ticks that quicken, high and soft
+    n_ = int(d * 34); [put(fx, X.bp(nz(.02), 1400, 5200) * np.exp(-tt(.02) * 240) * .10 * v * np.sin(np.pi * (i + .5) / n_), t + d * (i / n_) ** .8 + R.uniform(-.004, .004), 1, pan) for i in range(n_)]
+def trickle(t, d=1.2, v=1., pan=0.):            # grains running down stone
+    y = X.hp(nz(d), 2600) * (.35 + .65 * (R.uniform(0, 1, int(round(d * SR))) > .93)) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) ** .8; put(fx, y * .055 * v, t, 1, pan); [put(fx, X.bp(nz(.03), 900, 3800) * np.exp(-tt(.03) * 170) * R.uniform(.02, .07) * v, t + R.uniform(0, d), 1, pan + R.uniform(-.3, .3)) for _ in range(int(d * 12))]
+def ironring(t, v=1., pan=0., f=523.3, d=3.2):  # a long clean bar of iron ringing like a temple bell, tuned to the score
+    tm = tt(d); put(fx, sum(np.sin(2 * np.pi * f * h * tm + h) * np.exp(-tm * k) * a for h, k, a in ((1, 1.4, .8), (2.76, 2.4, .45), (5.4, 4.2, .22), (8.93, 7, .10))) * np.minimum(1, tm / .003) * .075 * v, t, 1, pan)
+def ghungur(t, d=.6, v=1., pan=0.):             # a string of tiny brass bells
+    for _ in range(int(d * 26)): f = R.uniform(4200, 7200); tm = tt(.16); put(fx, (np.sin(2 * np.pi * f * tm) + .5 * np.sin(2 * np.pi * f * 1.51 * tm)) * np.exp(-tm * 42) * .016 * v * R.uniform(.4, 1), t + R.uniform(0, d), 1, pan + R.uniform(-.25, .25))
+
 E_ = json.load(open(os.path.join(HERE, 'events.json')))
 last = {}
 for t, k, sz, pan, dist in E_['land']:         # one sound per stone, thinned only where stones land closer together than the ear can part them
@@ -195,7 +213,7 @@ for t, k, n_, pan, dist in E_['burst']:
     if k == 'sand' and n_ > 200: d = 1.1; put(fx, X.hp(nz(d), 1400) * np.exp(-tt(d) * 3.5) * np.minimum(1, tt(d) / .03) * .045 * min(1.6, n_ / 700), t, 1, pan)
 rumble(.2, 3.0, 1.0); grind(.5, 2.4, .6); wind(0, 6, .8); surf(0, 5.3, 1.0, wrap=True); gull(.7, 1, .5); gull(2.0, .8, -.4)
 # the shrine crumbles, the chariot comes: wind, hooves, a rush of light
-rumble(5.1, .9, .8); d = 1.0; put(fx, X.hp(nz(d), 900) * np.exp(-tt(d) * 3) * .08, 5.15)
+rumble(5.1, .9, .5); d = 1.5; put(fx, X.bp(nz(d), 1200, 9000) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1) ** .7) * .085, 4.98); trickle(5.05, 1.5, 1.2, -.1)
 for i in range(30):
     t = 5.75 + i * .066
     if i % 4 != 3 and t < 7.75: tm = tt(.14); put(fx, (np.sin(2 * np.pi * (105 + 30 * (i % 3)) * tm) * np.exp(-tm * 38) * .22 + X.bp(nz(.14), 400, 2600) * np.exp(-tm * 60) * .07) * (.35 + .9 * (t - 5.75) / 2), t, 1, (-.3, 0, .3)[i % 3])
@@ -203,36 +221,37 @@ whoosh(6.5, 1.5, 1.6, 0, 150, 2600); whoosh(7.25, .8, 1.8, -.2, 300, 5000); boom
 # the drawing, then stone rising out of it
 for i in range(16): nt('glass', (74, 78, 81, 83, 86, 90)[i % 6], 8.1 + i * .085, 1.0, .25, .10, -.7 + i * .09)
 d = 1.6; put(fx, X.bp(nz(d), 3000, 9000) * np.sin(np.pi * tt(d) / d) * .025, 8.0); rumble(9.7, 1.8, 1.1); grind(9.8, 1.6, .9); stone(11.42, 1, 1.5)
-wind(8, 15.4, .7); d = 3.0; put(fx, X.bp(nz(d), 1500, 9000) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) ** .8 * .06, 12.3); rumble(12.35, 2.2, .7); wind(12, 15.2, 1.9, 300, 3200)
+wind(8, 15.4, .7); d = 3.0; put(fx, X.bp(nz(d), 1500, 9000) * np.sin(np.pi * np.clip(tt(d) / d, 0, 1)) ** .8 * .06, 12.3); rumble(12.35, 2.2, .7); wind(12, 15.2, 1.2, 300, 3200); trickle(12.2, 2.2, 1.6, -.2); trickle(12.5, 1.9, 1.4, .25)
 # river, sails, oars
-lap(14.9, 18.7, 1.2); surf(15, 18.7, .5); [creakw(t, .8, .55, p, 70) for t, p in ((15.7, -.4), (16.8, .4), (17.7, -.2), (18.1, .2))]; flap(17.4, 1.0, .8, -.3); flap(18.2, .8, 1.9, 0); whoosh(18.35, .6, 1.5, 0, 120, 2000); [gull(t, .9, p) for t, p in ((15.6, .6), (17.2, -.6))]
+lap(14.6, 18.0, 1.2); surf(14.4, 19.2, .9, near=True); [knock(t, v, p, f) for t, v, p, f in ((15.5, .6, -.4, 196), (16.35, .7, .3, 220), (17.1, .8, -.1, 185), (17.62, 1.0, .1, 165), (17.74, .6, .2, 247))]; [ropes(t, .6, .8, p) for t, p in ((15.9, .3), (16.9, .2))]; flap(15.3, 1.0, .7, .1); flap(16.7, .9, .7, .3); [gull(t, .9, p) for t, p in ((15.6, .6), (17.2, -.6))]
+d = 1.1; put(fx, X.bp(nz(d), 350, 3800) * np.sin(np.pi * tt(d) / d) ** .8 * .10, 17.0, 1, .05); splash(17.3, .35); [ghungur(t, .7, .8, p) for t, p in ((15.2, -.3), (16.6, .3), (18.0, .2))]; crowd(16.6, 19.4, .8); feet(17.0, 19.2, 2.1, 7, .8, .3); whoosh(17.9, 1.3, .55, 0, 200, 1800)
 # the cart
-wind(18.5, 58, .45); feet(18.65, 21.3, 2.2, 9, 1.1, .4); [creakw(t, d, v, -.2, f) for t, d, v, f in ((18.75, .7, .9, 62), (19.45, .6, 1.0, 55), (20.0, .9, 1.3, 46), (20.75, .8, 1.4, 40))]; grind(18.7, 2.6, 1.0, -.2); rumble(19.4, 2.2, 1.4); stone(20.05, 1, 1.1, -.2); d = 1.5; put(fx, X.bp(nz(d), 700, 5000) * np.sin(np.pi * tt(d) / d) * .07, 20.0, 1, -.2); whoosh(21.4, .7, 1.3, 0, 90, 900)
+wind(18.5, 58, .45); feet(18.65, 21.3, 2.2, 9, 1.1, .4); [knock(t, v, -.2, f) for t, v, f in ((18.8, .8, 175), (19.15, .6, 208), (19.5, .9, 165), (20.06, 1.1, 147), (20.5, .8, 156), (20.95, 1.0, 139))]; [ropes(t, .7, 1.0, .4) for t in (18.9, 19.7, 20.5)]; trickle(20.0, 1.6, 1.3, -.2); grind(18.7, 2.6, .8, -.2); rumble(19.4, 2.2, 1.4); stone(20.05, 1, 1.1, -.2); d = 1.5; put(fx, X.bp(nz(d), 700, 5000) * np.sin(np.pi * tt(d) / d) * .07, 20.0, 1, -.2); whoosh(21.4, .7, 1.3, 0, 90, 900)
 # pit, platform, wheels, horses
 feet(21.9, 25.2, 1.9, 6, .7); rumble(21.9, 2.4, .9); rumble(23.6, 1.9, 1.2); grind(23.5, 1.9, 1.0); stone(25.12, 1, 1.4)
 for t0, t1, dn, v in ((25.2, 30.1, 9, .8), (15.2, 15.2, 0, 0), (41.5, 44.4, 4, .35), (53, 56.2, 4, .35), (32.7, 35, 2, .3)):
     for _ in range(int((t1 - t0) * dn)): chisel(R.uniform(t0, t1), v * R.uniform(.5, 1), R.uniform(-.8, .8))
 for t, k, x in E_['ev']:
     if k == 'wheel': grind(t - .05, .45, .8, 0); stone(t + .3, .6, .7)
-    if k == 'horse': stone(t, .9, 1.25); d = .8; put(fx, X.bp(nz(d), 500, 6000) * np.exp(-tt(d) * 6) * .14, t); [stone(t + R.uniform(.1, .5), .1, .5, R.uniform(-.5, .5)) for _ in range(6)]
+    if k == 'horse': chisel(t, 2.2, np.clip((x - 38) / 6, -.6, .6)); chisel(t - .62, 1.0, .2); stone(t + .02, .7, 1.1); whoosh(t - .2, .2, .5, 0, 300, 2500); [stone(t + q, .5, .75 * R.uniform(.7, 1.1), R.uniform(-.6, .6)) for q in (.38, .47, .55, .66)]; trickle(t + .3, .8, .8); d = .8; put(fx, X.bp(nz(d), 500, 6000) * np.exp(-tt(d) * 6) * .14, t); [stone(t + R.uniform(.1, .5), .1, .5, R.uniform(-.5, .5)) for _ in range(6)]
     if k == 'hammer': anvil(t, 1.0)
     if k == 'beam': stone(t, .9, .9); anvil(t, .3)
-    if k == 'creak': creakw(t, .9, 1.4, 0, 38); rumble(t, .8, .8)
+    if k == 'creak': knock(t, .9, .1, 150); knock(t + .13, .45, -.15, 190); trickle(t + .08, 1.1, 1.5, R.uniform(-.4, .4))
     if k == 'crown': stone(t, 1, 1.6); rumble(t, 1.0, 1.0)
 whoosh(30.2, .8, 1.0, .3, 200, 2600)
 for i in range(16): t = 33.03 + i * Bt / 2 * .86; tm = tt(.09); put(fx, (np.sin(2 * np.pi * (1050 if i % 2 else 820) * tm) * np.exp(-tm * 60) * .09 + X.bp(nz(.09), 1500, 6000) * np.exp(-tm * 120) * .04), t, 1, .15 * (-1) ** i)   # the stone clock
 surf(38, 40.9, .6); whoosh(40.6, 1.0, 1.0, 0, 120, 1500)
-rumble(41.0, 3.4, 1.5); grind(41.2, 3.0, .9); [creakw(t, .7, .6, p, 72) for t, p in ((41.8, .5), (42.7, -.5), (43.5, .4))]; stone(44.53, 1, 1.7); feet(41.2, 44.5, 1.9, 5, .4)
-lap(46.1, 49.8, 1.3); surf(45.6, 50, .8); [creakw(t, 1.0, .7, p, 60) for t, p in ((46.6, -.5), (47.9, .5), (49.0, -.3))]; flap(47.1, 1.2, .7, .5); gull(46.9, .8, .6)
+rumble(41.0, 3.4, 1.5); grind(41.2, 3.0, .9); [knock(t, .8, p, f) for t, p, f in ((41.8, .5, 196), (42.35, -.4, 220), (42.7, -.5, 185), (43.5, .4, 208), (43.9, -.2, 247))]; [ropes(t, .5, .7, p) for t, p in ((41.6, .4), (43.0, -.4))]; stone(44.53, 1, 1.7); feet(41.2, 44.5, 1.9, 5, .4)
+lap(46.1, 49.8, 1.3); surf(45.6, 50, .8); [knock(t, .8, p, f) for t, p, f in ((46.6, -.5, 185), (47.4, .3, 220), (47.9, .5, 196), (49.0, -.3, 175))]; ropes(46.9, .7, .8, .4); ropes(48.6, .6, .7, -.4); flap(47.1, 1.2, .7, .5); gull(46.9, .8, .6)
 crowd(49.9, 53.2, .9); feet(50.2, 52.8, 1.7, 9, .7); surf(49.8, 53, .5)
 for t in np.arange(50, 52.6, .19): tm = tt(.09); put(amb, np.sin(2 * np.pi * 4350 * tm) * np.sin(np.pi * tm / .09) * np.sin(2 * np.pi * 45 * tm) * .010, t, 1, .7)
-rumble(52.95, 3.3, 1.5); grind(53.1, 3.0, .9); [creakw(t, .7, .6, p, 72) for t, p in ((53.5, -.5), (54.5, .5))]; stone(56.42, 1, 1.7); feet(53, 57.4, 1.8, 5, .5); whoosh(57.2, .9, 1.0, 0, 100, 1200)
+rumble(52.95, 3.3, 1.5); grind(53.1, 3.0, .9); [knock(t, .8, p, f) for t, p, f in ((53.5, -.5, 196), (54.05, .4, 220), (54.5, .5, 185), (55.2, -.3, 208))]; stone(56.42, 1, 1.7); feet(53, 57.4, 1.8, 5, .5); whoosh(57.2, .9, 1.0, 0, 100, 1200)
 d = 8.2; put(amb, fade(X.lp(nz(d), 150) * .05, .7, .3), 57.5); fire(58, 65.5, 1.0); [stone(R.uniform(58.9, 60.8), .05, .35, R.uniform(-.7, .7)) for _ in range(22)]
-[whoosh(t - .17, .2, .5, 0, 300, 2500) for t, k, x in E_['ev'] if k == 'hammer']; d = 1.2; put(fx, X.bp(nz(d), 2500, 9000) * np.exp(-tt(d) * 2.2) * .05, 63.3); [creakw(t, .6, 1.0, p, 58) for t, p in ((63.6, .3), (64.1, -.3), (64.9, .3))]; whoosh(63.7, 1.4, .8, 0, 120, 1400); whoosh(65.25, .6, 1.5, 0, 90, 1100)
+[whoosh(t - .17, .2, .5, 0, 300, 2500) for t, k, x in E_['ev'] if k == 'hammer']; d = 1.2; put(fx, X.bp(nz(d), 2500, 9000) * np.exp(-tt(d) * 2.2) * .05, 63.3); [ironring(t, v, p, f, 3.0) for t, v, p, f in ((63.55, .75, .3, 392.0), (64.05, .7, -.3, 493.9), (64.62, 1.0, 0, 587.3))]; [ropes(t, .55, .9, p) for t, p in ((63.6, .4), (64.2, -.4))]; whoosh(63.7, 1.4, .8, 0, 120, 1400); whoosh(65.25, .6, 1.5, 0, 90, 1100)
 def wood(t, v=1., pan=0., f=170): tm = tt(.7); put(fx, sum(np.sin(2 * np.pi * f * h * tm) * np.exp(-tm * k) * a for h, k, a in ((1, 9, 1), (2.35, 14, .55), (4.1, 22, .3))) * .16 * v + X.bp(nz(.7), 200, 2600) * np.exp(-tm * 38) * .16 * v, t, 1, pan)
-[(creakw(64.36 + j * .07, .45, .7, p_, 88), whoosh(64.62 + j * .04, .34, .55, p_, 200, 1800), wood(65.0 + j * .045, .8 - .1 * j, p_, 150 + 26 * j), wood(65.13 + j * .06, .3, p_, 210 + 20 * j)) for j, p_ in enumerate((-.45, .5, -.15, .3))]      # the props go: the iron has the roof
+[(knock(64.40 + j * .07, .6, p_, 175 + 22 * j), whoosh(64.62 + j * .04, .34, .55, p_, 200, 1800), wood(65.0 + j * .045, .8 - .1 * j, p_, 150 + 26 * j), wood(65.13 + j * .06, .3, p_, 210 + 20 * j)) for j, p_ in enumerate((-.45, .5, -.15, .3))]      # the props go: the iron has the roof
 rumble(65.32, .62, 1.0); whoosh(65.34, .56, 1.0, 0, 90, 1300); whoosh(21.46, .72, .75, 0, 900, 7000)      # iron, then sand, crossing the lens
-wind(65.6, 74.5, 1.2, 200, 1700); [creakw(t, 1.0, 1.0, p, 52) for t, p in ((65.9, -.3), (66.8, .3), (67.7, -.2), (69.0, .2), (70.6, -.2), (71.7, .1))]; surf(65.7, 77, .4); grind(71.7, .9, .8); grind(72.3, .3, 1.2)
+wind(65.6, 74.5, 1.2, 200, 1700); [ropes(t, .8, .9, p) for t, p in ((65.9, -.3), (66.9, .3), (67.8, -.2))]; [knock(t, .6, p, f) for t, p, f in ((66.35, .3, 196), (67.3, -.3, 220), (68.05, .2, 185))]; surf(65.7, 77, .9, near=True); [ghanta(t, f, v, p, 3.6) for t, f, v, p in ((66.2, 880.0, .34, .5), (67.5, 1174.7, .28, -.5), (69.1, 880.0, .34, .4), (70.7, 1174.7, .26, -.4))]; [ghungur(t, .9, .8, p) for t, p in ((66.7, .5), (69.6, -.5))]; whoosh(71.7, .9, .35, 0, 500, 2600); stone(72.42, .9, .7); trickle(72.44, .7, .9)
 [foot(t, 1.0, 0, False) for t in np.arange(70.0, 70.9, .3)]; [foot(73.2 + i * .19, 1.25, .1, False) for i in range(7)]; whoosh(74.0, .9, 1.0, 0, 200, 3000)
 whoosh(74.55, .45, .35, 0, 700, 4000); splash(74.98, 1.1); lap(75.1, 76.8, 1.0); crowd(75.6, 77.0, .5); whoosh(76.5, .7, .9, 0, 90, 1100); fire(76.4, 77.3, .8)
 wind(77, 80, .9); crowd(77.2, 86, .55); surf(79.4, 86, 1.0, wrap=True); rumble(79.4, 2.4, 1.4); grind(79.5, 2.1, .9); stone(81.75, 1, 1.6); [gull(t, 1, p) for t, p in ((78.2, .5), (82.6, -.5), (84.4, .6))]; feet(82, 86, 1.7, 6, .35)
@@ -247,7 +266,7 @@ def mid_cut(x, k):                             # under speech, clear 700-4500 Hz
 mw = S.room(mus, size=.62, mix=.30); dw = S.room(drm, size=.45, mix=.14); fw = S.room(fx, size=.40, mix=.13)
 ins = np.zeros(NT); ins[int(57.9 * SR):int(65.6 * SR)] = 1; ins = smooth(ins, .3); wet = S.room(fx * ins[:, None].astype(np.float32), size=.85, mix=1.); fw = fw + wet[:NT] * .5
 lift = np.ones(NT)      # moments whose own sound sat under the music: raise only their foley (dB)
-for t0, t1, d in ((.15, 1.7, 4), (12.6, 14.5, 7), (15.5, 18.4, 7), (32.7, 37.6, 6), (60.95, 63.45, 7), (69.95, 70.95, 7), (73.1, 74.4, 5)): lift[int(t0 * SR):int(t1 * SR)] = 10 ** (d / 20)
+for t0, t1, d in ((.15, 1.7, 4), (4.95, 5.9, 5), (28.0, 29.6, 3), (63.4, 65.3, 2), (12.6, 14.5, 4), (14.8, 18.6, 5), (32.7, 37.6, 6), (60.95, 63.45, 7), (69.95, 70.95, 7), (73.1, 74.4, 5)): lift[int(t0 * SR):int(t1 * SR)] = 10 ** (d / 20)
 lift = smooth(lift, .12)[:, None].astype(np.float32); fw = fw[:NT] * lift; amb = amb[:NT] * (1 + (lift - 1) * .8)
 G = dict(mus=float(os.environ.get('GM', 1.32)), drm=float(os.environ.get('GD', .85)), fx=float(os.environ.get('GF', .97)), amb=.95)
 bus = lambda x, g, dk, mc: mid_cut(np.asarray(x[:NT], np.float32), mc) * (g * (1 - dk * act))[:, None]

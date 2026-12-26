@@ -20,9 +20,7 @@ SUB = [(0.10, 3.55, 'If you were to build the Sun God a temple on the *Chandrabh
  (65.82, 69.52, 'Last, at the very top, set the crown stone: the *Dadhinauti*.'), (69.68, 73.18, 'It is said that twelve-year-old *Dharmapada* set this stone,'), (73.31, 74.68, 'and by giving his own *life*,'), (74.80, 76.84, 'saved *twelve hundred* artisans.'), (77.0, 79.32, 'Even today, *time* still moves on that wheel.'),
  (79.46, 82.98, 'Congratulations. You have built *Konark’s Sun Temple*.'), (83.25, 85.72, 'Which *temple* shall we build next?')]
 #      from   to     text   x    y    size
-TOP = [(0.35, 1.9, 'ଚନ୍ଦ୍ରଭାଗା *କୂଳ*', 770, 330, 54), (9.88, 11.55, 'ପଥରର *ରଥ*', 540, 352, 74), (12.35, 15.1, 'ଖାଲି *ବାଲି*', 540, 352, 74), (25.5, 27.92, '*୨୪* ଚକ', 540, 352, 84), (28.1, 29.95, '*୭* ପଥର ଘୋଡ଼ା', 540, 352, 74), (33.98, 37.75, '*ସୂର୍ଯ୍ୟଘଡ଼ି*', 540, 352, 74),
- (41.6, 44.3, '*୨୩୦ ଫୁଟ* ଶିଖର', 540, 330, 70), (44.55, 46.05, '*ରେଖ* ଦେଉଳ', 540, 330, 84), (47.3, 49.85, '“*Black Pagoda*”', 540, 352, 84), (56.46, 57.85, '*ଜଗମୋହନ*', 540, 330, 84), (63.62, 65.6, '*୩୫ ଫୁଟ* ଲୁହା ବରଗା', 540, 352, 70), (67.0, 69.45, '*ଦଧିନଉତି*', 540, 330, 80),
- (70.95, 73.12, '*ଧର୍ମପଦ*', 780, 330, 80), (75.05, 76.75, '*୧୨୦୦* ଶିଳ୍ପୀ', 540, 352, 74)]
+import titles as TT
 W, H = 1080, 1920
 def layer(fn): im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); fn(im); return np.asarray(im, np.float32)
 def title(im):               # big, on the open sky right of the tower; a soft dark halo keeps gold readable on pale cloud
@@ -37,18 +35,24 @@ def sub(im, x):              # the owner wants no plate: a tight dark edge and a
     for r, k in ((26, 1.5), (9, 1.5), (3, 1.25)): al = np.clip(np.asarray(g.filter(ImageFilter.GaussianBlur(r)), np.float32) * k, 0, 215); im.alpha_composite(Image.merge('RGBA', [Image.new('L', (W, H), v) for v in (16, 9, 5)] + [Image.fromarray(al.astype(np.uint8))]))
     im.alpha_composite(t)
 def moved(im, x): d = next((v for k, v in DX_.items() if x.startswith(k)), 0); t = Image.new('RGBA', (W, H), (0, 0, 0, 0)); sub(t, x); im.paste(t, (d, 0))
-CARDS = [(a, z, layer(lambda im, x=x: moved(im, x)), 0) for a, z, x in SUB] + [(a, z, layer(lambda im, q=(x, cx, y, s): G['draw_line'](im, q[0], q[1], q[2], 1.0, q[3])), 14) for a, z, x, cx, y, s in TOP] + [(80.5, 83.0, layer(title), 14), (83.35, 85.7, layer(cta), 14)]
+CARDS = [(a, z, layer(lambda im, x=x: moved(im, x)), 0) for a, z, x in SUB]
 def box(a): m = a[..., 3] > 0; r = np.nonzero(m.any(1))[0]; c = np.nonzero(m.any(0))[0]; return (r[0], r[-1] + 1, c[0], c[-1] + 1) if len(r) else (0, 1, 0, 1)
 CARDS = [(a, z, (lambda q, b_: (q[b_[0]:b_[1], b_[2]:b_[3]], b_))(l, box(l)), rise) for a, z, l, rise in CARDS]
 yy, xx = np.mgrid[0:H, 0:W]; VIG = np.clip(1 - .22 * (((xx - W / 2) / (W / 1.25)) ** 2 + ((yy - H * .45) / (H / 1.15)) ** 2), .6, 1)[..., None].astype(np.float32); ss = G['ss']
+LUTX = np.arange(256, dtype=np.float32); LUTY = LUTX + 11 * np.sin((LUTX / 255 - .5) * 2 * np.pi) * np.where(LUTX > 127.5, 1, .55)       # a quiet film curve: deeper shade, brighter sun, same black and white
+def grade(f, m):             # contrast in the light only, a little more colour, honey in the sunlit parts, cool air in the shade
+    if os.environ.get('GRADE', '1') == '0': return m + (f - m) * 1.07
+    k = np.interp(m, LUTX, LUTY) / np.maximum(m, 1); u = m / 255; f = m + (f - m) * 1.13; f = f * k; w = np.clip((u - .35) / .5, 0, 1) * np.clip((1 - u) / .12, 0, 1); c = np.clip((.42 - u) / .4, 0, 1); return f * (1 + w * np.float32((.030, .004, -.045)) + c * np.float32((-.030, 0, .035)))
 def one(a):
     p, t = a; im = Image.open(p).convert('RGB'); im = im.resize((W, H), Image.LANCZOS) if im.size != (W, H) else im
     s = im.resize((W // 8, H // 8), Image.BILINEAR); g = np.asarray(s, np.float32); hi = np.clip(g - 205, 0, 50) * 2.2; bl = np.asarray(Image.fromarray(np.clip(hi, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)).resize((W, H), Image.BICUBIC), np.float32) * np.float32((1, .86, .66))
-    f = np.asarray(im, np.float32); f = 255 - (255 - f) * (255 - bl * .55) / 255; m = f.mean(2, keepdims=True); f = m + (f - m) * 1.07; hot = float(ss((float(np.percentile(g.mean(2), 35)) - 150) / 70)) if 73.9 < t < 75.2 or 76.7 < t < 77.4 else 0.; f = f * (VIG + (1 - VIG) * hot)
+    f = np.asarray(im, np.float32); f = 255 - (255 - f) * (255 - bl * .55) / 255; m = f.mean(2, keepdims=True); f = grade(f, m); hot = float(ss((float(np.percentile(g.mean(2), 35)) - 150) / 70)) if 73.9 < t < 75.2 or 76.7 < t < 77.4 else 0.; f = f * (VIG + (1 - VIG) * hot)
     if hot > 0: wm = np.clip((f.min(2, keepdims=True) - 150) / 90, 0, 1) * hot; f = f * (1 - wm * (1 - np.float32((1, .925, .76))))   # a full white-out is warm sunlight, never grey
     for a_, z, (l, (y0, y1, x0, x1)), rise in CARDS:
         if not a_ <= t <= z: continue
         k = ss((t - a_) / .22) * ss((z - t) / .18); k = k * (1 - hot); dy = int(round(rise * (1 - ss((t - a_) / .35)))); al = l[..., 3:] / 255 * k; f[y0 + dy:y1 + dy, x0:x1] = f[y0 + dy:y1 + dy, x0:x1] * (1 - al) + l[..., :3] * al
+    for a_, z, q in TT.CARD_T:
+        if a_ <= t <= z: q.draw(f, t, a_, z)
     return np.clip(f, 0, 255).astype(np.uint8)
 def small(a): return np.asarray(Image.fromarray(one(a[:2])).resize(a[2], Image.LANCZOS)).tobytes() if a[2] != (W, H) else one(a[:2]).tobytes()
 if __name__ == '__main__':
