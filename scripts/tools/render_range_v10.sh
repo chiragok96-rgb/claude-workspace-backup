@@ -7,7 +7,7 @@
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 FILM=$1; F0=$2; F1=$3; P0=$4
-STEP=20; BUDGET=5400          # 90 minutes, then hand back for a fresh call
+STEP=${RSTEP:-20}; BUDGET=${RBUDGET:-5400}          # 90 minutes, then hand back for a fresh call
 STATE=/home/user/.render-range-$FILM-$F0-$F1
 touch $STATE
 T_START=$(date +%s)

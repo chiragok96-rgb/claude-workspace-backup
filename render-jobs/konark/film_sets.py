@@ -291,7 +291,7 @@ WH = sorted([i for i in range(n) if is_['w'][i] and C[i][1] < 0], key=lambda i: 
 WPL = []
 with grp('wheels', (23.2, 29.2)):
     for k, i in enumerate(WH):
-        x = C[i][0]; tw = next((t_ / 100 for t_ in range(2540, 2790) if camx(t_ / 100) > x - 21), 27.4); o = add('raw', cyl((0, .15, 0), (0, -.52, 0), 1.80, 40), S0, (x, C[i][1], C[i][2])); bevel(o, .06); RAW.append((o, tw, C[i][1])); CHIP.burst(tw + .06, x, C[i][1] - .5, 2.1, 210, 3.2, .06, .9, .9, .25, .9, dr=(1.2, -1.6, 0)); dust(tw + .04, x, C[i][1] - .7, 1.2, 2.3, .9, .55, (.60, .47, .36)); EV.append((tw, 'wheel', x))
+        x = C[i][0]; tw = 25.35 + (x + 34) / 62 * 1.15; o = add('raw', cyl((0, .15, 0), (0, -.52, 0), 1.80, 40), S0, (x, C[i][1], C[i][2])); bevel(o, .06); RAW.append((o, tw, C[i][1])); CHIP.burst(tw + .06, x, C[i][1] - .5, 2.1, 210, 3.2, .06, .9, .9, .25, .9, dr=(1.2, -1.6, 0)); dust(tw + .04, x, C[i][1] - .7, 1.2, 2.3, .9, .55, (.60, .47, .36)); EV.append((tw, 'wheel', x))
 with grp('wheelp', (24.9, 29.2)):
     for k, i in enumerate(WH):
         x = C[i][0]; man('chiselup', x + 1.45, -PHW - 2.2, .25, 103, 'wc', None, 0 if k % 2 else 1); man('chisel', x - 2.5, -PHW - 1.9, .25, 80, 'wc', None, 1)
@@ -411,6 +411,7 @@ for i in range(13): SHK.append((53.1 + i * .22, .028)); dust(53.0 + i * .23, JX 
 with grp('inside', (56.9, 65.63)):
     for a in (-1, 1):
         for b in (-1, 1): o = add('pil', [boxv(-1, -1, 4, 1, 1, 13.9), boxv(-1.15, -1.15, 4, 1.15, 1.15, 4.7), boxv(-1.12, -1.12, 8.6, 1.12, 1.12, 9.0), boxv(-1.3, -1.3, 13.9, 1.3, 1.3, 14.4), boxv(-1.6, -1.6, 14.4, 1.6, 1.6, 14.98)], S0, (JX + a * 5, b * 5, 0)); bevel(o, .05)
+    for r_, z0, z1 in ((9.35, 12.9, 13.7), (8.9, 13.7, 14.5), (8.4, 14.5, 15.3), (7.8, 15.3, 16.25)): bevel(add('corb', [boxv(-9.65, -9.65, z0, 9.65, -r_, z1), boxv(-9.65, r_, z0, 9.65, 9.65, z1), boxv(-9.65, -9.65, z0, -r_, 9.65, z1), boxv(r_, -9.65, z0, 9.65, 9.65, z1)], S0, (JX, 0, 0)), .04)
     PRP = [add('prop', [cyl((0, 0, 0), (.05, 0, 5.6), .10, 8), cyl((.05, 0, 5.55), (0, 0, 11.13), .10, 8)], bam, (x, y, 5.02)) for x, y in ((11.2, -1.8), (16.6, 1.5), (12.8, 2.6), (15.4, -3.2))]
     for x, y, a, p in ((11.9, -2.4, 40, 'hoist'), (17.4, 1.9, 200, 'hoist'), (9.6, 1.6, -30, 'point'), (17.6, 4.8, 215, 'stand'), (8.0, -1.0, 10, 'stand'), (18.6, -6.0, 130, 'point')): man(p, x, y, 5.02, a, 'in', None, 0)
     BX, BY, BZ = 13.5, 0.0, 5.92; [add('anv', boxv(-.7, -.55, 0, .7, .55, .62), S0, (BX + q, BY, 5.28)) for q in (-3.4, 0, 3.4)]; [add('anv', boxv(-.9, -.75, 0, .9, .75, .3), S0, (BX + q, BY, 5.0)) for q in (-3.4, 0, 3.4)]
@@ -525,6 +526,19 @@ fl2 = fire('bigflame', (.55, .05, .004), (1.0, .22, .02), (1.0, .58, .14), 1.35,
 with grp('flamewipe', (76.7, 77.2)): FW = kid(add('fw', lathe([(1e-3, -1), (.55, -.8), (.8, -.35), (.7, .25), (.35, .85), (1e-3, 1.4)], 20), fl2, smooth=True), CAM)
 @upd('flamewipe')
 def _(t): u = (t - 76.74) / .42; FW.location = (-1.25 + 2.5 * u, -.25, -.62); FW.rotation_euler = (0, 0, .15 * math.sin(t * 30)); FW.scale = (.95, .95, .95); fl2.node_tree.nodes['mv'].inputs['Location'].default_value = (0, 0, -t * 6)
+
+# ——— two more things that cross the lens: the sand the wheel throws up, and the last iron beam ———
+sw_ = fire('sandsheet', (.50, .235, .105), (.70, .36, .175), (.88, .49, .26), 1.0, 5.5, (1, 1, .55)); iw_ = fire('ironsheet', (.010, .007, .005), (.030, .019, .012), (.060, .036, .021), 1.0, 2.2, (.35, 3, 1))
+with grp('sandwipe', (21.44, 22.16)):
+    NR = random.Random(5); pr_ = []
+    for i in range(23): a_ = pi * i / 22; pr_.append((max(1e-3, math.sin(a_) * (1.02 + .10 * math.sin(i * 2.3))), -math.cos(a_) * 1.25))
+    SWP = kid(add('sw', lathe(pr_, 40), sw_, smooth=True), CAM)
+    for v_ in SWP.data.vertices: v_.co *= 1 + .07 * math.sin(v_.co.x * 9 + v_.co.z * 5) + .05 * math.sin(v_.co.y * 13 - v_.co.z * 11)
+@upd('sandwipe')
+def _(t): u = (t - 21.44) / .72; SWP.location = (.12 * math.sin(t * 7), -2.05 + 4.1 * u, -.75 - .45); SWP.scale = (1, .95, .62); sw_.node_tree.nodes['mv'].inputs['Location'].default_value = (0, -t * 3, 0)
+with grp('ironwipe', (65.34, 65.90)): IWP = kid(add('iw', [boxv(-1.4, -.78, -.2, 1.4, .78, .0)] + [boxv(-1.4 + i * .7, -.80, -.2, -1.36 + i * .7, .80, .02) for i in range(5)], iw_), CAM)
+@upd('ironwipe')
+def _(t): u = (t - 65.34) / .56; IWP.location = (0, 1.55 - 3.1 * u, -.62); IWP.rotation_euler = (.10, 0, -.13)
 
 # ——— today: the sea has gone, the spire has fallen, the wheel still keeps the hour ———
 with grp('today', (76.9, 80.7)):
