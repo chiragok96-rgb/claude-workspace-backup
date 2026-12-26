@@ -1,46 +1,74 @@
 ---
 name: propertykatha-reel
-description: Make a PropertyKatha reel (Odia property/land/legal explainer, vertical 1080x1920) from a voiceover and script, in the channel's fixed house style - a one-take camera gliding over a 3D desk where deeds, stamps, offices and brass figures come alive. Use for any PropertyKatha, plot, patta, registry, mutation, Bhulekh or property video, or when asked for "the same style as the Registry vs Patta video".
+description: Make a PropertyKatha reel (Odia property, land and legal explainer, vertical 1080x1920) from a voiceover and script as one connected world - a single camera journey with no cuts, ending on a wide shot where every scene is seen together on one island, then the Follow card. Always asks first which of the two approved styles to use, 3D or paper-cut. Use for any PropertyKatha, plot, patta, registry, mutation, Bhulekh, SC/ST land or property video, or when asked for "the Gold Thread style", "the connected world style", "one shot no cut", "the 3D one" or "the paper cut one".
 ---
-# PropertyKatha reel
+# PropertyKatha reel: one connected world, two styles
 
-Reference film: `propertykatha/the-name/` in the `claude-workspace-backup` repo (approved: "too great"). Reuse its code and look; invent new scenes and metaphors for each new script. If the folder is missing, get the repo first. Never overwrite it: copy it to `propertykatha/<new-name>/`.
+Approved reference: **"The Gold Thread"** (55 s, made in both styles). The owner said: *"everything was really connected. This is how I really want."* This folder holds the complete working engine, so it works in any account.
 
-## House style (same in every video, so the channel is recognisable)
-- **Look:** warm, premium 3D miniature world on one long wooden desk. Palette: ivory, laterite red, gold, deep brown. Never cartoonish, no emoji, no sticker fonts, no blue/purple.
-- **Style mix** (names from the `explainer-video` skill): `finance-diorama-3d` leads (~70%), `lemmino-noir-dossier` (~20%: dark town, gold route), `magnates-corkboard` (~10%: red thread, red circles only).
-- **One take:** one camera, no cuts or pops. It glides, cranes and pans; scenes rise from, or sink into, the desk. No Ken Burns on stills.
-- **Motion in every frame:** palms sway, figures hop like board pieces, paper curls, dust drifts, watch ticks, camera always drifts.
-- **One visual metaphor per spoken phrase**, plus one idea running through the film (reference: the gold name that won't stick, then finally stays).
-- **Cast:** Ram Babu = brass figure, red gamcha, round spectacles. Old owner/objector = dark walnut, turban. Buyer = ivory.
-- **Light tells the story:** lamp = calm, dark = question, cold = trouble, night = the process, dawn = the solution, day = office/end card. Problem first, solution after about 60%.
-- **Hook:** frame one is a finished, beautiful picture with a question caption. The biggest hit (stamp slam) lands by about 5 s.
-- **Captions:** 2-4 key words in Odia script, white with one gold word, small spaced English label below. Clear of the top 250 px and bottom 450 px. Numbered badge for steps. Nothing may cross a caption.
-- **End card:** Ram Babu's plot with a house, slow camera pan, logo, PropertyKatha, Follow, held to the last frame. No loop needed.
-- **Sound:** voice first, foley matched to the picture, very soft sparse piano. Export a piano version and a no-music version.
+## Step 1: ask which style (every time, before any work)
+If the owner has not already named one, ask, and show `references/style-3d.jpg` and `references/style-paper.jpg`:
+> Which style for this video: **3D** or **paper-cut**? (Or both.)
 
-## Workflow
-1. **Setup:** in the new folder run `npm ci` and `python3 fetch_assets.py` (CC0 Poly Haven, ~120 MB). `pip install numpy scipy pillow sherpa-onnx`. Work in the cloud, never on the owner's computer.
-2. **Time the voice:** `ffmpeg -i vo -af silencedetect=n=-34dB:d=0.12 -f null -` gives phrase edges. `tools/asr.py` (sherpa-onnx-whisper-turbo from the k2-fsa GitHub releases) matches words. Tell the owner about any line spoken but missing from the script.
-3. **Fact-check** legal claims, office steps and menu names by web search. List what could not be confirmed. Names, plot and case numbers are fictional samples; the phone page is a generic design, never a copy of a government site.
-4. **Shots:** write `panels.js`, one entry per phrase (`t, vo, en, see, snd, cap, light, cam, build`).
-5. **Storyboard only if asked:** `node render.mjs --s 16 --k .75 --o frames`, `node sheets.mjs`, then wait for approval. `sheets.mjs` and `talking.py` expect 34 shots and the old titles; update them.
-6. **Animate:** `sets.js` holds one `S(name,x,z,from,to,build)` per place on the desk and returns `update(t)`. `movie.js` holds the camera (`HOME`, `OFF`, `CAM`, `TRAV`, `HOLD`), light moods, captions and end card. Update `DUR`, and 66.3 in `shoot.mjs`, `score.py`, `mix.sh` and `finish.sh`.
-7. **Check cheaply:** `node shoot.mjs --k .3 --s 4 --o DIR 0 1.5 2.4 ...` then `python3 tools/tc.py DIR sheet.png 10`. Look at every phrase middle and every transition. Then a draft of all frames: `node shoot.mjs --film --s 3 --k .3 --r 1 --j 4 --o DIR` and `python3 tools/scan.py DIR` (jumps, still moments).
-8. **Sound:** set cue times in `score.py`, run it, then `sh mix.sh VO -8 -12.5 audio/mix_piano.wav` and `sh mix.sh VO -8 off audio/mix_nomusic.wav` (-14 LUFS, peak <= -1.5 dB).
-9. **Final:** `node shoot.mjs --film --s 9 --k 1 --j 4 --an 4 --o F` (about 65 min for 66 s on 4 cores, in the background, no tokens; it resumes and skips finished frames). Then `mkdir -p out; sh finish.sh F`. To patch, delete only the bad frames and run it again.
-10. **Deliver:** check duration, loudness and a contact sheet, send both MP4s, be honest about flaws. Commit the source, not `assets/`, `node_modules/` or videos.
+- **3D** (`--f 3d`): a sculpted, realistic miniature world. Real grass, trees, red earth cliffs, people with natural proportions and calm faces. Best for trust and serious legal topics. Recommend it when they are unsure.
+- **Paper-cut** (`--f paper`): layered handmade paper theatre. Scalloped arch, sunburst, puppets with jointed limbs, visible paper grain and soft shadows. Best for festive, cultural or gentle storytelling.
+
+Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
+
+## Step 2: the rules that make it this format (never drop these)
+1. **One world.** Every scene is a real place standing on the same round island (`route.js`). Nothing is a separate shot.
+2. **One camera, one take.** It travels round the island once. No cuts, fades, wipes, swaps, cloud covers or melts between scenes. The next place is already standing there when the camera arrives.
+3. **One thread through everything.** A single object links all the places and carries the meaning (Gold Thread: a golden rope that holds the home, ties the documents, and becomes the bow on Follow). **Invent a new linking object and new metaphors for each script**; do not reuse the gold thread story.
+4. **The ending is the main thing.** Near the end the camera rises and shows the **whole island in one circle, every place from the film visible together**, then comes down to the opening place, now resolved (worried family → safe family), with logo, PropertyKatha and the Follow button. Hold to the last frame. It ends on the CTA; no loop.
+5. **Opening:** a finished picture on frame one, question caption already up, **main person in sharp focus**. Someone does one clear thing (raises an offer, takes one step), and the warning word makes them stop and draw back. Something must happen in the first 3 s.
+6. **One visual metaphor per spoken phrase**, and motion in every frame (wind, breathing, blinking, dust, drifting camera).
+7. **Premium, authentic, never cartoonish.** Ivory, laterite red, leaf green, gold, deep brown. No blue-violet, emoji or sticker fonts. Odisha details must be real. Show Adivasi and SC/ST people with dignity.
+8. **Captions:** 2-4 Odia key words, one accent word in gold or red, small spaced English line below. Out of the top 250 px and bottom 450 px. Nothing may cross them; dark scrim behind when the picture is busy.
+9. **Sound:** voice first, real recorded instruments, foley on every visible action, -14 LUFS, peak <= -1.5 dB.
+
+For PropertyKatha these replace any general workspace rule about romanised captions or mixing many styles.
+
+## Step 3: workflow
+Work in the cloud, never on the owner's computer. Never edit `kit/` or an older film; always start a new folder.
+1. **Set up:** `sh setup.sh <new film folder> --asr` (about 1 min; fetches fonts, three.js, Poly Haven textures, recorded instruments and foley, speech model). Needs Node, Python, ffmpeg, Chromium with Playwright, and network access to npm, PyPI, github.com, api.polyhaven.com and dl.polyhaven.org. The folder starts as a full copy of The Gold Thread, which renders as is: use it as the worked example and replace its content.
+2. **Time the voice:** put it at `audio/vo.mp3`. `ffmpeg -i audio/vo.mp3 -af silencedetect=n=-34dB:d=0.12 -f null -` for phrase edges, `python3 tools/asr.py audio/vo.mp3 ~/pk-sounds/sherpa-onnx-whisper-turbo 0-2.6 2.7-3.9 ...` for words. Tell the owner about lines spoken but not in the script, or the reverse.
+3. **Fact-check** legal claims by web search. List what could not be confirmed. Names, plots and papers are samples marked as such; never copy a government form.
+4. **Plan in a table:** time, phrase, place on the island, metaphor, action, caption, sound. Pick the linking object and the resolved ending first.
+5. **Set the numbers** (see "Where the timing lives").
+6. **Build the scenes** in `one3d.js` or `onepaper.js`, one `S(name, end, {keys, build, up})` each. `build(o)` returns the models, `up(o)` returns `(t,E)=>...` which poses them at time t. Everything is a pure function of t.
+7. **Test stills:** `node shoot.mjs --f 3d --k .3 --s 3 --j 4 --o T 0 1.2 2.7 ...` then `python3 tools/tc.py T sheet.png 8`. Look at every phrase middle and every journey between places. **Then look at the opening and every face, hand and stamp at full size** (`--k 1`, cropped); small sheets hide blur and floating objects.
+8. **Sound:** rewrite the sections, chords and cue times in `score.py`, then `python3 score.py 3d && python3 mix.py 3d` (or `paper`).
+9. **Final:** `node shoot.mjs --film --f 3d --s 6 --k 1 --r .75 --j 3 --an 4 --o F` in the background. On 4 cores it takes about 9 s per frame, so 4-5 hours for a 55 s film; it resumes and skips finished frames. Give the owner an honest time from the first 50 frames. Never edit the film's files while it renders: pages reload and pick up the change.
+10. **Check:** `python3 tools/scan.py F` for jumps, `python3 tools/sheet.py F sheet.jpg 0 <dur> .8 18` for the whole film.
+11. **Encode:** `sh finish.sh F 3d <Name>` → `out/<Name>.mp4`. Send it, say honestly what is still imperfect, commit the source (not assets, frames, wavs or videos).
+To patch: move only the changed frames to a backup folder and run step 9 again. Give every new version a new name.
+
+## Where the timing lives (change all of these for a new voice)
+| File | What |
+|---|---|
+| `film.json` | `dur` length in seconds; `mute` stretches of the voice to silence; `wide` start and end of the whole-island shot |
+| `route.js` `BASE` | each place: `i` scene, `a` degrees round the island, `k` arrival and leaving time of the camera, `v` when it exists, `y`/`z` offset, `tilt` for big papers; `PAPER` = paper-only changes |
+| `route.js` `TL` | light through the day (`day`, `red`, `eve`) |
+| `route.js` `height` | the land, including the gorges at 184, 337 and 11 degrees under the bridge scenes; move or remove them with the places |
+| `route.js` `route()` | camera keys, including the climb to the wide shot and the return (written as fixed times near 50 s) |
+| `one3d.js` / `onepaper.js` | scenes, `SLAMS` (camera shake at hits), `CAPS` (caption times), `END` (end card) |
+| `panels.js`, `paper.js` | caption words (`cap:['Odia *accent*','ENGLISH']`) and phrase times; also older models the scenes reuse |
+| `score.py` | `SEG` sections (start, end, beats), chords, melody, every sound cue |
 
 ## Reusable parts
-- `papers.js`: patta, sale deed, loan form, Form 3, case file cover, objection letter, calendar leaf, plates, name slips, phone screens, ink stamps, gold text.
-- `kit.js`: paper with curl, true magnifier, pen, stamps, figures, palms, land, house, bank, government office, night town, thread, coins, phone, scroll, gold flakes.
-- `sets.js` helpers: `kf` (keyframes), `walk`, `strike` (stamp slam), `live` (paper whose print changes), `setLens`, `drawTube` (thread tying), `slabRoute` (gold road), `sway`, `curl`.
+`cast.js` people: walk, side-step, reach, nod, worry, clothes, skin tones · `puppets.js` paper people · `acts.js` animation helpers (`walk`, `reach`, `kf`, `ss`, `drawTube`, `imp`) · `real.js` trees, grass, clouds, houses · `papers.js` permission letter, patta, tahasil page, stamps, seals · `world.js` Odisha relief map · `cut.js` paper sheets, thread, rings · `kit.js` magnifier, pen, coins, stamp, brass scales.
 
 ## Mistakes already made (do not repeat)
-- Action must land while the camera holds; stamps clear within 0.6 s so the print can be read.
-- Objects enter low from the side, never falling past the caption.
-- Neighbouring sets show up during glides: hide leftovers, and keep stacked papers at clearly different heights (the 48 s bug).
-- Lights ramp up; no strobe flicker. Offices stay dark until switched on.
-- Shots under 1 s need short travel times (`TRAV`), or nothing is seen.
-- Never send a video before its encode has finished.
-- Keep tokens low: small contact sheets, one round of fixes, patch frames instead of re-rendering.
+- **Blurred main person in the opening** (focus was on the house). Focus on the person, aperture about .03.
+- **Cartoonish walking.** No creeping, sliding, sudden turns or back-and-forth. Best is standing, then one real step with the foot lifting and landing. Tie leg phase to distance moved.
+- **Floating:** dancers' feet and objects in hands. Attach props to the hand, feet to the ground height.
+- **Stamp:** its size must equal its printed mark, it must land exactly there, and the print appears only on landing. Do not enlarge it.
+- Papers popping out: make them rise slowly from a real place.
+- Transitions between separate scenes: the owner rejected these twice. Only one connected world.
+- Captions unreadable over trees, or crossed by buildings when the camera moves.
+- Camera too quick between far places: put neighbours in the story next to each other on the island.
+- Do not leave a paused render running beside tests; the machine runs out of memory.
+- When asked for both styles, deliver both, and say which is finished and which is not.
+
+## Older look
+The earlier desk style ("Registry vs Patta", one take over a wooden desk with brass figures) is in `references/desk-style.md`. Use it only if the owner asks for it by name; it needs the `propertykatha/the-name/` folder from the repo.

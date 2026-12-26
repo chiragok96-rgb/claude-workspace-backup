@@ -4,6 +4,9 @@ Paste this into a new Claude Code session that has this repo open:
 
 > Read `propertykatha/HANDOFF.md` and continue the PropertyKatha work.
 
+## Start here for any new video
+Use the skill `skills/propertykatha-reel/SKILL.md`. **Ask Chirag first: 3D or paper-cut?** Both are the approved format from "The Gold Thread" (`gold-thread/`): one connected island, one camera, no cuts, and an ending where the whole world is seen in one circle before the Follow card. Where older notes below differ, the skill wins.
+
 ## The project
 - **PropertyKatha** is Chirag's premium, classic Instagram page about Odisha property and real estate. It is not a religious page.
 - **Logo:** a brown Odisha map with a white house and a gold door, on cream.

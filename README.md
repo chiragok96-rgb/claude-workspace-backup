@@ -24,7 +24,7 @@ Then start a new Claude Code session. That's it — no Opuscar, no ffmpeg, no ve
 | Skill | Size | What it does |
 |---|---|---|
 | `skills/huashu-art-motion/` | 74 MB | Art & video animation (v1.3.0). 36 built styles + 16 research recipes, 9 explainer grammars, storyboard lint → QA → delivery gate. Needs the Opuscar stack for rendering (see INSTALL.md). |
-| `skills/propertykatha-reel/` | 8 KB | House style and full workflow for PropertyKatha reels, reusing the code in `propertykatha/the-name/`. |
+| `skills/propertykatha-reel/` | 7 MB | PropertyKatha reels as one connected world, in two approved styles: **3D** or **paper-cut** (it asks which). Self-contained: rules, workflow, full engine and `setup.sh`. Also linked in `.claude/skills/`, so it loads when this repo is opened. |
 | `skills/code-motion/` | 200 KB | Cinematic 3D & motion graphics from code. Blender-as-a-module (`pip install bpy`) + Cycles, headless Three.js, FFmpeg. Fast procedural geometry, a measured sun/sky rig, an engine-agnostic post-grade, and a worked example. Self-contained — no other setup. |
 | `skills/explainer-video/` | 200 KB | [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) (MIT), 132 code-only explainer styles. Engine is cloned separately (`~/.cache/doorlessai/explainer-video`, checked at `54a75ec`) then `npm ci`; also needs `pip install numpy scipy` and `CHROME_PATH=/opt/pw-browsers/chromium`. |
 

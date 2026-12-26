@@ -44,3 +44,6 @@ Opuscar-hosted films (bali-rap = latest, bali-toon = rejected cartoon attempt).
 - A single-style film, code-drawn cartoon characters and a rounded sticker font were all rejected.
 - Test stills at every line mid-point and every bridge before a full render; scan frame diffs for pops; patch bad ranges
   and splice instead of re-rendering everything.
+
+## PropertyKatha videos
+Use the `propertykatha-reel` skill (`skills/propertykatha-reel/SKILL.md`). Always ask first: **3D or paper-cut?** One connected world, one camera, no cuts, whole-world circle ending. Its rules replace rules 2 and 5 above for these videos.
