@@ -128,3 +128,4 @@ Konark Sun Temple (owner's script + VO, 83 s): storyboard v3 out for approval 20
 - 2026-12-25 Konark: v6 storyboard rejected; v7 (22 stills, new Jagamohana, sea, clothed workers, stacking) sent for approval.
 - 2026-12-26 Konark: v7 storyboard approved; full 86 s film rendering on the Haiku fleet (see CURRENT_STATE.md).
 - 2026-12-26 Konark film v1 (86 s, one take) finished and sent: `deliverables/Konark_Sun_Temple_v1.mp4`. Waiting for feedback.
+- 2026-12-26 Konark film v2 (all v1 feedback fixed) sent: `deliverables/Konark_Sun_Temple_v2.mp4`. Waiting for feedback.

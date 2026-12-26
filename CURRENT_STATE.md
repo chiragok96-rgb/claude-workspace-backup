@@ -1,4 +1,11 @@
-## Konark FULL FILM v1 (2026-12-26) — DELIVERED, waiting for the owner's verdict
+## Konark FULL FILM v2 (2026-12-26) — SENT, waiting for the owner's verdict
+- `deliverables/Konark_Sun_Temple_v2.mp4` (86.0 s, 1080x1920, 24 fps, −14 LUFS). v1 kept next to it, all v1 scripts kept as `*_v1.py`.
+- Changed after the owner's v1 feedback: both temples melt into sand (0:06, 0:13); boats come to the shore side-on with stones on deck (0:15); no covered cut to the cart (0:18); hammer men break the seven horses out of the blocks (0:28); ରେଖା ଦେଉଳ; `titles.py` gold titles; real flame at 1:17 (`flame_wipe.py`); new sounds without the wood buzz (`mix.py`, `events.json`); film grade in `finish_film.py`.
+- Found by us: black specks at 0:08, black dust patch at 0:26, last title too near the edge.
+- Frames: v1 frames + `patch2` (116–523, 655–747) + `patch3` (183–206, 604–627) + `flame2` (1840–1855); `overlay.py` joins them. Branches `render/konark-p210`..`p229`.
+- Build: `overlay.py` → `finish_film.py film_frames png out/film_v2.mov 1 1080x1920` → `mix.py` → `mux.sh` for sound only → two-pass x264 from the `.mov`.
+
+## Konark FULL FILM v1 (2026-12-26) — reviewed by the owner 2026-12-26, replaced by v2
 - `deliverables/Konark_Sun_Temple_v1.mp4` (86.0 s, 1080x1920, 24 fps, 2,064 frames, −14 LUFS). One take, exact loop, all Blender (Cycles). Plan: `projects/konark/PLAN_film.md`.
 - Scenes and camera: `projects/konark/blender/film.py` + `film_sets.py` (same as `render-jobs/konark/`). Rendered by Haiku sessions with `RSPP=10 bash scripts/tools/render_range_v10.sh konark <first> <last> <part>`; branches `render/konark-pNNN`.
 - Which render wins for each frame: `overlay.py`, in order: parts 0-123; local 140-279 and 440-559; rings 1816-1839; patches 176-202, 441-453, 652-773 (parts 200-204, camera rises to show all seven horses), 1840-1858; `flame_wipe.py` over 1840-1855. Parts 700-799 and 900-959 are drafts, never mix them in.
