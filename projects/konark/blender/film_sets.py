@@ -330,7 +330,7 @@ HSH = []
 with grp('raws', (23.2, 31.15)):
     order = [2, 1, 0, 3, 4, 5, 6]
     for q, h in enumerate(order):
-        i = TIX['horse_%d' % h]; c = C[i]; th = 28.12 + q * .20; o = add('rawh', [boxv(-1.62, -.72, 0, 1.62, .72, 3.35)], S0, (c[0], c[1], .72)); bevel(o, .07); HSH.append((o, th)); CHIP.burst(th + .03, c[0], c[1], 3.2, 380, 4.0, .085, .7, 1.1, .25, .8); CHIP.burst(th + .16, c[0], c[1], 1.8, 260, 3.4, .07, .7, 1.0, .25, .8); dust(th + .02, c[0] + .8, c[1], 1.6, 3.0, 1.2, .55, (.60, .47, .36)); EV.append((th, 'horse', c[0])); SHK.append((th, .022))
+        i = TIX['horse_%d' % h]; c = C[i]; th = 28.12 + q * .17; o = add('rawh', [boxv(-1.62, -.72, 0, 1.62, .72, 3.35)], S0, (c[0], c[1], .72)); bevel(o, .07); HSH.append((o, th)); CHIP.burst(th + .03, c[0], c[1], 3.2, 380, 4.0, .085, .7, 1.1, .25, .8); CHIP.burst(th + .16, c[0], c[1], 1.8, 260, 3.4, .07, .7, 1.0, .25, .8); dust(th + .02, c[0] + .8, c[1], 1.6, 3.0, 1.2, .55, (.60, .47, .36)); EV.append((th, 'horse', c[0])); SHK.append((th, .022))
 with grp('rawp', (24.9, 31.15)):
     for x, y, a, p in ((38.9, -13.4, 120, 'chiselup'), (43.6, -8.0, 175, 'chiselup'), (43.6, 5.2, 160, 'point'), (43.8, 10.4, 185, 'chiselup'), (39.2, 9.0, 185, 'stand'), (45.6, 0.4, 180, 'stand'), (46.6, 1.6, 185, 'boypoint'), (41.6, 15.2, 220, 'stand')): man(p, x, y, .25, a, 'hc', None, 1)
 @upd('raws')

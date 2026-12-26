@@ -130,7 +130,7 @@ def goldobj(me, name, loc, root, s=1., rz=0.):
     o = inst(me, name, loc, rz, s)
     for sl in o.material_slots: sl.link = 'OBJECT'; sl.material = gold
     return kid(o, root)
-with grp('chariot', (5.0, 8.3)):
+with grp('chariot', (5.0, 8.42)):
     CH = EMPTY('chariot'); GH = []
     for ph in range(2):
         r = []
@@ -146,7 +146,7 @@ with grp('chariot', (5.0, 8.3)):
     kid(add('grays', P, gold), CH); CHL = kid(lamp((3.0, 0, 4.0), 2600, (1, .62, .26), .8), CH); TRAIL = Bits('trail_f', 700, line)
 @upd('chariot')
 def _(t):
-    u = cl((t - 5.25) / 2.3); d = 270 * (1 - u) ** 2.1 + 9 * (1 - u) - (14 * ei(7.5, 8.1, t, 1.3)); z = .25 + 19 * (1 - u) ** 1.7 + 2.6 * math.sin(pi * u) - 7.6 * ei(7.5, 8.05, t, 1.35); p = Vector((S.x, S.y, 0)) + SD * (d + 10); CH.location = (p.x, p.y, z); a = math.atan2(-SD.y, -SD.x); pit = -.10 * (1 - u) + .62 * ss(7.4, 7.9, t); CH.rotation_euler = (0, pit, a); k = .02 + .98 * ss(5.0, 6.2, t); CH.scale = (k * 1.8,) * 3; CHL.data.energy = 2600 * (1 + 2 * ss(7.3, 7.7, t))
+    u = cl((t - 5.25) / 2.3); d = 270 * (1 - u) ** 2.1 + 9 * (1 - u) - (14 * ei(7.5, 8.1, t, 1.3)); z = .25 + 19 * (1 - u) ** 1.7 + 2.6 * math.sin(pi * u) - 7.6 * ei(7.5, 8.05, t, 1.35) - 4.4 * ss(7.84, 8.38, t); p = Vector((S.x, S.y, 0)) + SD * (d + 10); CH.location = (p.x, p.y, z); a = math.atan2(-SD.y, -SD.x); pit = -.10 * (1 - u) + .62 * ss(7.4, 7.9, t); CH.rotation_euler = (0, pit, a); k = .02 + .98 * ss(5.0, 6.2, t); CH.scale = (k * 1.8,) * 3; CHL.data.energy = 2600 * (1 + 2 * ss(7.3, 7.6, t)) * (1 - ss(7.66, 7.95, t))
     for w in CHW: w.rotation_euler.y = -t * 11 * (1 if w.location.y < 0 else -1)
     for i, r in enumerate(GH):
         w0 = t * 2 * pi * 2.2 + i * 1.1
@@ -227,7 +227,31 @@ V, F_ = [], []; nw = 14
 for j in range(nw + 1):
     for i in range(nw + 1): u, v = i / nw, j / nw; V.append(((u - .5) * 5.6, (v - .5) * 7.4, .55 * math.sin(pi * u) * (.6 + .4 * math.sin(pi * v)) + .02 * math.sin(v * 40)))
 F_ = [(j * (nw + 1) + i, j * (nw + 1) + i + 1, (j + 1) * (nw + 1) + i + 1, (j + 1) * (nw + 1) + i) for j in range(nw) for i in range(nw)]
-with grp('wipe', (18.2, 19.0)): WS = kid(add('wsail', (V, F_), mt['sail'], smooth=True), CAM); WS2 = kid(add('wmast', [cyl((-2.85, -3.9, 0), (-2.85, 3.9, 0), .07, 8)] + [cyl((-2.8, q, .05), (2.8, q, .06), .03, 6) for q in (-3.6, 3.6)], wood), CAM)
+wsm = D.materials.new('wsail'); wsm.use_nodes = True; N_, L_ = wsm.node_tree.nodes, wsm.node_tree.links; B_ = N_['Principled BSDF']; B_.inputs['Roughness'].default_value = .95      # hand-sewn sailcloth: panels, seams, folds, a madder border
+def nd(ty, **k):
+    n = N_.new('ShaderNode' + ty)
+    for a_, v in k.items(): setattr(n, a_, v)
+    return n
+def mth(op, a_, b_=None, c_=None):
+    n = nd('Math', operation=op)
+    for i, v in enumerate((a_, b_, c_)):
+        if v is None: continue
+        if isinstance(v, (int, float)): n.inputs[i].default_value = v
+        else: L_.new(v, n.inputs[i])
+    return n.outputs[0]
+tc_ = nd('TexCoord'); sx = nd('SeparateXYZ'); L_.new(tc_.outputs['Object'], sx.inputs[0]); X_, Y_ = sx.outputs[0], sx.outputs[1]
+mp_ = nd('Mapping'); mp_.inputs['Scale'].default_value = (1.5, .32, 1); L_.new(tc_.outputs['Object'], mp_.inputs[0]); fo = nd('TexNoise'); fo.inputs['Scale'].default_value = 1.3; fo.inputs['Detail'].default_value = 4; fo.inputs['Distortion'].default_value = .5; L_.new(mp_.outputs[0], fo.inputs['Vector'])
+st_ = nd('TexNoise'); st_.inputs['Scale'].default_value = 2.2; st_.inputs['Detail'].default_value = 6; L_.new(tc_.outputs['Object'], st_.inputs['Vector'])
+sd = mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', mth('ADD', mth('MULTIPLY', X_, 1.45), 10)), .5)); seam = mth('SUBTRACT', 1, mth('SMOOTH_MIN', mth('MULTIPLY', sd, 26), 1, .1)); rd = mth('ABSOLUTE', mth('SUBTRACT', mth('FRACT', mth('ADD', mth('MULTIPLY', Y_, .55), 10.2)), .5)); reef = mth('SUBTRACT', 1, mth('SMOOTH_MIN', mth('MULTIPLY', rd, 34), 1, .1))
+band = mth('MAXIMUM', mth('LESS_THAN', mth('ABSOLUTE', mth('SUBTRACT', mth('ABSOLUTE', X_), 1.45)), .23), mth('LESS_THAN', mth('ABSOLUTE', mth('SUBTRACT', mth('ABSOLUTE', X_), 1.10)), .045))
+def mixc(f, a_, b_):
+    n = nd('Mix', data_type='RGBA'); L_.new(f, n.inputs[0]) if not isinstance(f, float) else None
+    for i, v in ((6, a_), (7, b_)): (L_.new(v, n.inputs[i]) if hasattr(v, 'links') else setattr(n.inputs[i], 'default_value', (*v, 1)))
+    return n.outputs[2]
+cl_ = mixc(st_.outputs['Fac'], (.25, .17, .095), (.40, .30, .185)); cl_ = mixc(band, cl_, (.115, .012, .008)); fs = nd('MapRange'); fs.inputs[1].default_value = .36; fs.inputs[2].default_value = .62; fs.inputs[3].default_value = .55; L_.new(fo.outputs['Fac'], fs.inputs[0])
+mu = nd('Mix', data_type='RGBA', blend_type='MULTIPLY'); mu.inputs[0].default_value = 1; L_.new(cl_, mu.inputs[6]); L_.new(fs.outputs[0], mu.inputs[7]); cl_ = mixc(mth('MULTIPLY', mth('MAXIMUM', seam, reef), .65), mu.outputs[2], (.14, .09, .05)); L_.new(cl_, B_.inputs['Base Color'])
+bp_ = nd('Bump'); bp_.inputs['Strength'].default_value = .9; bp_.inputs['Distance'].default_value = .25; L_.new(mth('SUBTRACT', fo.outputs['Fac'], mth('MULTIPLY', seam, .12)), bp_.inputs['Height']); L_.new(bp_.outputs[0], B_.inputs['Normal'])
+with grp('wipe', (18.2, 19.0)): WS = kid(add('wsail', (V, F_), wsm, smooth=True), CAM); WS2 = kid(add('wmast', [cyl((-2.85, -3.9, 0), (-2.85, 3.9, 0), .07, 8)] + [cyl((-2.8, q, .05), (2.8, q, .06), .03, 6) for q in (-3.6, 3.6)], wood), CAM)
 @upd('wipe')
 def _(t):
     for o in (WS, WS2): o.location = (5.9 - 11.8 * (t - 18.28) / .68, 0, -2.5)
@@ -306,7 +330,7 @@ HSH = []
 with grp('raws', (23.2, 31.15)):
     order = [2, 1, 0, 3, 4, 5, 6]
     for q, h in enumerate(order):
-        i = TIX['horse_%d' % h]; c = C[i]; th = 28.12 + q * .20; o = add('rawh', [boxv(-1.62, -.72, 0, 1.62, .72, 3.35)], S0, (c[0], c[1], .72)); bevel(o, .07); HSH.append((o, th)); CHIP.burst(th + .03, c[0], c[1], 3.2, 380, 4.0, .085, .7, 1.1, .25, .8); CHIP.burst(th + .16, c[0], c[1], 1.8, 260, 3.4, .07, .7, 1.0, .25, .8); dust(th + .02, c[0] + .8, c[1], 1.6, 3.0, 1.2, .55, (.60, .47, .36)); EV.append((th, 'horse', c[0])); SHK.append((th, .022))
+        i = TIX['horse_%d' % h]; c = C[i]; th = 28.12 + q * .17; o = add('rawh', [boxv(-1.62, -.72, 0, 1.62, .72, 3.35)], S0, (c[0], c[1], .72)); bevel(o, .07); HSH.append((o, th)); CHIP.burst(th + .03, c[0], c[1], 3.2, 380, 4.0, .085, .7, 1.1, .25, .8); CHIP.burst(th + .16, c[0], c[1], 1.8, 260, 3.4, .07, .7, 1.0, .25, .8); dust(th + .02, c[0] + .8, c[1], 1.6, 3.0, 1.2, .55, (.60, .47, .36)); EV.append((th, 'horse', c[0])); SHK.append((th, .022))
 with grp('rawp', (24.9, 31.15)):
     for x, y, a, p in ((38.9, -13.4, 120, 'chiselup'), (43.6, -8.0, 175, 'chiselup'), (43.6, 5.2, 160, 'point'), (43.8, 10.4, 185, 'chiselup'), (39.2, 9.0, 185, 'stand'), (45.6, 0.4, 180, 'stand'), (46.6, 1.6, 185, 'boypoint'), (41.6, 15.2, 220, 'stand')): man(p, x, y, .25, a, 'hc', None, 1)
 @upd('raws')
@@ -526,7 +550,8 @@ def _(t):
     for l, tl in AL: l.data.energy = 70 * ss(tl, tl + .2, t)
 SAND2 = Bits('drops_f', 260, mt['water7']); SAND2.burst(TS, WC.x, WC.y, SEA + .15, 240, 4.2, .045, 2.2, .8, SEA, .08); UP.append(('sea12', lambda t: SAND2.run(t)))
 fl2 = fire('bigflame', (.55, .05, .004), (1.0, .22, .02), (1.0, .58, .14), 1.35, 1.5, (1.6, 1.6, .5))
-with grp('flamewipe', (76.7, 77.2)): FW = kid(add('fw', lathe([(1e-3, -1), (.55, -.8), (.8, -.35), (.7, .25), (.35, .85), (1e-3, 1.4)], 20), fl2, smooth=True), CAM)
+# the flame over the lens at 76.95 is painted by flame_wipe.py on clean frames; the 3D one read as cloth
+with grp('flamewipe', (990, 991)      ): FW = kid(add('fw', lathe([(1e-3, -1), (.55, -.8), (.8, -.35), (.7, .25), (.35, .85), (1e-3, 1.4)], 20), fl2, smooth=True), CAM)
 @upd('flamewipe')
 def _(t): u = (t - 76.74) / .42; FW.location = (-1.25 + 2.5 * u, -.25, -.62); FW.rotation_euler = (0, 0, .15 * math.sin(t * 30)); FW.scale = (.95, .95, .95); fl2.node_tree.nodes['mv'].inputs['Location'].default_value = (0, 0, -t * 6)
 
