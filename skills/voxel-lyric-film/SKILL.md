@@ -100,3 +100,7 @@ Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, 
 - Nobody may appear or change place between two moments. If the next moment has two people, the second is already sitting there off screen and the camera draws back to find them.
 - Cute, not cartoonish: few props, no symbols stuck on the picture.
 - When showing two separate scenes send two clips; a cut between them reads as a bad transition.
+- Opening angle: start far and LOW over the town with the eye only half seen behind the gate, then climb fast so it opens up; never start with the eye already centred.
+- Words appear only at the moment they are sung. No grey preview of words still to come.
+- Let a moving thing deliver the words (honey rolls down the steps and leaves meetha, jhari, jae as each is sung).
+- Faces must be smooth: no visible lines between the tiny cubes (`chibi.js` draws a flat skin over the face and keeps cubes only on its curved edge).
