@@ -46,8 +46,34 @@ export function word(str,{t=0,out=1e9,size=1,rows=32,color='#fff',color2,depth=3
         else if(exit==='rise'){y+=b*b*3*L+b*.3*L;x+=Math.sin(b*6+q[3]*9)*.12*L*b*3;z+=q[2]*b*2*L}
         else{x+=b*b*8*L*(.5+q[3]);y+=(q[1]+.3)*b*1.2*L;z+=q[2]*b*L}}
       if(sway){const d=sway(x,y,T,cx/w);x+=d[0];y+=d[1]}O.position.set(x,y,z);O.rotation.set(rot,rot*.7,rot*.4);O.scale.set(s*dot,s*dot,s*depth);O.updateMatrix();k.setMatrixAt(i,O.matrix)}k.instanceMatrix.needsUpdate=true;if(ghost)k.instanceColor.needsUpdate=true};return k}
+// Solid block letters: every letter is ONE clean mesh (no inner faces, so no hairlines). It moves as a whole; it never breaks into cubes.
+// enter: 'stand' (hinges up from lying down) 'drop' (lands with one small bounce) 'grow' (rises out of what it stands on). It leaves by folding back down.
+export function block(str,{t=0,out=1e9,size=1,rows=40,color='#fff',depth=9,inDur=.3,outDur=.2,enter='stand',lit=0,shadow=true,seed=9,font,sway=null,gain=1}={}){
+  const {cells,w}=raster(str,rows,font),u=size/rows,R=rng(seed),key=(x,y)=>x+','+Math.round(y),at=new Map(cells.map((c,i)=>[key(...c),i])),id=cells.map(()=>-1),comp=[];
+  cells.forEach((c,i)=>{if(id[i]>=0)return;const q=[i],k=comp.length;id[i]=k;for(let h=0;h<q.length;h++){const[x,y]=cells[q[h]];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const j=at.get(key(x+a,y+b));if(j!==undefined&&id[j]<0){id[j]=k;q.push(j)}}}comp.push(q)});
+  const ext=q=>{const X=q.map(i=>cells[i][0]),Y=q.map(i=>cells[i][1]);return{x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),q}};
+  // a dot belongs to the stem under it
+  const L=comp.map(ext).sort((a,b)=>b.q.length-a.q.length),G=[];for(const c of L){const m=(c.x0+c.x1)/2,h=c.y0>rows*.45&&c.q.length<rows*rows*.03?G.filter(g=>g.y0<c.y0).sort((a,b)=>Math.abs((a.x0+a.x1)/2-m+rows*.06)-Math.abs((b.x0+b.x1)/2-m+rows*.06))[0]:null;if(h)h.q=h.q.concat(c.q);else G.push(c)}G.sort((a,b)=>a.x0-b.x0);
+  const m=mat({roughness:.6,vertexColors:true});m.fog=false;if(lit){m.emissive=new THREE.Color('#ffffff');m.emissiveIntensity=lit}
+  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vFz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFz=max(normal.z,.0);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFz;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.5,1.,vFz);').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor*vColor*vFz;')};
+  const k=new THREE.Group(),D=depth*u/2,cx=x=>(x-w/2+.5)*u;
+  const parts=G.map(g=>{const P=[],N=[],C2=[],mid=cx((g.x0+g.x1)/2),quad=(a,b,c,d,n,q)=>{for(const p of[a,b,c,a,c,d]){P.push(...p);N.push(...n);C2.push(q.r,q.g,q.b)}};
+    for(const i of g.q){const[x,y]=cells[i],X=cx(x)-mid,Y=y*u,h=u/2,l=X-h,r=X+h,b=Y-h,t2=Y+h,q=col(color,.025,R,gain).clone(),no=(a,e)=>!at.has(key(x+a,y+e));
+      quad([l,b,D],[r,b,D],[r,t2,D],[l,t2,D],[0,0,1],q);quad([r,b,-D],[l,b,-D],[l,t2,-D],[r,t2,-D],[0,0,-1],q);
+      if(no(-1,0))quad([l,b,-D],[l,b,D],[l,t2,D],[l,t2,-D],[-1,0,0],q);if(no(1,0))quad([r,b,D],[r,b,-D],[r,t2,-D],[r,t2,D],[1,0,0],q);
+      if(no(0,1))quad([l,t2,D],[r,t2,D],[r,t2,-D],[l,t2,-D],[0,1,0],q);if(no(0,-1))quad([l,b,-D],[r,b,-D],[r,b,D],[l,b,D],[0,-1,0],q)}
+    const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.Float32BufferAttribute(P,3));B.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));B.setAttribute('color',new THREE.Float32BufferAttribute(C2,3));
+    const o=new THREE.Mesh(B,m);o.castShadow=shadow;o.frustumCulled=false;k.add(o);return{o,mid,f:((g.x0+g.x1)/2)/w}});
+  Object.assign(k.userData,{w:w*u,str,lo:Math.min(...cells.map(c=>c[1]))*u,hi:Math.max(...cells.map(c=>c[1]))*u,t0:t,t1:out});
+  k.userData.up=T=>{k.visible=T>=t-.02&&T<out+outDur;if(!k.visible)return;for(const{o,mid,f}of parts){const a=clamp((T-t-f*inDur*.6)/(inDur*.75)),b=clamp((T-out)/outDur);o.visible=a>0&&b<1;if(!o.visible)continue;
+      const e=1-Math.pow(1-a,3)*Math.cos(a*4.2),c=1-b*b;let x=mid,y=0,rx=0,sy=1,sc=1;
+      if(enter==='drop'){y=(1-Math.min(1,a*1.7))**1*size*.9+(a>.59?Math.abs(Math.sin((a-.59)/.41*PI))*size*.07:0);sc=Math.min(1,.55+a*1.4)}
+      else if(enter==='grow'){sy=Math.max(.02,e)}
+      else{rx=-(1-e)*1.45;sy=Math.max(.05,Math.min(1,a*4))}
+      if(b>0){rx-=(1-c)*1.5;sy*=Math.max(.03,c)}
+      if(sway){const d=sway(mid,0,T,f);x+=d[0];y+=d[1]}o.position.set(x,y,0);o.rotation.x=rx;o.scale.set(sc,sy*sc,sc)}};return k}
 // A lyric line: words=[['str',time],...] laid out centred, one or more rows ('\n' starts a new row)
-export function line(words,{out,size=1,gap=.32,lead=1.35,maxW=1e9,...o}={}){const g=new THREE.Group(),rows=[[]];words.forEach(([s,t,x={}],i)=>{if(s==='\n'){rows.push([]);return}rows.at(-1).push(word(s,{t,out,size,seed:31+i*7,...o,...x}))});
+export function line(words,{out,size=1,gap=.32,lead=1.35,maxW=1e9,...o}={}){const g=new THREE.Group(),rows=[[]];words.forEach(([s,t,x={}],i)=>{if(s==='\n'){rows.push([]);return}rows.at(-1).push((o.solid?block:word)(s,{t,out,size,seed:31+i*7,...o,...x}))});
   let W=0;rows.forEach((r,j)=>{const w=r.reduce((a,k)=>a+k.userData.w,0)+gap*size*(r.length-1);W=Math.max(W,w);let x=-w/2;for(const k of r){k.position.set(x+k.userData.w/2,-j*lead*size,0);x+=k.userData.w+gap*size;g.add(k)}});
   if(W>maxW)g.scale.setScalar(maxW/W);g.userData.w=Math.min(W,maxW);g.userData.up=t=>g.children.forEach(k=>k.userData.up&&k.userData.up(t));return g}
 

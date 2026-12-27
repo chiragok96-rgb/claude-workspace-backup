@@ -104,3 +104,8 @@ Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, 
 - Words appear only at the moment they are sung. No grey preview of words still to come.
 - Let a moving thing deliver the words (honey rolls down the steps and leaves meetha, jhari, jae as each is sung).
 - Faces must be smooth: no visible lines between the tiny cubes (`chibi.js` draws a flat skin over the face and keeps cubes only on its curved edge).
+- **NO dispersion ("Thanos snap") on words, ever, in or out.** This overrides the older notes about words bursting, falling or blowing away. `block()` in `vox.js` makes each letter ONE solid mesh: it stands up when sung and folds down in .2 s inside the camera whip.
+- No clutter of loose blocks: honey is one smooth sheet that fills step by step with ~20 tiny drips; petals and swirls stay small and never cross a face. If a scene has many loose yellow cubes, it is wrong.
+- Be the judge: the owner sometimes proposes a weak idea on purpose to test it. Compare with the earlier version, say honestly which is better, then build that.
+- Heads: `voxelize` lights the head as one rounded form (smooth normals), which removes lines on cheeks from every angle.
+- White words on the ground need `lit` near .05, or they glow and look soft.
