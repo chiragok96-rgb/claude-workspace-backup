@@ -1,0 +1,8 @@
+// Lake with a true mirror reflection, broken into block-sized ripples
+import {THREE} from './vox.js';import {Reflector} from '/node_modules/three/examples/jsm/objects/Reflector.js';
+export function lake(rad,scene){const m=new Reflector(new THREE.CircleGeometry(rad,40),{textureWidth:540,textureHeight:960,clipBias:.01,multisample:0,shader:{name:'lake',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},t:{value:0},deep:{value:new THREE.Color('#1f6f86')},fc:{value:new THREE.Color},fn:{value:new THREE.Vector2(20,200)},rp:{value:new THREE.Vector4(0,0,-9,0)},pulse:{value:0}},
+ vertexShader:'uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;varying float d;void main(){u=textureMatrix*vec4(position,1.);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;p=viewMatrix*p;d=-p.z;gl_Position=projectionMatrix*p;}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform vec3 deep,fc;uniform vec2 fn;uniform float t,pulse;uniform vec4 rp;varying vec4 u;varying vec3 w;varying float d;
+  void main(){vec2 g=floor(w.xz*2.5)/2.5;float a=sin(g.x*1.9+t*1.7)*sin(g.y*2.3-t*1.3);float r=length(g-rp.xy);float ring=sin(r*3.2-t*9.)*exp(-r*.16)*pulse;vec4 q=u;q.x+=(a*.006+ring*.02)*u.w;q.y+=(a*.02+ring*.03)*u.w;
+  vec3 c=texture2DProj(tDiffuse,q).rgb;vec3 v=normalize(cameraPosition-w);float f=mix(.42,.93,pow(1.-clamp(v.y,0.,1.),2.));c=mix(deep*(1.+a*.25+ring*.6),c,f);c+=max(ring,0.)*.12;c=mix(c,fc,smoothstep(fn.x,fn.y,d));gl_FragColor=vec4(c,1.);}`}});
+ m.getRenderTarget().texture.type=THREE.HalfFloatType;m.rotation.x=-Math.PI/2;const U=m.material.uniforms;m.userData.up=t=>{U.t.value=t;if(scene.fog){U.fc.value.copy(scene.fog.color);U.fn.value.set(scene.fog.near,scene.fog.far)}};m.userData.U=U;return m}
