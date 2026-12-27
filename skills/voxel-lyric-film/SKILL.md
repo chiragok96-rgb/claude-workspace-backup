@@ -15,7 +15,19 @@ Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs)
 6. **One recurring object** carries the story and returns in the last shot. The last picture returns to the first place, changed, so it loops.
 7. **Look:** coloured blocks with small tone variation, low warm sun with long shadows, haze, soft contact shading, gentle bloom, creamy contrast. A clear palette per world, light changing dusk -> night -> day with the song.
 
-## Start here: the approved standard
+## Newest standard: one connected island (`projects/jadu-guni-voxel/`)
+Copy this folder for the next film (not `out/` or `storyboard/`). It replaces the megha engine where they differ.
+- **Real map, real loop.** `world.js` builds one island with a ring road and 9 places (`P`, `at(place,[x,y,z])`). The camera makes exactly one turn, so last frame = first frame. Everything is there all the time; nothing is swapped.
+- **People are made of tiny cubes** (`chibi.js`, `vox:.0175`), with a painted pixel face (gaze, lids, kajal, blush, hearts, drool). Smooth toy-like dolls were rejected. Kajal goes on the UPPER lid only.
+- **Fine pixel grid on every surface** (`blk()`), so walls and roads look rich near and far.
+- **Words wait dark, then light up when sung** (`ghost` = seconds shown before). They hang on banners, boards, walls, water, steps. Script: ask; this owner chose romanised English letters here, Odia script for Megha Kadamba.
+- **Literal acting per word**, light and funny: honey drop from the lips, heart eyes and drool for being love-struck, a lake that is an eye. "Haladi basanta" is a BIRD (oriole), not only a season: look up local words before drawing them.
+- **Check, in this order:** `node check.mjs` (every word inside the safe area), stills 0.1 s apart in every flight, then `--film --k .2 --s 1` for the whole motion, then the full render.
+- Flights: a spline between two close keys can cut through a roof or wall. Add a key that climbs first, then flies. Never hide a person or a prop while it is still in the frame.
+- Glossy faces mirror a lamp placed in front as a white blob: put lamps high and to the side.
+- Speed: static world in tiles (`Bag.tiles`), water reflection once per frame, plain cubes for far people.
+
+## Earlier standard: Megha Kadamba
 `projects/megha-kadamba-voxel/` has a newer engine than `kit/`; use `film2.js` + `vox2.js` (version 2). Version 1 (`film.js`) was criticised, see the next section. For a new film copy that folder (not `out/`, `storyboard/`), run `npm i`, keep `vox.js`, `water.js`, `tools/`, and write a new `film.js` with new places and story.
 
 ### Owner's corrections (these win over anything below)
