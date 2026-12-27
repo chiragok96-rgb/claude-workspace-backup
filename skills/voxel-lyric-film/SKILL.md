@@ -16,7 +16,15 @@ Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs)
 7. **Look:** coloured blocks with small tone variation, low warm sun with long shadows, haze, soft contact shading, gentle bloom, creamy contrast. A clear palette per world, light changing dusk -> night -> day with the song.
 
 ## Start here: the approved standard
-`projects/megha-kadamba-voxel/` is the owner-approved film and has a newer engine than `kit/`. For a new film copy that folder (not `out/`, `storyboard/`), run `npm i`, keep `vox.js`, `water.js`, `tools/`, and write a new `film.js` with new places, story and lead object. Do not reuse its scenes.
+`projects/megha-kadamba-voxel/` has a newer engine than `kit/`; use `film2.js` + `vox2.js` (version 2). Version 1 (`film.js`) was criticised, see the next section. For a new film copy that folder (not `out/`, `storyboard/`), run `npm i`, keep `vox.js`, `water.js`, `tools/`, and write a new `film.js` with new places and story.
+
+### Owner's corrections (these win over anything below)
+- **No single object travelling through the film.** The owner found the flying flower messy and pointless. "Connected" means the WORLD and the camera flow from place to place. A symbol appears only on its own word (kadamba only in the chorus).
+- **Every lyric word must be readable as a picture with the sound off.** Before storyboarding, write for each word: what does a first-time viewer SEE that means this word? If the answer needs explaining, it fails. Both halves of a phrase count ("mana bega" needs heart AND speed).
+- The action must be big in frame and last as long as the word (a 0.2 s turn or tiny feet do not count): get close, let one thing happen, hold it.
+- Prefer true Odia detail over generic: alta plate and footprints, palasha and abira for Phagun, hata ganthi over the kalash, mukuta, Konark's mirror lady.
+- Judge honestly, not to please the owner or any other AI; say plainly where the owner is right or wrong, with evidence.
+- Keep drifting petals at least 2 units from the lens; watch for sun reflections beside faces. Do not reuse its scenes.
 - **Word times: `tools/vocal.py` then `tools/align.py`** (links inside). Exact to about .05 s; guessing from onsets was wrong by up to .7 s. Use this instead of Whisper.
 - **`warp`** (world time <-> song second) re-times the whole flight to the singing without touching the scenes; lyrics are written in real seconds.
 - **Actors never jump.** One track per person `[time,x,y,z,heading]` plus blended poses (`SHE`, `HE`, `pose`). They leap, run and hop between places. Check every hand-over with `trans.sh` (stills .05 s apart).
