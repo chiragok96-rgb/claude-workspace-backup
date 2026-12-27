@@ -27,6 +27,23 @@ Copy this folder for the next film (not `out/` or `storyboard/`). It replaces th
 - Glossy faces mirror a lamp placed in front as a white blob: put lamps high and to the side.
 - Speed: static world in tiles (`Bag.tiles`), water reflection once per frame, plain cubes for far people.
 
+### Approved by the owner on Jadu Guni v2 (this is the bar)
+**Text: solid objects in the world, never an overlay.** Four attempts were needed to get this right.
+- Every word is thick block letters (`solid:1`, `depth` 9-14) that REST ON something real: a signboard, a swing seat on ropes, a shelf, a branch, a small dock, the ground. `beam()` in `film.js` makes the support and brings it in with its word.
+- On the ground, stand the word up and lean it back about 32 degrees, in front of the people. Not flat paint, not printed on a surface: both were rejected.
+- Front face lights when sung, sides stay shaded, a shadow falls behind. Gold italic for the key word, cream sans for the rest, red or pink for the emotional word.
+- Never cover a face, an eye or the main object. Small letters set into a board look flat: enlarge them and bring them well forward.
+
+**The opening must show the title word, not only write it.** "Jadu guni" (enchantress): first frame is a town whose lake is her giant eye with the title below. She blinks, the iris lights, a wave lifts the houses, a spark dives and the camera plunges after it to the girl, all in 1.2 s. The last frame returns to the same eye.
+- An eye reads only with a SLIM kajal line, a big iris, plenty of white, a skin-coloured lid, and lashes that move with the blink. A thick black band and a blue lid confused the owner.
+
+**Rejected here, do not repeat:** a giant version of the girl over the town, a signboard hiding the eye, puffy lips and salt sparkles, one huge bird filling the frame, words painted flat on the eye.
+
+**Working method**
+- Asked to improve, change only what was named. Reworking a scene the owner already liked made it worse. Keep the old frame beside the new one and choose honestly.
+- When a reference is about text, pull the exact frames the owner names and study them large before designing.
+- One or two clear birds beat a flock. Repeated calls ("kuhu kuhu") get one camera step back per call.
+
 ## Earlier standard: Megha Kadamba
 `projects/megha-kadamba-voxel/` has a newer engine than `kit/`; use `film2.js` + `vox2.js` (version 2). Version 1 (`film.js`) was criticised, see the next section. For a new film copy that folder (not `out/`, `storyboard/`), run `npm i`, keep `vox.js`, `water.js`, `tools/`, and write a new `film.js` with new places and story.
 
