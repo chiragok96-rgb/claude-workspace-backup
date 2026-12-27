@@ -1,5 +1,5 @@
 // Voxel lyric film engine. Everything is a pure function of t (seconds). No Math.random / Date.now.
-import * as THREE from 'three';
+import * as THREE from 'three';import {RoundedBoxGeometry} from '/node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js';
 export {THREE};
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
 export const ss=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*u*(u*(u*6-15)+10)};
@@ -32,36 +32,39 @@ export function word(str,{t=0,out=1e9,size=1,rows=32,color='#fff',color2,depth=3
   const {cells:c0,w}=raster(str,rows),has=new Set(c0.map(c=>c[0]+','+Math.round(c[1]))),ring=[];for(const[x,y]of c0)for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(i*i+j*j>5)continue;const q=(x+i)+','+Math.round(y+j);if(!has.has(q)){has.add(q);ring.push([x+i,y+j,1])}}
   const cells=edge?[...c0,...ring]:c0,n=cells.length,u=size/rows,R=rng(seed),r=cells.map(()=>[R()-.5,R()-.5,R()-.5,R()]);
   const m=flat?new THREE.MeshBasicMaterial({fog:false}):mat({roughness:.6});if(lit&&!flat){m.emissive=new THREE.Color('#ffffff');m.emissiveIntensity=lit;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor*vColor;')}}
-  const k=new THREE.InstancedMesh(BOX,m,n);k.frustumCulled=false;k.castShadow=shadow;cells.forEach((c,i)=>k.setColorAt(i,c[2]?col(edge,.12,R):col(color2&&c[1]<rows*.3?color2:color,.05,R)));
+  const k=new THREE.InstancedMesh(BOX,m,n);k.frustumCulled=false;k.castShadow=shadow;cells.forEach((c,i)=>k.setColorAt(i,c[2]?col(edge,.03,R):col(color2&&c[1]<rows*.3?color2:color,.012,R)));
   k.userData.w=w*u;k.userData.up=T=>{k.visible=T>=t-.02&&T<out+outDur;if(!k.visible)return;
     for(let i=0;i<n;i++){const [cx,cy,rg]=cells[i],q=r[i];const a=clamp((T-t-(cx/w)*inDur*.75-q[3]*.05)/(inDur*.45)),e=back(a);
       if(a<=0){k.setMatrixAt(i,HIDE);continue}
       let x=(cx-w/2+.5)*u,y=cy*u,z=rg?-u*1.6:0,s=u*(.25+.75*Math.min(1,e)),rot=(1-Math.min(1,e))*q[0]*5;const f=(1-e)*u*from;x+=q[0]*f*2+f*.6;y+=q[1]*f*2;z+=q[2]*f*2;
-      const b=T-out-(cx/w)*outDur*.3-q[3]*.08;if(b>0){const p=b/outDur;s*=clamp(1-p*1.15);rot+=q[1]*b*14;const L=size;
+      const b=T-out-(cx/w)*outDur*.3-q[3]*.08;if(b>0){const p=b/outDur;s*=clamp(1-p*(rg?3.2:1.15));rot+=q[1]*b*14;const L=size;
         if(exit==='burst'){const v=1-Math.exp(-b*7);x+=(q[0]*3+(cx/w-.5)*.8)*v*L;y+=(q[1]*2.4)*v*L-b*b*1.2*L;z+=q[2]*3*v*L}
         else if(exit==='fall'){y-=b*b*7*L;x+=q[0]*b*.6*L;z+=Math.abs(q[2])*b*1.5*L}
         else if(exit==='rise'){y+=b*b*3*L+b*.3*L;x+=Math.sin(b*6+q[3]*9)*.12*L*b*3;z+=q[2]*b*2*L}
         else{x+=b*b*8*L*(.5+q[3]);y+=(q[1]+.3)*b*1.2*L;z+=q[2]*b*L}}
-      O.position.set(x,y,z);O.rotation.set(rot,rot*.7,rot*.4);O.scale.set(s*.97,s*.97,s*depth);O.updateMatrix();k.setMatrixAt(i,O.matrix)}k.instanceMatrix.needsUpdate=true};return k}
+      O.position.set(x,y,z);O.rotation.set(rot,rot*.7,rot*.4);O.scale.set(s*1.002,s*1.002,s*depth);O.updateMatrix();k.setMatrixAt(i,O.matrix)}k.instanceMatrix.needsUpdate=true};return k}
 // A lyric line: words=[['str',time],...] laid out centred, one or more rows ('\n' starts a new row)
 export function line(words,{out,size=1,gap=.32,lead=1.35,maxW=1e9,...o}={}){const g=new THREE.Group(),rows=[[]];words.forEach(([s,t,x={}],i)=>{if(s==='\n'){rows.push([]);return}rows.at(-1).push(word(s,{t,out,size,seed:31+i*7,...o,...x}))});
   let W=0;rows.forEach((r,j)=>{const w=r.reduce((a,k)=>a+k.userData.w,0)+gap*size*(r.length-1);W=Math.max(W,w);let x=-w/2;for(const k of r){k.position.set(x+k.userData.w/2,-j*lead*size,0);x+=k.userData.w+gap*size;g.add(k)}});
   if(W>maxW)g.scale.setScalar(maxW/W);g.userData.w=Math.min(W,maxW);g.userData.up=t=>g.children.forEach(k=>k.userData.up(t));return g}
 
 // ---------- Block person, about 1.9 units tall, feet at y=0, faces +z
+const RB=new RoundedBoxGeometry(1,1,1,2,.07);
 const px=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;return t};
-function face(o,st){return px(48,48,g=>{const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R(o.skin,0,0,48,48);const bl=st==='blink'||st==='smileshut';
-  for(const s of [0,1]){const x=s?29:9;if(bl){R('#2a1712',x,25,10,2)}else{R('#fffaf0',x,20,10,10);R('#2a1712',x+(s?1:3),20,6,10);R('#fff',x+(s?2:4),21,2,3);if(o.girl){R('#1a0e0b',x-1,18,12,2);R('#1a0e0b',s?x+10:x-2,17,2,3)}}R(o.girl?'#3a2219':'#2a1811',x+(s?1:1),12,8,2);R(o.girl?'#3a2219':'#2a1811',s?x:x+8,13,2,1);R(o.girl?'#3a2219':'#2a1811',s?x+8:x-1,13,3,2)}
-  R('#00000018',22,29,4,4);R('#e0785a55',6,32,7,4);R('#e0785a55',35,32,7,4);const m=o.girl?'#b8313a':'#8a3f34';if(st==='sing')R('#5c1720',19,36,10,6);else{R(m,18,38,12,2);R(m,16,36,2,2);R(m,30,36,2,2)}
+function face(o,st){return px(192,192,g=>{g.scale(4,4);const R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};R(o.skin,0,0,48,48);const bl=st==='blink'||st==='smileshut';
+  const hc=o.girl?'#3a2219':'#2a1811';for(const s of [0,1]){const x=s?29:9;
+    if(bl){R('#2a1712',x,25,10,1.5);R('#2a1712',s?x+9:x-1,24,2,1.5)}else{R('#fffaf0',x,20,10,10);R('#3b1f14',x+(s?2:2),20,6,10);R('#140a07',x+(s?3:3),22,4,6);R('#fff',x+(s?6:6),21,2,3);R('#ffffffaa',x+3,27,1.5,1.5);if(o.girl){R('#1a0e0b',x-.5,18.6,11,1.7);R('#1a0e0b',s?x+10:x-1.5,17.4,1.6,2)}else R('#1a0e0b',x,19,10,1.1)}
+    const b=o.girl?1.5:2.2;R(hc,x+2,12.6,6,b);R(hc,s?x+7.5:x,13.6,2.5,b);R(hc,s?x:x+7.5,13.4,2.5,b)}
+  R('#00000014',22.5,29,3,3);R('#e8705a4a',5,31,8,4);R('#e8705a4a',35,31,8,4);const m=o.girl?'#c2313d':'#8a3f34';if(st==='sing')R('#5c1720',19,36,10,6);else{R(m,18.5,37.4,11,o.girl?2.2:1.6);R(m,16.8,36,2.2,1.8);R(m,29,36,2.2,1.8);if(o.girl)R('#d9525a',20.5,39.4,7,1.3)}
   if(o.bindi)R('#c21a2b',23,12,3,3)})}
 export function person(o={}){o={skin:'#a8683f',hair:'#1a1210',top:'#e9e2d2',low:'#4a3b32',shoe:'#2c1c16',...o};const root=new THREE.Group(),AL=[],M=(c)=>mat({color:c,roughness:.8});
-  const bx=(p,w,h,d,c,x,y,z,mt)=>{const k=new THREE.Mesh(BOX,mt||M(c));k.scale.set(w,h,d);k.position.set(x,y,z);k.castShadow=k.receiveShadow=true;p.add(k);return k},G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
+  const bx=(p,w,h,d,c,x,y,z,mt)=>{const k=new THREE.Mesh(Math.max(w,h,d)>.13&&Math.min(w,h)>.06?RB:BOX,mt||M(c));k.scale.set(w,h,d);k.position.set(x,y,z);k.castShadow=k.receiveShadow=true;p.add(k);return k},G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
   const hip=G(root,0,.78,0),body=G(hip,0,0,0);bx(body,.5,.62,.28,o.top,0,.33,0);if(o.vest){bx(body,.18,.6,.3,o.vest,-.165,.33,0);bx(body,.18,.6,.3,o.vest,.165,.33,0)}
   if(o.sash)bx(body,.13,.8,.31,o.sash,0,.34,0).rotation.z=.6;if(o.stole)for(const s of[-1,1]){bx(body,.11,.46,.03,o.stole,s*.15,.4,.155);bx(body,.112,.05,.034,'#fbf3e2',s*.15,.22,.156);bx(body,.12,.05,.32,o.stole,s*.15,.63,0)}if(o.neck){for(let i=0;i<5;i++)bx(body,.05,.05,.04,'#e8b13a',(i-2)*.07,.6-(2-Math.abs(i-2))*.035,.155)}
   const legs=[-1,1].map(s=>{const h=G(hip,s*.125,0,0);bx(h,.22,.42,.24,o.low,0,-.2,0);const k=G(h,0,-.4,0);bx(k,.2,.32,.22,o.low,0,-.15,0);bx(k,.22,.09,.32,o.shoe,0,-.335,.04);if(o.alta){AL.push(bx(k,.24,.045,.34,o.alta,0,-.362,.04),bx(k,.2,.02,.12,o.alta,0,-.285,.14),bx(k,.232,.05,.332,o.alta,0,-.33,.042));bx(k,.225,.03,.24,'#f0c050',0,-.24,0)}return{h,k}});
   let skirt;if(o.skirt){skirt=G(hip,0,.04,0);for(let i=0;i<7;i++){bx(skirt,.5+i*.035,.103,.3+i*.045,i===5?(o.trim||'#e8b13a'):o.skirt,0,-.05-i*.1,0)}}
   const arms=[-1,1].map(s=>{const h=G(body,s*.325,.58,0);bx(h,.16,.3,.18,o.sleeve||o.top,0,-.13,0);const e=G(h,0,-.28,0);bx(e,.13,.24,.14,o.bareArm?o.skin:(o.sleeve||o.top),0,-.1,0);if(o.bangle)for(let i=0;i<3;i++)bx(e,.15,.025,.16,i%2?'#fff3d6':o.bangle,0,-.12-i*.04,0);const hd=bx(e,.12,.1,.13,o.skin,0,-.26,0);return{h,e,hd}});
-  const neck=G(body,0,.64,0);bx(neck,.16,.1,.16,o.skin,0,.02,0);const head=G(neck,0,.05,0);const F={};for(const s of ['open','blink','sing'])F[s]=face(o,s);const fm=mat({map:F.open,roughness:.8}),sk=M(o.skin);const hk=new THREE.Mesh(BOX,[sk,sk,sk,sk,fm,sk]);hk.scale.set(.52,.5,.48);hk.position.y=.27;hk.castShadow=true;head.add(hk);
+  const neck=G(body,0,.64,0);bx(neck,.16,.1,.16,o.skin,0,.02,0);const head=G(neck,0,.05,0);const F={};for(const s of ['open','blink','sing'])F[s]=face(o,s);const fm=mat({map:F.open,roughness:.8}),sk=M(o.skin);const hk=new THREE.Mesh(RB,[sk,sk,sk,sk,fm,sk]);hk.scale.set(.52,.5,.48);hk.position.y=.27;hk.castShadow=true;head.add(hk);
   const R=rng(o.seed||3);const H=(w,h,d,x,y,z)=>bx(head,w,h,d,col(o.hair,.25,R),x,y,z);for(let i=0;i<7;i++){const x=(i-3)*.078;H(.078,.1+(o.girl?0:R()*.05),.54,x,.55,-.01);H(.078,.4+(o.girl?.26+R()*.05:-.08),.07,x,o.girl?.24:.36,-.26);if(o.girl?Math.abs(i-3)>0:1)H(.078,o.girl?.05+Math.abs(i-3)*.03:.06+R()*.07,.05,x,.49,.25)}
   for(const s of[-1,1])for(let i=0;i<5;i++)H(.05,o.girl?.62:.2,.095,s*.275,o.girl?.22:.44,-.23+i*.085-(o.girl?.03:0));
   if(o.girl&&!o.plain){bx(head,.045,.07,.05,'#f0bd48',0,.49,.265);for(const s of[-1,1])bx(head,.05,.09,.05,'#f0bd48',s*.29,.1,.12)}if(o.flower)for(let i=0;i<6;i++)bx(head,.09,.09,.09,i%2?o.flower:'#fff4e0',-.25+i*.1,.3+(i%2)*.03,-.32);

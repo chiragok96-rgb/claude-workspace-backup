@@ -2,7 +2,7 @@ import {createRequire} from 'module';import fs from 'fs';import path from 'path'
 const {chromium}=createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');const D=path.dirname(fileURLToPath(import.meta.url));
 const img=t=>'data:image/jpeg;base64,'+fs.readFileSync(`${D}/frames/s_${t.toFixed(2).padStart(6,'0')}.jpg`).toString('base64');
 const F=n=>'data:font/woff2;base64,'+fs.readFileSync(`${D}/../node_modules/@fontsource/${n}`).toString('base64');
-const ALL=[.95,2.55,3.72,5.8,6.95,7.42,9.75,11.65,13.6,15.2,17.0,18.85,19.3,21.2,22.35,25.2,26.95,27.45,29.4,31.0];
+const ALL=[.95,2.55,3.72,5.8,6.95,7.42,9.75,11.65,13.75,15.1,17.2,18.9,19.35,21.2,22.35,25.2,26.95,27.45,29.4,31.0];
 const P=[
 [2.55,'0:02','ଶୃଙ୍ଗାର','Your adornment','She gets ready with a mirror. Tikka, earrings, necklace, bangles and hair flowers appear on her one by one.','Close on her face'],
 [3.72,'0:03','କରୁଛି ଅଧୀର','makes me restless','He can’t stand still. The boat rocks under him, then he leaps out and jumps stone to stone to reach her.','Swings back to show both'],
@@ -10,10 +10,10 @@ const P=[
 [7.42,'0:07','(one comes alive)','…which one is you','One statue turns to real colour. It was her all along. She jumps down and runs out to the meadow.','Follows them out'],
 [9.75,'0:09','ଅଳତା ତୁ ନାଇଲେ','When you wear alta','She steps through a brass plate of alta. Every step leaves a red footprint on the grass.','Low behind her steps'],
 [11.65,'0:11','ପୃଥିବୀ ମନ୍ଦାର','the earth becomes a hibiscus','Red spreads from her last footprint until the whole meadow is one giant mandara flower.','Rises straight up'],
-[13.6,'0:13','ତୁ କୋଉ ଫଗୁଣଟେ','Which Phagun are you?','A tunnel of red-orange palasha trees. Holi colours burst around them on the word “Phagun”.','Runs through with them'],
-[15.2,'0:15','ବୁଝିହୁଏନା','I cannot understand','She touches Holi colour to his cheek. He scratches his head, completely lost in her.','Slow drift, sunset'],
-[18.85,'0:18','ବଢ଼ାନି ମୋ ମନ…','Don’t raise my heart’s…','“Mana”: the cave is his heart. Glowing hearts beat along it, and each one opens as the boat reaches it.','Races behind the boat'],
-[19.3,'0:19','…ବେଗ','…speed','“Bega”: the heartbeat gets quicker and quicker until they burst out into the sky.','Rushes to the light'],
+[13.75,'0:13','ତୁ କୋଉ ଫଗୁଣଟେ','Which Phagun are you?','Flame-red palasha trees, low sun, and only two soft clouds of Holi colour, pink and gold, opening on the word.','Runs out into the light with them'],
+[15.1,'0:15','ବୁଝିହୁଏନା','I cannot understand','Everything goes quiet: only the two of them and the setting sun. She colours his cheek and he stands there, lost.','Almost still'],
+[18.9,'0:18','ବଢ଼ାନି ମୋ ମନ…','Don’t raise my heart’s…','“Mana”: a dark, quiet cave with one thing in it, a heart of light. It beats, and its glow fills the walls.','Glides behind the boat'],
+[19.35,'0:19','…ବେଗ','…speed','“Bega”: the beat gets faster and the heart rushes closer, until they sail through it into the sky.','Speeds up into the heart'],
 [26.95,'0:26','ତୋ ସାଥେ ଯୋଡ଼ିଲି','With you I joined…','Hata ganthi: hands together over the kalash, tied with a red and gold thread. Above them, two stars come closer.','Moves in close and slows'],
 [27.45,'0:27','ଭାଗ୍ୟ','…my fate','On “bhagya” the thread rises from their hands and the two stars become one.','Then pulls back over the whole world']];
 const css=`@font-face{font-family:Od;font-weight:800;src:url(${F('noto-sans-oriya/files/noto-sans-oriya-oriya-800-normal.woff2')})}@font-face{font-family:It;font-weight:500;src:url(${F('inter-tight/files/inter-tight-latin-500-normal.woff2')})}@font-face{font-family:It;font-weight:800;src:url(${F('inter-tight/files/inter-tight-latin-800-normal.woff2')})}@font-face{font-family:It;font-weight:500;unicode-range:U+0100-1EFF;src:url(${F('inter-tight/files/inter-tight-latin-ext-500-normal.woff2')})}
