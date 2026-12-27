@@ -34,8 +34,9 @@ Copy this folder for the next film (not `out/` or `storyboard/`). It replaces th
 - Front face lights when sung, sides stay shaded, a shadow falls behind. Gold italic for the key word, cream sans for the rest, red or pink for the emotional word.
 - Never cover a face, an eye or the main object. Small letters set into a board look flat: enlarge them and bring them well forward.
 
-**The opening must show the title word, not only write it.** "Jadu guni" (enchantress): first frame is a town whose lake is her giant eye with the title below. She blinks, the iris lights, a wave lifts the houses, a spark dives and the camera plunges after it to the girl, all in 1.2 s. The last frame returns to the same eye.
-- An eye reads only with a SLIM kajal line, a big iris, plenty of white, a skin-coloured lid, and lashes that move with the blink. A thick black band and a blue lid confused the owner.
+**The opening must show the title word's FEELING, not only write it.** "Jadu guni" (enchantress): the town is dark under her spell and its lake is her giant burning eye: ember rings turning against each other, a serpent pupil, lashes on fire, houses torn from the ground circling above. The pupil snaps wide, a wave turns night to gold, and the camera dives after a spark to the girl, all in 1.2 s. In the last second night falls again, so it loops.
+- The brightest thing in frame 1 must be the idea itself; make everything else dark. A pretty sunny eye was clear but not magical, and the owner would have scrolled past.
+- An eye reads with a slim kajal line, plenty of white, a wide pupil and two glints. A thick black band, a blue lid and a blink confused the owner.
 
 **Rejected here, do not repeat:** a giant version of the girl over the town, a signboard hiding the eye, puffy lips and salt sparkles, one huge bird filling the frame, words painted flat on the eye.
 
