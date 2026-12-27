@@ -13,7 +13,10 @@ The film looked good but the owner found it messy: the pictures sat *next to* th
 - **Check the literal meaning and the cultural detail** (alta = red footprints and the act of painting the feet; srungara = adorning: sindoor, bindi, bangles, alta). Ask the owner when unsure.
 - Camera moves belong *between* words. If the lyric is short, one place with one clear idea beats many places.
 - The storyboard states, per word: word, meaning, what is seen.
-- `projects/hrudaya-shunyata/` is the worked example: `wall.js` (a pin-art wall that pushes out any painted picture as relief), `lock:1` words that follow the camera, dissolving person, shadow theatre. Its storyboard is awaiting the owner's approval.
+- **Never build giant realistic faces or hands out of blocks** (rejected: "pathetic"). Emotion comes from the small couple, close to the lens. The owner wants a cute, fair, big-eyed girl and a handsome guy with a soft trimmed beard: `projects/hrudaya-shunyata/people.js` (`toy(HER)`, `toy(HIM)`, same API as `person`).
+- **Not strictly word by word.** 1-4 words per picture, by phrase. One strong metaphor carried through the film beats a new gag per word. Pretty, light and tender beats dark and heavy.
+- **English line (optional):** tiny, light, lower-case italic (Cormorant Garamond) just below the Odia; no stroke, shadow or box; hide it while the picture behind is busy. Nothing (rope, crack, ring, shadow) may cross either line.
+- `projects/hrudaya-shunyata/` is the worked example: `lock:1` words that follow the camera, a person dissolving into petals, shadow theatre (`wall.js`), an echo that becomes the person. Storyboard v2 is awaiting the owner's approval; the English line exists only in `storyboard/make.mjs` until then.
 
 ## What makes the format work
 1. **One flight, no cuts.** Hold (slow drift) 1-2.5 s while a word is read, then a whip of .25-.5 s to the next place. About a quarter to a third of frames are fast with heavy motion blur; under 6% are still.
