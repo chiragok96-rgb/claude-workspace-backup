@@ -92,3 +92,10 @@ Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, 
 - Text stays out of the top 250 px and bottom 450 px.
 - Workspace rule on romanised captions: the references use the song's own script, so that is the default here; ask once if unsure.
 - The workspace rule "mix styles per line" becomes "new world and palette per line" here: the material stays blocks.
+
+### Later corrections by the owner on the opening (these win over anything above)
+- No dark night eye, no eyelids or kajal, no fire: it scared. No standing blue evil-eye locket with stars: childish and cluttered.
+- No border or signboard round the title. The letters stand free in the world.
+- Liked: the amber eye LYING in the blue lake in golden daylight, fully visible in frame 1, camera rising fast to the top.
+- Never fill the screen with a big face: show the person from head to feet, about a third of the width. No grains on the mouth.
+- "Do something creative, do not only follow my words": bring one own idea (here: the pupil turns into a black heart). Still waiting for approval.
