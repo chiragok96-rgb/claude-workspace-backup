@@ -33,7 +33,7 @@ export function word(str,{t=0,out=1e9,size=1,rows=32,color='#fff',color2,depth=3
   const cells=edge?[...c0,...ring]:c0,n=cells.length,u=size/rows,R=rng(seed),r=cells.map(()=>[R()-.5,R()-.5,R()-.5,R()]);
   const m=flat?new THREE.MeshBasicMaterial({fog:false}):mat({roughness:.6});if(!flat)m.fog=false;if(lit&&!flat){m.emissive=new THREE.Color('#ffffff');m.emissiveIntensity=lit;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor*vColor;')}}
   const k=new THREE.InstancedMesh(BOX,m,n);k.frustumCulled=false;k.castShadow=shadow;cells.forEach((c,i)=>k.setColorAt(i,c[2]?col(edge,.03,R):col(color2&&c[1]<rows*.3?color2:color,.012,R,gain)));
-  k.userData.w=w*u;k.userData.t0=t;k.userData.up=T=>{k.visible=T>=t-.02&&T<out+outDur;if(!k.visible)return;
+  k.userData.w=w*u;k.userData.t0=t;k.userData.t1=out;k.userData.up=T=>{k.visible=T>=t-.02&&T<out+outDur;if(!k.visible)return;
     for(let i=0;i<n;i++){const [cx,cy,rg]=cells[i],q=r[i];const a=clamp((T-t-(cx/w)*inDur*.75-q[3]*.05)/(inDur*.45)),e=back(a);
       if(a<=0){k.setMatrixAt(i,HIDE);continue}
       let x=(cx-w/2+.5)*u,y=cy*u,z=rg?-u*1.6:0,s=u*(.25+.75*Math.min(1,e)),rot=(1-Math.min(1,e))*q[0]*5;const f=(1-e)*u*from;x+=q[0]*f*2+f*.6;y+=q[1]*f*2;z+=q[2]*f*2;
