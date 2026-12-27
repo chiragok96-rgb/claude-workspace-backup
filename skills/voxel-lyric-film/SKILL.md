@@ -28,6 +28,7 @@ Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs)
 - **Words are props, not captions (the bar set by the owner's 6th and 7th references).** Each line belongs to its place: lamps floating on a lake, painted on a boat's sail, solid letters the hero jumps across, carved on a stone lintel, painted on a lime-washed wall, hung from threads, resting on a rain cloud. No sticker outline. Turn haze off on letters, and never let a head, post or powder cover one.
 - **One light story:** dusk to night, warm practical light (lamp, sun, moon) on the people against a cool world, soft blur behind them in close shots.
 - **Acting faces:** big glossy eyes and moods (open, happy, wonder, blink). Switch moods, never blend them as numbers (that blanks the face).
+- **No blue-violet haze:** grade nights to peacock navy and dusk to warm rose with `projects/megha-kadamba-voxel/tools/grade.py` (a LUT at encode time, no re-render). Took the film gate from 44% violet (red) to 0%.
 - Close the loop: the finished world folds back into the ground so the last frame equals the first.
 - Prefer true Odia detail over generic: alta plate and footprints, palasha and abira for Phagun, hata ganthi over the kalash, mukuta, Konark's mirror lady.
 - Judge honestly, not to please the owner or any other AI; say plainly where the owner is right or wrong, with evidence.
