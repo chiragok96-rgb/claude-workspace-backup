@@ -30,13 +30,13 @@ function raster(str,rows,ft){const f=FONT[ft||scriptOf(str)],SZ=rows*8,c=documen
   const W=Math.ceil(g.measureText(str).width)+SZ,H=SZ*2;c.width=W;c.height=H;g.font=f.replace('{s}',SZ);g.fillStyle='#fff';g.textBaseline='alphabetic';g.fillText(str,SZ/2,SZ*1.3);
   const d=g.getImageData(0,0,W,H).data,q=8,cells=[];for(let y=0;y+q<=H;y+=q)for(let x=0;x+q<=W;x+=q){let s=0;for(let j=0;j<q;j++)for(let i=0;i<q;i++)s+=d[((y+j)*W+x+i)*4+3];if(s/(q*q*255)>.46)cells.push([x/q,-y/q])}
   const xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]);const x0=Math.min(...xs),x1=Math.max(...xs);return{cells:cells.map(([x,y])=>[x-x0,y+SZ*1.3/q]),w:x1-x0+1,top:Math.max(...ys)+SZ*1.3/q}}
-export function word(str,{t=0,out=1e9,size=1,rows=32,color='#fff',color2,depth=3,inDur=.32,outDur=.7,exit='burst',lit=0,shadow=true,seed=9,from=6,edge='',flat=0,gain=1,dot=1.05,font,shine=0,sway=null}={}){
+export function word(str,{t=0,out=1e9,size=1,rows=32,color='#fff',color2,depth=3,inDur=.32,outDur=.7,exit='burst',lit=0,shadow=true,seed=9,from=6,edge='',flat=0,gain=1,dot=1.05,font,shine=0,sway=null,ghost=0}={}){
   const {cells:c0,w}=raster(str,rows,font),has=new Set(c0.map(c=>c[0]+','+Math.round(c[1]))),ring=[];for(const[x,y]of c0)for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(i*i+j*j>5)continue;const q=(x+i)+','+Math.round(y+j);if(!has.has(q)){has.add(q);ring.push([x+i,y+j,1])}}
   const cells=edge?[...c0,...ring]:c0,n=cells.length,u=size/rows,R=rng(seed),r=cells.map(()=>[R()-.5,R()-.5,R()-.5,R()]);
   const m=flat?new THREE.MeshBasicMaterial({fog:false}):shine?gloss({roughness:.2,envMapIntensity:shine}):mat({roughness:.6});if(!flat)m.fog=false;if(lit&&!flat){m.emissive=new THREE.Color('#ffffff');m.emissiveIntensity=lit;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor*vColor;')}}
   const k=new THREE.InstancedMesh(BOX,m,n);k.frustumCulled=false;k.castShadow=shadow;cells.forEach((c,i)=>k.setColorAt(i,c[2]?col(edge,.03,R):col(color2&&c[1]<rows*.3?color2:color,.012,R,gain)));
-  k.userData.w=w*u;k.userData.t0=t;k.userData.t1=out;k.userData.up=T=>{k.visible=T>=t-.02&&T<out+outDur;if(!k.visible)return;
-    for(let i=0;i<n;i++){const [cx,cy,rg]=cells[i],q=r[i];const a=clamp((T-t-(cx/w)*inDur*.75-q[3]*.05)/(inDur*.45)),e=back(a);
+  const base=ghost?cells.map((c,i)=>{const q=new THREE.Color();k.getColorAt(i,q);return q}):null;k.userData.w=w*u;k.userData.t0=t;k.userData.t1=out;k.userData.up=T=>{k.visible=T>=t-.02-ghost&&T<out+outDur;if(!k.visible)return;
+    for(let i=0;i<n;i++){const [cx,cy,rg]=cells[i],q=r[i];const a0=clamp((T-t-(cx/w)*inDur*.75-q[3]*.05)/(inDur*.45)),a=ghost?1:a0,e=back(a);if(ghost){const f=.16+.84*a0+.5*a0*(1-a0)*2;k.setColorAt(i,C.copy(base[i]).multiplyScalar(f))}
       if(a<=0){k.setMatrixAt(i,HIDE);continue}
       let x=(cx-w/2+.5)*u,y=cy*u,z=rg?-u*1.6:0,s=u*(.25+.75*Math.min(1,e)),rot=(1-Math.min(1,e))*q[0]*5;const f=(1-e)*u*from;x+=q[0]*f*2+f*.6;y+=q[1]*f*2;z+=q[2]*f*2;
       const b=T-out-(cx/w)*outDur*.3-q[3]*.08;if(b>0){const p=b/outDur;s*=clamp(1-p*(rg?3.2:1.15));rot+=q[1]*b*14;const L=size;
@@ -44,7 +44,7 @@ export function word(str,{t=0,out=1e9,size=1,rows=32,color='#fff',color2,depth=3
         else if(exit==='fall'){y-=b*b*7*L;x+=q[0]*b*.6*L;z+=Math.abs(q[2])*b*1.5*L}
         else if(exit==='rise'){y+=b*b*3*L+b*.3*L;x+=Math.sin(b*6+q[3]*9)*.12*L*b*3;z+=q[2]*b*2*L}
         else{x+=b*b*8*L*(.5+q[3]);y+=(q[1]+.3)*b*1.2*L;z+=q[2]*b*L}}
-      if(sway){const d=sway(x,y,T,cx/w);x+=d[0];y+=d[1]}O.position.set(x,y,z);O.rotation.set(rot,rot*.7,rot*.4);O.scale.set(s*dot,s*dot,s*depth);O.updateMatrix();k.setMatrixAt(i,O.matrix)}k.instanceMatrix.needsUpdate=true};return k}
+      if(sway){const d=sway(x,y,T,cx/w);x+=d[0];y+=d[1]}O.position.set(x,y,z);O.rotation.set(rot,rot*.7,rot*.4);O.scale.set(s*dot,s*dot,s*depth);O.updateMatrix();k.setMatrixAt(i,O.matrix)}k.instanceMatrix.needsUpdate=true;if(ghost)k.instanceColor.needsUpdate=true};return k}
 // A lyric line: words=[['str',time],...] laid out centred, one or more rows ('\n' starts a new row)
 export function line(words,{out,size=1,gap=.32,lead=1.35,maxW=1e9,...o}={}){const g=new THREE.Group(),rows=[[]];words.forEach(([s,t,x={}],i)=>{if(s==='\n'){rows.push([]);return}rows.at(-1).push(word(s,{t,out,size,seed:31+i*7,...o,...x}))});
   let W=0;rows.forEach((r,j)=>{const w=r.reduce((a,k)=>a+k.userData.w,0)+gap*size*(r.length-1);W=Math.max(W,w);let x=-w/2;for(const k of r){k.position.set(x+k.userData.w/2,-j*lead*size,0);x+=k.userData.w+gap*size;g.add(k)}});

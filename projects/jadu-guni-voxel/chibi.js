@@ -1,8 +1,8 @@
 // Cute glossy toy people. About 1.7 units tall, feet at y=0, facing +z. The face is a living drawing: every feature is a number, so looks blend smoothly.
-import {THREE,RoundedBoxGeometry,mat,gloss,clamp,lerp,ss,rng} from './vox.js';
+import {THREE,RoundedBoxGeometry,CTX,mat,gloss,clamp,lerp,ss,rng} from './vox.js';
 const RB0=new RoundedBoxGeometry(1,1,1,4,.16),RH0=new RoundedBoxGeometry(1,1,1,6,.24),BALL0=new THREE.SphereGeometry(.5,20,16),CAP0=new THREE.CapsuleGeometry(.5,1,8,16);
 export const FACE0={gx:0,gy:0,lidL:0,lidR:0,happy:0,open:0,smile:.7,kiss:0,kaj:0,pup:1,blush:1,brow:0,shine:0};
-const KB=new RoundedBoxGeometry(1,1,1,2,.045),KC=new THREE.BoxGeometry(1,2,1);const SZ=640,PX=80,lo=document.createElement('canvas');lo.width=lo.height=PX;
+const MB=new RoundedBoxGeometry(1,1,1,3,.07),MH=new RoundedBoxGeometry(1,1,1,4,.12),MD=new RoundedBoxGeometry(1,1,1,3,.2),MC=new RoundedBoxGeometry(1,2,1,4,.2);const KB=new RoundedBoxGeometry(1,1,1,2,.045),KC=new THREE.BoxGeometry(1,2,1);const SZ=640,PX=80,lo=document.createElement('canvas');lo.width=lo.height=PX;
 // block style: the same face, drawn in crisp pixels
 function pixelate(g){const q=lo.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(g.canvas,0,0,PX,PX);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,SZ,SZ)}
 function drawFace(g,o,f){const S=SZ,E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x*S,y*S,rx*S,ry*S,0,0,7);g.fill()};
@@ -24,11 +24,11 @@ function drawFace(g,o,f){const S=SZ,E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath(
       const sh=g.createLinearGradient(0,(top)*S,0,(top+.06)*S);sh.addColorStop(0,'#3a141055');sh.addColorStop(1,'#3a141000');g.fillStyle=sh;g.fillRect(0,0,S,S)}
     g.restore();
     // lashes and kajal
-    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#120706';const K=o.girl?.021+.024*f.kaj:.015;
+    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#120706';const K=o.girl?.021+.036*f.kaj:.015;
     if(shut<.96){const top=ey-eh+2*eh*shut*.88,k=Math.sqrt(Math.max(0,1-Math.pow((top-ey)/eh,2)));const w0=ew*Math.max(.8,k)*1.03;
       g.lineWidth=K*S;g.beginPath();if(shut<.12)g.ellipse(x*S,ey*S,ew*1.02*S,eh*1.02*S,0,Math.PI*1.03,Math.PI*1.97);else{g.moveTo((x-w0)*S,(top+.012)*S);g.quadraticCurveTo(x*S,(top-.03)*S,(x+w0)*S,(top+.012)*S)}g.stroke();
       if(o.girl){const cx=x+s*ew*.98,cy=shut<.12?ey-eh*.16:top+.01;g.lineWidth=K*.9*S;g.beginPath();g.moveTo(cx*S,cy*S);g.quadraticCurveTo((cx+s*.03)*S,(cy-.012)*S,(cx+s*(.045+.035*f.kaj))*S,(cy-.05-.03*f.kaj)*S);g.stroke();
-        if(f.kaj>.02){g.lineWidth=.02*f.kaj*S;g.beginPath();g.ellipse(x*S,ey*S,ew*1.01*S,eh*1.01*S,0,s>0?0:Math.PI*(1-.98*f.kaj),s>0?Math.PI*.98*f.kaj:Math.PI);g.stroke()}}
+        if(f.kaj>.02){g.lineWidth=.036*f.kaj*S;g.beginPath();g.ellipse(x*S,ey*S,ew*1.01*S,eh*1.01*S,0,s>0?0:Math.PI*(1-.98*f.kaj),s>0?Math.PI*.98*f.kaj:Math.PI);g.stroke()}}
       // the kajal being drawn: a bold line sweeping along the lid
     }else{g.lineWidth=(K+.006)*S;g.beginPath();if(H>lid*.9){g.moveTo((x-ew)*S,(ey+.045)*S);g.quadraticCurveTo(x*S,(ey-.12)*S,(x+ew)*S,(ey+.045)*S)}else{g.moveTo((x-ew)*S,(ey+.02)*S);g.quadraticCurveTo(x*S,(ey+.095)*S,(x+ew)*S,(ey+.02)*S)}g.stroke();if(o.girl){g.lineWidth=.014*S;g.beginPath();g.moveTo((x+s*ew)*S,(ey+.03)*S);g.lineTo((x+s*(ew+.04))*S,(ey+.0)*S);g.stroke()}}
     // brows: soft arches
@@ -46,7 +46,20 @@ function drawFace(g,o,f){const S=SZ,E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath(
   else{const w=.05+.012*sm;g.strokeStyle='#7a2c22';g.lineWidth=.014*S;g.beginPath();g.moveTo((.5-w)*S,(my-.008*sm)*S);g.quadraticCurveTo(.5*S,(my+.034*sm)*S,(.5+w)*S,(my-.008*sm)*S);g.stroke()}
   if(o.girl){E(.5,.385,.023,.023,'#c8102e');E(.494,.378,.007,.006,'#ff8a9a')}
 }
-export function chibi(o={}){o={skin:'#f7cdab',hair:'#1c0f0d',top:'#c2185b',low:'#c2185b',trim:'#f0b13a',...o};const K=!!o.block,RB=K?KB:RB0,RH=K?KB:RH0,BALL=K?KB:BALL0,CAP=K?KC:CAP0;const root=new THREE.Group(),girl=!!o.girl;
+// Rebuild a figure from thousands of tiny glossy cubes: every joint becomes a small grid, so it still moves like a doll.
+const UB=new RoundedBoxGeometry(1,1,1,1,.13),_o=new THREE.Object3D(),_v=new THREE.Vector3(),_c=new THREE.Color();
+const inside=(g,p)=>{const T=g.type;if(T==='SphereGeometry')return p.length()<=.5;if(T==='CapsuleGeometry'){const y=Math.max(0,Math.abs(p.y)-.5);return Math.hypot(p.x,y,p.z)<=.5}if(T==='ConeGeometry')return Math.abs(p.y)<=.5&&Math.hypot(p.x,p.z)<=.5*(.5-p.y);const r=g.userData.r??.12,q=[p.x,p.y,p.z].map(a=>Math.max(0,Math.abs(a)-.5+r));return Math.abs(p.x)<=.5&&Math.abs(p.y)<=.5&&Math.abs(p.z)<=.5&&Math.hypot(...q)<=r};
+function voxelize(root,u,faceMesh,facePix){const groups=new Map();root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){const a=groups.get(o.parent)||[];a.push(o);groups.set(o.parent,a)}});let F=null;
+  const vm=new Map(),mk=m=>{if(!vm.has(m)){const k=m.clone();k.color.set('#ffffff');k.map=null;k.emissiveMap=null;k.emissiveIntensity=m===faceMesh.material[4]?0:Math.min(m.emissiveIntensity,.12);if(m===faceMesh.material[4]){k.roughness=.3;k.envMapIntensity=.25}k.userData.e=k.envMapIntensity;CTX.mats.push(k);vm.set(m,k)}return vm.get(m)};
+  for(const[G,ms]of groups){const cell=new Map();for(const m of ms){const s=m.scale;s.set(Math.max(s.x,u*1.02),Math.max(s.y,u*(m.geometry.type==='CapsuleGeometry'?.6:1.02)),Math.max(s.z,u*1.02));m.updateMatrix();const inv=m.matrix.clone().invert();const b=new THREE.Box3();m.geometry.computeBoundingBox();b.copy(m.geometry.boundingBox).applyMatrix4(m.matrix);
+      const R=k=>[Math.floor(b.min[k]/u),Math.ceil(b.max[k]/u)],[x0,x1]=R('x'),[y0,y1]=R('y'),[z0,z1]=R('z');for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++){_v.set((x+.5)*u,(y+.5)*u,(z+.5)*u).applyMatrix4(inv);if(inside(m.geometry,_v))cell.set(x+','+y+','+z,m)}}
+    const by=new Map();for(const[k,m]of cell){const[x,y,z]=k.split(',').map(Number);if(cell.has(x+1+','+y+','+z)&&cell.has(x-1+','+y+','+z)&&cell.has(x+','+(y+1)+','+z)&&cell.has(x+','+(y-1)+','+z)&&cell.has(x+','+y+','+(z+1))&&cell.has(x+','+y+','+(z-1)))continue;
+      const front=m===faceMesh&&!cell.has(x+','+y+','+(z+1))&&z*u>.2;const mt=m===faceMesh?(front?m.material[4]:m.material[0]):m.material,key=front?'F':mt.uuid;if(!by.has(key))by.set(key,{mt,a:[],front});by.get(key).a.push([x,y,z])}
+    for(const m of ms)G.remove(m);
+    for(const{mt,a,front}of by.values()){const k=new THREE.InstancedMesh(UB,mk(mt),a.length);k.frustumCulled=false;k.castShadow=k.receiveShadow=true;a.forEach(([x,y,z],i)=>{_o.position.set((x+.5)*u,(y+.5)*u,(z+.5)*u);_o.rotation.set(0,0,0);_o.scale.setScalar(u*1.0);_o.updateMatrix();k.setMatrixAt(i,_o.matrix);const h=Math.abs(Math.sin(x*12.9+y*78.2+z*37.7)*43758.5)%1;k.setColorAt(i,_c.copy(mt.color).multiplyScalar(front?1:.93+h*.14))});G.add(k);if(front)F={k,a}}}
+  return px=>{if(!F)return;const{k,a}=F;a.forEach(([x,y],i)=>{const[r,g,b]=px(((x+.5)*u)/.78+.5,1-((y+.5)*u-facePix)/.72-.5);k.setColorAt(i,_c.setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace))});k.instanceColor.needsUpdate=true}}
+RB0.userData.r=.16;RH0.userData.r=.26;
+export function chibi(o={}){o={skin:'#f7cdab',hair:'#1c0f0d',top:'#c2185b',low:'#c2185b',trim:'#f0b13a',...o};const K=!!o.block,Mi=!!o.mid,RB=K?KB:Mi?MB:RB0,RH=K?KB:Mi?MH:RH0,BALL=K?KB:Mi?MD:BALL0,CAP=K?KC:Mi?MC:CAP0;const root=new THREE.Group(),girl=!!o.girl;
   const GM={},m=(c,k={})=>{const id=c+JSON.stringify(k);return GM[id]||(GM[id]=gloss({color:c,roughness:.55,clearcoat:.25,envMapIntensity:.32,...k}))};
   const skin=gloss({color:o.skin,emissive:o.skin,emissiveIntensity:.1,roughness:.36,clearcoat:.85,clearcoatRoughness:.22,envMapIntensity:.42}),gold=gloss({color:'#ffb52e',metalness:.65,roughness:.22,envMapIntensity:1.5,emissive:'#7a3c00',emissiveIntensity:.35}),hair=gloss({color:o.hair,roughness:.3,clearcoat:1,clearcoatRoughness:.16,envMapIntensity:.6});
   const cloth=m(o.low),blouse=m(o.top===o.low?o.low:o.top),trim=gloss({color:o.trim,metalness:.35,roughness:.3,envMapIntensity:.9,emissive:o.trim,emissiveIntensity:.12});
@@ -58,7 +71,7 @@ export function chibi(o={}){o={skin:'#f7cdab',hair:'#1c0f0d',top:'#c2185b',low:'
   else{bx(body,.42,.3,.29,blouse,0,-.06,0);bx(body,.05,.34,.02,trim,0,.2,.14);for(const s of[-1,1]){bx(body,.1,.44,.04,m(o.stole),s*.13,.22,.145);bx(body,.102,.05,.045,m('#fff4e0'),s*.13,.06,.147);bx(body,.102,.03,.045,m('#fff4e0'),s*.13,.13,.147);bx(body,.11,.06,.32,m(o.stole),s*.13,.42,0)}}
   // legs, feet, skirt
   const legs=[-1,1].map(s=>{const h=G(hip,s*.1,0,0);bx(h,.17,.36,.19,girl?skin:m(o.low),0,-.17,0);const ft=bx(h,.17,.09,.25,girl?skin:m(o.shoe||'#5a2c1a'),0,-.375,.04);if(girl){bx(h,.178,.035,.258,m('#c8102e'),0,-.405,.04);bx(h,.19,.035,.21,gold,0,-.3,0)}return h});
-  let skirt=null,rows=[];if(girl){skirt=G(hip,0,.02,0);for(let i=0;i<5;i++)rows.push(bx(skirt,.42+i*.05,.1,.3+i*.05,i===4?trim:cloth,0,-.04-i*.078,0));for(let i=0;i<5;i++)bx(skirt,.035,.32,.02,cloth,(i-2)*.05,-.18,.2+.0,[-.18,0,0])}
+  let skirt=null,rows=[];if(girl){skirt=G(hip,0,.02,0);for(let i=0;i<5;i++){const q=G(skirt,0,-.04-i*.078,0);bx(q,.42+i*.05,.1,.3+i*.05,i===4?trim:cloth,0,0,0);rows.push(q)};for(let i=0;i<5;i++)bx(skirt,.035,.32,.02,cloth,(i-2)*.05,-.18,.2+.0,[-.18,0,0])}
   // arms
   const arms=[-1,1].map(s=>{const h=G(body,s*.235,.36,0);bx(h,.14,.22,.15,blouse,0,-.08,0);if(girl)bx(h,.145,.03,.155,trim,0,-.18,0);const e=G(h,0,-.2,0);bx(e,.115,.2,.12,skin,0,-.07,0);if(girl)for(let i=0;i<3;i++)bx(e,.135,.022,.14,i%2?m('#e5203f'):gold,0,-.09-i*.03,0);else bx(e,.13,.09,.135,blouse,0,-.0,0);const hd=bl(e,.135,skin,0,-.21,0);return{h,e,hd}});
   // head
@@ -87,16 +100,17 @@ export function chibi(o={}){o={skin:'#f7cdab',hair:'#1c0f0d',top:'#c2185b',low:'
   else{H(.85,.5,.72,0,HY+.17,-.05,null,RH);H(.84,.34,.4,0,HY+.02,-.2,null,RH);const R=rng(8);for(let i=0;i<7;i++)H(.17,.2,.14,(i-3)*.115,HY+.29+((i*7)%3)*.02,.31,[.15,0,(R()-.5)*.9]);for(let i=0;i<5;i++)H(.2,.16,.24,(i-2)*.14,HY+.42,.02+R()*.1,[R()*.5-.6,0,(R()-.5)*.7]);for(const s of[-1,1])H(.08,.2,.2,s*.4,HY+.08,.14);for(const s of[-1,1])bl(head,.13,skin,s*.4,HY-.06,.02)}
   // flowing end of the saree / gamucha
   const cl=[];{let p=G(body,girl?-.13:.0,.38,-.15);if(girl)for(let i=0;i<8;i++){const q=G(p,0,i?-.105:0,0);bx(q,.24,.125,.028,i>5?trim:cloth,0,-.05,0);cl.push(q);p=q}}
-  let key='';
+  let key='',paint=null;const lo2=document.createElement('canvas');
+  if(o.vox){paint=voxelize(root,o.vox,hk,HY);lo2.width=Math.round(.78/o.vox);lo2.height=Math.round(.72/o.vox)}
   root.userData.pose=(t,p={})=>{const s=o.seed||1,br=Math.sin(t*2.1+s);body.scale.set(1-br*.004,1+br*.012,1);hip.position.y=.42;const w=p.walk;let sw=0;
     if(w!=null){const a=p.amp??1;sw=Math.sin(w)*a;legs.forEach((L,i)=>{L.rotation.x=-Math.sin(w)*(i?-1:1)*(girl?.5:.75)*a});hip.position.y+=Math.abs(Math.cos(w))*.05*a}else legs.forEach(L=>L.rotation.x=0);
     const q=clamp(p.sit||0);if(q){legs.forEach((L,i)=>L.rotation.x=lerp(L.rotation.x,-1.35+Math.sin(t*3+i*2)*.12,q))}
-    if(skirt){skirt.rotation.x=-.95*q;const tw=p.twirl||0;rows.forEach((r,i)=>{r.scale.x=(.42+i*.05)*(1+tw*.13*i);r.scale.z=(.3+i*.05)*(1+tw*.2*i);r.position.y=(-.04-i*.078)*(1-tw*.22)});skirt.rotation.z=Math.sin(w||0)*.05*(p.amp??1)}
+    if(skirt){skirt.rotation.x=-.95*q;const tw=p.twirl||0;rows.forEach((r,i)=>{r.scale.x=1+tw*.13*i;r.scale.z=1+tw*.2*i;r.position.y=(-.04-i*.078)*(1-tw*.22)});skirt.rotation.z=Math.sin(w||0)*.05*(p.amp??1)}
     if(p.crouch)hip.position.y-=.16*p.crouch;
     body.rotation.x=(p.lean||0)+Math.sin(t*1.3+s)*.012;body.rotation.z=(p.side||0);head.rotation.y=(p.headY||0)+Math.sin(t*.8+s*2)*.04;head.rotation.x=(p.headX||0)+br*.012;head.rotation.z=(p.tilt||0)+Math.sin(t*1.1+s)*.025;
     arms.forEach((A,i)=>{const a=i?p.armR:p.armL,k=i?1:-1;if(a)A.h.rotation.set(a[0],a[3]||0,a[1]*k),A.e.rotation.x=-(a[2]||0);else A.h.rotation.set(sw*(i?1:-1)*.6,0,k*.16+br*.015*k),A.e.rotation.x=-.2-Math.abs(sw)*.3});
     const W=p.wind??.35;cl.forEach((c,i)=>{c.rotation.x=(i?0:.25)+W*(i<3?.36:.07)+Math.sin(t*4.4-i*.7)*.13*(.3+W);c.rotation.z=Math.sin(t*2.7-i*.5)*.07*(1+W)});
     // face
     const f={...FACE0,...(p.f||{})};const b=((t*.29+s*.41)%1);const bk=b>.955&&!p.noBlink?Math.sin((b-.955)/.045*Math.PI):0;f.lidL=Math.max(f.lidL,bk);f.lidR=Math.max(f.lidR,bk);
-    const k=Object.values(f).map(v=>Math.round(v*40)).join();if(k!==key){key=k;drawFace(g,o,f);if(K)pixelate(g);tx.needsUpdate=true}};
+    const k=Object.values(f).map(v=>Math.round(v*40)).join();if(k!==key){key=k;drawFace(g,o,f);if(K)pixelate(g);if(paint){const q=lo2.getContext('2d',{willReadFrequently:true});q.imageSmoothingQuality='high';q.drawImage(cv,0,0,lo2.width,lo2.height);const D=q.getImageData(0,0,lo2.width,lo2.height).data,w=lo2.width,h=lo2.height;paint((a,b)=>{const i=(clamp(Math.floor(b*h),0,h-1)*w+clamp(Math.floor(a*w),0,w-1))*4;return[D[i],D[i+1],D[i+2]]})}else tx.needsUpdate=true}};
   root.userData.parts={head,body,hip,arms,skirt,G,bl,bx,gold,cloth,blouse,HY};root.userData.pose(0);return root}
