@@ -1,5 +1,8 @@
+"""python3 align.py stem0.wav lyrics.txt MODELDIR  -> start-end second of every lyric word (forced alignment; works for Odia).
+lyrics.txt: exactly what is sung, repeats included. MODELDIR: k2-fsa/sherpa-onnx release asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2
+Long held vowels (O O O) are not found: read them from the pitch steps of stem0.wav (librosa.pyin)."""
 import onnxruntime as ort,numpy as np,subprocess,glob,sys
-M=glob.glob('om/*/')[0];tok={}
+M=sys.argv[3].rstrip('/')+'/';tok={}
 for l in open(M+'tokens.txt',encoding='utf8'):
     l=l.rstrip('\n');k,_,v=l.rpartition(' ');tok[k if k else ' ']=int(v)
 inv={v:k for k,v in tok.items()}
@@ -13,7 +16,7 @@ for i,k in enumerate(g):
     if k!=p and k!=0: out.append((round(i*fr,2),inv[int(k)]))
     p=k
 print(''.join(c for _,c in out))
-W="ରୂପର ତୋ ଶୃଙ୍ଗାର କରୁଛି ଅଧୀର ତୁ କୋଉ କୋଣାର୍କ ମୁଁ ଜାଣିପାରେନା ଅଳତା ତୁ ନାଇଲେ ପୃଥିବୀ ମନ୍ଦାର ତୁ କୋଉ ଫଗୁଣଟେ ବୁଝିହୁଏନା ଆଲୋ ମୋର ମେଘ କଦମ୍ବ ବଢ଼ାନି ମୋ ମନ ବେଗ ଆଲୋ ମୋର ମେଘ କଦମ୍ବ ଓ ଓ ଓ ଆଲୋ ମୋର ମେଘ କଦମ୍ବ ତୋ ସାଥେ ଯୋଡ଼ିଲି ଭାଗ୍ୟ ଆଲୋ ମୋର ମେଘ କଦମ୍ବ ଓ ଓ ଓ".split()
+W=open(sys.argv[2],encoding='utf8').read().split()
 T=[];own=[]
 for i,w in enumerate(W):
     for c in w:

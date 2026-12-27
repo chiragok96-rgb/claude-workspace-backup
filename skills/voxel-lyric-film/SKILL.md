@@ -15,6 +15,15 @@ Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs)
 6. **One recurring object** carries the story and returns in the last shot. The last picture returns to the first place, changed, so it loops.
 7. **Look:** coloured blocks with small tone variation, low warm sun with long shadows, haze, soft contact shading, gentle bloom, creamy contrast. A clear palette per world, light changing dusk -> night -> day with the song.
 
+## Start here: the approved standard
+`projects/megha-kadamba-voxel/` is the owner-approved film and has a newer engine than `kit/`. For a new film copy that folder (not `out/`, `storyboard/`), run `npm i`, keep `vox.js`, `water.js`, `tools/`, and write a new `film.js` with new places, story and lead object. Do not reuse its scenes.
+- **Word times: `tools/vocal.py` then `tools/align.py`** (links inside). Exact to about .05 s; guessing from onsets was wrong by up to .7 s. Use this instead of Whisper.
+- **`warp`** (world time <-> song second) re-times the whole flight to the singing without touching the scenes; lyrics are written in real seconds.
+- **Actors never jump.** One track per person `[time,x,y,z,heading]` plus blended poses (`SHE`, `HE`, `pose`). They leap, run and hop between places. Check every hand-over with `trans.sh` (stills .05 s apart).
+- **Letters have a dark edge** (`edge`), so they read on any background. In fast runs lock words to the runners or to the camera, 3-4 units from the lens.
+- **Song's own script only in the picture.** A burned-in romanised line lands on faces; give `captions.py` (.srt) instead.
+- Order: storyboard images -> owner approves -> video. Full render about 2 s a frame on 4 cores (30 s film = about 30 min).
+
 ## Workflow
 Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, write `film.js` (`demo.js` is the worked example).
 1. **Song.** `python3 tools/beats.py song.mp3 beats.json` (tempo, beats, hits, loudness). Default length 35-60 s: propose the best section if the song is longer.
