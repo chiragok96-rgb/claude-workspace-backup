@@ -1,5 +1,5 @@
 // THE ISLAND: one huge connected block world. A lake shaped like an eye in the middle, a ring road with nine places, a town, orchards, mustard fields, hills, sea.
-import {THREE,Bag,mat,glow,rng,clamp,lerp} from './vox.js';import {lake} from './water.js';
+import {THREE,CTX,Bag,mat,glow,rng,clamp,lerp} from './vox.js';import {lake} from './water.js';
 export const PI=Math.PI,TAU=PI*2;
 export const P={A:{x:0,z:80,ry:0},B:{x:66,z:64,ry:-.5},C:{x:104,z:2,ry:.3},D:{x:76,z:-60,ry:1.05},E:{x:22,z:-86,ry:1.57},F:{x:-48,z:-68,ry:2.0},G:{x:-94,z:-18,ry:PI},H:{x:-108,z:44,ry:3.55,y:26},I:{x:-54,z:98,ry:4.71}};
 export const at=(p,[x,y,z])=>{const k=P[p],c=Math.cos(k.ry),s=Math.sin(k.ry);return[k.x+x*c+z*s,(k.y||0)+y,k.z-x*s+z*c]};
@@ -43,8 +43,8 @@ export function buildWorld(s){const R=rng(77),B=blk(),G=new Bag(1,B),GL=new Bag(
   for(let x=-172;x<=172;x+=2)for(let z=-172;z<=172;z+=2){if(!land(x,z))continue;const w=water(x,z);if(w<0){G.add(x,-2.6,z,2,1,2,'#2c8f94');continue}const y=height(x,z),r=Math.hypot(x,z),e=shore(Math.atan2(z,x))-r,rd=road(x,z);
     const c=e<6&&y<3?sn:rd<3.2?pv:w<2.4?sn:mustard(x,z)?((Math.floor(z/9)+Math.floor(x/22))%5===0?gr:ye):y>24?['#f4f4f0','#e8eef0']:y>11&&!(Math.hypot(x-P.H.x,z-P.H.z)<34)?st:(Math.sin(x*.09)+Math.cos(z*.08)>.7?dg:gr);
     const D=Math.max(3,Math.min(y+3,9));G.add(x,y-D/2,z,2,D,2,pick(c),{j:.05});if(c===gr&&R()<.05)G.add(x+R()-.5,y+.25,z+R()-.5,.4,.5,.4,pick(['#f25c7a','#fff4dc','#ffc531','#f08a3c']))}
-  s.add(G.build());
-  const sea=lake(620,s);sea.position.y=-.55;s.add(sea);
+  s.add(G.tiles());
+  const sea=lake(620,s),rf=sea.onBeforeRender;sea.onBeforeRender=(...a)=>{if(!CTX.sub)rf(...a)};sea.position.y=-.55;s.add(sea);
   // town, trees, fields, bridges, boats
   const H=new Bag(3,blk()),pts=[],ok=(x,z,d)=>pts.every(q=>Math.hypot(q[0]-x,q[1]-z)>d);let n=0;
   for(let i=0;i<4200&&n<250;i++){const x=(R()-.5)*300,z=(R()-.5)*300,r=Math.hypot(x,z);if(r>146||water(x,z)<7||road(x,z)<9||near(x,z)<(Math.hypot(x-P.H.x,z-P.H.z)<40?34:25)||height(x,z)>7||!ok(x,z,10.5))continue;if(mustard(x,z)&&R()<.93)continue;if(z<20&&x>84&&R()<.6)continue;pts.push([x,z]);n++;
@@ -60,7 +60,7 @@ export function buildWorld(s){const R=rng(77),B=blk(),G=new Bag(1,B),GL=new Bag(
   const mills=[];for(const[x,z]of[[-30,124],[-86,112],[-14,104]]){for(let i=0;i<8;i++)H.add(x,1+i*1.4,z,4.6-i*.32,1.45,4.6-i*.32,i%2?'#f6e8cc':'#ecd9b4');for(let i=0;i<4;i++)H.add(x,12+i*.6,z,3.6-i*.9,.6,3.6-i*.9,'#a8412f');const m=new THREE.Group(),b=new Bag(4,blk());for(let k=0;k<4;k++)for(let i=1;i<8;i++){const a=k*PI/2;b.add(Math.cos(a)*i*.8,Math.sin(a)*i*.8,0,.8,.8,.16,'#7a4a2e',{rz:a});b.add(Math.cos(a)*i*.8-Math.sin(a)*.6,Math.sin(a)*i*.8+Math.cos(a)*.6,.05,.78,.9,.1,i%2?'#fff3dc':'#e2574a',{rz:a})}m.add(b.build());m.position.set(x+2,11.4,z);m.rotation.y=PI/2;s.add(m);mills.push(m)}
   // the iris: a round garden island in the lake with a dark pool, so the lake is an eye seen from the sky
   for(let x=-17;x<=17;x++)for(let z=-17;z<=17;z++){const r=Math.hypot(x,z);if(r>16.6)continue;const hl=Math.hypot(x-5,z-5.5)<3.4||Math.hypot(x+5,z+6)<1.7;const c=hl?'#fffaf0':r<7.4?'#0d0a10':r<9?'#5a2a12':r<15?(Math.sin(Math.atan2(z,x)*22)>0?'#b8661f':'#e29a34'):'#3a1a10';H.add(x,-.4+(r<7.4&&!hl?-.1:0),z,1.01,1,1.01,c,{j:.05})}
-  s.add(H.build(),GL.build(false));
+  s.add(H.tiles(),GL.tiles(40,false));
   // clouds
   const cb=new Bag(5,mat({roughness:1,emissive:'#fff2ea',emissiveIntensity:.15}));for(let i=0;i<34;i++){const a=R()*TAU,r=170+R()*170,x=Math.cos(a)*r,z=Math.sin(a)*r,y=34+R()*34;for(let k=0;k<12;k++){const u=(R()-.5)*2;cb.add(x+u*13,y+Math.round(R()*2)*1.6,z+(R()-.5)*8,7+R()*5,2.4,5+R()*4,'#fff6ec',{j:.02})}}s.add(cb.build(false));
-  return{sea,up:t=>mills.forEach((m,i)=>m.rotation.z=t*.9+i),R,B}}
+  return{sea,up:t=>mills.forEach((m,i)=>m.rotation.z=t*Math.PI/2*25/43.886+i),R,B}}

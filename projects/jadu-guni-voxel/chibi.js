@@ -1,7 +1,7 @@
 // Cute glossy toy people. About 1.7 units tall, feet at y=0, facing +z. The face is a living drawing: every feature is a number, so looks blend smoothly.
 import {THREE,RoundedBoxGeometry,CTX,mat,gloss,clamp,lerp,ss,rng} from './vox.js';
 const RB0=new RoundedBoxGeometry(1,1,1,4,.16),RH0=new RoundedBoxGeometry(1,1,1,6,.24),BALL0=new THREE.SphereGeometry(.5,20,16),CAP0=new THREE.CapsuleGeometry(.5,1,8,16);
-export const FACE0={gx:0,gy:0,lidL:0,lidR:0,happy:0,open:0,smile:.7,kiss:0,kaj:0,pup:1,blush:1,brow:0,shine:0};
+export const FACE0={gx:0,gy:0,lidL:0,lidR:0,happy:0,open:0,smile:.7,kiss:0,kaj:0,pup:1,blush:1,brow:0,shine:0,heart:0,drool:0};
 const MB=new RoundedBoxGeometry(1,1,1,3,.07),MH=new RoundedBoxGeometry(1,1,1,4,.12),MD=new RoundedBoxGeometry(1,1,1,3,.2),MC=new RoundedBoxGeometry(1,2,1,4,.2);const KB=new RoundedBoxGeometry(1,1,1,2,.045),KC=new THREE.BoxGeometry(1,2,1);const SZ=640,PX=80,lo=document.createElement('canvas');lo.width=lo.height=PX;
 // block style: the same face, drawn in crisp pixels
 function pixelate(g){const q=lo.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(g.canvas,0,0,PX,PX);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,SZ,SZ)}
@@ -18,17 +18,17 @@ function drawFace(g,o,f){const S=SZ,E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath(
       g.beginPath();g.ellipse(x*S,ey*S,ew*S,eh*S,0,0,7);g.clip();g.fillStyle='#fffdf9';g.fillRect(0,0,S,S);
       const ix=x+f.gx*ew*.42,iy=ey+.008+f.gy*eh*.3,ir=ew*.86,ih=eh*.86;
       const q=g.createLinearGradient(0,(iy-ih)*S,0,(iy+ih)*S);q.addColorStop(0,'#160806');q.addColorStop(.5,o.iris1||'#4a1d10');q.addColorStop(1,o.iris2||'#d07a35');g.fillStyle=q;g.beginPath();g.ellipse(ix*S,iy*S,ir*S,ih*S,0,0,7);g.fill();
-      g.lineWidth=.008*S;g.strokeStyle='#140705';g.stroke();
+      if(f.heart>.5){g.fillStyle='#fffdf9';g.fillRect(0,0,S,S);const q=.062*S*(1+.0),hx=x*S,hy=(ey+.012)*S;g.fillStyle='#e8183e';g.beginPath();g.moveTo(hx,hy+q*1.15);g.bezierCurveTo(hx-q*1.9,hy-q*.1,hx-q*1.1,hy-q*1.5,hx,hy-q*.55);g.bezierCurveTo(hx+q*1.1,hy-q*1.5,hx+q*1.9,hy-q*.1,hx,hy+q*1.15);g.fill();E(x-.03,ey-.03,.014,.014,'#ffd9de')}else{g.lineWidth=.008*S;g.strokeStyle='#140705';g.stroke();
       E(ix,iy-.004,ir*.5*f.pup,ih*.52*f.pup,'#080303');
-      const kw=clamp(1.7-f.pup*.7);g.globalAlpha=kw;E(ix-ir*.34,iy-ih*.42,ir*.34,ih*.3,'#ffffff');E(ix+ir*.42,iy+ih*.36,ir*.17,ih*.14,'#ffffff');E(ix+ir*.3,iy-ih*.56,ir*.1,ih*.08,'#ffffff');g.globalAlpha=.35*kw;E(ix,iy+ih*.62,ir*.55,ih*.2,'#ffd9a0');g.globalAlpha=1;
+      const kw=clamp(1.7-f.pup*.7);g.globalAlpha=kw;E(ix-ir*.34,iy-ih*.42,ir*.34,ih*.3,'#ffffff');E(ix+ir*.42,iy+ih*.36,ir*.17,ih*.14,'#ffffff');E(ix+ir*.3,iy-ih*.56,ir*.1,ih*.08,'#ffffff');g.globalAlpha=.35*kw;E(ix,iy+ih*.62,ir*.55,ih*.2,'#ffd9a0');g.globalAlpha=1;}
       const sh=g.createLinearGradient(0,(top)*S,0,(top+.06)*S);sh.addColorStop(0,'#3a141055');sh.addColorStop(1,'#3a141000');g.fillStyle=sh;g.fillRect(0,0,S,S)}
     g.restore();
     // lashes and kajal
-    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#120706';const K=o.girl?.021+.036*f.kaj:.015;
+    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#120706';const K=o.girl?.021+.03*f.kaj:.015;
     if(shut<.96){const top=ey-eh+2*eh*shut*.88,k=Math.sqrt(Math.max(0,1-Math.pow((top-ey)/eh,2)));const w0=ew*Math.max(.8,k)*1.03;
       g.lineWidth=K*S;g.beginPath();if(shut<.12)g.ellipse(x*S,ey*S,ew*1.02*S,eh*1.02*S,0,Math.PI*1.03,Math.PI*1.97);else{g.moveTo((x-w0)*S,(top+.012)*S);g.quadraticCurveTo(x*S,(top-.03)*S,(x+w0)*S,(top+.012)*S)}g.stroke();
       if(o.girl){const cx=x+s*ew*.98,cy=shut<.12?ey-eh*.16:top+.01;g.lineWidth=K*.9*S;g.beginPath();g.moveTo(cx*S,cy*S);g.quadraticCurveTo((cx+s*.03)*S,(cy-.012)*S,(cx+s*(.045+.035*f.kaj))*S,(cy-.05-.03*f.kaj)*S);g.stroke();
-        if(f.kaj>.02){g.lineWidth=.036*f.kaj*S;g.beginPath();g.ellipse(x*S,ey*S,ew*1.01*S,eh*1.01*S,0,s>0?0:Math.PI*(1-.98*f.kaj),s>0?Math.PI*.98*f.kaj:Math.PI);g.stroke()}}
+        }
       // the kajal being drawn: a bold line sweeping along the lid
     }else{g.lineWidth=(K+.006)*S;g.beginPath();if(H>lid*.9){g.moveTo((x-ew)*S,(ey+.045)*S);g.quadraticCurveTo(x*S,(ey-.12)*S,(x+ew)*S,(ey+.045)*S)}else{g.moveTo((x-ew)*S,(ey+.02)*S);g.quadraticCurveTo(x*S,(ey+.095)*S,(x+ew)*S,(ey+.02)*S)}g.stroke();if(o.girl){g.lineWidth=.014*S;g.beginPath();g.moveTo((x+s*ew)*S,(ey+.03)*S);g.lineTo((x+s*(ew+.04))*S,(ey+.0)*S);g.stroke()}}
     // brows: soft arches
@@ -44,24 +44,25 @@ function drawFace(g,o,f){const S=SZ,E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath(
     g.strokeStyle='#8d1230';g.lineWidth=.006*S;g.beginPath();g.moveTo((.5-w)*S,(my-u)*S);g.quadraticCurveTo(.5*S,(my+.014)*S,(.5+w)*S,(my-u)*S);g.stroke();E(.5+w*.18,my+h*.72,w*.3,.0062,'#ffe3e8');E(.5-w*.36,my-h*.4,w*.14,.0045,'#ffc3cd');
     if(f.shine>.02){const r=.055*f.shine,cx=.5+w*.75,cy=my-.02;g.fillStyle='#ffffff';g.beginPath();for(let i=0;i<8;i++){const a=i/8*6.2832-1.5708,q=i%2?r*.16:r;g.lineTo((cx+Math.cos(a)*q)*S,(cy+Math.sin(a)*q)*S)}g.fill()}}
   else{const w=.05+.012*sm;g.strokeStyle='#7a2c22';g.lineWidth=.014*S;g.beginPath();g.moveTo((.5-w)*S,(my-.008*sm)*S);g.quadraticCurveTo(.5*S,(my+.034*sm)*S,(.5+w)*S,(my-.008*sm)*S);g.stroke()}
+  if(f.drool>.02){const L=.03+.13*f.drool,dx=.575,dy=my+.015;E(dx,dy+L*.4,.021,L*.55,'#7fd4f5');E(dx,dy+L*.86,.034,.036,'#7fd4f5');E(dx-.01,dy+L*.8,.011,.014,'#ffffff')}
   if(o.girl){E(.5,.385,.023,.023,'#c8102e');E(.494,.378,.007,.006,'#ff8a9a')}
 }
 // Rebuild a figure from thousands of tiny glossy cubes: every joint becomes a small grid, so it still moves like a doll.
 const UB=new RoundedBoxGeometry(1,1,1,1,.13),_o=new THREE.Object3D(),_v=new THREE.Vector3(),_c=new THREE.Color();
 const inside=(g,p)=>{const T=g.type;if(T==='SphereGeometry')return p.length()<=.5;if(T==='CapsuleGeometry'){const y=Math.max(0,Math.abs(p.y)-.5);return Math.hypot(p.x,y,p.z)<=.5}if(T==='ConeGeometry')return Math.abs(p.y)<=.5&&Math.hypot(p.x,p.z)<=.5*(.5-p.y);const r=g.userData.r??.12,q=[p.x,p.y,p.z].map(a=>Math.max(0,Math.abs(a)-.5+r));return Math.abs(p.x)<=.5&&Math.abs(p.y)<=.5&&Math.abs(p.z)<=.5&&Math.hypot(...q)<=r};
-function voxelize(root,u,faceMesh,facePix){const groups=new Map();root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){const a=groups.get(o.parent)||[];a.push(o);groups.set(o.parent,a)}});let F=null;
+function voxelize(root,u,faceMesh,facePix){const VX=[],PB=new THREE.BoxGeometry(1,1,1);root.userData.near=d=>{const g=d<5.2?UB:PB;if(VX[0].geometry!==g)VX.forEach(k=>k.geometry=g)};const groups=new Map();root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){const a=groups.get(o.parent)||[];a.push(o);groups.set(o.parent,a)}});let F=null;
   const vm=new Map(),mk=m=>{if(!vm.has(m)){const k=m.clone();k.color.set('#ffffff');k.map=null;k.emissiveMap=null;k.emissiveIntensity=m===faceMesh.material[4]?0:Math.min(m.emissiveIntensity,.12);if(m===faceMesh.material[4]){k.roughness=.3;k.envMapIntensity=.25}k.userData.e=k.envMapIntensity;CTX.mats.push(k);vm.set(m,k)}return vm.get(m)};
   for(const[G,ms]of groups){const cell=new Map();for(const m of ms){const s=m.scale;s.set(Math.max(s.x,u*1.02),Math.max(s.y,u*(m.geometry.type==='CapsuleGeometry'?.6:1.02)),Math.max(s.z,u*1.02));m.updateMatrix();const inv=m.matrix.clone().invert();const b=new THREE.Box3();m.geometry.computeBoundingBox();b.copy(m.geometry.boundingBox).applyMatrix4(m.matrix);
       const R=k=>[Math.floor(b.min[k]/u),Math.ceil(b.max[k]/u)],[x0,x1]=R('x'),[y0,y1]=R('y'),[z0,z1]=R('z');for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++){_v.set((x+.5)*u,(y+.5)*u,(z+.5)*u).applyMatrix4(inv);if(inside(m.geometry,_v))cell.set(x+','+y+','+z,m)}}
     const by=new Map();for(const[k,m]of cell){const[x,y,z]=k.split(',').map(Number);if(cell.has(x+1+','+y+','+z)&&cell.has(x-1+','+y+','+z)&&cell.has(x+','+(y+1)+','+z)&&cell.has(x+','+(y-1)+','+z)&&cell.has(x+','+y+','+(z+1))&&cell.has(x+','+y+','+(z-1)))continue;
       const front=m===faceMesh&&!cell.has(x+','+y+','+(z+1))&&z*u>.2;const mt=m===faceMesh?(front?m.material[4]:m.material[0]):m.material,key=front?'F':mt.uuid;if(!by.has(key))by.set(key,{mt,a:[],front});by.get(key).a.push([x,y,z])}
     for(const m of ms)G.remove(m);
-    for(const{mt,a,front}of by.values()){const k=new THREE.InstancedMesh(UB,mk(mt),a.length);k.frustumCulled=false;k.castShadow=k.receiveShadow=true;a.forEach(([x,y,z],i)=>{_o.position.set((x+.5)*u,(y+.5)*u,(z+.5)*u);_o.rotation.set(0,0,0);_o.scale.setScalar(u*1.0);_o.updateMatrix();k.setMatrixAt(i,_o.matrix);const h=Math.abs(Math.sin(x*12.9+y*78.2+z*37.7)*43758.5)%1;k.setColorAt(i,_c.copy(mt.color).multiplyScalar(front?1:.93+h*.14))});G.add(k);if(front)F={k,a}}}
+    for(const{mt,a,front}of by.values()){const k=new THREE.InstancedMesh(UB,mk(mt),a.length);k.frustumCulled=false;k.castShadow=k.receiveShadow=true;a.forEach(([x,y,z],i)=>{_o.position.set((x+.5)*u,(y+.5)*u,(z+.5)*u);_o.rotation.set(0,0,0);_o.scale.setScalar(u*1.0);_o.updateMatrix();k.setMatrixAt(i,_o.matrix);const h=Math.abs(Math.sin(x*12.9+y*78.2+z*37.7)*43758.5)%1;k.setColorAt(i,_c.copy(mt.color).multiplyScalar(front?1:.93+h*.14))});G.add(k);VX.push(k);if(front)F={k,a}}}
   return px=>{if(!F)return;const{k,a}=F;a.forEach(([x,y],i)=>{const[r,g,b]=px(((x+.5)*u)/.78+.5,1-((y+.5)*u-facePix)/.72-.5);k.setColorAt(i,_c.setRGB(r/255,g/255,b/255,THREE.SRGBColorSpace))});k.instanceColor.needsUpdate=true}}
 RB0.userData.r=.16;RH0.userData.r=.26;
 export function chibi(o={}){o={skin:'#f7cdab',hair:'#1c0f0d',top:'#c2185b',low:'#c2185b',trim:'#f0b13a',...o};const K=!!o.block,Mi=!!o.mid,RB=K?KB:Mi?MB:RB0,RH=K?KB:Mi?MH:RH0,BALL=K?KB:Mi?MD:BALL0,CAP=K?KC:Mi?MC:CAP0;const root=new THREE.Group(),girl=!!o.girl;
   const GM={},m=(c,k={})=>{const id=c+JSON.stringify(k);return GM[id]||(GM[id]=gloss({color:c,roughness:.55,clearcoat:.25,envMapIntensity:.32,...k}))};
-  const skin=gloss({color:o.skin,emissive:o.skin,emissiveIntensity:.1,roughness:.36,clearcoat:.85,clearcoatRoughness:.22,envMapIntensity:.42}),gold=gloss({color:'#ffb52e',metalness:.65,roughness:.22,envMapIntensity:1.5,emissive:'#7a3c00',emissiveIntensity:.35}),hair=gloss({color:o.hair,roughness:.3,clearcoat:1,clearcoatRoughness:.16,envMapIntensity:.6});
+  const skin=gloss({color:o.skin,emissive:o.skin,emissiveIntensity:.1,roughness:.36,clearcoat:.85,clearcoatRoughness:.22,envMapIntensity:.42}),gold=gloss({color:'#ffb52e',metalness:.65,roughness:.22,envMapIntensity:1.5,emissive:'#7a3c00',emissiveIntensity:.35}),hair=gloss({color:o.hair,roughness:.38,clearcoat:.45,clearcoatRoughness:.3,envMapIntensity:.32});
   const cloth=m(o.low),blouse=m(o.top===o.low?o.low:o.top),trim=gloss({color:o.trim,metalness:.35,roughness:.3,envMapIntensity:.9,emissive:o.trim,emissiveIntensity:.12});
   const A=(p,geo,w,h,d,mt,x,y,z,r)=>{const k=new THREE.Mesh(geo,mt);k.scale.set(w,h,d);k.position.set(x,y,z);if(r)k.rotation.set(...r);k.castShadow=k.receiveShadow=true;p.add(k);return k},bx=(p,...a)=>A(p,RB,...a),bl=(p,r,...a)=>A(p,BALL,r,r,r,...a),G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g};
   const hip=G(root,0,.42,0),body=G(hip,0,0,0);
