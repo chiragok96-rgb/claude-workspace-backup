@@ -1,0 +1,39 @@
+---
+name: voxel-lyric-film
+description: Make a vertical 9:16 lyric music video from a song in a premium block-world (voxel, Minecraft-like) 3D look, entirely in code - block people, block lyrics that build word by word on the singing, one continuous flying camera through a new world per line. Use when the owner sends a song or lyrics and asks for the "Minecraft style", block or voxel music video, romantic lyric film, or "like those reference videos".
+---
+# Voxel lyric film
+
+Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs). References teach the grammar only: **never reuse their scenes** (sunset stone gate, blue house and letters, flower birdcage, veena tunnel and book, two-colour whirl) or their characters and costumes.
+
+## What makes the format work
+1. **One flight, no cuts.** Hold (slow drift) 1-2.5 s while a word is read, then a whip of .25-.5 s to the next place. About a quarter to a third of frames are fast with heavy motion blur; under 6% are still.
+2. **Worlds join by passing through something**: a doorway, a flame, a flower, an eye, a turning page, petals that fill the lens. The world changes only while that object fills the frame. Match colour and direction on both sides; flash 3 frames at most.
+3. **The words are objects in the world.** Chunky extruded letters in the song's own script, built left to right from tiny cubes exactly when sung (about .3 s), standing on or above the scene, casting shadows. They leave with meaning: burst, fall, petals, wind. 1-4 words at a time, upper-middle of the frame, never over a face. One strong colour for the emotional word.
+4. **One picture per phrase, literal and surprising.** The lyric becomes a physical event (a house assembles from flying bricks as "build a house" is sung).
+5. **The same couple in every world**, instantly recognisable by two fixed outfits and one flying cloth. Small tender acting: turning, reaching, shy look, blink.
+6. **One recurring object** carries the story and returns in the last shot. The last picture returns to the first place, changed, so it loops.
+7. **Look:** coloured blocks with small tone variation, low warm sun with long shadows, haze, soft contact shading, gentle bloom, creamy contrast. A clear palette per world, light changing dusk -> night -> day with the song.
+
+## Workflow
+Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, write `film.js` (`demo.js` is the worked example).
+1. **Song.** `python3 tools/beats.py song.mp3 beats.json` (tempo, beats, hits, loudness). Default length 35-60 s: propose the best section if the song is longer.
+2. **Word times.** Whisper model: github k2-fsa/sherpa-onnx release `asr-models/sherpa-onnx-whisper-turbo.tar.bz2` (560 MB), then `tools/asr.py`. ASR text of singing is unreliable: the owner's lyrics are the truth, ASR only locates phrases. Place each word on a measured onset in the vocal, then check by overlaying words on the audio.
+3. **Map** `line | word times | literal event | world and palette | camera | how we pass into the next world`. Whips land on beats or strong hits. Check the story reads with the sound off.
+4. **Build** one take per world: `{from,to,sky,fog,sun,ambient,look,keys,build(scene)=>up(t)}`.
+5. **Stills** at every word and join: `node shoot.mjs --k .4 --o T 1.2 3.4 ...`; view faces and text at `--k 1`.
+6. **Draft** at `--film --k .5`, `python3 tools/scan.py F`, look at every join frame by frame.
+7. **Final** `node shoot.mjs --film --k 1 --j 4 --o F` (background; resumes), then `sh finish.sh F song.mp3 out.mp4`.
+
+## Engine (`vox.js`)
+`Bag` static boxes · `swarm` moving boxes (water, petals, lights, bricks that assemble) · `line([['word',time],...],{size,color,lit,out,exit,maxW})` · `person({...outfit})` with `userData.pose(t,{walk,armL,armR,headY,sit,kneel,wind,sing})` · camera keys `{t,p,l,fov,roll}` (velocity-continuous; two close keys = whip; end both sides of a join moving) · motion blur, contact shading, bloom and grade are automatic. Everything is a pure function of t; use `rng`, never Math.random.
+
+## Limits and lessons
+- Horizontal view is narrow: at 6.5 units away and fov 46, text wider than 2.9 units leaves the frame (`maxW`). Leave more room if the camera slides sideways.
+- Odia needs `rows` 32 or more, or the letter counters close up.
+- Bright whites go dull unless `lit` is .35 or more in daylight, .8 at night. A flame colour above about 2.3 turns white.
+- Text on white clouds or pale sky is weak: put a darker mass behind it or use a deep colour.
+- A person carrying something: parent it to `userData.hand`, do not animate it separately.
+- Text stays out of the top 250 px and bottom 450 px.
+- Workspace rule on romanised captions: the references use the song's own script, so that is the default here; ask once if unsure.
+- The workspace rule "mix styles per line" becomes "new world and palette per line" here: the material stays blocks.
