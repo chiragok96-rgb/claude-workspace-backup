@@ -88,6 +88,7 @@ export async function boot(film,q){
   const k=+(q.get('k')||.5),W=Math.round(1080*k/2)*2,H=Math.round(1920*k/2)*2;
   const u=new Set(film.scripts||['or','hi','en']),dir={or:['Noto Sans Oriya','noto-sans-oriya','oriya'],hi:['Noto Sans Devanagari','noto-sans-devanagari','devanagari'],en:['Inter Tight','inter-tight','latin']};
   await Promise.all([...u].map(async s=>{const [n,p,b]=dir[s];const f=new FontFace(n,`url(/node_modules/@fontsource/${p}/files/${p}-${b}-800-normal.woff2)`,{weight:'800'});document.fonts.add(await f.load())}));
+  for(const[n,p,o]of film.fonts||[])document.fonts.add(await new FontFace(n,`url(/node_modules/@fontsource/${p})`,o).load());
   const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(W,H);document.body.append(r.domElement);r.localClippingEnabled=true;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.toneMapping=THREE.NoToneMapping;r.outputColorSpace=THREE.LinearSRGBColorSpace;
   const rt=(w,h,o={})=>new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,depthBuffer:false,...o});
   const A=rt(W,H,{depthBuffer:true,samples:4,depthTexture:new THREE.DepthTexture(W,H,THREE.UnsignedIntType)}),S=rt(W,H,{type:THREE.FloatType}),B=[];for(let i=0,w=W>>1,h=H>>1;i<5;i++,w>>=1,h>>=1)B.push([rt(w,h),rt(w,h)]);
