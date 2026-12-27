@@ -1,7 +1,7 @@
 // Cute glossy toy people. About 1.7 units tall, feet at y=0, facing +z. The face is a living drawing: every feature is a number, so looks blend smoothly.
 import {THREE,RoundedBoxGeometry,CTX,mat,gloss,clamp,lerp,ss,rng} from './vox.js';
 const RB0=new RoundedBoxGeometry(1,1,1,4,.16),RH0=new RoundedBoxGeometry(1,1,1,6,.24),BALL0=new THREE.SphereGeometry(.5,20,16),CAP0=new THREE.CapsuleGeometry(.5,1,8,16);
-export const FACE0={gx:0,gy:0,lidL:0,lidR:0,happy:0,open:0,smile:.7,kiss:0,kaj:0,pup:1,blush:1,brow:0,shine:0,heart:0,drool:0,lip:0};
+export const FACE0={gx:0,gy:0,lidL:0,lidR:0,happy:0,open:0,smile:.7,kiss:0,kaj:0,pup:1,blush:1,brow:0,shine:0,heart:0,drool:0,lip:0,gloss:0};
 const MB=new RoundedBoxGeometry(1,1,1,3,.07),MH=new RoundedBoxGeometry(1,1,1,4,.12),MD=new RoundedBoxGeometry(1,1,1,3,.2),MC=new RoundedBoxGeometry(1,2,1,4,.2);const KB=new RoundedBoxGeometry(1,1,1,2,.045),KC=new THREE.BoxGeometry(1,2,1);const SZ=640,PX=80,lo=document.createElement('canvas');lo.width=lo.height=PX;
 // block style: the same face, drawn in crisp pixels
 function pixelate(g){const q=lo.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(g.canvas,0,0,PX,PX);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingEnabled=false;g.drawImage(lo,0,0,SZ,SZ)}
@@ -42,6 +42,7 @@ function drawFace(g,o,f){const S=SZ,E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath(
   else if(o.girl){// closed, glossy, heart-shaped lips
     const li=f.lip||0,w=(lerp(.062,.042,ki)+.012*sm)*(1+.75*li),h=lerp(.026,.036,ki)*(1+.75*li),u=.016*sm*(1-ki);g.fillStyle=lip;g.beginPath();g.moveTo((.5-w)*S,(my-u)*S);g.quadraticCurveTo((.5-w*.45)*S,(my-h*.95)*S,.5*S,(my-h*.4)*S);g.quadraticCurveTo((.5+w*.45)*S,(my-h*.95)*S,(.5+w)*S,(my-u)*S);g.quadraticCurveTo((.5+w*.5)*S,(my+h*1.25)*S,.5*S,(my+h*1.25)*S);g.quadraticCurveTo((.5-w*.5)*S,(my+h*1.25)*S,(.5-w)*S,(my-u)*S);g.fill();
     g.strokeStyle='#8d1230';g.lineWidth=.006*S;g.beginPath();g.moveTo((.5-w)*S,(my-u)*S);g.quadraticCurveTo(.5*S,(my+.014)*S,(.5+w)*S,(my-u)*S);g.stroke();E(.5+w*.18,my+h*.72,w*.3,.0062,'#ffe3e8');E(.5-w*.36,my-h*.4,w*.14,.0045,'#ffc3cd');
+    if(f.gloss>0&&f.gloss<1){const gx=.5+w*(f.gloss*2-1)*.8,q=Math.sin(f.gloss*3.1416);g.save();g.globalAlpha=.95*q;E(gx,my+h*.45,w*.34,h*.42,'#fff4f2');g.restore()}
     if(f.shine>.02){const r=.055*f.shine,cx=.5+w*.75,cy=my-.02;g.fillStyle='#ffffff';g.beginPath();for(let i=0;i<8;i++){const a=i/8*6.2832-1.5708,q=i%2?r*.16:r;g.lineTo((cx+Math.cos(a)*q)*S,(cy+Math.sin(a)*q)*S)}g.fill()}}
   else{const w=.05+.012*sm;g.strokeStyle='#7a2c22';g.lineWidth=.014*S;g.beginPath();g.moveTo((.5-w)*S,(my-.008*sm)*S);g.quadraticCurveTo(.5*S,(my+.034*sm)*S,(.5+w)*S,(my-.008*sm)*S);g.stroke()}
   if(f.drool>.02){const L=.03+.13*f.drool,dx=.575,dy=my+.015;E(dx,dy+L*.4,.021,L*.55,'#7fd4f5');E(dx,dy+L*.86,.034,.036,'#7fd4f5');E(dx-.01,dy+L*.8,.011,.014,'#ffffff')}

@@ -13,5 +13,5 @@ def board(out,title,S):
             else:L[-1]=(L[-1]+' '+q).strip()
         for q in L:d.text((x,y),q,font=f(0,27),fill='#b9cdd0');y+=36
     o.save(out,quality=92)
-board('v5/1_jadu_guni.jpg','1. Jadu guni',[('000.00','First frame','The eye lies in the blue lake. Nothing covers it.'),('000.34','0.3 s: the spell','From the top, her pupil turns into a black heart.'),('000.50','0.5 s: the magic','A heart of light opens over the whole town.')])
-board('v5/2_luniya.jpg','2. Luniya otharu tora',[('004.92','Luniya: salt','Eyes open. Her lips sparkle and white salt heaps stand beside her.'),('005.75','otharu: sweetness','One golden drop of honey grows from her lips.'),('006.10','tora: eyes close','She closes her eyes as the drop falls and becomes the honey stream.')])
+board('v6/1_jadu_guni.jpg','1. Jadu guni',[('000.00','First frame','Blue evening. Her amber eye glows, the town lights are on.'),('000.36','0.4 s','The camera drops closer. Her pupil opens wide.'),('000.86','0.9 s','One ring of light turns night into gold and we dive to her.')])
+board('v6/2_luniya.jpg','2. Luniya otharu tora, meetha jhari jae',[('004.95','Luniya','Calmer frame. Her lips shine softly, no star.'),('005.75','otharu tora','One golden drop falls from her lips.'),('006.50','the camera draws back','She turns and we find him already sitting there.'),('007.50','meetha jhari','Both watch the sweetness flow down.')])
