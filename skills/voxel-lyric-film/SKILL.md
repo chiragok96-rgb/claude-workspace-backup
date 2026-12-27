@@ -13,10 +13,14 @@ The film looked good but the owner found it messy: the pictures sat *next to* th
 - **Check the literal meaning and the cultural detail** (alta = red footprints and the act of painting the feet; srungara = adorning: sindoor, bindi, bangles, alta). Ask the owner when unsure.
 - Camera moves belong *between* words. If the lyric is short, one place with one clear idea beats many places.
 - The storyboard states, per word: word, meaning, what is seen.
-- **Never build giant realistic faces or hands out of blocks** (rejected: "pathetic"). Emotion comes from the small couple, close to the lens. The owner wants a cute, fair, big-eyed girl and a handsome guy with a soft trimmed beard: `projects/hrudaya-shunyata/people.js` (`toy(HER)`, `toy(HIM)`, same API as `person`).
+- **Never build giant realistic faces or hands out of blocks** (rejected: "pathetic"). Emotion comes from the small couple, close to the lens. The owner wants a cute, fair, big-eyed girl and a handsome **clean-shaven** guy (the beard was rejected): `projects/hrudaya-shunyata/people.js` (`toy(HER)`, `toy(HIM)`, same API as `person`).
 - **Not strictly word by word.** 1-4 words per picture, by phrase. One strong metaphor carried through the film beats a new gag per word. Pretty, light and tender beats dark and heavy.
 - **English line (optional):** tiny, light, lower-case italic (Cormorant Garamond) just below the Odia; no stroke, shadow or box; hide it while the picture behind is busy. Nothing (rope, crack, ring, shadow) may cross either line.
-- `projects/hrudaya-shunyata/` is the worked example: `lock:1` words that follow the camera, a person dissolving into petals, shadow theatre (`wall.js`), an echo that becomes the person. Storyboard v2 is awaiting the owner's approval; the English line exists only in `storyboard/make.mjs` until then.
+- **A real place, not a coloured void.** An all-pink room with floating captions was rejected. Build one specific, lived-in place full of props, lit by warm practical lamps against navy or teal night, with few strong accents (red, marigold).
+- **Words belong to the set**: built out of a wall, a board, the sky above a roof; cream letters with one gold or red accent word. Keep the wall behind them calm.
+- **One central prop whose change is the metaphor** (lamps die = emptiness, his voice relights them = asking).
+- Mirror shots: keep word, face and reflected face between 13% and 77% of the frame height; put words on layer 1 so the water does not reflect them.
+- `projects/hrudaya-shunyata/` is the worked example (heart-shaped stepwell at night): shadows that hide what the people do not (canvas shadow plane), a reflection that shows someone else (`water.js`, layer 2), a person dissolving into petals, a typographic echo, a loop from the sky back to the sky. Storyboard v3 is awaiting the owner's approval; the English line exists only in `storyboard/make.mjs` until then.
 
 ## What makes the format work
 1. **One flight, no cuts.** Hold (slow drift) 1-2.5 s while a word is read, then a whip of .25-.5 s to the next place. About a quarter to a third of frames are fast with heavy motion blur; under 6% are still.
