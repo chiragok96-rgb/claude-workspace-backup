@@ -6,6 +6,15 @@ description: Make a vertical 9:16 lyric music video from a song in a premium blo
 
 Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs). References teach the grammar only: **never reuse their scenes** (sunset stone gate, blue house and letters, flower birdcage, veena tunnel and book, two-colour whirl) or their characters and costumes.
 
+## Owner's review of Megha Kadamba: read before planning (these outrank everything below)
+The film looked good but the owner found it messy: the pictures sat *next to* the lyric instead of *being* it. Rules for every new film:
+- **Every important word gets its own visible event**, starting when that word is sung and staying at least about .6 s with the camera nearly still. Test: cover the text and mute the sound; can you still guess the word? If not, change the picture. Show the verb or the feeling, not a place that goes with it (restless = he cannot keep still; "I don't know" = visible confusion; mind racing = show the *mind*, not only speed; fate joined = show *fate*, not only a garland).
+- **No travelling decoration.** An object may lead the camera only if the lyric gives it a reason to move (e.g. his voice leaves when he asks and returns as the echo).
+- **Check the literal meaning and the cultural detail** (alta = red footprints and the act of painting the feet; srungara = adorning: sindoor, bindi, bangles, alta). Ask the owner when unsure.
+- Camera moves belong *between* words. If the lyric is short, one place with one clear idea beats many places.
+- The storyboard states, per word: word, meaning, what is seen.
+- `projects/hrudaya-shunyata/` is the worked example: `wall.js` (a pin-art wall that pushes out any painted picture as relief), `lock:1` words that follow the camera, dissolving person, shadow theatre. Its storyboard is awaiting the owner's approval.
+
 ## What makes the format work
 1. **One flight, no cuts.** Hold (slow drift) 1-2.5 s while a word is read, then a whip of .25-.5 s to the next place. About a quarter to a third of frames are fast with heavy motion blur; under 6% are still.
 2. **Worlds join by passing through something**: a doorway, a flame, a flower, an eye, a turning page, petals that fill the lens. The world changes only while that object fills the frame. Match colour and direction on both sides. **Never use a flash: the owner read even a 3-frame one as a transition and rejected it, above all in the opening.** Best of all, build one real, connected valley with every place laid out along the flight path, and let one object (a flower, a boat) lead the camera from place to place so nothing is ever swapped. Worked example: `projects/megha-kadamba-voxel/film.js` (also has a time-varying sky/light track and a mirror lake in `water.js`). Send an image storyboard and get approval before any video render.
