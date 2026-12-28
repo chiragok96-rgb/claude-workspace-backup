@@ -3,3 +3,10 @@ Story: a drunk husband at his own shut door, one lotus for his wife that survive
 Word times: `lyrics.txt` (forced alignment on the separated voice). SANDHA = the bull (the singing matches the bull, not "evening").
 Hidden joints for the film: 1>2 through the keyhole | 2>3 push into the photo on the wall | 3>4 gold frame > gold sun | 4>5 cord pull, sun turns to moon | 5>6 moon > bottle glass | 6>7 green glass > lane, siren light | 7>8>9>10 one run, a pole or a dog crosses the lens | 10>11 splash | 11>12 push into one of the nine doors | 12>13 broom sweeps the lens | 13>14 into his mouth, out with the shout | 14>15 into a lit window | 15>16 lotus fills the lens | 16>17 door shuts | 17>1 door wood.
 Check in the film: words base above y 1470, TADE on the dog stays sharp, HO and KABATA use the same door for the loop.
+
+## Finished film (approved storyboard -> film.js)
+- `film.js` (takes 12-17) imports `s2.js` (7-11) and `s1.js` (1-6). Output: `out/kabata-khola.mp4`, 1080x1920, 30 fps, 30.1 s.
+- Render: `node shoot.mjs --film --k 1 --j 4 --o <NEW folder> --from 0 --to 31` (about 10 min), then `sh finish.sh <folder> audio/song.mp3 out/kabata-khola.mp4`.
+- Portals: `p3.jpg`, `p12.jpg`, `p1.jpg` are stills of t=2.34, 20.05 and 0. If those sets change, re-render the stills before the film.
+- Film helpers for reuse: `K`, `seq`, `hop`, `wpos` (s1.js); `portal`, `zoom` (constant-speed dive into a picture), `lens` (object that wipes the lens; keep it to .2 s) (props.js).
+- Lessons: put a dark slab under tiled floors (bright lines show through the gaps); extend a scrolling road past the camera; every word needs a still camera while it is readable.
