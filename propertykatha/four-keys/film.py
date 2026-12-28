@@ -36,7 +36,7 @@ def tw(a,n,k,sd,w,pole,fwd,palm,cu,th,lk_=(0,0,0),lean=0,pin=0):
         for it in range(5 if pin else 1):                  # with pin: the fingertips themselves land on the point
             for b in s.bones:q[b].matrix_basis=sv[b]
             bpy.context.view_layer.update();B.ik(s.r,sd,tg,pole);B.hand(s.r,sd,fwd,palm);B.curl(s.r,sd,cu,th);bpy.context.view_layer.update()
-            if pin:tg+=(g-(q['finger1-3.'+sd].tail+q['finger2-3.'+sd].tail)/2)
+            if pin:c_=q['finger2-3.'+sd].tail if pin==3 else (q['finger1-3.'+sd].tail+q['finger3-2.'+sd].tail+q['finger2-2.'+sd].tail)/3 if pin==2 else (q['finger1-3.'+sd].tail+q['finger2-3.'+sd].tail)/2;tg+=(g-c_)
     f.__name__='tw_'+n;return f
 def base(f,k,x,y,rz=0,fl=0):f.base=pw(k,x,y,None,fl);f.rz=TH[k]+rz;return f
 # ---- 0-9 the gate
@@ -55,18 +55,20 @@ un=base(tw(bu,'unlock','gate','R',pw('gate',LX+.004,1.45-.09-.018*1.5-.045*KS*.9
 bu.seq((5.85,'took'),(6.3,un),(6.95,un),(7.55,pu),(7.90,pu),(8.02,pu2),(8.25,pu),(9.3,pu))
 at(se,6.6,'gate',3,-60)
 # ---- 12-19 the heap
-HX=(-.84,-.30,.30,.82)
+HX=(-.92,-.44,.04,.55)
 for a,x in zip((el,si,br,se),HX):at(a,11.2,'heap',x,.62,-x*.12)
-el.seq((11.2,'join'),(13.6,'join'),(14.35,'stop'),(15.5,'stop'),(16.4,lk('h',34,12,'join')),(19.6,lk('h',34,12,'join')));si.seq((11.2,'join'),(13.7,'join'),(14.4,lk('h',38,8,'join')),(19.6,lk('h',38,8,'join')));br.seq((11.2,'join'),(13.7,'join'),(14.45,'stop'),(15.5,'stop'),(16.4,lk('h',30,14,'join')),(19.6,lk('h',30,14,'join')))
-rh=base(tw(se,'toheap','heap','R',pw('heap',.36,.17,.93),(-.6,.3,-.6),(-.62,-.68,-.36),(.1,.1,-1),(14,18,22,26),(8,8),(-18,22,4),12),'heap',.82,.62,-.82*.12);MY0,MY1=.06,-.22
-m0=base(tw(se,'mana0','heap','R',pw('heap',.665,MY0+.12,.80),(-.6,.3,-.8),(.05,-.90,-.40),(.45,-.1,-.88),(16,18,20,22),(10,6),(-4,30,4),10),'heap',.82,.62,-.82*.12);m1=base(tw(se,'mana1','heap','R',pw('heap',.665,MY1+.12,.80),(-.6,.3,-.8),(.05,-.92,-.35),(.45,-.1,-.88),(16,18,20,22),(10,6),(-4,30,4),20),'heap',.82,.62,-.82*.12)
+el.seq((11.2,'join'),(19.6,'join'))
+psi=base(tw(si,'no','heap','L',pw('heap',-.20,.16,.94),(.7,.2,-1),(.10,-.16,.98),(.45,-.88,-.12),(4,5,8,12),(2,4),(30,14,3),3),'heap',-.44,.62,.44*.12);pbr=base(tw(br,'no','heap','R',pw('heap',.03,.17,.95),(-.6,.2,-1),(.06,-.16,.98),(.40,-.90,-.12),(4,5,8,12),(2,4),(30,14,3),3),'heap',.04,.62,-.04*.12)
+si.seq((11.2,'join'),(13.75,'join'),(14.4,psi),(15.6,psi),(16.4,'join'),(19.6,'join'));br.seq((11.2,'join'),(13.85,'join'),(14.5,pbr),(15.6,pbr),(16.4,'join'),(19.6,'join'))
+rh=base(tw(se,'toheap','heap','R',pw('heap',.27,.10,.80),(-.6,.3,-.6),(-.50,-.70,-.42),(.1,.1,-1),(14,18,22,26),(8,8),(-18,22,4),17,3),'heap',.55,.62,-.55*.12);MY0,MY1=.06,-.22
+m0=base(tw(se,'mana0','heap','R',pw('heap',.665,MY0+.12,.80),(-.6,.3,-.8),(.05,-.90,-.40),(.45,-.1,-.88),(16,18,20,22),(10,6),(-4,30,4),10),'heap',.55,.62,-.55*.12);m1=base(tw(se,'mana1','heap','R',pw('heap',.665,MY1+.12,.80),(-.6,.3,-.8),(.05,-.92,-.35),(.45,-.1,-.88),(16,18,20,22),(10,6),(-4,30,4),20),'heap',.55,.62,-.55*.12)
 se.seq((11.2,'join'),(12.9,'join'),(13.75,rh),(14.45,rh),(15.35,'join'),(15.7,'join'),(16.35,m0),(16.6,m0),(17.35,m1),(17.8,m1),(18.6,lk('m',-8,34)),(19.6,lk('m',-8,34)))
 # ---- 19-25 three lamps, three remaining owners
-for a,x in zip((el,si,br),(-.60,0,.60)):at(a,19.75,'lamps',x,.62,-x*.15);a.seq((19.75,'key'),(21.9,'key'))
-el.seq((22.6,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')));si.seq((23.0,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')));br.seq((23.4,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')))
+for a,x in zip((el,si,br),(-.50,0,.50)):at(a,19.75,'lamps',x,.62 if x else .44,-x*.15);a.seq((19.75,'keylow'),(21.9,'keylow'))
+el.seq((22.6,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')));si.seq((19.75,lk('l',0,38,'keylow')),(25.0,lk('l',0,38,'keylow')));br.seq((23.4,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')))
 # ---- 25-29 the registry office
 TZ=.92+.08;ckp=(.0,-.36);at(ck,0,'office',*ckp,0,1);SP=pw('office',.075,-.80,TZ+.004)
-def st(n,dz,yaw=-6,p=30):return base(tw(ck,n,'office','R',SP+V((0,0,.098+dz))+ (pw('office',-.03,.055,0)-pw('office',0,0,0)),(-.8,.25,-.6),(.16,-.70,-.66),(.45,.45,-.75),(50,56,60,64),(34,20),(yaw,p,7),8),'office',*ckp,0,1)
+def st(n,dz,yaw=-6,p=50):return base(tw(ck,n,'office','R',SP+V((0,0,.086+dz)),(-.8,.25,-.5),(.22,-.95,-.10),(.96,.22,.06),(58,66,70,66),(30,26),(yaw,p,7),8,2),'office',*ckp,0,1)
 sU,sD=st('up',.17),st('dn',0.0);ck.seq((0,sU),(26.55,sU),(27.0,sD),(27.22,sD),(27.75,sU),(28.6,lk('c',0,6,'offer')),(DUR,lk('c',0,6,'offer')))
 # ---- 29-41 two jars (the younger brother pours)
 JT=.96;JZ=JT+.125;JX=.185;JR=.082;JH=.27;jp=(0,.50);LIP=.115
@@ -85,8 +87,21 @@ q0=two('0',None,None,0,18);qR=two('R',.13,None,-16,20);qL=two('L',None,.13,16,20
 at(lw,0,'lawyer',0,-.36,0,1);at(el,40.6,'lawyer',.70,-1.62,PI+.42);at(si,40.6,'lawyer',-.72,-1.66,PI-.40)
 DP=pw('lawyer',.20,-.90,TZ+.02);pg=base(tw(el,'giveP','lawyer','L',DP+(pw('lawyer',.10,-.20,0)-pw('lawyer',0,0,0))+V((0,0,.05)),(.5,.4,-1),(-.45,-.88,-.12),(-.1,.1,-1),(20,26,40,46),(24,14),(8,14,2),8),'lawyer',.70,-1.62,PI+.42);ph_=base(tw(el,'holdP','lawyer','L',pw('lawyer',.50,-1.34,1.12),(.5,.4,-1),(-.35,-.90,.1),(-.1,.1,-1),(20,26,40,46),(24,14),(4,8,0),0),'lawyer',.70,-1.62,PI+.42)
 el.seq((40.6,ph_),(42.35,ph_),(43.2,pg),(43.5,pg),(44.2,lk('e',6,4,'join')),(45.6,lk('e',6,4,'join')),(46.0,lk('e',6,14,'join')),(46.4,lk('e',6,4,'join')),(49.0,lk('e',6,4,'join')));si.seq((40.6,lk('w',-8,4,'join')),(44.6,lk('w',-8,4,'join')),(47.0,lk('w',-8,4,'join')),(47.35,lk('w',-8,15,'join')),(47.75,lk('w',-8,4,'join')),(49.0,lk('w',-8,4,'join')))
-lp=base(tw(lw,'lpoint','lawyer','R',pw('lawyer',-.10,-.76,TZ+.10),(-.8,.3,-.8),(.10,-.86,-.50),(.5,.2,-.84),(4,60,68,72),(34,22),(-4,28,5),5),'lawyer',0,-.36,0,1)
-lw.seq((0,lp),(42.2,lp),(43.1,lk('p',16,18)),(43.7,lk('p',14,20)),(44.4,'offer'),(45.3,'offer'),(46.1,lk('q',-20,6,'offerL')),(46.9,lk('q',-20,6,'offerL')),(47.5,lk('r',10,4,'offer')),(DUR,lk('r',10,4,'offer')))
+def lh(n,R_xy,L_xy=(.27,-.735),up=0,yaw=0,p=24,Lz=.020):
+    w=pw('lawyer',*R_xy,TZ+.004+up)                      # where the nib touches
+    def a(q):
+        look(q,yaw,p,6);B.turn(q.r,'spine04',Q((1,0,0),R_(7)));B.turn(q.r,'spine02',Q((1,0,0),R_(4)))
+        g=(M.Translation(a.base)@Euler((0,0,a.rz)).to_matrix().to_4x4()).inverted()@V(w);k=q.r.pose.bones;sv={b_:k[b_].matrix_basis.copy() for b_ in q.bones};tg=g+V((-.03,.09,.07))
+        for it in range(5):
+            for b_ in q.bones:k[b_].matrix_basis=sv[b_]
+            bpy.context.view_layer.update();B.ik(q.r,'R',tg,(-.8,.3,-.6));B.hand(q.r,'R',(.2,-.9,-.3),(.55,.1,-.8));B.curl(q.r,'R',(30,40,50,56),(20,8));c,d=B.tripod(q.r,'R');tg+=g-(c-d*.034)
+    b=tw(lw,n+'L','lawyer','L',pw('lawyer',*L_xy,TZ+Lz),(.8,.3,-.6),(-.12,-.96,-.20),(.0,.12,-1),(10,12,14,17),(6,8),(yaw,p,6),0,3)
+    def f(s_):
+        for q in(a,b):q.base,q.rz=f.base,f.rz
+        a(s_);b(s_)
+    f.__name__='lh_'+n;return base(f,'lawyer',0,-.36,0,1)
+LR=(.31,-.62);P1=lh('1',(-.17,-.835),LR);P2=lh('2',(-.05,-.835),LR,yaw=2);P3=lh('3',(-.11,-.80),LR,.05);P4=lh('4',(-.16,-.875));P5=lh('5',(-.03,-.875),yaw=2);P6=lh('6',(.05,-.84),up=.05,yaw=5);P7=lh('7',(.13,-.835),yaw=8);P8=lh('8',(.24,-.835),yaw=10);P9=lh('9',(.14,-.88),yaw=8);P10=lh('10',(.22,-.88),yaw=10)
+lw.seq((0,P1),(42.0,P1),(42.8,P2),(43.2,P3),(43.8,P3),(44.3,P4),(45.2,P5),(45.4,P5),(45.75,P6),(46.1,P7),(46.9,P8),(47.3,P9),(48.1,P10),(DUR,P10))
 for t in np.arange(44.3,48.2,.17):
     b=lw.r.pose.bones['jaw'];b.rotation_quaternion=Q((1,0,0),R_(random.Random(int(t*50)).uniform(0,5.5)));b.keyframe_insert('rotation_quaternion',frame=fr(t))
 # ---- 53-58 all four together again
@@ -103,6 +118,7 @@ ky={c:key(None,c,KS) for c in('white','green','yellow','red')};stamp=empty('stam
 lota={}
 for s_,c in(('R',(.52,.32,.10)),('L',(.52,.32,.10))):
     e=empty('lota'+s_);lathe('lo',[(.026,0),(.032,.003),(.049,.020),(.054,.042),(.049,.064),(.034,.080),(.031,.088),(.043,.098),(.040,.098),(.028,.089),(.030,.080),(.045,.063),(.049,.042),(.044,.022),(.001,.012)],MT('brass'),e,(0,0,-.05),seg=48);lota[s_]=e
+pen=empty('pen');lathe('pb',[(.0006,0),(.0022,.010),(.0040,.022),(.0048,.030),(.0050,.075),(.0050,.138),(.0040,.142),(.001,.143)],mat('pen',(.012,.012,.014),.22),pen,seg=24);lathe('pr',[(.0053,.074),(.0053,.079)],MT('gold'),pen,seg=24);box('pc',.0018,.0016,.040,MT('gold'),pen,(0,-.0058,.118))
 patta=sheet('patta',MD+'patta.png',.235,.332,None,curl=.004,seed=5)
 def ori(x,up=(0,0,1)):x=V(x).normalized();u=V(up);y=(u.cross(x)).normalized();z=x.cross(y);return M((x,y,z)).transposed().to_quaternion()
 L_=lambda k,v:(Euler((0,0,TH[k])).to_matrix()@V(v))
@@ -135,7 +151,9 @@ for i in range(NF):
             p=br.r.matrix_world@((pb['finger1-2.'+s_].tail+pb['finger3-1.'+s_].tail+pb['finger4-1.'+s_].tail)/3);a=mixkeys(TILT[s_],t);rec(lota[s_],f,p,Euler((0,0,TH['jars'])).to_quaternion()@Q((0,1,0),-x*a))
     if 40.4<t<49.5:
         h=el.pinch('L');k=ss(43.15,43.5,t);d0=Euler((0,0,TH['lawyer']-.08)).to_quaternion();hq=d0@Q((1,0,0),.12);off=hq@V((-.03,.14,.0));rec(patta,f,(h+off).lerp(DP,k),hq.slerp(d0,k))
-sc.frame_set(1);show(stamp,24.5,30);show(patta,40.3)
+for i in range(int(40.4*FPS),int(49.6*FPS)):              # the lawyer's pen rests in the pinch and touches the paper
+    f=i+1;sc.frame_set(f);p,d=B.grip(lw.r,'R');p,d=lw.r.matrix_world@p,(lw.r.matrix_world.to_3x3()@d).normalized();rec(pen,f,p-d*.034,d.to_track_quat('Z','Y'))
+sc.frame_set(1);show(pen,40.4,49.6);show(stamp,24.5,30);show(patta,40.3)
 for s_ in'RL':show(lota[s_],27.5,49.6)
 print('HANDS',round(time.time()-T0,1),flush=True)
 # ================= sets
@@ -189,7 +207,7 @@ for f in lf.data.shape_keys.animation_data.action.layers[0].strips[0].channelbag
     for p in f.keyframe_points:p.interpolation='LINEAR'
 k=key(b,'red',1.3);k.location=(.30,-.27,TT+.006);k.rotation_euler=(0,0,.5);bs=scan('book_encyclopedia_set_01',par=b,loc=(-.50,.12,TT),rz=.0,s=1.0);bs.rotation_euler.z=.35;scan('brass_diya_lantern',['brass_diya_lantern'],b,(.44,.17,TT),s=1.1)
 # -- the heap and the four measures
-h_=PLE['heap'];HZ=.66;box('pl',2.05,.86,HZ,MT('laterite'),h_,(0,0,HZ/2-.02),b=.02);box('pt',2.13,.94,.05,MT('stone'),h_,(0,0,HZ-.035),b=.012);box('mt',1.94,.76,.006,MT('mat'),h_,(0,0,HZ-.006),b=.002);HZ-=.003;heap('heap',.385,.245,h_,(-.02,.02,HZ),8000)
+h_=PLE['heap'];HZ=.66;box('pl',2.05,.86,HZ,MT('laterite'),h_,(0,0,HZ/2-.02),b=.02);box('pt',2.13,.94,.05,MT('stone'),h_,(0,0,HZ-.035),b=.012);box('mt',1.94,.76,.006,MT('mat'),h_,(0,0,HZ-.006),b=.002);HZ-=.003;heap('heap',.385,.245,h_,(-.02,.02,HZ),15000)
 MN=[]
 for x,c in zip((-.80,-.555,.555,.80),('white','green','yellow','red')):
     e=empty('mn',h_,(x,MY0,HZ));mana(e,(0,0,0),1.0);heap('mh',.089,.030,e,(0,0,.124),900);t=tag(e,(-.052,-.093,.105),c,.075);MN.append(e)
@@ -197,7 +215,7 @@ for x,c in zip((-.80,-.555,.555,.80),('white','green','yellow','red')):
 e=MN[3];K(e,'location',16.6,MY0,idx=1);K(e,'location',17.35,MY1,idx=1);se_x=.80
 # -- three lamps
 l_=PLE['lamps'];LT=[]
-for i,x in enumerate((-.60,0,.60)):
+for i,x in enumerate((-.36,0,.36)):
     y=-.12;box('ps',.27,.27,.70,MT('laterite'),l_,(x,y,.33),b=.012);box('pc',.33,.33,.05,MT('stone'),l_,(x,y,.70),b=.01);e=scan('vintage_oil_lamp',['vintage_oil_lamp'],l_,(x,y,.725),s=.62);fl=[o for o in e.children if 'flame' in o.name][0];fl.hide_render=True
     fm=bpy.data.materials.get('flame') or mat('flame',(1,.42,.08),1,emit=26);f=lathe('fl',[(.001,0),(.007,.006),(.0085,.016),(.005,.034),(.001,.052)],fm,l_,(x,y,.725+.468*.62),seg=16);t=22.62+.5*i;f.scale=(.001,)*3;K(f,'scale',t,(.001,)*3);K(f,'scale',t+.12,(1.5,)*3);K(f,'scale',t+.3,(1,)*3)
     for q in range(24):K(f,'scale',t+.35+q*.16,(1,1,random.Random(q+i*50).uniform(.85,1.15)))
@@ -239,7 +257,7 @@ def lev(o,ks):
     for t,v in ks:K(o,'scale',t,max(v,.0001),idx=2)
 def cyl(m,x):return lathe('gr',[(JR-.004,0),(JR-.004,1),(.001,1.0)],m,j,(x,0,JZ+.012),seg=56)
 def topper(m,x,col):
-    e=empty('tp',j,(x,0,JZ+.012));heap('t',JR-.005,.014,e,(0,0,-.002),800,col);return e
+    e=empty('tp',j,(x,0,JZ+.012));heap('t',JR-.013,.013,e,(0,0,-.002),800,col,0);return e
 F=JH-.012
 for x,c in((-JX,'white'),(JX,'red')):
     lathe('jar',[(JR,0),(JR,.006),(JR,JH-.01),(JR+.004,JH-.004),(JR+.004,JH),(JR-.0025,JH),(JR-.0025,.010),(.001,.010)],clearglass(),j,(x,0,JZ),seg=72);lathe('jb',[(JR+.012,0),(JR+.012,.008),(JR+.003,.013),(JR+.003,.018),(JR+.0005,.018),(JR+.0005,.0)],MT('brass'),j,(x,0,JZ),seg=72)
@@ -280,21 +298,21 @@ C=[ # t0,t1, place, camera a, looks at a, camera b, looks at b, f-stop
  (5.85,7.85,'gate',(.20,.10,1.29),(.075,1.36,1.235),(.26,.20,1.27),(.075,1.36,1.225),4.0),
  (8.0,8.95,'gate',(.26,.19,1.27),(.07,1.36,1.225),(.29,.02,1.31),(.07,1.36,1.24),4.0),
  (9.85,12.25,'book',(.02,-1.22,1.86),(.03,.0,1.10),(.115,-.74,1.76),(.115,.035,1.115),4.0),
- (13.0,15.75,'heap',(-.05,-2.75,1.60),(0,.0,1.12),(.02,-2.40,1.52),(.02,.0,1.08),.55),
- (16.45,18.95,'heap',(.55,-1.85,1.36),(.62,.0,1.02),(.62,-1.48,1.24),(.70,.0,.94),.45),
- (20.1,24.6,'lamps',(0,-3.35,1.36),(0,-.12,1.24),(0,-2.75,1.30),(0,-.12,1.18),.5),
- (25.55,27.4,'office',(.0,-3.35,1.74),(0,-.5,1.40),(.02,-2.90,1.72),(.02,-.55,1.40),3.2),
- (28.05,28.95,'office',(.04,-1.20,1.62),(.033,-.76,1.02),(.036,-1.13,1.56),(.032,-.76,1.015),4.0),
- (29.95,34.9,'jars',(0,-1.95,1.56),(0,.0,1.30),(0,-1.60,1.46),(0,.0,1.25),1.0),
- (35.75,37.15,'jars',(-.02,-1.44,1.38),(0,.0,1.225),(.02,-1.37,1.35),(0,.0,1.215),1.2),
- (38.0,40.95,'jars',(.12,-1.50,1.46),(.09,.0,1.28),(.16,-1.28,1.43),(.11,.0,1.24),1.1),
- (41.9,48.25,'lawyer',(-.04,-4.35,1.70),(0,-.85,1.46),(.05,-3.45,1.62),(0,-.85,1.40),.4),
+ (13.0,15.75,'heap',(-.02,-1.52,1.92),(.02,.05,.79),(.03,-1.26,1.77),(.05,.05,.80),1.5,45,(0,.0,.88)),
+ (16.45,18.95,'heap',(.56,-1.34,1.52),(.655,-.06,.76),(.63,-1.08,1.40),(.69,-.09,.77),1.0,50,(.80,-.24,.77)),
+ (20.1,24.6,'lamps',(-.04,-2.32,1.42),(0,-.1,.50),(.03,-2.05,1.38),(0,-.1,.53),.7,45,(0,-.15,.86)),
+ (25.45,25.75,'office',(0,-3.0,1.76),(0,-.5,2.72),(0,-2.95,1.76),(0,-.5,2.72),3.2,45,(0,-1.0,2.6)),
+ (26.55,28.95,'office',(.05,-1.62,1.72),(.06,-.83,1.02),(.05,-1.42,1.68),(.045,-.845,1.01),2.6,50,(.06,-.80,1.03)),
+ (29.95,34.9,'jars',(-.03,-1.10,2.08),(0,-.04,.93),(.02,-1.00,2.06),(0,-.04,.92),1.5,36,(0,-.06,1.18)),
+ (35.75,37.15,'jars',(-.02,-.96,1.96),(0,-.05,.92),(.02,-.93,1.95),(0,-.05,.92),1.6,37,(0,-.08,1.17)),
+ (38.0,40.95,'jars',(.08,-1.04,2.05),(.03,-.04,.93),(.11,-.96,2.02),(.045,-.04,.93),1.5,36,(.12,-.06,1.20)),
+ (41.9,48.25,'lawyer',(-.06,-2.10,2.06),(.04,-.87,1.0),(.06,-1.70,1.94),(.05,-.90,1.0),1.7,50,(.05,-.84,1.01)),
  (49.75,52.5,None,(5.75,49.0,45.0),(0,0,1.5),(6.05,47.5,43.5),(0,0,1.5),16),
  (54.05,DUR,'gate2',(0,-5.55,1.60),(0,.2,1.95),(0,-5.0,1.56),(0,.2,1.90),2.8)]
 def wc(k,p):
     if k is None:return p
     a=TH['gate'] if k=='gate2' else TH[k];X=p[0];r=math.hypot(W.R0-p[1],X);return (a+(2*PI if k=='gate2' else 0)+math.atan2(X,W.R0-p[1]),r,p[2])
-S_=[(a,b,wc(k,c0),wc(k,g0) if k else (6.0,.01,g0[2]),wc(k,c1),wc(k,g1) if k else (6.1,.01,g1[2]),f) for a,b,k,c0,g0,c1,g1,f in C]
+S_=[(a,b,wc(k,c0),wc(k,g0) if k else (6.0,.01,g0[2]),wc(k,c1),wc(k,g1) if k else (6.1,.01,g1[2]),f) for a,b,k,c0,g0,c1,g1,f,*_ in C];LF_=[(c[8],pw(c[2],*c[9])) if len(c)>8 else (35,None) for c in C]
 sm5=lambda u:u*u*u*(u*(6*u-15)+10)
 def cart(p):return W.pol(p[1],p[0],p[2])
 def cam_at(t):
@@ -307,6 +325,14 @@ def cam_at(t):
             if s[2][1]>30:c=list(m(p[4],s[2],sm5(u)));c[1]=p[4][1]+(s[2][1]-p[4][1])*sm5(u)**1.25;gg_=sm5(min(1,u*1.15));return cart(c),cart(p[5]).lerp(cart(s[3]),gg_),p[6]*(s[6]/p[6])**e
             if p[4][1]>30:return cart(c),cart(p[5]).lerp(cart(s[3]),sm5(min(1,u*1.1))),p[6]*(s[6]/p[6])**e
             return cart(c),cart(g),p[6]*(s[6]/p[6])**e
+def lensfocus(t,c,g):
+    "focal length and focus distance; without a focus point the focus sits on what the camera looks at"
+    def d(i):
+        f=LF_[i][1];fs=S_[i][6];return max(.3,(f-c).dot((g-c).normalized())) if f is not None else (g-c).length-(.15 if 2<fs<3.6 and not 5<t<9 else 0)
+    for i,q in enumerate(S_):
+        if t<=q[1] or i==len(S_)-1:
+            if t>=q[0]:return LF_[i][0],d(i)
+            e=sm5((t-S_[i-1][1])/(q[0]-S_[i-1][1]));return LF_[i-1][0]+(LF_[i][0]-LF_[i-1][0])*e,d(i-1)+(d(i)-d(i-1))*e
 cd=bpy.data.cameras.new('cam');cam=link(bpy.data.objects.new('cam',cd));sc.camera=cam;cd.sensor_fit='VERTICAL';cd.sensor_height=36;cd.lens=35;cd.clip_start=.05;cd.clip_end=3000;cd.dof.use_dof=True;cam.rotation_mode='QUATERNION';lq=None
 HIT=((8.0,.020),(27.02,.006),(40.0,.003))
 for i in range(NF):
@@ -316,7 +342,7 @@ for i in range(NF):
         if 0<=t-h<.5:g_=g_+V((math.sin((t-h)*70)*.5,0,math.cos((t-h)*62)))*a*math.exp(-(t-h)*9)
     q=(g_-c).to_track_quat('-Z','Y')
     if lq and lq.dot(q)<0:q.negate()
-    lq=q.copy();cam.location=c;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=i+1);cam.keyframe_insert('rotation_quaternion',frame=i+1);cd.dof.focus_distance=(g_-c).length-(.15 if 2<fs_<3.6 and not 5<t<9 else .09 if fs_<1.4 else 0);cd.dof.keyframe_insert('focus_distance',frame=i+1);cd.dof.aperture_fstop=fs_;cd.dof.keyframe_insert('aperture_fstop',frame=i+1)
+    lq=q.copy();cam.location=c;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=i+1);cam.keyframe_insert('rotation_quaternion',frame=i+1);cd.lens,cd.dof.focus_distance=lensfocus(t,c,g_);cd.keyframe_insert('lens',frame=i+1);cd.dof.keyframe_insert('focus_distance',frame=i+1);cd.dof.aperture_fstop=fs_;cd.dof.keyframe_insert('aperture_fstop',frame=i+1)
 vs_=sc.view_settings;vs_.view_transform='AgX';vs_.look='AgX - Medium High Contrast'
 EXP=[(0,.55),(9,.55),(9.8,.85),(12.3,.85),(13,.62),(24.6,.80),(25.5,1.35),(29,1.35),(30,1.0),(41,1.0),(41.9,1.3),(48.3,1.3),(49.6,1.15),(52.6,1.1),(54,.55),(DUR,.55)]
 for t,v in EXP:vs_.exposure=v;vs_.keyframe_insert('exposure',frame=fr(t))

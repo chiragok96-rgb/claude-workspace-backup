@@ -35,3 +35,15 @@ def curl(r,s,amt,thumb=None,spread=0):
 def reset(r):
     for b in r.pose.bones:b.rotation_mode='QUATERNION';b.matrix_basis=M()
     upd()
+def tripod(r,s,gap=.009,n=14):
+    "a writing grip: the thumb really travels to meet the tip of the first finger; returns pinch point and the pen's direction (armature space)"
+    p=r.pose.bones;f=lambda k:p[k+'.'+s];x=1 if s=='L' else -1
+    fw=(f('finger3-1').head-f('wrist').head).normalized();a=(f('finger2-1').head-f('finger5-1').head).normalized()
+    pad=f('finger2-3').head.lerp(f('finger2-3').tail,.75)+a*gap*1.1
+    for i in range(n):
+        for b in('finger1-3','finger1-2','finger1-1'):
+            h=f(b).head.copy();q=(f('finger1-3').tail-h).rotation_difference(pad-h);turn(r,b+'.'+s,Q().slerp(q,(.10,.30,.6)[('finger1-3','finger1-2','finger1-1').index(b)]))
+    return grip(r,s)
+def grip(r,s):
+    "where the pen is pinched and which way it points, read from the pose as it is"
+    p=r.pose.bones;f=lambda k:p[k+'.'+s];c=(f('finger1-3').tail+f('finger2-3').head.lerp(f('finger2-3').tail,.75))/2;web=f('finger2-1').head.lerp(f('finger1-2').head,.30);return c,(web-c).normalized()

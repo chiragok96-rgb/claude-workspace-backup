@@ -11,6 +11,8 @@ def put(F,rgb,al,x,y):
     h,w=al.shape[:2];x,y=round(x),round(y);y0,y1,x0,x1=max(0,y),min(F.shape[0],y+h),max(0,x),min(F.shape[1],x+w);a=al[y0-y:y1-y,x0-x:x1-x];F[y0:y1,x0:x1]=F[y0:y1,x0:x1]*(1-a)+rgb[y0-y:y1-y,x0-x:x1-x]*a
 def shade(F,cy,hh,k):
     y=np.arange(F.shape[0])/K;u=np.clip(1-y/(cy+hh*1.7),0,1);F*=1-(u*u*(3-2*u))[:,None,None]*k
+def shade_low(F,cy,hh,k):
+    y=np.arange(F.shape[0])/K;u=np.clip((y-(cy-hh*1.7))/(hh*1.7),0,1);F*=1-(u*u*(3-2*u))[:,None,None]*k
 def one(q):
     f,o=q
     if os.path.exists(o):return
@@ -20,7 +22,7 @@ def one(q):
     for i,c in enumerate(C):
         a,b=c['t']
         if a-.05<=t<=b:
-            rgb,al=im(f'cap{i}');u=1. if a==0 else sm(a,a+c.get('r',.42),t);v=1-sm(b-.28,b,t);w=al.shape[1];x=np.arange(w)/w;m=np.clip((u*1.25-x)/.22,0,1) if u<1 else np.ones(w);y=c.get('y',222);shade(F,y+165,175,(.42 if 'k' not in c else c['k'])*min(u,v));put(F,rgb,al*m[None,:,None]*v,0,(y+10*(1-u)-8*(1-v))*K)
+            rgb,al=im(f'cap{i}');u=1. if a==0 else sm(a,a+c.get('r',.42),t);v=1-sm(b-.28,b,t);w=al.shape[1];x=np.arange(w)/w;m=np.clip((u*1.25-x)/.22,0,1) if u<1 else np.ones(w);y=c.get('y',222);(shade if y<900 else shade_low)(F,y+165,175,(.42 if 'k' not in c else c['k'])*min(u,v));put(F,rgb,al*m[None,:,None]*v,0,(y+10*(1-u)-8*(1-v))*K)
     if t>54.7:
         u=sm(54.7,55.5,t);shade(F,480,330,.30*u);rgb,al=im('end');put(F,rgb,al*u,0,(262+16*(1-u))*K);u=sm(55.7,56.3,t);p=1+.018*np.sin(max(0,t-56.4)*3.2) if t>56.4 else 1.;rgb,al=im('follow',round(p,3));put(F,rgb,al*u,(W-al.shape[1])/2,(1390+14*(1-u))*K-(al.shape[0]-170*K)/2)
     Image.fromarray((np.clip(F,0,1)*255+.5).astype(np.uint8)).save(o+'.tmp','JPEG',quality=96,subsampling=0);os.replace(o+'.tmp',o)

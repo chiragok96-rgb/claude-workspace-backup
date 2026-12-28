@@ -155,12 +155,12 @@ def grain_mesh(col=(.52,.32,.10)):
 def grains(n,pts,par=None,col=(.52,.32,.10),scale=1.):
     g=grain_mesh(col);c=link(bpy.data.objects.new('g',g.data));rg=np.random.default_rng(5);g.hide_render=True
     return scatter(n,[(*p,rg.random()*6.3,scale*rg.uniform(.85,1.2),rg.uniform(0,.7)) for p in pts],c,par)
-def heap(n,R,h,par,loc=(0,0,0),cnt=9000,col=(.52,.32,.10)):
+def heap(n,R,h,par,loc=(0,0,0),cnt=9000,col=(.52,.32,.10),spill=500):
     e=empty(n,par,loc);f=lambda r:h*(max(0,1-r/R)**.92)*(1-.12*math.exp(-(r/R/.12)**2))
     lathe('core',[(max(r,.001),f(r)-.003) for r in np.linspace(R,0,24)],mat('core',(.30,.17,.05),.9),e,seg=48);rg=np.random.default_rng(2);P=[]
     for i in range(cnt):
         r=R*rg.random()**.5*1.03;a=rg.random()*6.283;P.append((r*math.cos(a),r*math.sin(a),f(r)+rg.uniform(-.001,.003)))
-    for i in range(500):
+    for i in range(spill):
         r=R*(1+abs(rg.normal(0,.16)));a=rg.random()*6.283;P.append((r*math.cos(a),r*math.sin(a),.002))
     grains('hg',P,e,col);return e
 def mana(par,loc,s=1.):
