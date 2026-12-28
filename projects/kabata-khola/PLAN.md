@@ -10,3 +10,9 @@ Check in the film: words base above y 1470, TADE on the dog stays sharp, HO and 
 - Portals: `p3.jpg`, `p12.jpg`, `p1.jpg` are stills of t=2.34, 20.05 and 0. If those sets change, re-render the stills before the film.
 - Film helpers for reuse: `K`, `seq`, `hop`, `wpos` (s1.js); `portal`, `zoom` (constant-speed dive into a picture), `lens` (object that wipes the lens; keep it to .2 s) (props.js).
 - Lessons: put a dark slab under tiled floors (bright lines show through the gaps); extend a scrolling road past the camera; every word needs a still camera while it is readable.
+
+## Version 2 (owner's notes) -> `out/kabata-khola-v2.mp4` (v1 is kept: `out/kabata-khola.mp4`, code at commit 9497af6)
+- Opens on an aerial of a vast village and flies down; the loop portal `p1.jpg` shows that aerial. New portal `p6.jpg` (t=7.5) sits inside the small bottle.
+- DINA to HELE is one set: he pulls a cord, the sun becomes the moon (`env` lerp). POLICE to KUKURA is one take (`f7`), no wipe.
+- He bites the broom on the word KHAYE.
+- Owner's taste: show a vast connected world early; no blank or white swipes; if two lines share a place, keep them in one unbroken shot; do not rush; act the word ON the word.
