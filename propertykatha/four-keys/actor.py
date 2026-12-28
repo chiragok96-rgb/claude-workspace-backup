@@ -17,6 +17,7 @@ class Actor:
         with bpy.data.libraries.load(f'{A}/cast/{n}_s.blend') as(a,b):b.objects=a.objects
         for o in b.objects:link(o)
         s.obs=list(b.objects);s.r=bpy.data.objects[n+'_rig'];s.body=bpy.data.objects[n];s.h=s.r.data.bones['head'].tail_local.z/1.72;s.r.rotation_mode='XYZ';B.reset(s.r);s.bones=[b.name for b in s.r.pose.bones if not b.name.startswith(SKIP) and not b.name.startswith(('orbicularis','oculi','jaw'))];s.last={};s.cache={};s.blinks=[]
+        s.undress()
         import hair;hair.grow(s)
         if n in('elder','sister'):s.lay()
         if n=='sister':s.jewels()
@@ -24,6 +25,30 @@ class Actor:
             if o.type=='MESH':
                 for m in o.modifiers:
                     if m.type=='SUBSURF':m.levels=0
+    def undress(s):
+        "take away whatever lies under a garment, so nothing can ever show through the cloth"
+        from mathutils.bvhtree import BVHTree;import numpy as np,bmesh
+        T=lambda o:BVHTree.FromPolygons([v.co[:] for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons])
+        G=[o for o in s.obs if o.type=='MESH' and any(k in o.name for k in('shirt','suit','pants','dhoti','saree'))];tr=[(T(o),any(k in o.name for k in('dhoti','saree'))) for o in G]
+        def cut(o,cov,rings):
+            nb=[[] for _ in o.data.vertices]
+            for e in o.data.edges:p,q=e.vertices;nb[p].append(q);nb[q].append(p)
+            for _ in range(rings):cov=np.array([cov[i] and all(cov[j] for j in nb[i]) for i in range(len(cov))])
+            g=bmesh.new();g.from_mesh(o.data);g.verts.ensure_lookup_table();bmesh.ops.delete(g,geom=[g.verts[i] for i in np.nonzero(cov)[0]],context='VERTS');g.to_mesh(o.data);g.free();return int(cov.sum())
+        c=[]
+        for v in s.body.data.vertices:
+            k=False
+            for t,wide in tr:
+                if wide and abs(v.co.x)>.24:continue
+                k=k or t.ray_cast(v.co+v.normal*.0003,v.normal,.25 if wide else .06)[0] is not None or t.ray_cast(v.co,-v.normal,.014)[0] is not None
+            c.append(k and v.co.z<1.55*s.h)
+        r=[cut(s.body,np.array(c),2)]
+        for o in s.obs:
+            if o.type=='MESH' and 'shoes' in o.name:r.append(cut(o,np.array([v.co.z>.135 for v in o.data.vertices]),0))
+        up=[o for o in G if 'polo' in o.name];lo=[o for o in G if any(k in o.name for k in('pants','dhoti'))]
+        if up and lo:                                     # trousers end just above the hem of the shirt
+            hem=float(np.percentile([v.co.z for v in up[0].data.vertices if abs(v.co.x)<.12],3));lo[0].data=lo[0].data.copy();r.append(cut(lo[0],np.array([v.co.z>hem+.035 for v in lo[0].data.vertices]),0))
+        print('UNDRESS',s.n,r)
     def lay(s):
         "rest the shoulder cloth on the garments: let the free end hang straight, and keep every point outside what is under it"
         from mathutils.bvhtree import BVHTree;import numpy as np
@@ -151,6 +176,8 @@ def p_key(s):hold(s);look(s,0,4)
 def p_keyup(s):hold(s,up=1.36,fw=.31,out=.20);look(s,0,0)
 def p_keyL(s):hold(s);look(s,38,2,0)
 def p_keyR(s):hold(s);look(s,-38,2,0)
+def p_keyhi(s):hold(s,up=1.70,fw=.24,out=.29);look(s,0,-4)
+def p_keymid(s):hold(s,up=1.44,fw=.22,out=.36);look(s,0,0)
 def p_keylow(s):hold(s,up=1.02,fw=.27);look(s,0,6)
 def p_give(s):arm(s,'L',(.34,-.44,1.10),(.5,.3,-1),(.55,-.80,.12),(-.45,-.25,-.85),PIN[0],PIN[1]);look(s,42,10,3)
 def p_reach(s):arm(s,'R',(-.30,-.44,1.02),(-.5,.3,-1),(-.55,-.82,.10),(.10,.0,1),(14,18,22,26),(4,6));look(s,-40,12,3)

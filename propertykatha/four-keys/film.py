@@ -40,16 +40,17 @@ def tw(a,n,k,sd,w,pole,fwd,palm,cu,th,lk_=(0,0,0),lean=0,pin=0):
     f.__name__='tw_'+n;return f
 def base(f,k,x,y,rz=0,fl=0):f.base=pw(k,x,y,None,fl);f.rz=TH[k]+rz;return f
 # ---- 0-9 the gate
-at(el,0,'gate',-1.02,.16,.24);at(si,0,'gate',-.56,-.14,.16);at(br,0,'gate',-.23,.44,.10);at(se,0,'gate',.44,-.02,-.08);at(bu,0,'gate',1.14,.02,-.55)
-for a,d in((el,.0),(si,.05),(br,.1)):
-    a.seq((0,'keylow'),(.05+d*8.4,'keylow'),(.42+d*8.4,'keyup'),(1.5+d*4,'keyup'),(2.0+d*3,'key'),(2.55+d,'key'),(3.35+d,'keyL'),(4.6,'keyL'))
-el.seq((5.4,lk('g',30,6,'keylow')),(9.2,lk('g',30,6,'keylow')));si.seq((5.4,lk('g',30,6,'keylow')),(9.2,lk('g',30,6,'keylow')));br.seq((5.4,lk('g',24,6,'keylow')),(9.2,lk('g',24,6,'keylow')))
-HO=pw('gate',.80,-.37,1.08)                             # where the key changes hands
-gv=base(tw(se,'give','gate','L',HO+V((-.075,.035,.03)),(.5,.3,-1),(.86,-.50,-.08),(-.2,-.3,-.92),PIN[0],PIN[1],(40,12,2)),'gate',.44,-.02,-.08)
-rc=base(tw(bu,'recv','gate','R',HO+V((.085,.05,-.065)),(-.5,.3,-1),(-.72,-.68,.10),(.1,.05,1),(12,16,20,24),(4,6),(-34,14,2)),'gate',1.14,.02,-.55)
-se.seq((0,'keylow'),(1.31,'keylow'),(1.68,'keyup'),(2.0,'keyup'),(2.45,'key'),(3.25,gv),(3.95,gv),(4.6,lk('s',20,8)),(9.2,lk('s',20,8)));bu.seq((0,lk('b',-24,2,'join')),(2.3,lk('b',-24,2,'join')),(3.25,rc),(3.85,rc),(4.5,'took'))
-KS=1.9;LX=.2025;LK=pw('gate',LX,1.45-.09,1.035);bx,by=.74,.95;gl_=lambda *v:tuple(Q((0,0,1),1.75)@V(v));at(se,4.55,'gate',.44,-.02,-.08);se.walk(4.6,5.6,pw('gate',.44,-.02),pw('gate',1.62,-.42),-.08,rz1=1.35);
-bu.walk(4.55,5.75,pw('gate',1.14,.02),pw('gate',bx,by),-.55,arm='took',rz1=-1.75)
+GX=dict(el=-1.05,si=-.64,br=-.24,se=.52,bu=1.27);GY=-.35  # the owners stand with their backs to us, facing their own gate
+at(el,0,'gate',GX['el'],GY+.10,PI-.10);at(si,0,'gate',GX['si'],GY-.14,PI-.04);at(br,0,'gate',GX['br'],GY+.12,PI+.05);at(se,0,'gate',GX['se'],GY,PI-.62);at(bu,0,'gate',GX['bu'],GY+.06,-PI+.80)
+lg=lambda n,yaw,b='keymid':lk(n,yaw,4,b)
+for a,d,y in((el,.0,-34),(si,.05,-30),(br,.1,-26)):
+    a.seq((0,'keyhi' if a is el else 'keylow'),(.05+d*8.4,'keyhi' if a is el else 'keylow'),(.42+d*8.4,'keyhi'),(1.7+d*4,'keyhi'),(2.4+d*3,'keymid'),(2.75+d,'keymid'),(3.45+d,lg('hv',y)),(4.15+d,lg('hv',y)),(4.75+d,'keylow'),(9.2,'keylow'))
+HO=pw('gate',.90,-.50,1.17)                             # where the key changes hands
+gv=base(tw(se,'give','gate','R',HO+V((-.075,.0,.03)),(-.8,.3,-1),(-.20,-.95,-.10),(.25,-.25,-.92),PIN[0],PIN[1],(-10,20,3)),'gate',GX['se'],GY,PI-.62)
+rc=base(tw(bu,'recv','gate','R',HO+V((.085,.03,-.065)),(-.5,.3,-1),(.12,-.97,.10),(.1,.05,1),(12,16,20,24),(4,6),(6,20,2)),'gate',GX['bu'],GY+.06,-PI+.80)
+se.seq((0,'keylow'),(1.31,'keylow'),(1.68,'keyhi'),(2.15,'keyhi'),(3.2,gv),(3.95,gv),(4.7,lk('s',8,4)),(9.2,lk('s',8,4)));bu.seq((0,lk('b',4,2,'join')),(2.3,lk('b',4,2,'join')),(3.2,rc),(3.85,rc),(4.5,'took'))
+KS=1.9;LX=.2025;LK=pw('gate',LX,1.45-.09,1.035);bx,by=.74,.95;gl_=lambda *v:tuple(Q((0,0,1),1.75)@V(v));
+bu.walk(4.45,5.75,pw('gate',GX['bu'],GY+.06),pw('gate',bx,by),TH['gate']-PI+.80,arm='took',rz1=TH['gate']-1.75)
 un=base(tw(bu,'unlock','gate','R',pw('gate',LX+.004,1.45-.09-.018*1.5-.045*KS*.92-.052*KS,1.035-.0265*1.5+.004),(-.1,.2,-1),gl_(-.90,.34,-.05),gl_(-.18,-.45,-.86),PIN[0],PIN[1],(-10,22,0),17,1),'gate',bx,by,-1.75);pu=base(tw(bu,'pull','gate','R',pw('gate',.305,1.365,1.10),(-.2,.3,-1),gl_(-.35,.72,.55),gl_(-.80,-.45,-.1),(30,36,40,44),(16,12),(-14,14,0),13,1),'gate',bx,by,-1.75);pu2=base(tw(bu,'pull2','gate','R',pw('gate',.305,1.33,1.10),(-.2,.3,-1),gl_(-.35,.72,.55),gl_(-.80,-.45,-.1),(34,40,44,48),(16,12),(-14,10,0),7,1),'gate',bx,by,-1.75)
 bu.seq((5.85,'took'),(6.3,un),(6.95,un),(7.55,pu),(7.90,pu),(8.02,pu2),(8.25,pu),(9.3,pu))
 at(se,6.6,'gate',3,-60)
@@ -59,7 +60,7 @@ for a,x in zip((el,si,br,se),HX):at(a,11.2,'heap',x,.62,-x*.12)
 el.seq((11.2,'join'),(13.6,'join'),(14.35,'stop'),(15.5,'stop'),(16.4,lk('h',34,12,'join')),(19.6,lk('h',34,12,'join')));si.seq((11.2,'join'),(13.7,'join'),(14.4,lk('h',38,8,'join')),(19.6,lk('h',38,8,'join')));br.seq((11.2,'join'),(13.7,'join'),(14.45,'stop'),(15.5,'stop'),(16.4,lk('h',30,14,'join')),(19.6,lk('h',30,14,'join')))
 rh=base(tw(se,'toheap','heap','R',pw('heap',.36,.17,.93),(-.6,.3,-.6),(-.62,-.68,-.36),(.1,.1,-1),(14,18,22,26),(8,8),(-18,22,4),12),'heap',.82,.62,-.82*.12);MY0,MY1=.06,-.22
 m0=base(tw(se,'mana0','heap','R',pw('heap',.665,MY0+.12,.80),(-.6,.3,-.8),(.05,-.90,-.40),(.45,-.1,-.88),(16,18,20,22),(10,6),(-4,30,4),10),'heap',.82,.62,-.82*.12);m1=base(tw(se,'mana1','heap','R',pw('heap',.665,MY1+.12,.80),(-.6,.3,-.8),(.05,-.92,-.35),(.45,-.1,-.88),(16,18,20,22),(10,6),(-4,30,4),20),'heap',.82,.62,-.82*.12)
-se.seq((11.2,'join'),(12.9,'join'),(13.75,rh),(14.45,rh),(15.35,'join'),(15.7,'join'),(16.35,m0),(16.6,m0),(17.35,m1),(17.8,m1),(18.6,lk('m',-8,20)),(19.6,lk('m',-8,20)))
+se.seq((11.2,'join'),(12.9,'join'),(13.75,rh),(14.45,rh),(15.35,'join'),(15.7,'join'),(16.35,m0),(16.6,m0),(17.35,m1),(17.8,m1),(18.6,lk('m',-8,34)),(19.6,lk('m',-8,34)))
 # ---- 19-25 three lamps, three remaining owners
 for a,x in zip((el,si,br),(-.60,0,.60)):at(a,19.75,'lamps',x,.62,-x*.15);a.seq((19.75,'key'),(21.9,'key'))
 el.seq((22.6,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')));si.seq((23.0,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')));br.seq((23.4,lk('l',0,22,'keylow')),(25.0,lk('l',0,22,'keylow')))
@@ -89,9 +90,9 @@ lw.seq((0,lp),(42.2,lp),(43.1,lk('p',16,18)),(43.7,lk('p',14,20)),(44.4,'offer')
 for t in np.arange(44.3,48.2,.17):
     b=lw.r.pose.bones['jaw'];b.rotation_quaternion=Q((1,0,0),R_(random.Random(int(t*50)).uniform(0,5.5)));b.keyframe_insert('rotation_quaternion',frame=fr(t))
 # ---- 53-58 all four together again
-EX=((el,-1.02,.14),(si,-.38,.05),(br,.28,-.02),(se,.94,-.12))
-for a,x,r in EX:
-    at(a,50.2,'gate',x,.05,r);a.seq((50.2,'keylow'),(54.6 if a is el else 54.75 if a is si else 54.9 if a is br else 55.05,'keylow'));t=a.last and (55.4+.15*[q[0] for q in EX].index(a));a.seq((t,'key'),(DUR,lk('end',0,1,'key')))
+EX=((el,GX['el'],-.06),(si,GX['si'],-.02),(br,GX['br']+.04,.03),(se,GX['se'],.05))
+for q,(a,x,r) in enumerate(EX):
+    at(a,50.2,'gate',x,GY,PI+r);a.seq((50.2,'keymid'),(53.7+.12*q,'keymid'),(54.15+.12*q,'keyhi'),(55.3+.1*q,'keyhi'),(56.05+.1*q,'keymid'));a.walk(56.15+.1*q,DUR+.35+.1*q,pw('gate',x,GY),pw('gate',(-.84,-.40,.10,.64)[q],GY+(1.75,1.25,1.8,1.6)[q]),TH['gate']+PI+r,arm='keymid',steps=3,rz1=TH['gate']+PI)
 at(bu,11.5,'gate',0,-60);at(se,19.9,'gate',3,-60)
 for a,(p,q) in zip(A_.values(),((0,DUR),)*7):a.life(p,q)
 print('PEOPLE',round(time.time()-T0,1),flush=True)
@@ -119,11 +120,13 @@ for i in range(NF):
     t=i/FPS;f=i+1;sc.frame_set(f)
     if t<9.3 or 19.5<t<25.3 or t>50.1:
         for a,c in((el,'white'),(si,'green'),(br,'yellow')):rec(ky[c],f,a.pinch('R'),upk)
+    else:
+        for c in('white','green','yellow'):rec(ky[c],f,V((0,0,-60)),upk)
     if t<9.6:
-        ps=se.pinch('L');pr=se.pinch('R');pb=bu.pinch('R');w=ss(2.35,2.95,t);p=pr.lerp(ps,w);
-        if t>=2.4:p=pr.lerp(ps,ss(2.45,3.0,t))
+        pr=se.pinch('R');pb=bu.pinch('R');p=pr
         pm=bu.r.matrix_world@((bu.r.pose.bones['finger3-1.R'].head+bu.r.pose.bones['finger3-2.R'].tail)/2)+V((0,0,.018));p=p.lerp(pm,ss(3.55,3.85,t)).lerp(pb,ss(4.0,4.4,t));q=mixkeys(red,t);ins=pw('gate',LX,1.45-.09-.018*1.5-.045*KS*.92,1.035-.0265*1.5);k=ss(6.05,6.28,t);p=p.lerp(ins+V((0,-.045,0))*(1-ss(6.3,6.45,t)),k);rec(ky['red'],f,p,q)
     elif t>50.1:rec(ky['red'],f,se.pinch('R'),upk)
+    else:rec(ky['red'],f,ky['red'].location.copy(),ky['red'].rotation_quaternion.copy())
     if 25<t<29.3:
         pb=ck.r.pose.bones;p=ck.r.matrix_world@((pb['finger1-3.R'].head+pb['finger3-2.R'].tail+pb['finger2-2.R'].tail)/3);h=ss(26.55,27.0,t)*(1-ss(27.22,27.75,t));tgt=SP+V((0,0,.004));z=V((p.x,p.y,p.z-.085));p=z.lerp(tgt,h**3) if h<1 else tgt;rec(stamp,f,p,Euler((0,0,TH['office'])).to_quaternion())
     if t>27.9:
@@ -139,7 +142,7 @@ print('HANDS',round(time.time()-T0,1),flush=True)
 g=PLE['gate'];gg=empty('gg',g,(0,1.45,0));W.pillars(gg);D={}
 for s,n in((1,'large_iron_gate_right_door'),(-1,'large_iron_gate_left_door')):
     h=empty('hinge',gg,(s*1.43,0,0));e=scan('large_iron_gate',[n],h,(-s*1.43,0,0));D[s]=h
-    for t,a in((0,0),(7.88,0),(7.96,.022),(8.06,-.010),(8.17,.008),(8.30,-.003),(8.45,0),(53.8,0),(56.6,1.25)):K(h,'rotation_euler',t,s*a*(1 if t<20 else 1),idx=2)
+    for t,a in((0,0),(7.88,0),(7.96,.022),(8.06,-.010),(8.17,.008),(8.30,-.003),(8.45,0),(53.8,0),(56.6,1.46)):K(h,'rotation_euler',t,s*a*(1 if t<20 else 1),idx=2)
 hd=empty('chain',gg,(0,-.055,1.10));chain(hd,[(x,-.022-.012*math.sin(PI*(x+.36)/.72),.035-.055*math.sin(PI*(x+.36)/.72)) for x in np.linspace(-.36,.36,15)],.040,.0044)
 for s in(-1,1):chain(hd,[(s*.36,-.02,.035),(s*.38,.03,.035),(s*.36,.08,.03)],.040,.0044)
 LS=[]
@@ -272,21 +275,22 @@ for i,o in enumerate(FR):
     for q in range(0,int(DUR/.6)+2):t=q*.6;K(o,'rotation_euler',t,(e0.x+.05*math.sin(t*b_+a),e0.y+.035*math.sin(t*b_*1.3+a*2),e0.z))
 # ================= camera: one take
 C=[ # t0,t1, place, camera a, looks at a, camera b, looks at b, f-stop
- (0,4.6,'gate',(.0,-4.85,1.56),(.02,0,1.66),(.16,-4.10,1.52),(.16,0,1.58),2.8),
- (5.85,7.85,'gate',(.30,.10,1.29),(.075,1.36,1.235),(.26,.20,1.27),(.075,1.36,1.225),4.0),
+ (0,2.3,'gate',(.03,-5.35,1.62),(.03,0,1.74),(.10,-4.65,1.60),(.10,0,1.68),2.8),
+ (3.05,4.35,'gate',(.34,-2.60,1.50),(.58,-.2,1.40),(.22,-2.30,1.47),(.55,-.2,1.36),1.6),
+ (5.85,7.85,'gate',(.20,.10,1.29),(.075,1.36,1.235),(.26,.20,1.27),(.075,1.36,1.225),4.0),
  (8.0,8.95,'gate',(.26,.19,1.27),(.07,1.36,1.225),(.29,.02,1.31),(.07,1.36,1.24),4.0),
  (9.85,12.25,'book',(.02,-1.22,1.86),(.03,.0,1.10),(.115,-.74,1.76),(.115,.035,1.115),4.0),
- (13.0,15.75,'heap',(-.05,-3.55,1.72),(0,.3,1.42),(.02,-3.15,1.66),(.02,.3,1.38),3.5),
- (16.45,18.95,'heap',(.55,-2.05,1.42),(.62,.0,1.16),(.62,-1.62,1.30),(.70,.0,1.04),4.0),
- (20.1,24.6,'lamps',(0,-4.1,1.52),(0,.4,1.46),(0,-3.3,1.46),(0,.3,1.32),3.2),
+ (13.0,15.75,'heap',(-.05,-2.75,1.60),(0,.0,1.12),(.02,-2.40,1.52),(.02,.0,1.08),.55),
+ (16.45,18.95,'heap',(.55,-1.85,1.36),(.62,.0,1.02),(.62,-1.48,1.24),(.70,.0,.94),.45),
+ (20.1,24.6,'lamps',(0,-3.35,1.36),(0,-.12,1.24),(0,-2.75,1.30),(0,-.12,1.18),.5),
  (25.55,27.4,'office',(.0,-3.35,1.74),(0,-.5,1.40),(.02,-2.90,1.72),(.02,-.55,1.40),3.2),
  (28.05,28.95,'office',(.04,-1.20,1.62),(.033,-.76,1.02),(.036,-1.13,1.56),(.032,-.76,1.015),4.0),
- (29.95,34.9,'jars',(0,-1.95,1.56),(0,.1,1.37),(0,-1.60,1.46),(0,.1,1.31),4.0),
- (35.75,37.15,'jars',(-.02,-1.44,1.38),(0,.0,1.225),(.02,-1.37,1.35),(0,.0,1.215),5.0),
- (38.0,40.95,'jars',(.12,-1.50,1.46),(.09,.0,1.30),(.16,-1.28,1.43),(.11,.0,1.26),4.0),
- (41.9,48.25,'lawyer',(-.04,-4.35,1.70),(0,-.7,1.50),(.05,-3.65,1.66),(0,-.7,1.46),3.2),
+ (29.95,34.9,'jars',(0,-1.95,1.56),(0,.0,1.30),(0,-1.60,1.46),(0,.0,1.25),1.0),
+ (35.75,37.15,'jars',(-.02,-1.44,1.38),(0,.0,1.225),(.02,-1.37,1.35),(0,.0,1.215),1.2),
+ (38.0,40.95,'jars',(.12,-1.50,1.46),(.09,.0,1.28),(.16,-1.28,1.43),(.11,.0,1.24),1.1),
+ (41.9,48.25,'lawyer',(-.04,-4.35,1.70),(0,-.85,1.46),(.05,-3.45,1.62),(0,-.85,1.40),.4),
  (49.75,52.5,None,(5.75,49.0,45.0),(0,0,1.5),(6.05,47.5,43.5),(0,0,1.5),16),
- (54.05,DUR,'gate2',(0,-5.75,1.50),(0,.2,1.90),(0,-5.10,1.48),(0,.2,1.86),2.8)]
+ (54.05,DUR,'gate2',(0,-5.55,1.60),(0,.2,1.95),(0,-5.0,1.56),(0,.2,1.90),2.8)]
 def wc(k,p):
     if k is None:return p
     a=TH['gate'] if k=='gate2' else TH[k];X=p[0];r=math.hypot(W.R0-p[1],X);return (a+(2*PI if k=='gate2' else 0)+math.atan2(X,W.R0-p[1]),r,p[2])
@@ -300,9 +304,9 @@ def cam_at(t):
             p=S_[i-1];u=(t-p[1])/(s[0]-p[1]);e=sm5(u);big=abs(s[2][0]-p[4][0])>.3
             m=lambda a,b,e:tuple(x+(y-x)*e for x,y in zip(a,b));c=list(m(p[4],s[2],e));g=list(m(p[5],s[3],e))
             if big and s[2][1]<30 and p[4][1]<30:c[1]+=(1.2+.9*max(0,min(1,(11.2-p[4][1])/.8)))*math.sin(PI*e);c[2]+=.25*math.sin(PI*e);g[2]+=.42*math.sin(PI*e)
-            if s[2][1]>30:c=list(m(p[4],s[2],sm5(u)));c[1]=p[4][1]+(s[2][1]-p[4][1])*sm5(u)**1.25;gg_=sm5(min(1,u*1.15));return cart(c),cart(p[5]).lerp(cart(s[3]),gg_),p[6]+(s[6]-p[6])*e
-            if p[4][1]>30:return cart(c),cart(p[5]).lerp(cart(s[3]),sm5(min(1,u*1.1))),p[6]+(s[6]-p[6])*e
-            return cart(c),cart(g),p[6]+(s[6]-p[6])*e
+            if s[2][1]>30:c=list(m(p[4],s[2],sm5(u)));c[1]=p[4][1]+(s[2][1]-p[4][1])*sm5(u)**1.25;gg_=sm5(min(1,u*1.15));return cart(c),cart(p[5]).lerp(cart(s[3]),gg_),p[6]*(s[6]/p[6])**e
+            if p[4][1]>30:return cart(c),cart(p[5]).lerp(cart(s[3]),sm5(min(1,u*1.1))),p[6]*(s[6]/p[6])**e
+            return cart(c),cart(g),p[6]*(s[6]/p[6])**e
 cd=bpy.data.cameras.new('cam');cam=link(bpy.data.objects.new('cam',cd));sc.camera=cam;cd.sensor_fit='VERTICAL';cd.sensor_height=36;cd.lens=35;cd.clip_start=.05;cd.clip_end=3000;cd.dof.use_dof=True;cam.rotation_mode='QUATERNION';lq=None
 HIT=((8.0,.020),(27.02,.006),(40.0,.003))
 for i in range(NF):
@@ -312,7 +316,7 @@ for i in range(NF):
         if 0<=t-h<.5:g_=g_+V((math.sin((t-h)*70)*.5,0,math.cos((t-h)*62)))*a*math.exp(-(t-h)*9)
     q=(g_-c).to_track_quat('-Z','Y')
     if lq and lq.dot(q)<0:q.negate()
-    lq=q.copy();cam.location=c;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=i+1);cam.keyframe_insert('rotation_quaternion',frame=i+1);cd.dof.focus_distance=(g_-c).length-(.0 if 5<t<9 else .15 if fs_<3.6 else 0);cd.dof.keyframe_insert('focus_distance',frame=i+1);cd.dof.aperture_fstop=fs_;cd.dof.keyframe_insert('aperture_fstop',frame=i+1)
+    lq=q.copy();cam.location=c;cam.rotation_quaternion=q;cam.keyframe_insert('location',frame=i+1);cam.keyframe_insert('rotation_quaternion',frame=i+1);cd.dof.focus_distance=(g_-c).length-(.15 if 2<fs_<3.6 and not 5<t<9 else .09 if fs_<1.4 else 0);cd.dof.keyframe_insert('focus_distance',frame=i+1);cd.dof.aperture_fstop=fs_;cd.dof.keyframe_insert('aperture_fstop',frame=i+1)
 vs_=sc.view_settings;vs_.view_transform='AgX';vs_.look='AgX - Medium High Contrast'
 EXP=[(0,.55),(9,.55),(9.8,.85),(12.3,.85),(13,.62),(24.6,.80),(25.5,1.35),(29,1.35),(30,1.0),(41,1.0),(41.9,1.3),(48.3,1.3),(49.6,1.15),(52.6,1.1),(54,.55),(DUR,.55)]
 for t,v in EXP:vs_.exposure=v;vs_.keyframe_insert('exposure',frame=fr(t))
