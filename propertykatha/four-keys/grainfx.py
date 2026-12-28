@@ -20,5 +20,7 @@ def update(t):
         if s['sp'] is None:
             c=s['p']+s['v']*T[:,None];c[:,2]-=4.905*T**2;on&=c[:,2]>s['z1'](t)
         else:
-            C,r0,r1,zt=s['sp'];sp=.22+.28*s['d'];h=C[2]-zt;tf=(2*h/9.81)**.5;q=np.clip(T,0,None);air=np.minimum(q,tf);rad=r0+sp*air;roll=np.clip(q-tf,0,None);far=r0+sp*tf+(r1-r0)*s['d']**1.4*(1-np.exp(-roll*5));rad=np.where(q<tf,rad,far);c=np.stack([C[0]+rad*np.cos(s['a']),C[1]+rad*np.sin(s['a']),np.maximum(C[2]-4.905*air**2,zt+.0015+.004*(s['a']%1)*np.exp(-(rad-r0)*18))],1)
+            # over the brim: slides across the rim, falls close to the glass, glances off the wooden foot, then rolls out on the table
+            C,r0,r1,zt=s['sp'];d=s['d'];r0=r0-.055;sp=.10+.20*d;h=C[2]+.006-zt;q=np.clip(T,0,None);sl=.10;f=np.clip(q-sl,0,None);tf=(2*h/9.81)**.5;air=np.minimum(f,tf);fall=4.905*air**2;foot=np.clip((fall-(h-.140))/.05,0,1);rad=r0+sp*np.minimum(q,sl+air);rad=np.maximum(rad,r0+(.128+.03*d-r0)*foot);roll=np.clip(f-tf,0,None);end=np.maximum(r0+sp*(sl+tf),.128+.03*d);rad=np.where(f<tf,rad,end+(r1-end)*d**1.6*(1-np.exp(-roll*5)))
+            a=s['a']+.25*np.sin(3*s['a']);z=C[2]+.006+.003*np.sin(np.clip(q/sl,0,1)*3.14)-fall;c=np.stack([C[0]+rad*np.cos(a),C[1]+rad*np.sin(a),np.maximum(z,zt+.0015+.003*(s['a']%1)*np.exp(-np.clip(rad-.13,0,None)*18))],1)
         V=np.where(on[:,None,None],s['B']+c[:,None,:],np.array([0,0,-50.])).reshape(-1);m=s['o'].data;m.vertices.foreach_set('co',V.astype(np.float32));m.update()
