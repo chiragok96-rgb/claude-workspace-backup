@@ -109,3 +109,10 @@ Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, 
 - Be the judge: the owner sometimes proposes a weak idea on purpose to test it. Compare with the earlier version, say honestly which is better, then build that.
 - Heads: `voxelize` lights the head as one rounded form (smooth normals), which removes lines on cheeks from every angle.
 - White words on the ground need `lit` near .05, or they glow and look soft.
+
+## Lessons from Jadu Guni v2 (rejected) -> v3
+- Never build faces or lyrics from tiny cubes: they read as pixelated. Use `people.js` (about 15 big smooth blocks, one flat crisp drawn face) and `letters.js` (true font outlines, extruded). World blocks stay blocky.
+- Every camera move needs a cause inside the story. Name the carrier before writing the key: a thread that pulls him, a falling drop, flowing honey, a scent, his fall, a drawn line, a flying bird. No carrier = no move.
+- The first second must be readable: slow push, one idea.
+- A thing named in the lyric arrives on its word (the star rises on "Pahantiya tara", not before).
+- Storyboard = real stills from the film code, each captioned with the words sung and what moves the camera.
