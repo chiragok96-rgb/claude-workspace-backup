@@ -4,6 +4,23 @@ description: Make a vertical 9:16 lyric music video from a song in a premium blo
 ---
 # Voxel lyric film
 
+## READ FIRST: kit2 and the owner's latest rules (newest, outrank all below)
+The owner said the Hrudaya film had many mistakes and wants the reference level **in one go, without iteration rounds**.
+1. Read `REFERENCE-STUDY.md` fully before planning. It lists every hidden joint, word placement, light and rhythm figure.
+2. **Start from `kit2/`**: `mkdir projects/<name> && cp -rL` everything except `node_modules`, then `npm i`. (`kit2/demo.js` is a tested example of three sets joined as one shot. Do not reuse its scenes.) `kit/` and the older projects are superseded.
+3. **Words on screen are in English letters** (romanised Odia, e.g. MANA MORA), Inter Tight 800 cubes, `rows` 18-22. No Odia script and no second caption line unless asked. This replaces "Song's own script only".
+4. **"One shot" is a feeling, not a rule.** Use separate sets (`takes`) and hide every swap inside an object: match colour, direction and speed; cover the lens 3-5 frames; never pure white (owner reads it as a flash).
+5. Every word sits on, hangs from, stands in or is written into something. Never two consecutive words in the same place. One accent colour.
+6. People 45-60% of frame height, always acting: `blend(poseA,poseB,u)` between poses; faces `open smile happy shy sad shut shout lookL lookR wink`.
+7. Self-check before the owner sees anything (all must pass):
+   - contact sheet every 8 frames; every joint frame by frame (12 in a row); stills at `--k 1` for each word
+   - no word cut by the frame or a head; readable in under half a second; each word visible at least .6 s nearly still
+   - `tools/scan.py`: mean 7-12, fast 20-35%, still under 10%, no blank run over 4 frames
+   - brightness: 95th percentile at least 160; faces are never darker than their background
+   - cover the text, mute the sound: can the word be guessed?
+   - text between 250 px and 1470 px
+8. kit2 tools: `word(..,{grad,vary,paint:1,exit:'burst|fall|rise|wind|sink|zip'})`, `userData.tip(T)` (where a pencil point should be while it builds), `hang(word,h)`, `lamp(x,y,z)`, `pix(rows,palette)`, `lake()`. Draft at `--k .5 --j 4` renders about 4 frames a second. Always render into a NEW folder name (shoot.mjs skips existing frames).
+
 Analysed from four reference reels (35-80 s, 720x1280, 30 fps, Hindi love songs). References teach the grammar only: **never reuse their scenes** (sunset stone gate, blue house and letters, flower birdcage, veena tunnel and book, two-colour whirl) or their characters and costumes.
 
 ## Owner's review of Megha Kadamba: read before planning (these outrank everything below)
