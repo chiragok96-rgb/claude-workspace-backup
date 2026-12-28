@@ -1,5 +1,5 @@
 // THE ISLAND: one huge connected block world. A lake shaped like an eye in the middle, a ring road with nine places, a town, orchards, mustard fields, hills, sea.
-import {THREE,CTX,Bag,mat,glow,rng,clamp,lerp} from './vox.js';import {lake} from './water.js';
+import {THREE,CTX,Bag,mat,glow,rng,clamp,lerp} from './vox.js';import {lake} from './water.js';import {TEXTS} from './letters.js';
 export const PI=Math.PI,TAU=PI*2;
 export const P={A:{x:0,z:80,ry:0},B:{x:66,z:64,ry:-.5},C:{x:104,z:2,ry:.3},D:{x:76,z:-60,ry:1.05},E:{x:22,z:-86,ry:1.57},F:{x:-48,z:-68,ry:2.0},G:{x:-94,z:-18,ry:PI},H:{x:-108,z:44,ry:3.55,y:26},I:{x:-54,z:98,ry:4.71}};
 export const at=(p,[x,y,z])=>{const k=P[p],c=Math.cos(k.ry),s=Math.sin(k.ry);return[k.x+x*c+z*s,(k.y||0)+y,k.z-x*s+z*c]};
@@ -47,7 +47,7 @@ export function buildWorld(s){const R=rng(77),B=blk(),G=new Bag(1,wavy(blk())),G
     const c=e<6&&y<3?sn:rd<3.2?pv:w<2.4?sn:mustard(x,z)?((Math.floor(z/9)+Math.floor(x/22))%5===0?gr:ye):y>24?['#f4f4f0','#e8eef0']:y>11&&!(Math.hypot(x-P.H.x,z-P.H.z)<34)?st:(Math.sin(x*.09)+Math.cos(z*.08)>.7?dg:gr);
     const D=Math.max(3,Math.min(y+3,9));G.add(x,y-D/2,z,2,D,2,pick(c),{j:.05});if(c===gr&&R()<.05)G.add(x+R()-.5,y+.25,z+R()-.5,.4,.5,.4,pick(['#f25c7a','#fff4dc','#ffc531','#f08a3c']))}
   s.add(G.tiles());
-  const sea=lake(620,s),rf=sea.onBeforeRender;sea.onBeforeRender=(...a)=>{if(!CTX.sub)rf(...a)};sea.position.y=-.55;s.add(sea);
+  const sea=lake(620,s),rf=sea.onBeforeRender;sea.onBeforeRender=(...a)=>{if(CTX.sub)return;const v=TEXTS.map(o=>o.visible);TEXTS.forEach(o=>o.visible=false);rf(...a);TEXTS.forEach((o,i)=>o.visible=v[i])};sea.position.y=-.55;s.add(sea);
   // town, trees, fields, bridges, boats
   const TR=new Bag(3,blk()),lawn=(x,z)=>Math.abs(x)<39&&z>26&&z<56,H=new Bag(3,wavy(blk())),HI=new Bag(6,blk()),pts=[],ok=(x,z,d)=>pts.every(q=>Math.hypot(q[0]-x,q[1]-z)>d);let n=0;
   for(let i=0;i<4200&&n<250;i++){const x=(R()-.5)*300,z=(R()-.5)*300,r=Math.hypot(x,z);if(r>146||water(x,z)<7||road(x,z)<9||near(x,z)<(Math.hypot(x-P.H.x,z-P.H.z)<40?34:25)||height(x,z)>7||!ok(x,z,10.5))continue;if(mustard(x,z)&&R()<.93)continue;if(z<20&&x>84&&R()<.6)continue;pts.push([x,z]);n++;

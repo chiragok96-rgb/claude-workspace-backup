@@ -7,8 +7,9 @@ const shapes=(ft,ch)=>{const g=ft.charToGlyph(ch),p=new THREE.ShapePath(),k=1/ft
   // direction tells outer shape from hole, so overlapping strokes stay solid
   const sg=S.map(q=>Math.sign(THREE.ShapeUtils.area(q))),big=sg[ar.indexOf(Math.max(...ar))];const out=[];S.forEach((q,i)=>{if(sg[i]!==big)return;const s=new THREE.Shape(q);S.forEach((r,j)=>{if(sg[j]===big||!inn(r[0],q))return;const own=S.map((x,k)=>k).filter(k=>sg[k]===big&&inn(r[0],S[k])).sort((x,y)=>ar[x]-ar[y])[0];if(own===i)s.holes.push(new THREE.Path(r))});out.push(s)});return{sh:out,adv:g.advanceWidth*k}};
 // enter: 'stand' | 'grow' | 'drop' ; leave: folds back
+export const TEXTS=[];
 export function text(words,{size=1,color='#fff3da',font='en',depth=.2,lit=.35,out=1e9,maxW=1e9,gap=.3,inDur=.3,outDur=.22,enter='stand',sway=null,track=0,shadow=true}={}){
-  const root=new THREE.Group();let X=0;const all=[];
+  const root=new THREE.Group();TEXTS.push(root);let X=0;const all=[];
   words.forEach(([str,t,o={}],wi)=>{const f=o.font||font,ft=FT[f],c=o.color||color,L=o.lit??lit,fm=mat({color:c,roughness:.42,emissive:c,emissiveIntensity:L}),sd=mat({color:new THREE.Color(c).multiplyScalar(f==='it'?.42:.5),roughness:.6});fm.fog=sd.fog=false;const D=(o.depth??depth),bv=f==='it'?.008:.012,k=f==='it'?1.22:1;
     if(wi)X+=gap*size;const x0=X,ls=[];[...str].forEach((ch,i,A)=>{const{sh,adv}=shapes(ft,ch);const kr=i?ft.getKerningValue(ft.charToGlyph(A[i-1]),ft.charToGlyph(ch))/ft.unitsPerEm:0;X+=kr*size*k;if(sh.length){const g=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:true,bevelThickness:.014,bevelSize:bv,bevelOffset:f==='it'?.004:0,bevelSegments:2,curveSegments:10});g.translate(-adv/2,0,-D/2);const m=new THREE.Mesh(g,[fm,sd]);m.scale.setScalar(size*k);m.castShadow=shadow;m.receiveShadow=false;m.frustumCulled=false;ls.push({m,x:X+adv/2*size*k,s:size*k})}X+=(adv+track)*size*k});
     all.push({t,ls,x0,x1:X,out:o.out??out,str})});
