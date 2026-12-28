@@ -1,0 +1,23 @@
+# Sili Sili Pabanare (block world, 37.8 s)
+Owner asked for the finished film straight away: no storyboard. New story, new places; nothing reused from Kabata Khola or Jadu Guni.
+Idea: one love story told by a red ribbon and a blue one. Red is hers, blue is his. The ribbons tie her braid, the gift, the sky, the churning rope and at last one shawl for two.
+
+| line | what is seen |
+|---|---|
+| (music .0-.8) | river bend from the air, steady slow push, sudden plunge, stillness on the girl exactly on SILI |
+| Sili sili pabanare | the breeze: every pinwheel, reed and petal answers it |
+| chuti udigale / sajadibi kemiti | her ribbon flies off, hair streams across the frame; he catches it and braids jasmine into her hair |
+| Dhire to kana pakhare ani mu khunchi debi | slow: the hibiscus travels to her ear and is tucked in; the lens dives into the flower |
+| Tiki nikhi jani tate bhala paibare bahaduri kemiti | a wall of drawers, one per little thing of hers; all light up, hers opens, they become a heart; he flies past with a cape and lands on one knee |
+| Upahara bhali tate mu kholuthibi | a gift that keeps opening, layer after layer, until it is a flower with her in it |
+| Chiki miki sapanara nali neli jodidei bandhineba akasaku ame duhen nijapain | the star cloth she threw is the sky; red and blue ribbons twist into one rope, tie the sky like a bundle, and it lifts them |
+| Janha nain tara prema ku phentiki | inside the tied sky: the moon bows into the pot, stars pour in, two half hearts drop in, all is churned to foam |
+| Mencha mencha sapana mora | dollops of that foam, each with a dream on top |
+| sakalara sita kakara | sunrise at the same river bend, shivers, one shawl, mist turns to dew |
+| To muhanre bindu bindu se lage | dew falls on her forehead drop by drop and stays as a bride's sandal dots; the last drop holds the first picture, dive in = loop |
+
+- `film.js` = `c1.js` (t1, t2) + `c2.js` (t3, t4) + `c3.js` (t5, t6); shared parts `kit.js`, the river bend `world.js`. Time is song seconds, film starts at 0.
+- `px/*.jpg` = first frame of the next scene, stored raw, shown inside the flower, gift paper, star cloth, balloon, foam and dewdrop. Rebuild with `sh tools/px.sh` whenever the first frame of a scene changes.
+- Word times: `audio/words.txt`.
+- Render: `node shoot.mjs --film --k 1 --j 4 --o DIR`, then `sh finish.sh DIR audio/song.mp3 out/sili-sili-voxel.mp4` (ffmpeg 7+ on PATH).
+- Text check without rendering (a few seconds): `node tools/safe.mjs` lists every word that leaves x 40-1040 / y 250-1470 while it should be readable (words flying off during a dive are expected).
