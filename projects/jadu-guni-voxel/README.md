@@ -1,6 +1,6 @@
 # Jadu Guni: voxel lyric film (approved standard)
 
-43.9 s, 1080x1920, 30 fps, one connected block-world island, seamless loop. `film.js` is version 2.
+43.9 s, 1080x1920, 30 fps, one connected block-world island, seamless loop. `film.js` is version 2. **`film3.js` is version 3 (newest)**: story-chase camera, crisp faces, outline letters.
 
 | File | Does |
 |---|---|
@@ -8,15 +8,16 @@
 | `world.js` | the island (places `P`, roads, eye lake), and `WAVE`, a ripple that runs through ground and houses |
 | `vox.js` | boxes, swarms, `line()` block letters (`solid:1` = thick letters whose front lights up and sides stay shaded) |
 | `chibi.js`, `cast.js` | tiny-cube people with acting faces |
+| `film3.js`, `world3.js`, `people.js`, `letters.js`, `props.js` | version 3: film, added places, big-block people, solid letters, smooth props |
 | `check.mjs`, `tools/scan.py` | word safe-area check, pop / freeze / blank check |
 | `storyboard/v3`, `v4` | the approved storyboard |
 
 ```bash
 npm i
-node check.mjs
-node shoot.mjs --film-file film.js --k .5 --s 1 --j 4 --o /tmp/stills 0 .3 5.9 22
-node shoot.mjs --film --film-file film.js --k .3 --s 1 --j 4 --o /tmp/motion
-node shoot.mjs --film --film-file film.js --k 1 --j 4 --o /tmp/frames
+node check.mjs film3.js
+node shoot.mjs --film-file film3.js --k .5 --s 1 --j 4 --o /tmp/stills 0 .3 5.9 22
+node shoot.mjs --film --film-file film3.js --k .3 --s 1 --j 4 --o /tmp/motion
+node shoot.mjs --film --film-file film3.js --k 1 --j 4 --o /tmp/frames
 sh tools/encode.sh /tmp/frames song.mp3 out/new.mp4
 ```
 Do not edit `film.js` or `world.js` while a full render runs: each block of 60 frames loads them again. Test in a copy.

@@ -116,3 +116,8 @@ Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, 
 - The first second must be readable: slow push, one idea.
 - A thing named in the lyric arrives on its word (the star rises on "Pahantiya tara", not before).
 - Storyboard = real stills from the film code, each captioned with the words sung and what moves the camera.
+- **Rides between places.** `ride(t0,t1,pts)` + `chase()` in `film3.js`: something is followed through the sky and the camera flies behind it (magic cloud, leaping honey drop, he floats on a scent, koel, stairs of light, star sparks). A ride needs its subject in frame the whole way, no wall or leaves crossing the lens, a thin tapering trail, and a soft lamp behind the subject (a lamp above turns hair grey).
+- **Every word stands on or in something**: hanging plank, gate board, stair, shop banner, mirror frame, sign in the pond, bowl rim. If it has nothing to stand on, build the thing first.
+- After a word lands, hold and drift out slowly (tree on "Amba", koels on "Kuhu").
+- Props with a recognisable outline (birds, star, moon, drop, eyes) are smooth solids from `props.js`, not cubes.
+- Checks: `node check.mjs film3.js` (words inside the safe area), a quarter-size render of the whole film + `tools/scan.py` (pops), then the full render. Lamp hand-overs and the loop point are where light jumps hide.
