@@ -13,7 +13,7 @@ def get(u,f):
 api=lambda i:json.load(U.urlopen(U.Request('https://api.polyhaven.com/files/'+i,headers=hd),timeout=60))
 M=dict(large_iron_gate='2k',brass_pot_01='1k',brass_pot_02='1k',book_encyclopedia_set_01='1k',wooden_table_02='2k',island_tree_01='1k',island_tree_02='1k',island_tree_03='1k',tree_small_02='1k',jacaranda_tree='1k',grass_medium_01='1k',grass_medium_02='1k',grass_bermuda_01='1k',shrub_02='1k',shrub_03='1k',shrub_04='1k',namaqualand_boulder_02='1k',namaqualand_boulder_05='1k',rock_moss_set_01='1k',clipboard='1k',magnifying_glass_01='1k',round_spectacles='1k',painted_wooden_bench='1k',wooden_bookshelf_worn='1k',wicker_basket_01='1k',wooden_bowl_01='1k',WoodenChair_01='1k',vintage_oil_lamp='1k',brass_diya_lantern='1k',weed_plant_02='1k',dandelion_01='1k',periwinkle_plant='1k',stationery_supplies='1k',decorative_book_set_01='1k',modular_wooden_pier='1k',street_lamp_01='1k')
 T=dict(red_laterite_soil_stones='2k',brown_mud_03='2k',aerial_grass_rock='2k',forrest_ground_01='2k',sparse_grass='2k',red_mud_stones='2k',dry_ground_01='2k',rocky_terrain_02='2k',plastered_wall_04='2k',beige_wall_001='1k',clay_roof_tiles_02='2k',dark_wood='2k',wood_table_001='2k',brown_leather='1k',fabric_pattern_07='1k',hessian_230='1k',red_dirt_mud_01='2k',cliff_side='2k')
-HD=['qwantani_late_afternoon_puresky','kloofendal_43d_clear_puresky','golden_bay','farm_field_puresky','syferfontein_1d_clear_puresky']
+HD=['qwantani_sunset_puresky','qwantani_late_afternoon_puresky','kloofendal_43d_clear_puresky','golden_bay','farm_field_puresky','syferfontein_1d_clear_puresky']
 def model(i):
     try:f=api(i)['blend'];r=M[i] if M[i] in f else list(f)[0];b=f[r]['blend']
     except Exception as e:return print('no model',i,e)

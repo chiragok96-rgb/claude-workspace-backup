@@ -24,7 +24,7 @@ def one(q):
         if a-.05<=t<=b:
             rgb,al=im(f'cap{i}');u=1. if a==0 else sm(a,a+c.get('r',.42),t);v=1-sm(b-.28,b,t);w=al.shape[1];x=np.arange(w)/w;m=np.clip((u*1.25-x)/.22,0,1) if u<1 else np.ones(w);y=c.get('y',222);(shade if y<900 else shade_low)(F,y+165,175,(.42 if 'k' not in c else c['k'])*min(u,v));put(F,rgb,al*m[None,:,None]*v,0,(y+10*(1-u)-8*(1-v))*K)
     if t>54.7:
-        u=sm(54.7,55.5,t);shade(F,480,330,.30*u);rgb,al=im('end');put(F,rgb,al*u,0,(262+16*(1-u))*K);u=sm(55.7,56.3,t);p=1+.018*np.sin(max(0,t-56.4)*3.2) if t>56.4 else 1.;rgb,al=im('follow',round(p,3));put(F,rgb,al*u,(W-al.shape[1])/2,(1390+14*(1-u))*K-(al.shape[0]-170*K)/2)
+        u=sm(54.7,55.5,t);shade(F,430,330,.40*u);q=.84;rgb,al=im('end',q);put(F,rgb,al*u,(W-al.shape[1])/2,(252+16*(1-u))*K);u=sm(55.7,56.3,t);p=.69*(1+.018*np.sin(max(0,t-56.4)*3.2) if t>56.4 else 1.);rgb,al=im('follow',round(p,3));put(F,rgb,al*u,(W-al.shape[1])/2,(652+14*(1-u))*K-al.shape[0]/2)   # logo and button sit in the open sky, clear of people and palm
     Image.fromarray((np.clip(F,0,1)*255+.5).astype(np.uint8)).save(o+'.tmp','JPEG',quality=96,subsampling=0);os.replace(o+'.tmp',o)
 if __name__=='__main__':
     D,O=sys.argv[1:3];os.makedirs(O,exist_ok=True);Q=[(f,f'{O}/f_{f[-9:-4]}.jpg') for f in sorted(glob.glob(D+'/f_*.png'))]
