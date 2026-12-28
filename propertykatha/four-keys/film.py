@@ -217,9 +217,13 @@ e=MN[3];K(e,'location',16.6,MY0,idx=1);K(e,'location',17.35,MY1,idx=1);se_x=.80
 l_=PLE['lamps'];LT=[]
 for i,x in enumerate((-.36,0,.36)):
     y=-.12;box('ps',.27,.27,.70,MT('laterite'),l_,(x,y,.33),b=.012);box('pc',.33,.33,.05,MT('stone'),l_,(x,y,.70),b=.01);e=scan('vintage_oil_lamp',['vintage_oil_lamp'],l_,(x,y,.725),s=.62);fl=[o for o in e.children if 'flame' in o.name][0];fl.hide_render=True
+    for q in e.children:
+        if 'glass' in q.name:q.hide_render=True
+    zl=.725+.466*.62;lathe('lgal',[(.012,-.012),(.016,-.010),(.0255,-.001),(.0275,.004),(.0275,.011),(.0255,.011),(.0250,.004),(.012,.002)],MT('brass'),l_,(x,y,zl),seg=48)
+    pf=[(.0235,.002),(.0240,.014),(.0290,.026),(.0345,.042),(.0355,.054),(.0325,.070),(.0265,.088),(.0215,.108),(.0190,.130),(.0180,.155),(.0182,.172),(.0195,.180)];lathe('lch',pf+[(r-.0014,z)for r,z in reversed(pf)],clearglass(),l_,(x,y,zl),seg=64)
     fm=bpy.data.materials.get('flame') or mat('flame',(1,.42,.08),1,emit=26);f=lathe('fl',[(.001,0),(.007,.006),(.0085,.016),(.005,.034),(.001,.052)],fm,l_,(x,y,.725+.468*.62),seg=16);t=22.62+.5*i;f.scale=(.001,)*3;K(f,'scale',t,(.001,)*3);K(f,'scale',t+.12,(1.5,)*3);K(f,'scale',t+.3,(1,)*3)
     for q in range(24):K(f,'scale',t+.35+q*.16,(1,1,random.Random(q+i*50).uniform(.85,1.15)))
-    pl=bpy.data.lights.new('lamp','POINT');pl.color=(1,.55,.22);pl.shadow_soft_size=.03;po_=link(bpy.data.objects.new('lamp',pl),l_);po_.location=(x,y-.03,.725+.36);pl.energy=0;pl.keyframe_insert('energy',frame=fr(t));pl.energy=16;pl.keyframe_insert('energy',frame=fr(t+.15));pl.energy=9;pl.keyframe_insert('energy',frame=fr(t+.5))
+    pl=bpy.data.lights.new('lamp','POINT');pl.color=(1,.55,.22);pl.shadow_soft_size=.03;po_=link(bpy.data.objects.new('lamp',pl),l_);po_.location=(x,y-.03,.725+.36);po_.visible_glossy=False;po_.visible_transmission=False;po_.visible_camera=False;pl.energy=0;pl.keyframe_insert('energy',frame=fr(t));pl.energy=16;pl.keyframe_insert('energy',frame=fr(t+.15));pl.energy=9;pl.keyframe_insert('energy',frame=fr(t+.5))
     lathe('nd',[(.088,0),(.088,.005),(.082,.009),(.078,.006)],MT('gold'),l_,(x,y-.1355,.44),(PI/2,0,0),48);s=sheet('nn',mat('nn',rough=.6,tex=MD+f'n{i+1}.png',alpha=True),.12,.12,l_,(x,y-.1435,.44),(PI/2,0,0),curl=0)
 # -- registry office, lawyer's chamber
 for k,wl,bd in(('office','lime','board1'),('lawyer','ochre','board2')):
