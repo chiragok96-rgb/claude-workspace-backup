@@ -121,3 +121,10 @@ Never edit `kit/`. New film: `cp -r kit <repo>/projects/<name>`, `npm i` there, 
 - After a word lands, hold and drift out slowly (tree on "Amba", koels on "Kuhu").
 - Props with a recognisable outline (birds, star, moon, drop, eyes) are smooth solids from `props.js`, not cubes.
 - Checks: `node check.mjs film3.js` (words inside the safe area), a quarter-size render of the whole film + `tools/scan.py` (pops), then the full render. Lamp hand-overs and the loop point are where light jumps hide.
+
+## Lessons from Jadu Guni v3 (rejected joins) -> v4 (`film4.js`)
+- **Do not make something fly between every line.** The owner called it pathetic: too fast, needless, and it steals time from the scene. At most two or three rides in a film, each with a story reason. This overrides the "Rides between places" note above.
+- **Match transition = default.** Push softly into one thing until it fills the frame, swap the place on that frame (`cut:1` key, helper `X()`), pull back from a thing of the same colour, shape or person. Used: honey -> ripe mango, his dark hair -> his hair in the night lane, her eye -> koel's eye, star glow behind her -> same pose in a flower field, leaves sweeping past the lens. Both sides must match in colour on the exact frame; check frame by frame and with `tools/scan.py`.
+- **End a scene on one person, begin the next with that person** (or the other one reacting).
+- Repeated words ("kuhu, kuhu"): hold on one, snap to the next, then a real zoom-out that reveals the last word. Never show the last word before it is sung.
+- Spellbound face (`spell` in `people.js`): wide gold-rimmed eyes, small open mouth, no blink, slow weightless sway. Half-closed lids read as bored.
