@@ -18,15 +18,63 @@ class Actor:
         for o in b.objects:link(o)
         s.obs=list(b.objects);s.r=bpy.data.objects[n+'_rig'];s.body=bpy.data.objects[n];s.h=s.r.data.bones['head'].tail_local.z/1.72;s.r.rotation_mode='XYZ';B.reset(s.r);s.bones=[b.name for b in s.r.pose.bones if not b.name.startswith(SKIP) and not b.name.startswith(('orbicularis','oculi','jaw'))];s.last={};s.cache={};s.blinks=[]
         import hair;hair.grow(s)
+        if n in('elder','sister'):s.lay()
+        if n=='sister':s.jewels()
         for o in s.obs:
             if o.type=='MESH':
                 for m in o.modifiers:
                     if m.type=='SUBSURF':m.levels=0
+    def lay(s):
+        "rest the shoulder cloth on the garments: let the free end hang straight, and keep every point outside what is under it"
+        from mathutils.bvhtree import BVHTree;import numpy as np
+        c=[o for o in s.obs if o.name.endswith(('gamucha','pallu'))][0];U=[BVHTree.FromPolygons([v.co[:] for v in o.data.vertices],[p.vertices[:] for p in o.data.polygons]) for o in s.obs if o.type=='MESH' and (o is s.body or any(k in o.name for k in('shirt','dhoti','saree')))]
+        P=np.array([v.co[:] for v in c.data.vertices])
+        if c.name.endswith('pallu'):
+            bk=(P[:,1]>-.03)&(P[:,2]<1.26)&(P[:,0]>.02)
+            for z in np.arange(.3,1.28,.02):
+                m=bk&(abs(P[:,2]-z)<=.01);k=max(0,min(1,(1.26-z)/.10))
+                if m.any():P[m,0]+=(.105-P[m,0].mean())*k;P[m,1]=np.maximum(P[m,1],.05)+.05*k
+        nb=[[] for _ in P]
+        for e in c.data.edges:a,b=e.vertices;nb[a].append(b);nb[b].append(a)
+        for it in range(8):
+            for i,p in enumerate(P):
+                for t in U:
+                    h=t.find_nearest(V(p),.12)
+                    if h[0] is not None:
+                        g=(V(p)-h[0]).dot(h[1]);K_=.011
+                        if g<K_ and (V(p)-h[0]).length<.09:p+=np.array(h[1])*(K_-g)
+            if it<6:P=np.array([.55*P[i]+.45*P[nb[i]].mean(0) if nb[i] else P[i] for i in range(len(P))])
+        c.data.vertices.foreach_set('co',P.astype(np.float32).ravel());c.data.update()
+        for g in ('clavicle.L','clavicle.R'):pass
+    def pin_to(s,o,bone):
+        b=s.r.data.bones[bone];bpy.context.view_layer.update();w=o.matrix_world.copy();o.parent=s.r;o.parent_type='BONE';o.parent_bone=bone;o.matrix_parent_inverse=(s.r.matrix_world@s.r.pose.bones[bone].matrix@M.Translation((0,b.length,0))).inverted();o.matrix_basis=w;s.obs.append(o)
+    def jewels(s):
+        "gold ear drops, and red and gold bangles"
+        hd=s.r.data.bones['head'].head_local;vs=[v.co for v in s.body.data.vertices if hd.z+.015<v.co.z<hd.z+.075];g=MT('gold')
+        for x in(1,-1):
+            e=max((v for v in vs if abs(v.y-hd.y)<.05),key=lambda v:v.x*x-.6*(v.z-hd.z));o=lathe('ear',[(.0008,0),(.0022,-.002),(.0012,-.005),(.0055,-.012),(.0066,-.017),(.0030,-.018),(.0008,-.021)],g,None,tuple(e+V((x*.001,-.001,-.001))),seg=20);s.pin_to(o,'head')
+        for sd in'LR':
+            a,b=s.r.data.bones['lowerarm02.'+sd].head_local,s.r.data.bones['wrist.'+sd].head_local;d=(b-a).normalized();q=d.to_track_quat('Z','Y')
+            for i in range(6):
+                c=a.lerp(b,.60)+d*(i*.0052);rr=[(v.co-c) for v in s.body.data.vertices if abs((v.co-c).dot(d))<.012 and (v.co-c).length<.06];ce=c+sum(rr,V())/max(1,len(rr));L_=sorted((v+c-ce).length for v in rr);R=min(.0345,L_[int(len(L_)*.8)]+.0040)
+                o=tube('ban',arc(R,0,2*PI,40,lambda u,w_:(u,w_,0))[:-1],.0019,g if i in(0,5,2) else mat('bangle',(.42,.015,.02),.25,coat=.6),None,8,True);o.location=ce;o.rotation_euler=q.to_euler();s.pin_to(o,'lowerarm02.'+sd)
+    def stance(s):
+        "weight on one leg, hip and shoulders tilted against each other, the way people really stand"
+        sd,k=STANCE.get(s.n,('L',.7));x=1 if sd=='L' else -1;r=s.r;ft={q:(r.data.bones['foot.'+q].head_local.copy(),r.data.bones['toe3-1.'+q].head_local-r.data.bones['foot.'+q].head_local) for q in'LR'}
+        B.turn(r,'root',Q((0,1,0),R_(2.6*k*x)))
+        for q in'LR':
+            f=q==sd;t=ft[q][0]+(V((x*.050*k,-.075*k,0)) if f else V((0,0,0)));B.ik(r,q,t,(x*.25 if f else 0,-1,0),('upperleg01','lowerleg01','foot'));d=Q((0,0,1),R_(x*13*k))@ft[q][1] if f else ft[q][1];B.aim(r,'foot.'+q,'toe3-1.'+q,d)
+        B.turn(r,'spine05',Q((0,1,0),R_(-2.2*k*x)));B.turn(r,'spine03',Q((0,1,0),R_(-2.6*k*x))@Q((0,0,1),R_(2*k*x)));B.turn(r,'spine01',Q((0,1,0),R_(1.2*k*x)));B.turn(r,'head',Q((0,1,0),R_(2.4*k*x)))
+        for q,y in(('L',1),('R',-1)):B.turn(r,'upperarm01.'+q,Q((1,0,0),R_(-5*(1 if q==sd else -.4))));B.turn(r,'lowerarm01.'+q,Q((1,0,0),R_(-9 if q==sd else -4)))
+    def smile(s,t,v):
+        for b,d in FACE:
+            for sd in'LR':
+                n=b+'.'+sd;p=s.r.pose.bones[n];w=V((d[0]*(1 if sd=='L' else -1),d[1],d[2]))*v;p.location=s.r.data.bones[n].matrix_local.to_3x3().inverted()@w;p.keyframe_insert('location',frame=fr(t))
     def P(s,x,y,z):return V((x,y,z))*s.h
     def quats(s,fn):
         k=fn if isinstance(fn,str) else fn.__name__
         if k not in s.cache:
-            B.reset(s.r);(POSES[fn] if isinstance(fn,str) else fn)(s);s.cache[k]={b:s.r.pose.bones[b].matrix_basis.to_quaternion() for b in s.bones}
+            B.reset(s.r);s.stance();(POSES[fn] if isinstance(fn,str) else fn)(s);s.cache[k]={b:s.r.pose.bones[b].matrix_basis.to_quaternion() for b in s.bones}
         return s.cache[k]
     def pose(s,t,fn):
         q=s.quats(fn)
@@ -80,6 +128,8 @@ class Actor:
             t+=s.rg.uniform(2.2,4.2)
     def pinch(s,sd):
         p=s.r.pose.bones;return s.r.matrix_world@((p['finger1-3.'+sd].tail+p['finger2-3.'+sd].tail)/2)
+STANCE=dict(elder=('L',.75),sister=('R',.7),brother=('R',1.),seller=('L',1.),buyer=('L',.9),clerk=('R',.6),lawyer=('L',.8))
+FACE=(('levator05',(.0035,.0010,.0045)),('oris03',(.0030,.0012,.0040)),('oris07',(.0030,.0010,.0035)),('risorius03',(.0030,.0,.0050)),('risorius02',(.0010,-.0015,.0025)))
 LID=R_(30);REST=.24
 def look(s,yaw,pitch=0,lean=0,eyes=.35):
     "turn neck, head and eyes together; + yaw = to the person's left (+X), + pitch = down"
@@ -92,6 +142,8 @@ PIN=((38,58,66,70),(40,16))
 def hold(s,sd='R',up=1.20,fw=.30,out=.17):
     "a key held up between finger and thumb, in front of the chest"
     x=1 if sd=='L' else -1;arm(s,sd,(x*out,-fw,up),(x*.6,.25,-1),(-x*.22,-.62,.62),(-x*.95,-.2,.12),PIN[0],PIN[1])
+    if s.n=='elder':arm(s,'L',(.055,.225,.95),(.8,.5,-.3),(-.9,.1,-.35),(.1,.95,0),(24,30,36,40),(16,12))
+    if s.n=='sister':arm(s,'L',(-.03,-.225,1.07),(.8,.25,-1),(-.96,-.2,.05),(.05,.85,-.45),(22,26,30,32),(12,10))
 def soft(s,sd):
     x=1 if sd=='L' else -1;B.turn(s.r,'upperarm01.'+sd,Q((1,0,0),R_(-3)))
 def p_stand(s):pass

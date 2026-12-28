@@ -47,10 +47,10 @@ el.seq((5.4,lk('g',30,6,'keylow')),(9.2,lk('g',30,6,'keylow')));si.seq((5.4,lk('
 HO=pw('gate',.80,-.37,1.08)                             # where the key changes hands
 gv=base(tw(se,'give','gate','L',HO+V((-.075,.035,.03)),(.5,.3,-1),(.86,-.50,-.08),(-.2,-.3,-.92),PIN[0],PIN[1],(40,12,2)),'gate',.44,-.02,-.08)
 rc=base(tw(bu,'recv','gate','R',HO+V((.085,.05,-.065)),(-.5,.3,-1),(-.72,-.68,.10),(.1,.05,1),(12,16,20,24),(4,6),(-34,14,2)),'gate',1.14,.02,-.55)
-se.seq((0,'keylow'),(1.31,'keylow'),(1.68,'keyup'),(2.0,'keyup'),(2.45,'key'),(3.25,gv),(3.95,gv),(4.6,lk('s',20,8)),(9.2,lk('s',20,8)));bu.seq((0,lk('b',-24,2)),(2.3,lk('b',-24,2)),(3.25,rc),(3.85,rc),(4.5,'took'))
-KS=1.9;LX=.2025;LK=pw('gate',LX,1.45-.09,1.035);bx,by=.60,1.0;gl_=lambda *v:tuple(Q((0,0,1),1.75)@V(v));at(se,4.55,'gate',.44,-.02,-.08);se.walk(4.6,5.6,pw('gate',.44,-.02),pw('gate',1.62,-.42),-.4,rz1=.5);
+se.seq((0,'keylow'),(1.31,'keylow'),(1.68,'keyup'),(2.0,'keyup'),(2.45,'key'),(3.25,gv),(3.95,gv),(4.6,lk('s',20,8)),(9.2,lk('s',20,8)));bu.seq((0,lk('b',-24,2,'join')),(2.3,lk('b',-24,2,'join')),(3.25,rc),(3.85,rc),(4.5,'took'))
+KS=1.9;LX=.2025;LK=pw('gate',LX,1.45-.09,1.035);bx,by=.74,.95;gl_=lambda *v:tuple(Q((0,0,1),1.75)@V(v));at(se,4.55,'gate',.44,-.02,-.08);se.walk(4.6,5.6,pw('gate',.44,-.02),pw('gate',1.62,-.42),-.08,rz1=1.35);
 bu.walk(4.55,5.75,pw('gate',1.14,.02),pw('gate',bx,by),-.55,arm='took',rz1=-1.75)
-un=base(tw(bu,'unlock','gate','R',pw('gate',LX+.004,1.45-.09-.018*1.5-.045*KS*.92-.052*KS,1.035-.0265*1.5+.004),(-.2,.3,-1),gl_(-.62,.74,.16),gl_(-.68,-.52,-.40),PIN[0],PIN[1],(-20,20,3),0,1),'gate',bx,by,-1.75);pu=base(tw(bu,'pull','gate','R',pw('gate',.305,1.365,1.10),(-.2,.3,-1),gl_(-.35,.72,.55),gl_(-.80,-.45,-.1),(30,36,40,44),(16,12),(-22,8,3),0,1),'gate',bx,by,-1.75);pu2=base(tw(bu,'pull2','gate','R',pw('gate',.305,1.33,1.10),(-.2,.3,-1),gl_(-.35,.72,.55),gl_(-.80,-.45,-.1),(34,40,44,48),(16,12),(-18,4,-2),0,1),'gate',bx,by,-1.75)
+un=base(tw(bu,'unlock','gate','R',pw('gate',LX+.004,1.45-.09-.018*1.5-.045*KS*.92-.052*KS,1.035-.0265*1.5+.004),(-.1,.2,-1),gl_(-.90,.34,-.05),gl_(-.18,-.45,-.86),PIN[0],PIN[1],(-10,22,0),17,1),'gate',bx,by,-1.75);pu=base(tw(bu,'pull','gate','R',pw('gate',.305,1.365,1.10),(-.2,.3,-1),gl_(-.35,.72,.55),gl_(-.80,-.45,-.1),(30,36,40,44),(16,12),(-14,14,0),13,1),'gate',bx,by,-1.75);pu2=base(tw(bu,'pull2','gate','R',pw('gate',.305,1.33,1.10),(-.2,.3,-1),gl_(-.35,.72,.55),gl_(-.80,-.45,-.1),(34,40,44,48),(16,12),(-14,10,0),7,1),'gate',bx,by,-1.75)
 bu.seq((5.85,'took'),(6.3,un),(6.95,un),(7.55,pu),(7.90,pu),(8.02,pu2),(8.25,pu),(9.3,pu))
 at(se,6.6,'gate',3,-60)
 # ---- 12-19 the heap
@@ -95,6 +95,8 @@ for a,x,r in EX:
 at(bu,11.5,'gate',0,-60);at(se,19.9,'gate',3,-60)
 for a,(p,q) in zip(A_.values(),((0,DUR),)*7):a.life(p,q)
 print('PEOPLE',round(time.time()-T0,1),flush=True)
+for a in(el,si,br,se):[a.smile(t,v) for t,v in((0,.9),(2.4,.9),(3.6,-.5 if a is not se else 1.),(12,-.2),(50,-.2),(51,1.2),(DUR,1.2))]
+bu.smile(0,.7);bu.smile(4.,1.3);bu.smile(7.8,.6);bu.smile(8.1,-.8);lw.smile(0,.4);ck.smile(0,.3)
 # ================= things carried in hands: baked frame by frame from the hands themselves
 ky={c:key(None,c,KS) for c in('white','green','yellow','red')};stamp=empty('stamp');lathe('sh',[(.004,.128),(.013,.124),(.0165,.112),(.013,.096),(.0085,.080),(.009,.060),(.0145,.040),(.021,.030),(.030,.026),(.031,.010),(.029,.004),(.029,0)][::-1],MT('wood'),stamp);lathe('rb',[(.0275,0),(.0275,.005)],mat('rub',(.12,.01,.01),.7),stamp,(0,0,-.004))
 lota={}
@@ -221,8 +223,9 @@ for lv_ in range(5):
     q=scan('book_encyclopedia_set_01',par=o,loc=(.72-.52,.66,.08+.17+lv_*.385),s=1.12);q2=scan('book_encyclopedia_set_01',par=o,loc=(.72+.02,.66,.08+.17+lv_*.385),s=1.12)
 box('bkA',.17,.24,.05,MT('leather'),o,(.46,-.70,TZ+.025),(0,0,.2),b=.004);box('bkB',.165,.235,.04,cl[0],o,(.455,-.705,TZ+.07),(0,0,-.1),b=.004);k=key(o,'white',1.4);k.location=(-.36,-1.02,TZ+.006);k.rotation_euler=(0,0,.6);scan('brass_vase_02' if os.path.exists(A+'/ph/brass_vase_02') else 'brass_pot_02',par=o,loc=(-.44,-.66,TZ),s=.55)
 # -- soft bounce light, like a reflector held beside the camera
-for k,en,pos in(('lamps',95,(-1.8,-2.9,2.7)),('jars',120,(-1.5,-2.2,2.5)),('heap',45,(-1.8,-2.9,2.6)),('gate',26,(-1.6,-4.4,2.6)),('book',14,(-1.2,-1.6,2.4))):
+for k,en,pos in(('lamps',95,(-1.8,-2.9,2.7)),('jars',120,(-1.5,-2.2,2.5)),('heap',45,(-1.8,-2.9,2.6)),('gate',14,(-1.6,-4.4,2.6)),('book',14,(-1.2,-1.6,2.4))):
     a=bpy.data.lights.new('fill','AREA');a.size=2.2;a.energy=en;a.color=(1,.90,.78);fo=link(bpy.data.objects.new('fill',a),PLE[k]);fo.location=pos;fo.rotation_euler=(V((0,.3,1.3))-fo.location).to_track_quat('-Z','Y').to_euler();fo.visible_camera=False;fo.visible_glossy=False
+a=bpy.data.lights.new('kiss','AREA');a.size=.9;a.energy=9;a.color=(1,.90,.78);fo=link(bpy.data.objects.new('kiss',a),PLE['gate']);fo.location=(-.95,.15,1.75);fo.rotation_euler=(V((.15,1.36,1.05))-fo.location).to_track_quat('-Z','Y').to_euler();fo.visible_camera=False;fo.visible_glossy=False
 # -- the two jars
 j=PLE['jars'];scan('wooden_table_02',par=j,s=1.2);gref=empty('gref',j,(0,0,JZ))
 def gmat(n,c):

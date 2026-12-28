@@ -7,7 +7,7 @@ sc=bpy.context.scene;W.world(sc,rz=.62,strength=1.0);mesh('g',[(-20,-20,0),(20,-
 c=bpy.data.cameras.new('c');co=link(bpy.data.objects.new('c',c));sc.camera=co;c.lens=50
 sc.render.engine='CYCLES';cy=sc.cycles;cy.samples=8;cy.use_denoising=True;sc.render.resolution_x,sc.render.resolution_y=480,480;sc.view_settings.view_transform='AgX';sc.render.use_persistent_data=False
 for i,q in enumerate(L):                    # who:pose[:zoom]
-    n,p,*z=q.split(':');t0=time.time();a=Actor(n);print('ACTOR',n,round(time.time()-t0,1));a.pose(0,p);a.life(5,6);sc.frame_set(1);k=None
+    n,p,*z=q.split(':');t0=time.time();a=Actor(n);print('ACTOR',n,round(time.time()-t0,1));a.pose(0,p);a.life(5,6);a.smile(0,1.);sc.frame_set(1);k=None
     if p in('key','give','took','unlock','keylow','keyL','keyR'):
         sd='L' if p=='give' else 'R';k=key(None,'red');k.location=a.pinch(sd)
     if z and z[0]=='h':

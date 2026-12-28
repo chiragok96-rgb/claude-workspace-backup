@@ -29,12 +29,12 @@ def grow(a):
         far=ca[(ca[:,1]>np.percentile(ca[:,1],72))];bn=V(far.mean(0));br=float(np.percentile(np.linalg.norm(far-far.mean(0),axis=1),80))
     for i in range(N):
         p=V(R[i]);nn=V(tn[id_[i]]);d=np.linalg.norm(ed-R[i],axis=1).min();e=min(1,d/.016);nz=noise.noise(p*55);nz2=noise.noise(p*55+V((9,3,1)))
-        if rg.random()>.18+.95*e:L[i]=-1;continue
+        if rg.random()>(.45+1.2*e if sty=='bun' else .22+1.05*e):L[i]=-1;continue
         q=p-ctr;topn=max(0,min(1,(q.z-.030)/.045));fr=max(0,min(1,(-q.y-.02)/.06))
         if sty=='bun':
             ax=bn-p;l=ax.length;g=[];sd=-1 if p.x<part else 1
             for k in range(K):
-                t=k/(K-1);x=p.lerp(bn+V((rg.normal(0,.010),0,rg.normal(0,.010))),t);h=skull.find_nearest(x);x=h[0]+h[1]*(.0012+.0035*math.sin(math.pi*min(1,t*1.3+.02))*(.5+.5*rg.random())) if t<.93 else x;g.append(x)
+                t=k/(K-1);x=p.lerp(bn+V((rg.normal(0,.010),0,rg.normal(0,.010))),t);h=skull.find_nearest(x);x=h[0]+h[1]*(.0010+(.0080-.004*math.exp(-((p.x-part)/.010)**2)*fr)*math.sin(math.pi*min(1,t*1.15+.03))**.6*(.55+.45*rg.random())) if t<.93 else x;g.append(x)
             out[i]=g;L[i]=1;continue
         sidec=V((-.95 if p.x<part else .75,.35,.10)) if sty=='side' else V((-.55 if p.x<part else .55,.95,.10)) if sty=='back' else V((-.55 if p.x>part else .35,-.65 if fr>.2 else .4,.10))
         low=V((0,.42,-1.));pd=abs(p.x-part)+.35*abs(p.y-ctr.y)*0;ov=max(0,1-pd/.010);c=sidec*topn+low*(1-topn);lay=math.exp(-pd/.012)*topn;c=(c-nn*c.dot(nn));c.normalize();ln=Ln*(.28+.72*topn**.7)*(.45+.55*e)*(.8+.35*rg.random());lf=lift*(topn*.8+.10)*(1+.5*fr);lf*=1-.75*lay;p=p-c*(.007*lay*rg.random());dr=(nn*lf+c*(1-lf*.5)+V((nz,nz2,0))*.38+V(rg.normal(0,.09,3)));dr.normalize();x=p.copy()-nn*.001;out[i,0]=x
@@ -57,4 +57,12 @@ def grow(a):
     a.obs.append(o)
     if sty=='bun':                                       # a dark core so nothing shows through
         import bmesh;bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=24,v_segments=16,radius=br*.86);me=bpy.data.meshes.new('core');bm.to_mesh(me);k=bpy.data.objects.new(n+'_core',me);me.materials.append(o.data.materials[0]);bpy.context.scene.collection.objects.link(k);k.parent=a.r;k.parent_type='BONE';k.parent_bone='head';k.matrix_parent_inverse=o.matrix_parent_inverse;k.matrix_basis=__import__('mathutils').Matrix.LocRotScale(bn,None,(1,.8,1));a.obs.append(k)
+    # the scalp under the hair takes the hair's colour, so no bare skin shows between strands
+    sm=bpy.data.materials.new('scalp_'+n);sm.use_nodes=True;sp=sm.node_tree.nodes['Principled BSDF'];g=col[0]>.1;sp.inputs['Base Color'].default_value=(*( (.30,.25,.21) if g else (.012,.008,.006)),1);sp.inputs['Roughness'].default_value=.8;bd.data=bd.data.copy();bd.data.materials.append(sm);si=len(bd.data.materials)-1;tset=set();oi=0;q=0
+    for p in bd.data.polygons:
+        c=V(co[list(p.vertices)].mean(0));nn=p.normal
+        if c.z<hd.z+.035:continue
+        h=cb.ray_cast(c+nn*.0005,nn,.045)
+        if h[0] is not None and np.linalg.norm(ed-np.array(c),axis=1).min()>(.0075 if sty=='bun' else .010):p.material_index=si;q+=1
+    print('SCALP',n,q)
     a.obs.remove(cap);bpy.data.objects.remove(cap)

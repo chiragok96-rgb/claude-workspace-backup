@@ -8,7 +8,7 @@ def mpfb():
     from bl_ext.user_default.mpfb.services.assetservice import AssetService as AS
     from bl_ext.user_default.mpfb.services.locationservice import LocationService as LS
     return HS,TS,AS,LS
-SK=dict(tan=(.215,.103,.056),brown=(.165,.075,.040),deep=(.14,.062,.033),fair=(.27,.138,.077))
+SK=dict(tan=(.165,.076,.040),brown=(.125,.055,.029),deep=(.105,.046,.025),fair=(.205,.100,.055))
 CAST=dict(
  seller=dict(g=1,age=.56,mus=.55,wt=.55,h=.50,race=(.12,.2,.68),skin='middleage_caucasian_male',tone='tan',hair='short02',brow='eyebrow010',mous=.9,
    wear=[('male_casualsuit03',{})],shoes='shoes04',look=dict(shirt=(.17,.045,.032),pants=(.075,.07,.075)),t={'nose/nose-width1-incr':.3,'mouth/mouth-lowerlip-volume-incr':.4,'head/head-oval':.4}),
@@ -16,8 +16,8 @@ CAST=dict(
    wear=[('namuhekam_male_polo_shirt',{})],look=dict(shirt=(.80,.76,.66)),dhoti=(.86,.82,.72),t={'head/head-rectangular':.3}),
  brother=dict(g=1,age=.42,mus=.5,wt=.45,h=.55,race=(.1,.25,.65),skin='young_caucasian_male',tone='tan',hair='short01',brow='eyebrow009',
    wear=[('toigo_wool_pants',{}),('namuhekam_male_polo_shirt',{})],shoes='shoes01',look=dict(shirt=(.30,.165,.045),pants=(.09,.075,.06)),t={'head/head-square':.35,'nose/nose-volume-incr':.2}),
- sister=dict(g=0,age=.55,mus=.42,wt=.52,h=.45,race=(.1,.2,.7),skin='cutoff3d_indian_female_skin',tone='tan',hair='rehmanpolanski_hair_bun_brown',brow='eyebrow012',
-   wear=[('toigo_basic_tucked_t-shirt',{})],look=dict(shirt=(.24,.022,.018)),saree=1,t={'head/head-oval':.6}),
+ sister=dict(g=0,age=.46,mus=.18,wt=.56,h=.42,race=(.1,.2,.7),skin='cutoff3d_indian_female_skin',tone='tan',hair='rehmanpolanski_hair_bun_brown',brow='eyebrow012',
+   wear=[('toigo_basic_tucked_t-shirt',{})],look=dict(shirt=(.24,.022,.018)),saree=1,t={'head/head-oval':.45,'head/head-round':.35,'chin/chin-width-decr':.35,'chin/chin-prominent-decr':.4,'chin/chin-height-decr':.35,'forehead/forehead-scale-vert-decr':.55,'eyes/l-eye-scale-incr':.35,'eyes/r-eye-scale-incr':.35,'mouth/mouth-lowerlip-volume-incr':.5,'mouth/mouth-upperlip-volume-incr':.4,'cheek/l-cheek-volume-incr':.35,'cheek/r-cheek-volume-incr':.35,'nose/nose-scale-horiz-decr':.25}),
  buyer=dict(g=1,age=.5,mus=.5,wt=.66,h=.56,race=(.05,.25,.7),skin='middleage_caucasian_male',tone='fair',hair='short04',brow='eyebrow010',
    wear=[('male_casualsuit03',{})],shoes='shoes03',look=dict(shirt=(.82,.80,.74),pants=(.10,.085,.07)),t={'head/head-round':.5,'chin/chin-width-incr':.4}),
  clerk=dict(g=1,age=.68,mus=.4,wt=.6,h=.48,race=(.12,.2,.68),skin='old_caucasian_male',tone='tan',hair='short04',grey=1,brow='eyebrow002',mous=.7,
@@ -51,7 +51,8 @@ def make(name):
     bpy.ops.wm.read_factory_settings(use_empty=True);HS,TS,AS,LS=mpfb();c=CAST[name]
     md=dict(gender=float(c['g']),age=c['age'],muscle=c['mus'],weight=c['wt'],proportions=.55,height=c['h'],cupsize=.5,firmness=.5,race=dict(african=c['race'][0],asian=c['race'][1],caucasian=c['race'][2]))
     b=HS.create_human(macro_detail_dict=md);b.name=name;root=LS.get_mpfb_data('targets')
-    for k,w in c['t'].items():
+    SOFT={'mouth/mouth-angles-up':.45,'eyebrows/eyebrows-angle-up':.5,'eyebrows/eyebrows-trans-up':.25,'forehead/forehead-scale-vert-decr':.2,**c['t']}
+    for k,w in SOFT.items():
         f=f'{root}/{k}.target.gz'
         if os.path.exists(f):TS.load_target(b,f,weight=w)
         else:print('no target',k)

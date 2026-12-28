@@ -62,6 +62,7 @@ def finish(o,b,r,legs=False):
         for n in list(w):
             if n.startswith(('lowerarm','upperarm','wrist','finger','meta')):w[n]=0     # hanging hands must not drag cloth
         for n in list(w):
+            if n.startswith(('upperarm','lowerarm','wrist','finger','metacarpal')):w['spine02']=w.get('spine02',0)+w.pop(n);continue
             if n.startswith(('clavicle','shoulder')):w['spine01']=w.get('spine01',0)+w[n]*.85;w[n]*=.15
         t=sum(w.values())
         if t<1e-6:w={'spine01':1};t=1
@@ -131,7 +132,14 @@ def strip(b,coll,r,name,kind,mat):
     else:
         for i in range(33,48):
             for j in range(3,19):pin[i*nv+j]=.9
-    run(o,pin,40,coll,stiff=8,bend=.15,mass=.18);finish(o,b,r);return o
+    run(o,pin,40,coll,stiff=8,bend=.15,mass=.18)
+    for _ in range(3):                                   # nothing underneath may show through
+        for v in o.data.vertices:
+            h=bv.find_nearest(v.co)
+            if h[0] is not None:
+                g=(v.co-h[0]).dot(h[1]);k=.0085
+                if g<k and (v.co-h[0]).length<.05:v.co+=h[1]*(k-g)
+    finish(o,b,r);return o
 
 def moustache(b,r,name,col,size):
     "a few hundred real strands rooted in the upper lip"
