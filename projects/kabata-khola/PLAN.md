@@ -16,3 +16,11 @@ Check in the film: words base above y 1470, TADE on the dog stays sharp, HO and 
 - DINA to HELE is one set: he pulls a cord, the sun becomes the moon (`env` lerp). POLICE to KUKURA is one take (`f7`), no wipe.
 - He bites the broom on the word KHAYE.
 - Owner's taste: show a vast connected world early; no blank or white swipes; if two lines share a place, keep them in one unbroken shot; do not rush; act the word ON the word.
+
+## v3 (final), what changed from v2
+- `t0:-1.2333`: film time still equals song time; frame 0 is 1.2333 s earlier. `audio/song-intro.mp3` = two beats of the song's own accompaniment, then the untouched song. Mux v3 with that file.
+- Opening aerial glides; KABATA stays readable longer. MU shown at 2.36, 7.32, 27.48.
+- DINA: only the golden boy and the sun. SARA: grandmother enters left, children right. One soft push into v2's SUNA PILA. (Everybody running out of the sun on DINA was rejected by the owner: too busy, spoils the SUNA PILA reveal.)
+- 11.34-12.0: the chase turns at a crossroads with a camera pan; the dogs come from the other street. Owner rule: keep only if the pan is visible, else v2.
+- Broom hits at 21.32 and 21.6; KHAYE cut moved to 21.86, first bite 22.18.
+- Owner rule: never replace a liked moment unless the new one is clearly better.
