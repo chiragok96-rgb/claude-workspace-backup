@@ -43,3 +43,9 @@ Owner's notes on the first film: too clean and empty, normal font, everything to
 - `board3.js` = 13 pictures (t = n+.5) in 5 places: her street, the house (his roof, her window, her mirror), the night fair, the river steps, the sky, then back to the street in rain.
 - `storyboard/make3.py` builds `storyboard/dense_board_1..3.jpg`.
 - For the film: 5 big moves instead of 11, words stay while the next is sung, people, lamps and water always move. To polish: SE DEKHAI contrast, JHARI JAUCHI thickness, cats.
+
+## Second film: `rajahansi_crowded_town.mp4` (made from storyboard v3)
+- Source: `film2.js` (one take, one connected town) and `dense2.js` (block letters with a timing registry, live people, props). Same `vox.js` engine; `film.view` lets a camera path have parts, joined only while a cloud covers the picture (18.36 s, 20.96 s, loop).
+- Path: town from the air, her street, his roof, her window on the same tall house, her room, through the mirror to the fair, over the river to the palace steps, the sky, her street in the rain. Frames after 22.79 s are the first shot at t-23, so it loops without a seam.
+- Render: `node shoot.mjs --film --film-file film2.js --k .75 --s 0 --j 4 --o DIR` (about 21 min), then the LUT, encode and mux as before.
+- Checks: 690 frames, 23.000 s, -13.9 LUFS, film gate passed (yellow note: many push-ins). The jump scan only finds the cloud passes. Checked by stills, not by watching with sound.
