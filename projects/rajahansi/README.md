@@ -49,3 +49,11 @@ Owner's notes on the first film: too clean and empty, normal font, everything to
 - Path: town from the air, her street, his roof, her window on the same tall house, her room, through the mirror to the fair, over the river to the palace steps, the sky, her street in the rain. Frames after 22.79 s are the first shot at t-23, so it loops without a seam.
 - Render: `node shoot.mjs --film --film-file film2.js --k .75 --s 0 --j 4 --o DIR` (about 21 min), then the LUT, encode and mux as before.
 - Checks: 690 frames, 23.000 s, -13.9 LUFS, film gate passed (yellow note: many push-ins). The jump scan only finds the cloud passes. Checked by stills, not by watching with sound.
+
+## Third film (storyboard v4, "elegant")
+`film3.js` + `dense3.js` (film 1 and film 2 files stay untouched). Owner's notes on film 2: too crowded, no cloud transitions, no fast sewing, arrow must be seen, she must not stop walking, real loop.
+- One idea per shot: cage, heart and palace stairs stand on one empty plaza (`plaza`, `stairs`) with a low skyline and open sky.
+- Scent ribbon circles him; quilt words appear alone; she walks from window to mirror; golden arrow leads the camera and lands on the front of the heart.
+- She walks one step per beat, NIA burns behind her, LAGI JAUCHI glows in front.
+- Fire to sky is a plain camera rise; birds write BANA HANSI and then become the MEGHA cloud; camera falls with the rain to frame 0 (t=23 equals t=0).
+- Sheets: `storyboard/elegant_board_1..3.jpg`, made by `storyboard/make4.py`. Full video not rendered yet.
