@@ -7,3 +7,9 @@ Song: "Rajahansi", 23.01 s, about 106 BPM. Block world stays; people are now rou
 ## Look 2 (owner: nose and lips lower, more elegant, more contrast)
 - `FACES` in `toy.js`: `sweet` (A), `elegant` (B, default), `odissi` (C). `toy_v1.js` = first face, kept for comparison. `look2.js` = portraits, pictures in `out/look2/`.
 - What fixed the face: nose at y -.146 and lips at -.258, oval lower face with small chin, shaped nose (bridge, tip, wings), slimmer width, less flat light.
+
+## Round 3: researched face structures (waiting for the owner's choice)
+- `toy.js` `FACES.oval`, `FACES.heart` (her) and `FACES.man` (him): egg outline (`w0`), sockets, cheekbones, muzzle and chin. Older faces are unchanged.
+- `look3.js` portraits, `look3s.js` scenes, `measure.mjs` prints the proportions, pictures in `out/look3/`.
+- Targets: eye to mouth 36 % of face length, pupils 46 % of face width, lips 1:1.6 to 1:2. Eyes are larger than life on purpose.
+- To do: open (singing) mouth looks stiff, teeth strip too flat; test in motion.
