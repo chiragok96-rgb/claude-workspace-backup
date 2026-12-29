@@ -1,0 +1,13 @@
+// Words painted onto surfaces that are already in the scene (?txt=in). No letter objects: a flat coat of paint that takes the scene's own light and shadow.
+import {THREE,ss,lerp,clamp,rng} from './vox.js';import {phys} from './dolls.js';
+export const IN=new URLSearchParams(location.search).get('txt')==='in';
+await(async()=>{const f=new FontFace('Capra','url(fonts/Caprasimo-Regular.ttf)');await f.load();document.fonts.add(f)})();
+export const coat=(w,h,rows,{color='#fff1da',wear=.35,seed=3,px=1600,bg}={})=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);const g=c.getContext('2d'),k=px/w,R=rng(seed);bg&&bg(g,c.width,c.height,k);g.textAlign='center';g.textBaseline='alphabetic';
+  for(const[s,cap,x,y,mw,cl]of rows){const z=cap/.70*k;g.font=`${z}px Capra`;g.letterSpacing=z*.045+'px';const W=g.measureText(s).width,q=Math.min(1,mw?mw*k/W:1);g.save();g.translate((x+w/2)*k,c.height/2-y*k+cap*k*.5);g.scale(q,1);g.fillStyle=cl||color;g.fillText(s,0,0);g.restore()}
+  if(wear&&!bg){g.globalCompositeOperation='destination-out';for(let i=0;i<px*2.2;i++){g.fillStyle=`rgba(0,0,0,${wear*R()})`;const r=(.3+R()*R()*2.4)*px/1600;g.fillRect(R()*c.width,R()*c.height,r*2.4,r)}}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return t};
+// fn(x,y) -> [x,y,z] bends the sheet; rows: [text, cap height, x, y, max width, colour]; marks: [[time, u revealed],...]
+export const paint=(p,w,h,rows,{fn,marks,out=1e9,outDur=.4,lit=.12,rough=.85,op=1,n=[80,20],...o}={})=>{const g=new THREE.PlaneGeometry(w,h,...n),a=g.attributes.position;if(fn){for(let i=0;i<a.count;i++)a.setXYZ(i,...fn(a.getX(i),a.getY(i)));g.computeVertexNormals()}
+  const map=coat(w,h,rows,o),m=new THREE.MeshStandardMaterial({map,transparent:true,opacity:op,roughness:rough,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:lit,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false,side:THREE.DoubleSide}),U={rv:{value:9},hd:{value:0}};
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader='uniform float rv,hd;\n'+s.fragmentShader.replace('#include <alphamap_fragment>','diffuseColor.a*=(1.-smoothstep(rv-.03,rv+.01,vMapUv.x))*smoothstep(hd-.03,hd+.03,vMapUv.x+.03);')};
+  const k=new THREE.Mesh(g,m);k.receiveShadow=true;k.frustumCulled=false;p.add(k);k.userData.up=T=>{let v=9;if(marks){v=T<marks[0][0]?0:marks.at(-1)[1];for(let i=0;i<marks.length-1;i++)if(T>=marks[i][0]&&T<marks[i+1][0])v=lerp(marks[i][1],marks[i+1][1],clamp((T-marks[i][0])/(marks[i+1][0]-marks[i][0])))}U.rv.value=v;U.hd.value=T>out?1.1*ss(0,1,(T-out)/outDur):0;k.visible=v>0&&T<out+outDur};return k};

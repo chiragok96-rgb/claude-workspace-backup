@@ -32,3 +32,8 @@ The v3 lettering above was rejected before its render finished: it still read as
 
 ## Lettering test (waiting for the owner)
 Storyboard v4 was rejected (too minimal). The v2 visuals stay exactly as they are; only the lettering changes. `?txt=cut` = one rounded hand-cut letter for the whole film, cream with a wood edge, red for the key word. Comparison in `lettering-test/`. To do if approved: fewer threads, UPAHARA on the palace roof, BINDU only from the branch, a better colour for KHOLUTHIBI on the red wall, KEMITI clear of him, margins.
+
+## Words painted into the scene (`?txt=in`, waiting for the owner)
+The hung letters (`txt=cut`) were rejected as clumsy. Owner's own examples: MU KHOLUTHIBI flat on the floor, PHENTIKI on the pot, revealed as it turns; fewer colours, above all in the opening; TATE / BAHADURI / KEMITI on the drawer wall stays; the red cape must not mix with the red wall.
+`inlay.js`: `paint()` = flat coat of paint on a surface, lit by the scene, revealed on the singing. Opening: sail of a boita (`boita()` in `world.js`), calmer pinwheels, flowers and kites. Palace: UPAHARA BHALI TATE on the wall, MU KHOLUTHIBI on the floor. Sky: CHIKI MIKI SAPANARA in small stars. Pot: JANHA / NAIN TARA / PREMA KU / PHENTIKI round the belly, it turns. Morning: MORA SAKALARA on the sun. Shawl: TO MUHANRE / BINDU BINDU / SE LAGE. Cape is cream.
+Still to do: NALI NELI JODIDEI, BANDHINEBA AKASAKU, AME DUHEN NIJAPAIN, MENCHA MENCHA SAPANA (sail again), SITA KAKARA; shawl words must appear on the singing; ending dive with the new camera height; rebuild `px2/`; margins; TIKI NIKHI JANI check.
