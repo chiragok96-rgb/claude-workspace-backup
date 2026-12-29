@@ -77,7 +77,7 @@ take({sky:{top:'#0a1230',mid:'#18244e',low:'#2a3468',stars:1},fog:['#18244e',16,
 // 5 JANHA: moonlight shines through letters cut in the window wood
 {const i=T.length,q=old.takes[1];T.push({...q,from:i,to:i+1,sun:{...q.sun,power:1.5},look:{...look,bloom:.6},keys:still(i,[-.22,1.58,6.25],[0,1.44,0],42),build(s){const n=TEXTS.length,up=q.build(s),tx=TEXTS.slice(n);
   const wd=gloss({map:wood(1200,500,'#5c2e1c','#3a190e'),roughness:.45,clearcoat:.5,envMapIntensity:.35}),mo=()=>G2('#ffeab0',1.25);
-  const cut=(w,W,H,y,z,tw,sz)=>{put(s,new THREE.BoxGeometry(W,H,.12),wd,0,y,z);for(const e of[-1,1]){put(s,new THREE.BoxGeometry(W+.06,.045,.17),gold(),0,y+e*H/2,z);put(s,S0,gold(),e*(W/2-.05),y,z+.07,.026)}const F=fat(w,{w:tw,depth:.004,bev:.002,m:G2('#5e3420',.8),track:.05,seed:5});at(s,F,.012,y-.36*F.userData.k-.010,z+.062);const f=fat(w,{w:tw,depth:.004,bev:.002,m:mo(),track:.05,seed:5});at(s,f,0,y-.36*f.userData.k,z+.067);return f};
+  const cut=(w,W,H,y,z,tw,sz)=>{put(s,new THREE.BoxGeometry(W,H,.12),wd,0,y,z);for(const e of[-1,1]){put(s,new THREE.BoxGeometry(W+.06,.045,.17),gold(),0,y+e*H/2,z);put(s,S0,gold(),e*(W/2-.05),y,z+.07,.026)}const F=fat(w,{w:tw,depth:.004,bev:.002,m:G2('#5e3420',.8),track:.05,seed:5});at(s,F,.012,y-.36*F.userData.k-.010,z+.062);const f=fat(w,{w:tw,depth:.004,bev:.002,m:mo(),track:.05,seed:5});at(s,f,0,y-.36*f.userData.k,z+.067);f.userData.F=F;return f};
   const f1=cut('JANHA',1.72,.56,.30,.52,1.46),f2=cut('JHARAKA RE',1.72,.30,3.06,.62,1.42),f3=at(s,fat('DEKHAUCHI',{w:1.12,depth:.02,bev:.012,m:G2('#ffeab0',1.2)}),0,.60,.625);s.userData.h={f1,f2,f3};lamp(s,0,.05,1.5,'#ffe2a0',1.2,2);
   return t=>{up(t);tx.forEach(o=>o.visible=false)}}})}
 
