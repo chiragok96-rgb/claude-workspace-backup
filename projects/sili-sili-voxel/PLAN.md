@@ -41,3 +41,6 @@ Still to do: NALI NELI JODIDEI, BANDHINEBA AKASAKU, AME DUHEN NIJAPAIN, MENCHA M
 ## Lettering designed line by line (`?txt=new`, storyboard v5, waiting for the owner)
 `txt=in` (boat sail, same font everywhere) was rejected: covers the sky, one font, red on red; only the star CHIKI MIKI was liked; red cape and the branch must stay. `type.js`: `T()` = smooth solid type, a typeface + material per phrase (fonts in `fonts/`, all open licence). Scenes are v2's. Changes: calmer pinwheels and kites, no white wind line, heart of drawers lights gold so the red cape stands out.
 Before the final: lower BAHADURI (it sits above y 250), entrance/exit overlaps (UPAHARA leaving while MU rises), slight fade instead of shrinking letters on BHALA PAIBARE, `safe.mjs`, rebuild `px2/`, all joints.
+
+## v3 delivered: `out/sili-sili-voxel-v3.mp4` (`?txt=new`)
+Rule from the owner: letter each word the way people really write it in that place (bold paint on a wall, white patterns on a pot, flowers for decoration, one letter per drawer), never one stylish font everywhere. KHOLUTHIBI stands in 3D, then lies down as paint on the floor. First-frame pictures for this version: `px3/` (`sh tools/px.sh px3 "txt=new"`). Margins: `Q="txt=new" node tools/safe.mjs`.
