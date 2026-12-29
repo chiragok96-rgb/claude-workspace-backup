@@ -18,3 +18,6 @@ Song: "Rajahansi", 23.01 s, about 106 BPM. Block world stays; people are now rou
 The owner rejected round 3 (oval, heart) and asked for the cute "Round doll" look. Use `FACES.doll` (her) and `FACES.dollHim` (him) in `toy.js`:
 ball head, tall oval eyes set low, tiny button nose, very small mouth close under it, fair skin, soft blush.
 `look4.js` portraits, `look4s.js` scenes, pictures in `out/look4/`. Not yet tested in motion.
+
+## Storyboard v1 (waiting for the owner's OK)
+`board.js` holds the 12 scenes (t = n+.5), `storyboard/board_1..3.jpg` the labelled sheets, `storyboard/word_times.tsv` the sung time of every word.
