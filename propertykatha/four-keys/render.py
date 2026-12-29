@@ -1,8 +1,8 @@
 # python3 render.py <outdir> [--k scale] [--s samples] [--t 0 1.5 ...] | [--from a --to b (frames)] [--step n]     resumes: finished frames are skipped
 import bpy,sys,os,json,pickle,time,argparse,numpy as np
-H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import grainfx as G
+H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import grainfx as G,fixes
 p=argparse.ArgumentParser();p.add_argument('out');p.add_argument('--k',type=float,default=.75);p.add_argument('--s',type=int,default=8);p.add_argument('--t',type=float,nargs='*');p.add_argument('--from',dest='a',type=int,default=0);p.add_argument('--to',dest='b',type=int,default=10**6);p.add_argument('--step',type=int,default=1);p.add_argument('--nomb',action='store_true');a=p.parse_args();os.makedirs(a.out,exist_ok=True)
-bpy.ops.wm.open_mainfile(filepath=H+'/assets/film.blend');sc=bpy.context.scene;J=json.load(open(H+'/assets/streams.json'))
+bpy.ops.wm.open_mainfile(filepath=H+'/assets/film.blend');sc=bpy.context.scene;J=json.load(open(H+'/assets/streams.json'));fixes.apply(J,[int(t*24) for t in a.t] if a.t else [min(a.b,sc.frame_end)-1])
 for s in pickle.load(open(H+'/assets/streams.pkl','rb')):
     s['o']=bpy.data.objects[s['name']]
     if s['name'] in J:ks,b0=J[s['name']];s['z1']=lambda t,ks=ks,b0=b0:J['JZ']+.012+J['F']*(b0+float(np.interp(t,[x for x,_ in ks],[y for _,y in ks])))
