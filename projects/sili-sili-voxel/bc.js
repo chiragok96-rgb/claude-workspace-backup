@@ -1,5 +1,5 @@
 // Shared pieces for Jadu Guni: cast, brass box, birds, Pipili canopy, sky presets.
-import {THREE,Bag,word,swarm,lamp,hang,ss,lerp,clamp,rng,glow,col,mat} from './vox.js';import {toy,HER,HIM,blend} from './people.js';
+import {THREE,Bag,word,swarm,lamp,hang,ss,lerp,clamp,rng,glow,col,mat} from './vox.js';import {toy,HER,HIM,blend} from './people.js';import {doll,LOOK} from './dolls.js';
 export {THREE,Bag,word,swarm,lamp,hang,ss,lerp,clamp,rng,glow,col,mat,toy,blend};
 export const GOLD='#f0b43c',CREAM='#fff0d2',RED='#e0283c';
 export const SHE={...HER,skin:'#f8cfae',top:'#0f9a94',sleeve:'#0f9a94',skirt:'#b01a5e',trim:'#f0b43c',veil:'#ee3a78',bangle:'#f0b43c',seed:5};
@@ -10,7 +10,7 @@ export const T=(from,to,env,p,l,fov,build,x={})=>({from,to,ao:1.1,...E0,...env,.
 export const W=(s,x,o,X,Y,Z,ry=0,rx=0,rz=0)=>{const w=word(x,{rows:18,depth:3,lit:.4,color:CREAM,...o});w.position.set(X,Y,Z);w.rotation.set(rx,ry,rz);s.add(w);return w};
 export const PL=(s,c,p,d,x,y,z)=>{const l=new THREE.PointLight(c,p,d,1.6);l.position.set(x,y,z);s.add(l);return l};
 export const obj=(fn,seed=4,m)=>{const b=new Bag(seed,m);fn(b);return b.build()};
-export const P=(s,o,x,y,z,ry=0,k=1)=>{const m=toy(o);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(k);s.add(m);return m};
+export const P=(s,o,x,y,z,ry=0,k=1)=>{const m=LOOK?doll(o):toy(o);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(k);s.add(m);return m};
 export const hold=(p,i,o,pos=[0,0,0],rot=[0,0,0])=>{const g=new THREE.Group();g.scale.set(1/.115,1/.11,1/.13);const q=new THREE.Group();q.position.set(...pos);q.rotation.set(...rot);q.add(o);g.add(q);p.userData.hand[i].add(g);return q};
 export const disc=(s,x,y,z,r,c,g=1.1,n=11,spots=1)=>{const b=new Bag(3,glow());for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++)if(Math.hypot(i,j)<n+.3)b.add(x+i*r/n,y+j*r/n,z,r/n,r/n,.1,c,{j:.03,g:g*(spots&&(Math.hypot(i-3,j-3)<2.6||Math.hypot(i+4,j+2)<3)?.86:1)});const k=b.build(false);s.add(k);return k};
 // tuft of small cubes
