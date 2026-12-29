@@ -1,0 +1,4 @@
+import {THREE,mat} from './vox.js';import {HER,HIM,FACES} from './toy.js';import {HER as H1} from './toy_v1.js';
+const mk=[()=>H1(),()=>HER(FACES.sweet),()=>HER(FACES.elegant),()=>HER(FACES.odissi),()=>HER(FACES.elegant),()=>HIM()];
+export default {dur:6,scripts:['en'],minSub:1,takes:mk.map((f,i)=>({from:i,to:i+1,sky:{top:'#0f2c46',mid:'#1f5560',low:'#3f7f7c',midAt:.4},fog:['#3f7f7c',20,90],sun:{dir:[-.75,.75,.75],color:'#ffe9cf',power:2.9,size:3},ambient:['#9fb8e0','#8a5444',.85],look:{bloom:.32,exposure:1.0,sat:1.05,contrast:.5},keys:[{t:i,p:[0,1.60,2.05],l:[0,1.545,0],fov:40},{t:i+1,p:[0,1.60,2.05],l:[0,1.545,0],fov:40}],
+ build(s){for(const[c,p,x,y,z]of[['#9fd0ff',16,1.7,2.3,-1.5],['#ffb070',5,-1.8,1.5,-1.2]]){const l=new THREE.PointLight(c,p,12,1.6);l.position.set(x,y,z);s.add(l)}const o=f();if(i==5)o.position.y=.14;s.add(o);return t=>{o.rotation.y=i==4?.75:.16;o.userData.pose(1.3,{tilt:-.05,f:{smile:1,lidL:i==2||i==4?.06:0,lidR:i==2||i==4?.06:0}})}}}))};
