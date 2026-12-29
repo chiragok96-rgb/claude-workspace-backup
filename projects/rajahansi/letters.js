@@ -1,7 +1,7 @@
 // Clean vector letters: real font outlines, extruded, with a fine bevel. No pixels. Each letter is one solid piece that stands up when sung.
 import {THREE,mat,clamp,lerp} from './vox.js';import opentype from '/node_modules/three/examples/jsm/libs/opentype.module.js';
-const PI=Math.PI,FT={};for(const k of ['en','it'])FT[k]=opentype.parse(await (await fetch('/fonts/'+k+'.ttf')).arrayBuffer());
-const shapes=(ft,ch)=>{const g=ft.charToGlyph(ch),p=new THREE.ShapePath(),k=1/ft.unitsPerEm;for(const c of g.path.commands){if(c.type==='M')p.moveTo(c.x*k,c.y*k);else if(c.type==='L')p.lineTo(c.x*k,c.y*k);else if(c.type==='Q')p.quadraticCurveTo(c.x1*k,c.y1*k,c.x*k,c.y*k);else if(c.type==='C')p.bezierCurveTo(c.x1*k,c.y1*k,c.x2*k,c.y2*k,c.x*k,c.y*k)}
+const PI=Math.PI;export const FT={};for(const k of ['en','it'])FT[k]=opentype.parse(await (await fetch('/fonts/'+k+'.ttf')).arrayBuffer());
+export const shapes=(ft,ch)=>{const g=ft.charToGlyph(ch),p=new THREE.ShapePath(),k=1/ft.unitsPerEm;for(const c of g.path.commands){if(c.type==='M')p.moveTo(c.x*k,c.y*k);else if(c.type==='L')p.lineTo(c.x*k,c.y*k);else if(c.type==='Q')p.quadraticCurveTo(c.x1*k,c.y1*k,c.x*k,c.y*k);else if(c.type==='C')p.bezierCurveTo(c.x1*k,c.y1*k,c.x2*k,c.y2*k,c.x*k,c.y*k)}
   // group contours: a contour inside another one is its hole
   const S=p.subPaths.map(q=>q.getPoints(10)).filter(q=>q.length>3),ar=S.map(q=>Math.abs(THREE.ShapeUtils.area(q))),inn=(a,b)=>{let c=false;const[x,y]=[a.x,a.y];for(let i=0,j=b.length-1;i<b.length;j=i++)if((b[i].y>y)!==(b[j].y>y)&&x<(b[j].x-b[i].x)*(y-b[i].y)/(b[j].y-b[i].y)+b[i].x)c=!c;return c};
   // direction tells outer shape from hole, so overlapping strokes stay solid

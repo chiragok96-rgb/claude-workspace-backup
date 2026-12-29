@@ -1,0 +1,15 @@
+// Motion test of the first line (0 - 2.9 s): the word is made while it is sung. Scenes come from board2.js
+import {THREE,gloss,clamp,lerp,put,sm,V,PI} from './kit.js';import B from './board2.js';
+const P=(x,y,z,c)=>new THREE.Plane(new THREE.Vector3(x,y,z),c),[A1,A2]=B.takes,X=1.70;
+const setClip=(o,pl)=>o.traverse(q=>{for(const m of[].concat(q.material||[])){m.clippingPlanes=pl;m.clipShadows=true}});
+// writing path: [time, x, z]
+const K=[[0,.10,-1.02],[.60,-.42,-1.20],[.68,-.36,-1.24],[.92,.40,-1.24],[.98,-1.10,-.46],[1.27,1.10,-.46],[1.32,-.98,.34],[1.56,.62,.34],[1.75,.66,.34]];
+const bl=t=>{const d=Math.abs(t-.34);return d<.09?1-d/.09:0};
+const path=t=>{for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],u=sm(0,1,(t-a[0])/(b[0]-a[0]));return[lerp(a[1],b[1],u),lerp(a[2],b[2],u)]}return K.at(-1).slice(1)};
+export default {dur:2.9,scripts:['en'],minSub:4,takes:[
+ {...A1,from:0,to:X,keys:[{t:0,p:[.34,4.3,3.1],l:[.34,.1,-.40],fov:41},{t:.65,p:[.12,5.3,3.5],l:[.12,0,-.22],fov:41},{t:1.12,p:[0,5.9,3.8],l:[0,0,.02],fov:41},{t:1.40,p:[-.12,4.5,2.9],l:[-.16,0,.42],fov:41},{t:X,p:[-.46,.75,1.75],l:[-.46,0,1.32],fov:41}],
+  build(s){const up=A1.build(s),h=s.userData.h,C=h.W3.map((w,i)=>{const pl=P(-1,0,0,-9);setClip(w,[pl]);return pl}),x0=[-.36,-1.10,-.98],x1=[.40,1.10,.62],t0=[.68,.98,1.32],t1=[.92,1.27,1.56];
+   return t=>{up(t);C.forEach((c,i)=>{const u=sm(0,1,(t-t0[i])/(t1[i]-t0[i]));c.constant=t<t0[i]?-9:lerp(x0[i],x1[i],u);h.W3[i].visible=t>=t0[i]});h.dots.visible=t>1.2;const[x,z]=path(t),[x2]=path(t-.05),v=clamp((x-x2)/.35,-1,1);h.SP.position.set(x-.61,0,z-.25);h.SP.position.y=.05+.0*v;h.SP.scale.setScalar(1.25);h.SP.position.x=x-.61*1.25;h.SP.position.z=z-.25*1.25;const g=sm(0,1.0,t);h.a.position.set(.86,.05,lerp(.70,.86,g));h.a.rotation.y=-.30;h.a.userData.pose(t+.4,{tilt:.10-.10*x,headX:-.20,headY:-.06+.12*x,lean:.05,hipX:.03*Math.sin(t*5.6),f:{smile:1,gx:-.45+.3*x,gy:.1,lidL:bl(t),lidR:bl(t)},armR:[[.27,.20,.12],[.30+.05*x,.34+.03*Math.sin(t*9),.30],{dir:[.3,.7,.5]}],armL:[[.27,.15,.08],[.22,.10,.20],{dir:[-.4,-.2,.6]}],tail:.8})}}},
+ {...A2,from:X,to:2.9,keys:[{t:X,p:[-.70,.40,1.95],l:[-.70,.40,.9],fov:44},{t:1.95,p:[-.30,.70,3.4],l:[-.20,.48,0],fov:44},{t:2.35,p:[-.02,1.25,5.2],l:[0,.72,0],fov:44},{t:2.9,p:[0,1.45,5.9],l:[0,.80,0],fov:44}],
+  build(s){const up=A2.build(s),h=s.userData.h,bt=h.board(0),mk=(pl)=>{const m=gloss({map:bt,roughness:.45,clearcoat:.35,envMapIntensity:.25});m.clippingPlanes=pl;const k=put(s,new THREE.PlaneGeometry(2.12,1.02),m,0,.24,.9585);k.castShadow=false},a=P(1,0,0,9),b=P(1,0,0,9);mk([a,P(0,1,0,-.235)]);mk([b,P(0,-1,0,.235)]);
+   return t=>{up(t);h.a.userData.pose(t,{lean:.10,tilt:.12+.03*Math.sin(t*5.6),hipX:.02*Math.sin(t*5.6),headY:.03,f:{smile:1,brow:.3,lidL:bl(t-2.16),lidR:bl(t-2.16)},armR:[[.24,.12,.18],[.13,.10,.46],{dir:[-.5,.25,.8],palm:[0,1,.1]}],armL:[[.24,.12,.18],[.13,.10,.46],{dir:[-.5,.25,.8],palm:[0,1,.1]}],tail:.7+.1*Math.sin(t*4)});a.constant=-lerp(-1.0,1.05,clamp((t-1.54)/.54));b.constant=-lerp(-.60,.60,clamp((t-2.14)/.28))}}}]};

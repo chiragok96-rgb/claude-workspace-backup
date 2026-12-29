@@ -25,3 +25,8 @@ ball head, tall oval eyes set low, tiny button nose, very small mouth close unde
 ## Words made from the scene (under review)
 The owner felt the storyboard words read like subtitles. `board_craft.js` rebuilds 4 scenes (t .5, 4.5, 6.5, 10.5) with the lyric as a painted sign, lipstick, flowers, cloud and rain.
 Rule for the film: no floating gold word plus white line; every word is made of something in that scene. `storyboard/words_before_after_1..2.jpg`.
+
+## Storyboard v2: words made by the scene (waiting for the owner's OK)
+Learned from two more reference videos (ideas only, nothing copied): something in the scene makes each word, one word at a time on the singing, old words stay behind in the world, sizes change a lot, and one shape or colour carries us to the next scene.
+- `kit.js` props and word makers (`fat`, `caps`, `pts`, `mist`, `sheet`), `board2.js` 12 scenes (t = n+.5), `storyboard/words_board_1..3.jpg` (built by `make2.py`).
+- `motion1.js` -> `storyboard/motion_test_line1.mp4`: first line moving with the song (rendered at 720x1280 and enlarged). To improve: leaf to stall join (frame 51) is still quick.
