@@ -1,0 +1,10 @@
+node_modules
+assets
+maps
+audio/*.wav
+out
+__pycache__
+T*/
+B/
+B2/
+*.log
