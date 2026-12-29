@@ -42,10 +42,11 @@ export function lett(str,{st='enamel',t=0,out=1e9,size=1,color=RD,edge,inDur=.26
           const on=a>.001?H*f:.0001;TB[e].set(q,P,v=>hw*on*(SO||e===ED?1:(.6+.4*Math.min(1,Math.min(v,1-v)*7))),()=>th*on,SO||e===ED?(p0,j)=>tmp.set(Math.sin(T*2.6+j*.12)*(SO?.16:0),0,1):()=>Z)})});TB.forEach(b=>b.done())};
     return g}
   // ---- solid letters
-  const fk=st==='foil'?'r':'s',sh=[...str].map(c=>shapes(fk,c)),pad=st==='flag'?.42:st==='plate'?0:.13,ps=[];let x=0;sh.forEach((s,i)=>{const w=pitch?pitch/(size*.7*kk):s.w+pad;ps.push(x+w/2);x+=w});
+  const fk=st==='foil'||st==='cut'?'r':'s',sh=[...str].map(c=>shapes(fk,c)),pad=st==='flag'?.42:st==='plate'?0:.13,ps=[];let x=0;sh.forEach((s,i)=>{const w=pitch?pitch/(size*.7*kk):s.w+pad;ps.push(x+w/2);x+=w});
   const H=pitch?size*.7*kk:Math.min(size*.79*kk,(st==='flag'?1.32:1)*maxW/x),w=x*H;ud.w=w;ud.probe={str,a:t+inDur,b:out,h:H*(st==='flag'?1.4:1)};
   let face,plate,dep=.16,bev=.055,grow=.062;const E=glowE;
-  if(st==='enamel'){face=en(color,E??.24);plate=edge?en(edge,.2):goldM()}
+  if(st==='cut'){face=en(color,E??.3,{roughness:.5,clearcoat:.35});plate=en(edge,.12,{roughness:.6,clearcoat:.2});dep=.26;bev=.07;grow=.075}
+  else if(st==='enamel'){face=en(color,E??.24);plate=edge?en(edge,.2):goldM()}
   else if(st==='gold'){face=goldM(E??.6);plate=en(edge||'#8f0d24',.2)}
   else if(st==='foil'){face=en(color,E??.2,{metalness:.35,roughness:.16,envMapIntensity:1.15,rim:.3});plate=null;dep=.1;bev=.1}
   else if(st==='flag'){face=en(IV,.42);dep=.03;bev=.02}

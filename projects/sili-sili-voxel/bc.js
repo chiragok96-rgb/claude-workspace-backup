@@ -9,7 +9,9 @@ export const HE={...HIM,skin:'#e2ab80',top:'#fff8ea',sleeve:'#fff8ea',vest:'#3b4
 export const YSHE={...SHE,top:'#1c1a22',sleeve:'#ffd21f',skirt:'#ffc814',trim:'#1c1a22',veil:'#ffde4a',bangle:'#e0283c'};
 export const E0={sky:{top:'#120a3a',mid:'#4a2a86',low:'#ff8a6a',midAt:.32,stars:1},fog:['#6a3a78',22,90],sun:{dir:[-.45,.8,.7],color:'#ffd0a8',power:1.1,size:12},ambient:['#8a7ae0','#5a2c40',1.0],look:{bloom:.55,exposure:1.1,sat:1.12,contrast:.26}};
 export const T=(from,to,env,p,l,fov,build,x={})=>({from,to,ao:1.1,...E0,...env,...x,keys:[{t:from,p,l,fov,roll:x.roll||0},{t:to,p:p.map((v,i)=>lerp(v,l[i],.045)),l,fov,roll:x.roll||0}],build});
-export const W=(s,x,o,X,Y,Z,ry=0,rx=0,rz=0)=>{const w=TXT&&o.st?lett(x,(({color,lit,rows,depth,c,...q})=>({...q,...(c?{color:c}:{})}))(o)):word(x,{rows:18,depth:3,lit:.4,color:CREAM,...o});w.position.set(X,Y,Z);w.rotation.set(rx,ry,rz);s.add(w);return w};
+const REF=new URLSearchParams(location.search).get('txt')==='cut'; // trial: one hand-cut letter for the whole film
+const KEY=new Set(['PABANARE','UDIGALE','KEMITI','PAKHARE','KHUNCHI','NIKHI','PAIBARE','TATE','KHOLUTHIBI','SAPANARA','NALI','AME','PREMA','MORA','SE LAGE']),ROOF={};
+export const W=(s,x,o,X,Y,Z,ry=0,rx=0,rz=0)=>{if(REF&&o.st){const{st,c,edge,k,glowE,cols,tie,fromP,hang,pitch,...q}=o,sky=['flag','ribbon','jas','mari'].includes(st)||hang;o={...q,st:'cut',k:pitch?.92:.97,c:KEY.has(x)?'#d81e34':'#fff0d6',edge:KEY.has(x)?'#fff0d6':'#5a2a16',...(sky?{hang:4}:{})}}const w=TXT&&o.st?lett(x,(({color,lit,rows,depth,c,...q})=>({...q,...(c?{color:c}:{})}))(o)):word(x,{rows:18,depth:3,lit:.4,color:CREAM,...o});w.position.set(X,Y,Z);w.rotation.set(rx,ry,rz);s.add(w);return w};
 export const PL=(s,c,p,d,x,y,z)=>{const l=new THREE.PointLight(c,p,d,1.6);l.position.set(x,y,z);s.add(l);return l};
 export const obj=(fn,seed=4,m)=>{const b=new Bag(seed,m);fn(b);return b.build()};
 export const P=(s,o,x,y,z,ry=0,k=1)=>{const m=LOOK?doll(o):toy(o);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(k);s.add(m);return m};

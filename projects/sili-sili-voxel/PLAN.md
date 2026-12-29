@@ -29,3 +29,6 @@ Flags (Sili Sili Pabanare, blown off on CHUTI), satin ribbon (Chuti Udigale, Nal
 ## Storyboard v4 (waiting for the owner's approval)
 The v3 lettering above was rejected before its render finished: it still read as signs added on top. New rule: the place itself is the page; one or two colours per scene; the couple make the words.
 `board.js` = 18 stills of the redesigned scenes (`node shoot.mjs --film-file board.js --k .67 --o DIR 101 111 ... 271`), sheets in `storyboard-v4/`. `fonts/allure-line.json` = single-line script (EMS Allure, OFL).
+
+## Lettering test (waiting for the owner)
+Storyboard v4 was rejected (too minimal). The v2 visuals stay exactly as they are; only the lettering changes. `?txt=cut` = one rounded hand-cut letter for the whole film, cream with a wood edge, red for the key word. Comparison in `lettering-test/`. To do if approved: fewer threads, UPAHARA on the palace roof, BINDU only from the branch, a better colour for KHOLUTHIBI on the red wall, KEMITI clear of him, margins.
