@@ -1,7 +1,7 @@
 // Paper-cut cast and scenery for the second film: jointed puppets with calm painted faces, layered homes, trees and hills.
 import * as THREE from 'three';import * as K from './kit.js';import {rng} from './lib.js';
 import {C,sheet,poly,smooth,circ,rr,text,leaf,sprig,palm as pal,ridge,hut,lotus,kumbha} from './cut.js';
-const PI=Math.PI,{at,grp}=K,HAIR='#24110a',SKN=['#a4683f','#8d5434','#b87c50','#7c472b'];
+const PI=Math.PI,{at,grp}=K,HAIR='#24110a',SKN=['#b9794b','#a26642','#c98f60','#94593a'];
 const kind=(o,k,m)=>{o.userData.k=k;Object.assign(o.userData,m||{});return o};
 function face(g,k,sk,blink){g.save();g.shadowColor='transparent';g.lineCap='round';
   for(const s of [-1,1]){const x=s*.034,y=.905;g.strokeStyle=HAIR;g.lineWidth=.0075;g.beginPath();g.moveTo(x-s*.018,y+.031);g.quadraticCurveTo(x+s*.006,y+.044,x+s*.028,y+.027);g.stroke();
@@ -35,11 +35,11 @@ export function puppet(k,h=1,{c1,c2,sk=SKN[0],flip=1,bag=true,top,cap=true,sc='#
     },.022);H.scale.setScalar(hs);const MO={};for(const m of ['calm','worry','shock','smug','happy']){const f=sheet(.13*h,.135*h,g=>{g.scale(h,h);g.translate(0,-.85);face2(g,k,sk,.918,false,m)},{px:Math.min(1500,900/h),t:.002,n:1,sh:false});f.position.set(0,(.85-H0)*h,.013*Math.sqrt(h)+.004);f.visible=m==='calm';H.add(f);MO[m]=f}
   const lid=sheet(.12*h,.05*h,g=>{g.scale(h,h);g.translate(0,-.895);face2(g,k,sk,.918,true)},{px:1100,t:.003,n:1,sh:false});lid.position.set(0,(.895-H0)*h,.024*Math.sqrt(h)+.003);H.add(lid);lid.visible=false;
   const legs=[HIP-KN,KN-AN].map(x=>x*h);G.scale.x=flip;const O=grp(G);kind(O,'puppet',{A,E,L,N,F,T,S1,H,hy:H.position.y,lid,arm:[0,0],armz:[0,0],nod:0,mood:'calm',MO,G,h,sl:.2,flip,pw:w});const u=O.userData,s0=(O.id%13)*.7,gz=S1&&S1.children[0],y0=G.position.y;
-  u.anim=t=>{const st=u.stride||0,ph=u.ph||0,sl=Math.min(.24,u.sl||.2)*(w?.62:1),br=Math.sin(t*2+s0),sw=wob2(t,s0);const bob=st*.012*(1-Math.cos(2*ph))*.5;G.position.y=y0-(.004+bob)*h*st;G.rotation.z=.006*sw*(1-st)+st*.012*Math.sin(ph);
+  u.anim=t=>{const st=u.stride||0,ph=u.ph||0,sl=Math.min(.24,u.sl||.2)*(w?.62:1),br=Math.sin(t*2+s0),sw=wob2(t,s0);const bob=st*.012*(1-Math.cos(2*ph))*.5;G.position.y=y0-(.004+bob)*h*st;G.rotation.z=.011*sw*(1-st)+st*.012*Math.sin(ph);
     // legs swing across the page; knees fold on the way through, feet stay flat while they carry weight
     [0,1].forEach(i=>{const c=((ph/(2*PI)+(i?.5:0))%1+1)%1,D=.6;let x,y;if(c<D){x=sl*2*D*(.5-c/D);y=0}else{const q=(c-D)/(1-D),e=q*q*(3-2*q);x=sl*2*D*(e-.5);y=.055*Math.sin(PI*q)}const X=x*st*.62*(u.dir||1),d=Math.min(legs[0]+legs[1]-1e-4,Math.hypot(X*h,legs[0]+legs[1]-(y+.0)*h*st-.004*h*st)),a=Math.atan2(X*h,legs[0]+legs[1]-y*h*st),c1_=Math.acos(Math.min(1,(legs[0]**2+d*d-legs[1]**2)/(2*legs[0]*d))),c2_=Math.acos(Math.max(-1,Math.min(1,(legs[0]**2+legs[1]**2-d*d)/(2*legs[0]*legs[1]))));const k_=u.dir||1;L[i].rotation.z=a+c1_*k_;N[i].rotation.z=-(PI-c2_)*k_;F[i].rotation.z=-(L[i].rotation.z+N[i].rotation.z)+(c<D?0:-.35*Math.sin(PI*(c-D)/(1-D)))*st*k_});
-    if(S1){S1.rotation.z=.05*Math.sin(ph)*st+.008*sw;S1.scale.x=1+.10*st*Math.abs(Math.cos(ph))}T.rotation.z=-.018*Math.sin(ph)*st+.007*sw;T.scale.y=1+.004*br;
-    [0,1].forEach(i=>{const s=i?1:-1,r=u.arm[i]||0,ra=Math.max(0,r),sg_=(i?-1:1)*Math.sin(ph)*st*(by&&!i&&bag?.10:.26);A[i].rotation.z=s*(.07+r*.98)+sg_+.018*wob2(t,s0+i*3+1);E[i].rotation.z=s*((.10+.42*Math.min(1,ra*1.2)*(1-Math.min(1,Math.max(0,ra-1.2)))) *(ra>.05?1:-.6))+sg_*.5+s*(u.armz[i]||0)*.8;});
+    if(S1){S1.rotation.z=.05*Math.sin(ph)*st+.008*sw;S1.scale.x=1+.10*st*Math.abs(Math.cos(ph))}T.rotation.z=-.018*Math.sin(ph)*st+.013*sw;T.scale.y=1+.004*br;
+    [0,1].forEach(i=>{const s=i?1:-1,r=u.arm[i]||0,ra=Math.max(0,r),sg_=(i?-1:1)*Math.sin(ph)*st*(by&&!i&&bag?.10:.26);A[i].rotation.z=s*(.07+r*.98)+sg_+.040*wob2(t,s0+i*3+1);E[i].rotation.z=s*((.10+.42*Math.min(1,ra*1.2)*(1-Math.min(1,Math.max(0,ra-1.2)))) *(ra>.05?1:-.6))+sg_*.5+s*(u.armz[i]||0)*.8;});
     H.rotation.z=.028*wob2(t,s0+4)+u.nod*.35;H.position.y=u.hy*(1+.0025*br)-Math.abs(u.nod)*.02*h;const b=(t*.31+s0*.61)%1;for(const m in MO)MO[m].visible=m===u.mood;lid.visible=b<.035&&u.mood!=='shock'};u.anim(0);return O}
 const wob2=(t,s)=>Math.sin(t*1.3+s*2.1)*.6+Math.sin(t*2.17+s*3.7)*.4;
 function face2(g,k,sk,cy,blink,mood='calm'){g.save();g.shadowColor='transparent';g.lineCap='round';g.lineJoin='round';const wo=k==='woman'||k==='girl',hr=k==='elder'?'#e4dccb':HAIR,ey=cy-.007,sh=mood==='shock',wr=mood==='worry',sm=mood==='smug',hp=mood==='happy';
