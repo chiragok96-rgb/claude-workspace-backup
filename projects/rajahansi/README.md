@@ -36,3 +36,10 @@ Learned from two more reference videos (ideas only, nothing copied): something i
 - Path: cloud -> river town from the air -> paan leaf on her counter -> board -> scent over the roof -> bed on the terrace -> her window -> through it to the mirror -> cage -> heart -> palace steps -> fire -> up to the birds -> rain cloud -> the first cloud again (loops).
 - Render: `node shoot.mjs --film --film-file film.js --k .667 --s 0 --j 4 --o DIR` (about 42 minutes for 690 frames), then grade, enlarge to 1080x1920 and add the song. The last 4 frames are blended towards frame 0 for the loop.
 - `rajahansi_one_shot.mp4` = the finished film. Words appear only when sung; unsung words stay hidden.
+
+## Storyboard v3: one crowded town, slower camera (waiting for the owner's OK)
+Owner's notes on the first film: too clean and empty, normal font, everything too fast; the quilt words were liked.
+- `dense.js` = own block font (`cells`, `blockWord`, `madeOf`, `pxText`) and crowded-town props (houses, stalls, people, lanterns, temple, boats, animals).
+- `board3.js` = 13 pictures (t = n+.5) in 5 places: her street, the house (his roof, her window, her mirror), the night fair, the river steps, the sky, then back to the street in rain.
+- `storyboard/make3.py` builds `storyboard/dense_board_1..3.jpg`.
+- For the film: 5 big moves instead of 11, words stay while the next is sung, people, lamps and water always move. To polish: SE DEKHAI contrast, JHARI JAUCHI thickness, cats.
