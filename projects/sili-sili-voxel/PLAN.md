@@ -9,8 +9,8 @@ Idea: one love story told by a red ribbon and a blue one. Red is hers, blue is h
 | chuti udigale / sajadibi kemiti | her ribbon flies off, hair streams across the frame; he catches it and braids jasmine into her hair |
 | Dhire to kana pakhare ani mu khunchi debi | slow: the hibiscus travels to her ear and is tucked in; the lens dives into the flower |
 | Tiki nikhi jani tate bhala paibare bahaduri kemiti | a wall of drawers, one per little thing of hers; all light up, hers opens, they become a heart; he flies past with a cape and lands on one knee |
-| Upahara bhali tate mu kholuthibi | a gift that keeps opening, layer after layer, until it is a flower with her in it |
-| Chiki miki sapanara nali neli jodidei bandhineba akasaku ame duhen nijapain | the star cloth she threw is the sky; red and blue ribbons twist into one rope, tie the sky like a bundle, and it lifts them |
+| Upahara bhali tate mu kholuthibi | a gift that keeps opening, layer after layer. Her line: she pulls the ribbon, and he springs out of it with the night sky as her gift |
+| Chiki miki sapanara nali neli jodidei bandhineba akasaku ame duhen nijapain | the star cloth he threw is the sky; red and blue ribbons twist into one rope, tie the sky like a bundle, and it lifts them |
 | Janha nain tara prema ku phentiki | inside the tied sky: the moon bows into the pot, stars pour in, two half hearts drop in, all is churned to foam |
 | Mencha mencha sapana mora | dollops of that foam, each with a dream on top |
 | sakalara sita kakara | sunrise at the same river bend, shivers, one shawl, mist turns to dew |

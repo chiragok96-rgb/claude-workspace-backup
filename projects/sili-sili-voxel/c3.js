@@ -95,6 +95,6 @@ const t6=K(28.4,37.8,{...M0,ao:.8,env:[EN(28,M0),EN(30.75,M0),EN(31.75,M1),EN(40
   // the dream stands between them, both hold it; on MORA he puts a hand on his heart
   D.position.set(lerp(.16,.06,ss(29.9,30.4,t)),lerp(1.42,1.05,sq)+Math.sin(t*2.2)*.02,lerp(.3,.5,sq));D.rotation.y=Math.sin(t*1.4)*.25;D.scale.setScalar(Math.max(.001,sq*dg*.5));hh.scale.setScalar(Math.max(.001,back(clamp((t-30.07)/.24)))*(1+.25*hop(((t-30.07)/.566)%1)));
   const hk=1-ss(31.42,31.66,t);reach(m,0,V3(D.position.x+.27,D.position.y+.0,.56),ss(29.3,29.48,t)*hk);reach(w,1,V3(D.position.x-.27,D.position.y+.0,.56),ss(29.6,29.9,t)*hk);
-  {const q=ss(32.6,33.1,t);fr.position.set(lerp(.38,.345,q),lerp(.4,.53,q),.31);fr.scale.setScalar(lerp(1,.88,q))}si.position.x=-.84+Math.sin(t*60)*.01;br.visible=t>32.72;br.position.x=-.02-(1-ss(32.72,33.4,t))*2.2;
+  {const q=ss(32.6,33.1,t);fr.position.set(lerp(.38,.27,q),lerp(.4,.66,q),lerp(.31,.27,q));fr.scale.setScalar(lerp(1,.8,q))}si.position.x=-.84+Math.sin(t*60)*.01;br.visible=t>32.72;br.position.x=-.02-(1-ss(32.72,33.4,t))*2.2;
   const g=back(clamp((t-35.9)/.7));pp.visible=rim.visible=t>35.9;const iv=1.05*g+1.25*ss(37.2,37.62,t);pp.material.uniforms.iris.value=iv;rim.scale.setScalar(Math.max(.001,(iv*.045+.005)/.052))}});
 export default [t5,t6];

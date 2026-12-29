@@ -95,12 +95,16 @@ export async function boot(film,q){
   const cam2=new THREE.Camera(),qs=new THREE.Scene(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));quad.frustumCulled=false;qs.add(quad);const pass=(m,t)=>{quad.material=m;r.setRenderTarget(t);r.render(qs,cam2)};
   const GQ=q.get('g'),Gd=!GQ||GQ==='0'?null:(d=>GQ.includes(',')?GQ.split(',').map((x,i)=>x===''?d[i]:+x):d)([.75,.07,1.04,1.08,.55,1.32,.8,.36]);
   const AN=q.get('look')?16:7; // contact-shading samples: round faces need a finer grain
-  const add=sh(`uniform sampler2D a,dt;uniform float w,sd,ao,tn;uniform vec2 px;const float N=.05,F=900.;
+  const add=sh(`uniform sampler2D a,dt;uniform float w,sd,ao,tn,fo,am;uniform vec2 px;const float N=.05,F=900.;
    float Z(vec2 p){float d=texture2D(dt,p).r;return N*F/(F-d*(F-N));}
    void main(){vec3 c=min(texture2D(a,v).rgb,vec3(12.));float z=Z(v),o=0.;if(z<44.&&ao>0.){float an=6.283*fract(52.9829*fract(dot(gl_FragCoord.xy+sd*5.588,vec2(.06711,.00584))));
      for(int i=0;i<${AN};i++){float r=(float(i)+.6)/${AN}.;an+=2.4;vec2 q=vec2(cos(an),sin(an))*r*.42/(z*tn)*vec2(px.x/px.y,1.);q=clamp(q,-.12,.12);float A=z-Z(v+q),B=z-Z(v-q);float k=(A+B)*.5;o+=smoothstep(.006*z*.25,.16,k)*(1.-smoothstep(.45,1.1,max(A,B)));}
      o/=${AN}.;float l=max(c.r,max(c.g,c.b));c*=mix(vec3(1.),vec3(1.)-vec3(.92,1.,.96)*min(o*ao*1.7,.8)*(1.-smoothstep(24.,42.,z)),1.-smoothstep(1.,1.6,l));}
-   gl_FragColor=vec4(c*w,1.);}`,{a:{value:null},dt:{value:A.depthTexture},w:{value:1},sd:{value:0},ao:{value:1},tn:{value:.4},px:{value:new THREE.Vector2(H,W)}});add.blending=THREE.CustomBlending;add.blendSrc=THREE.OneFactor;add.blendDst=THREE.OneFactor;add.transparent=true;
+   float cc=0.;if(am>0.){float f1=fo*1.1+1.1,f0=fo*.62;cc=z>f1?1.-f1/z:z<f0?-min(.8,(f0/z-1.)*.9):0.;}gl_FragColor=vec4(c*w,cc*w*am);}`,{fo:{value:6},am:{value:0},a:{value:null},dt:{value:A.depthTexture},w:{value:1},sd:{value:0},ao:{value:1},tn:{value:.4},px:{value:new THREE.Vector2(H,W)}});add.blending=THREE.CustomBlending;add.blendSrc=THREE.OneFactor;add.blendDst=THREE.OneFactor;add.transparent=true;
+  // lens blur: S.a holds how far out of focus a pixel is (+ behind, - in front). film.dof = [[t,amount],...]; people and words stay in the sharp zone
+  const S2=rt(W,H),dofT=q.get('dof')==='0'?null:film.dof,dofA=t=>{if(!dofT)return 0;let i=0;while(i<dofT.length-2&&t>dofT[i+1][0])i++;return lerp(dofT[i][1],dofT[i+1][1],ss(dofT[i][0],dofT[i+1][0],t))};
+  const lensB=sh(`uniform sampler2D a;uniform vec2 px;uniform float R;void main(){vec4 c0=texture2D(a,v);float s0=abs(c0.a)*R,n=1.;vec3 c=min(c0.rgb,vec3(7.));
+   for(int i=0;i<72;i++){float r=sqrt((float(i)+.5)/72.)*R,an=float(i)*2.39996;vec4 k=texture2D(a,v+vec2(cos(an),sin(an))*r*px);float s=abs(k.a)*R;if(k.a>c0.a)s=min(s,s0*1.6);float m=smoothstep(r-.7,r+.7,s);c+=mix(c/n,min(k.rgb,vec3(7.)),m);n+=1.;}gl_FragColor=vec4(c/n,1.);}`,{a:{value:S.texture},px:{value:new THREE.Vector2(1/W,1/H)},R:{value:22*W/1080}});
   const bright=sh('uniform sampler2D a;uniform float w;void main(){vec3 c=texture2D(a,v).rgb;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.85,1.7,l),1.);}',{a:{value:null}});
   const blur=sh('uniform sampler2D a;uniform vec2 d;void main(){vec3 c=vec3(0.);float s=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);c+=texture2D(a,v+d*float(i)).rgb*w;s+=w;}gl_FragColor=vec4(c/s,1.);}',{a:{value:null},d:{value:new THREE.Vector2}});
   const fin=sh(`uniform sampler2D a,b0,b1,b2,b3,b4;uniform float t,bl,ex,sat,con,vig,raw,bp;uniform vec3 lo,hi;
@@ -128,10 +132,11 @@ export async function boot(film,q){
   window.render=(t,sub=0,shutter=.55)=>{const k=takes.find(k=>t>=k.from-1e-6&&t<k.to)||takes.at(-1);const fps=30,dt=shutter/fps;
     // adaptive motion blur: measure how far the look-target zone moves on screen inside the shutter
     let n=sub;if(!n){const a=corner(k,t),b=corner(k,t+dt);place(k,t);let mx=0;for(const x of[-.9,0,.9])for(const y of[-.9,0,.9])for(const zc of[.975,.995]){M0.set(x,y,zc).unproject(cam);const p=M0.clone().applyMatrix4(a),e=M0.clone().applyMatrix4(b);mx=Math.max(mx,Math.hypot((p.x-e.x)*540,(p.y-e.y)*960))}n=clamp(Math.ceil(mx/10),film.minSub||3,film.maxSub||12)}
+    const DA=dofA(t);add.uniforms.am.value=DA;add.uniforms.fo.value=Math.hypot(...[0,1,2].map(j=>k.rig.p[j](wp(t))-k.rig.l[j](wp(t))));
     setEnv(k,wp(t));r.setRenderTarget(S);r.setClearColor(0,0);r.clear();r.autoClear=false;
     for(let i=0;i<n;i++){const T=Math.min(t+dt*(i+.5)/n,k.to-1e-4);place(k,T);if(k.up)k.up(wp(T),cam);k.live.forEach(o=>o.userData.up(T));if(!i){const f=k.sun.at?k.sun.at(wp(t)):k.rig.l.map(g=>g(wp(t)));k.L.target.position.set(...f);k.L.position.set(f[0]+k.sun.dir[0]*150,f[1]+k.sun.dir[1]*150,f[2]+k.sun.dir[2]*150);r.shadowMap.needsUpdate=true}
       r.setRenderTarget(A);r.setClearColor(0,1);r.clear();r.render(k.s,cam);add.uniforms.a.value=A.texture;add.uniforms.w.value=1/n;add.uniforms.sd.value=i+Math.round(t*30)%8*n;add.uniforms.tn.value=2*Math.tan(cam.fov*Math.PI/360);add.uniforms.ao.value=(k.ao??1)*(q.get('look')?.72:1);pass(add,S)}
-    let src=S.texture;for(let i=0;i<B.length;i++){const[x,y]=B[i],m=i?blur:bright;if(!i){bright.uniforms.a.value=src;pass(bright,x);src=x.texture}blur.uniforms.a.value=src;blur.uniforms.d.value.set(1/x.width,0);pass(blur,y);blur.uniforms.a.value=y.texture;blur.uniforms.d.value.set(0,1/x.height);pass(blur,x);src=x.texture}
+    let src=S.texture;if(DA>.004){pass(lensB,S2);src=S2.texture}fin.uniforms.a.value=src;for(let i=0;i<B.length;i++){const[x,y]=B[i],m=i?blur:bright;if(!i){bright.uniforms.a.value=src;pass(bright,x);src=x.texture}blur.uniforms.a.value=src;blur.uniforms.d.value.set(1/x.width,0);pass(blur,y);blur.uniforms.a.value=y.texture;blur.uniforms.d.value.set(0,1/x.height);pass(blur,x);src=x.texture}
     const l=(typeof k.look==='function'?k.look(t):k.look)||{},U=fin.uniforms;U.t.value=Math.floor(t*30)%97;U.bl.value=l.bloom??.6;U.ex.value=l.exposure??1;U.sat.value=l.sat??1;U.con.value=l.contrast??.18;U.vig.value=l.vig??.3;U.lo.value.set(...(l.shadows||[.03,.018,.035]));U.hi.value.set(...(l.highs||[.015,.005,-.02]));if(Gd){U.con.value=Gd[0]+((l.contrast??.18)-.18)*.5;U.ex.value*=Gd[2];U.sat.value*=Gd[3];U.vig.value=Gd[7];U.bl.value*=.72;U.lo.value.set(.004,.0,.014);U.hi.value.set(.014,.004,-.018)}pass(fin,null);
     window.SUB=n;return r.domElement.toDataURL('image/jpeg',.95)}}
 

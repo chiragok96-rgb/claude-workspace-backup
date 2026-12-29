@@ -3,5 +3,7 @@
 <script type=module>
 import {boot} from './vox.js';
 const q=new URLSearchParams(location.search);
+// the final film uses look C, grade 1 and lens blur; ?look=&g=0&dof=0 gives the first delivered version's look
+for(const[k,v]of[['look','C'],['g','1']])if(!q.has(k))q.set(k,v);history.replaceState(0,'','?'+q);
 try{const film=await import('./'+(q.get('film')||'film.js'));await boot(film.default,q);window.READY=1}catch(e){window.ERR=String(e.stack||e)}
 </script>
