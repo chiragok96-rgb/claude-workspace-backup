@@ -21,3 +21,7 @@ ball head, tall oval eyes set low, tiny button nose, very small mouth close unde
 
 ## Storyboard v1 (waiting for the owner's OK)
 `board.js` holds the 12 scenes (t = n+.5), `storyboard/board_1..3.jpg` the labelled sheets, `storyboard/word_times.tsv` the sung time of every word.
+
+## Words made from the scene (under review)
+The owner felt the storyboard words read like subtitles. `board_craft.js` rebuilds 4 scenes (t .5, 4.5, 6.5, 10.5) with the lyric as a painted sign, lipstick, flowers, cloud and rain.
+Rule for the film: no floating gold word plus white line; every word is made of something in that scene. `storyboard/words_before_after_1..2.jpg`.
