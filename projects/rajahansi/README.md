@@ -57,3 +57,4 @@ Owner's notes on the first film: too clean and empty, normal font, everything to
 - She walks one step per beat, NIA burns behind her, LAGI JAUCHI glows in front.
 - Fire to sky is a plain camera rise; birds write BANA HANSI and then become the MEGHA cloud; camera falls with the rain to frame 0 (t=23 equals t=0).
 - Sheets: `storyboard/elegant_board_1..3.jpg`, made by `storyboard/make4.py`. Full video not rendered yet.
+- Beauty pass before the render: silk scent ribbon (`silk`), dream skin and light (`dreamy`, `aura`), purple night plaza with moon, blossom trees, lotuses and diyas, golden palace arch with marigold swags, fire that stays on every step behind her, matte clouds (`cloudy`) instead of pink balls.
