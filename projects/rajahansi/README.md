@@ -30,3 +30,9 @@ Rule for the film: no floating gold word plus white line; every word is made of 
 Learned from two more reference videos (ideas only, nothing copied): something in the scene makes each word, one word at a time on the singing, old words stay behind in the world, sizes change a lot, and one shape or colour carries us to the next scene.
 - `kit.js` props and word makers (`fat`, `caps`, `pts`, `mist`, `sheet`), `board2.js` 12 scenes (t = n+.5), `storyboard/words_board_1..3.jpg` (built by `make2.py`).
 - `motion1.js` -> `storyboard/motion_test_line1.mp4`: first line moving with the song (rendered at 720x1280 and enlarged). To improve: leaf to stall join (frame 51) is still quick.
+
+## The film: one shot, one world, no cuts (`film.js` + `sets.js`)
+- `sets.js` = the storyboard scenes with handles (`userData.h`); `film.js` places them side by side (`O`), runs one camera (`keys`) through them, blends light and sky (`env`) and times every word to the singing.
+- Path: cloud -> river town from the air -> paan leaf on her counter -> board -> scent over the roof -> bed on the terrace -> her window -> through it to the mirror -> cage -> heart -> palace steps -> fire -> up to the birds -> rain cloud -> the first cloud again (loops).
+- Render: `node shoot.mjs --film --film-file film.js --k .667 --s 0 --j 4 --o DIR` (about 42 minutes for 690 frames), then grade, enlarge to 1080x1920 and add the song. The last 4 frames are blended towards frame 0 for the loop.
+- `rajahansi_one_shot.mp4` = the finished film. Words appear only when sung; unsung words stay hidden.
