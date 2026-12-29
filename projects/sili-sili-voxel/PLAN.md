@@ -21,3 +21,7 @@ Idea: one love story told by a red ribbon and a blue one. Red is hers, blue is h
 - Word times: `audio/words.txt`.
 - Render: `node shoot.mjs --film --k 1 --j 4 --o DIR`, then `sh finish.sh DIR audio/song.mp3 out/sili-sili-voxel.mp4` (ffmpeg 7+ on PATH).
 - Text check without rendering (a few seconds): `node tools/safe.mjs` lists every word that leaves x 40-1040 / y 250-1470 while it should be readable (words flying off during a dive are expected).
+
+## Lettering (v3)
+`letters.js`: every word is an object of its scene; add `st:` to a `W(...)` call. `?txt=0` = the earlier cube lettering.
+Flags (Sili Sili Pabanare, blown off on CHUTI), satin ribbon (Chuti Udigale, Nali Neli), jasmine and marigold (Sajadibi Kemiti), jewellery on gold threads (Dhire to kana pakhare), drawer plates (Tiki Nikhi Jani), foil balloons tied to the gift (Upahara bhali tate), letters flying out of the gift (Mu kholuthibi), star studs (Chiki miki, Tara), two-colour rope (Jodidei), moon (Janha), piped cream (Phentiki, Mencha), ice (Sita kakara), dew hanging from the branch (Bindu bindu), red enamel and gold (the key words).

@@ -1,5 +1,7 @@
 // Shared pieces for Jadu Guni: cast, brass box, birds, Pipili canopy, sky presets.
-import {THREE,Bag,word,swarm,lamp,hang,ss,lerp,clamp,rng,glow,col,mat} from './vox.js';import {toy,HER,HIM,blend} from './people.js';import {doll,LOOK} from './dolls.js';
+import {THREE,Bag,word,swarm,lamp,hang,ss,lerp,clamp,rng,glow,col,mat} from './vox.js';import {toy,HER,HIM,blend} from './people.js';import {doll,LOOK} from './dolls.js';import {lett} from './letters.js';
+const TXT=new URLSearchParams(location.search).get('txt')!=='0'; // ?txt=0 = the earlier cube lettering
+
 export {THREE,Bag,word,swarm,lamp,hang,ss,lerp,clamp,rng,glow,col,mat,toy,blend};
 export const GOLD='#f0b43c',CREAM='#fff0d2',RED='#e0283c';
 export const SHE={...HER,skin:'#f8cfae',top:'#0f9a94',sleeve:'#0f9a94',skirt:'#b01a5e',trim:'#f0b43c',veil:'#ee3a78',bangle:'#f0b43c',seed:5};
@@ -7,7 +9,7 @@ export const HE={...HIM,skin:'#e2ab80',top:'#fff8ea',sleeve:'#fff8ea',vest:'#3b4
 export const YSHE={...SHE,top:'#1c1a22',sleeve:'#ffd21f',skirt:'#ffc814',trim:'#1c1a22',veil:'#ffde4a',bangle:'#e0283c'};
 export const E0={sky:{top:'#120a3a',mid:'#4a2a86',low:'#ff8a6a',midAt:.32,stars:1},fog:['#6a3a78',22,90],sun:{dir:[-.45,.8,.7],color:'#ffd0a8',power:1.1,size:12},ambient:['#8a7ae0','#5a2c40',1.0],look:{bloom:.55,exposure:1.1,sat:1.12,contrast:.26}};
 export const T=(from,to,env,p,l,fov,build,x={})=>({from,to,ao:1.1,...E0,...env,...x,keys:[{t:from,p,l,fov,roll:x.roll||0},{t:to,p:p.map((v,i)=>lerp(v,l[i],.045)),l,fov,roll:x.roll||0}],build});
-export const W=(s,x,o,X,Y,Z,ry=0,rx=0,rz=0)=>{const w=word(x,{rows:18,depth:3,lit:.4,color:CREAM,...o});w.position.set(X,Y,Z);w.rotation.set(rx,ry,rz);s.add(w);return w};
+export const W=(s,x,o,X,Y,Z,ry=0,rx=0,rz=0)=>{const w=TXT&&o.st?lett(x,(({color,lit,rows,depth,c,...q})=>({...q,...(c?{color:c}:{})}))(o)):word(x,{rows:18,depth:3,lit:.4,color:CREAM,...o});w.position.set(X,Y,Z);w.rotation.set(rx,ry,rz);s.add(w);return w};
 export const PL=(s,c,p,d,x,y,z)=>{const l=new THREE.PointLight(c,p,d,1.6);l.position.set(x,y,z);s.add(l);return l};
 export const obj=(fn,seed=4,m)=>{const b=new Bag(seed,m);fn(b);return b.build()};
 export const P=(s,o,x,y,z,ry=0,k=1)=>{const m=LOOK?doll(o):toy(o);m.position.set(x,y,z);m.rotation.y=ry;m.scale.setScalar(k);s.add(m);return m};

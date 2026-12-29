@@ -3,7 +3,7 @@ import {createRequire} from 'module';import http from 'http';import fs from 'fs'
 const rq=createRequire(import.meta.url);let pw;for(const p of ['/opt/node22/lib/node_modules/playwright','playwright'])try{pw=rq(p);break}catch{}
 const a=process.argv.slice(2),opt=(k,d)=>{const i=a.indexOf(k);return i<0?d:a.splice(i,2)[1]},flag=k=>{const i=a.indexOf(k);return i>=0&&!!a.splice(i,1)};
 const root=path.dirname(fileURLToPath(import.meta.url)),film=flag('--film'),FF=opt('--film-file','film.js'),K=opt('--k',film?1:.4),O=opt('--o','out'),J=+opt('--j',3),from=+opt('--from',0),to=+opt('--to',1e9),sub=+opt('--s',0),raw=flag('--raw')?1:0,EX=opt('--q',''),fps=30;fs.mkdirSync(O,{recursive:true});
-const mt={'.js':'text/javascript','.html':'text/html','.woff2':'font/woff2'};
+const mt={'.js':'text/javascript','.html':'text/html','.woff2':'font/woff2','.ttf':'font/ttf'};
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
 const DUR=+(fs.readFileSync(path.join(root,FF),'utf8').match(/dur:\s*([\d.]+)/)||[])[1];
 const TS=film?+((fs.readFileSync(path.join(root,FF),'utf8').match(/t0:\s*(-?[\d.]+)/)||[])[1]||0):0; // t0: film time of frame 0
