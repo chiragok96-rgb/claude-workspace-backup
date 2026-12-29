@@ -25,3 +25,7 @@ Idea: one love story told by a red ribbon and a blue one. Red is hers, blue is h
 ## Lettering (v3)
 `letters.js`: every word is an object of its scene; add `st:` to a `W(...)` call. `?txt=0` = the earlier cube lettering.
 Flags (Sili Sili Pabanare, blown off on CHUTI), satin ribbon (Chuti Udigale, Nali Neli), jasmine and marigold (Sajadibi Kemiti), jewellery on gold threads (Dhire to kana pakhare), drawer plates (Tiki Nikhi Jani), foil balloons tied to the gift (Upahara bhali tate), letters flying out of the gift (Mu kholuthibi), star studs (Chiki miki, Tara), two-colour rope (Jodidei), moon (Janha), piped cream (Phentiki, Mencha), ice (Sita kakara), dew hanging from the branch (Bindu bindu), red enamel and gold (the key words).
+
+## Storyboard v4 (waiting for the owner's approval)
+The v3 lettering above was rejected before its render finished: it still read as signs added on top. New rule: the place itself is the page; one or two colours per scene; the couple make the words.
+`board.js` = 18 stills of the redesigned scenes (`node shoot.mjs --film-file board.js --k .67 --o DIR 101 111 ... 271`), sheets in `storyboard-v4/`. `fonts/allure-line.json` = single-line script (EMS Allure, OFL).
