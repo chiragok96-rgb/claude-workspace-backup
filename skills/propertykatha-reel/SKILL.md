@@ -13,6 +13,8 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 - **3D** (`--f 3d`): a sculpted, realistic miniature world. Real grass, trees, red earth cliffs, people with natural proportions and calm faces. Best for trust and serious legal topics. Recommend it when they are unsure.
 - **Paper-cut** (`--f paper`): layered handmade paper theatre. Scalloped arch, sunburst, puppets with jointed limbs, visible paper grain and soft shadows. Best for festive, cultural or gentle storytelling.
 
+**Only these two.** A third look, photo-realistic Blender people with faces kept out of frame ("The Four Keys", first version), was rejected by the owner. "3D" always means the Gold Thread look with this engine, even when the owner asks for more realism.
+
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
 
 ## Step 2: the rules that make it this format (never drop these)
