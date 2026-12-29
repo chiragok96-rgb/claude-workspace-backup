@@ -1,9 +1,9 @@
 // Words painted onto surfaces that are already in the scene (?txt=in). No letter objects: a flat coat of paint that takes the scene's own light and shadow.
 import {THREE,ss,lerp,clamp,rng} from './vox.js';import {phys} from './dolls.js';
 export const IN=new URLSearchParams(location.search).get('txt')==='in';
-await(async()=>{const f=new FontFace('Capra','url(fonts/Caprasimo-Regular.ttf)');await f.load();document.fonts.add(f)})();
-export const coat=(w,h,rows,{color='#fff1da',wear=.35,seed=3,px=1600,bg}={})=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);const g=c.getContext('2d'),k=px/w,R=rng(seed);bg&&bg(g,c.width,c.height,k);g.textAlign='center';g.textBaseline='alphabetic';
-  for(const[s,cap,x,y,mw,cl]of rows){const z=cap/.70*k;g.font=`${z}px Capra`;g.letterSpacing=z*.045+'px';const W=g.measureText(s).width,q=Math.min(1,mw?mw*k/W:1);g.save();g.translate((x+w/2)*k,c.height/2-y*k+cap*k*.5);g.scale(q,1);g.fillStyle=cl||color;g.fillText(s,0,0);g.restore()}
+await(async()=>{const f=new FontFace('Capra','url(fonts/Caprasimo-Regular.ttf)');await f.load();document.fonts.add(f);for(const[n,p]of[['Oleo','oleo-script-swash-caps'],['Slab','alfa-slab-one'],['Lilita','lilita-one']]){const q=new FontFace(n,`url(fonts/${p}.ttf)`);await q.load();document.fonts.add(q)}})();
+export const coat=(w,h,rows,{color='#fff1da',wear=.35,seed=3,px=1600,bg,font='Capra',shade}={})=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);const g=c.getContext('2d'),k=px/w,R=rng(seed);bg&&bg(g,c.width,c.height,k);g.textAlign='center';g.textBaseline='alphabetic';
+  for(const[s,cap,x,y,mw,cl]of rows){const z=cap/.70*k;g.font=`${z}px ${font}`;g.letterSpacing=z*.045+'px';const W=g.measureText(s).width,q=Math.min(1,mw?mw*k/W:1);g.save();g.translate((x+w/2)*k,c.height/2-y*k+cap*k*.5);g.scale(q,1);if(shade){g.fillStyle=shade;for(let i=1;i<=9;i++)g.fillText(s,z*.007*i,z*.007*i)}g.fillStyle=cl||color;g.fillText(s,0,0);g.restore()}
   if(wear&&!bg){g.globalCompositeOperation='destination-out';for(let i=0;i<px*2.2;i++){g.fillStyle=`rgba(0,0,0,${wear*R()})`;const r=(.3+R()*R()*2.4)*px/1600;g.fillRect(R()*c.width,R()*c.height,r*2.4,r)}}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;return t};
 // fn(x,y) -> [x,y,z] bends the sheet; rows: [text, cap height, x, y, max width, colour]; marks: [[time, u revealed],...]

@@ -13,7 +13,7 @@ export const hop=u=>u<=0||u>=1?0:Math.sin(u*Math.PI);
 export const tr=(t,L)=>{if(t<=L[0][0])return L[0][1];for(let i=0;i<L.length-1;i++)if(t<=L[i+1][0])return lerp(L[i][1],L[i+1][1],ss(L[i][0],L[i+1][0],t));return L.at(-1)[1]};
 export const root=o=>{let r=o;while(r.parent)r=r.parent;return r};
 export const wpos=(o,p=[0,0,0])=>{o.updateWorldMatrix(true,false);return o.localToWorld(V3(...p))};
-export const tex=async f=>{const t=await new THREE.TextureLoader().loadAsync((new URLSearchParams(location.search).get('look')?'px2/':'px/')+f+'.jpg').catch(()=>new THREE.Texture());t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;return t};
+export const tex=async f=>{const t=await new THREE.TextureLoader().loadAsync((new URLSearchParams(location.search).get('txt')==='new'?'px3/':new URLSearchParams(location.search).get('look')?'px2/':'px/')+f+'.jpg').catch(()=>new THREE.Texture());t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;return t};
 export const EN=(t,e)=>{const q={...E0,...e},l={bloom:.45,exposure:1.02,sat:1.14,...q.look};return{t,top:q.sky.top,mid:q.sky.mid,low:q.sky.low,midAt:q.sky.midAt,stars:q.sky.stars||0,gain:q.sky.gain||1,fog:q.fog[0],near:q.fog[1],far:q.fog[2],sun:q.sun.color,sunP:q.sun.power,amb:q.ambient[0],ground:q.ambient[1],ambP:q.ambient[2],dir:q.sun.dir,size:q.sun.size,bloom:l.bloom,exp:l.exposure,sat:l.sat}};
 // box from a to b
 const _x=V3(),_y=V3(),_z=V3(),_m=new THREE.Matrix4(),Zr=V3(0,0,1),Xr=V3(1,0,0);
