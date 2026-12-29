@@ -13,3 +13,8 @@ Song: "Rajahansi", 23.01 s, about 106 BPM. Block world stays; people are now rou
 - `look3.js` portraits, `look3s.js` scenes, `measure.mjs` prints the proportions, pictures in `out/look3/`.
 - Targets: eye to mouth 36 % of face length, pupils 46 % of face width, lips 1:1.6 to 1:2. Eyes are larger than life on purpose.
 - To do: open (singing) mouth looks stiff, teeth strip too flat; test in motion.
+
+## Round 4: round doll faces (current direction)
+The owner rejected round 3 (oval, heart) and asked for the cute "Round doll" look. Use `FACES.doll` (her) and `FACES.dollHim` (him) in `toy.js`:
+ball head, tall oval eyes set low, tiny button nose, very small mouth close under it, fair skin, soft blush.
+`look4.js` portraits, `look4s.js` scenes, pictures in `out/look4/`. Not yet tested in motion.
