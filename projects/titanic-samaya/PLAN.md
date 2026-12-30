@@ -30,11 +30,11 @@ Jack gives Rose his remaining life. That one gift becomes her hundred years. The
 |---|---|---|---|---|---|
 | 1 | 0.0-1.9 | Ankichi mun | aerial, golden sea, the ship | foam of the wake | dive past the funnels, through a skylight into her cabin |
 | 2 | 1.9-4.0 | Chhabi tara | her cabin at sunset: she lies on the sofa, he draws her | handwriting on the page | camera goes into the drawing, colour floods it from the blue heart, the drawing is the bow |
-| 3 | 4.0-7.4 | Hate ranga tuli dhari | flying pose, he stands behind her and paints the sky | paint strokes | last blue stroke spreads and turns the sky to night |
-| 4 | 7.4-10.8 | Kemiti chiribi taku | iceberg, he holds the picture | carved in ice, torn by the crack | camera goes into the crack, ice melts to rain |
-| 5 | 10.8-13.3 | Barasare oda kari | rain, his coat over both | ink running down the wall | follow a drop into the puddle, puddle is the sea |
+| 3 | 4.0-7.4 | Hate ranga tuli dhari | flying pose, he stands behind her and paints the sky | paint strokes | the last blue stroke runs down wet; the camera flies over their heads into it, the ice is already painted inside |
+| 4 | 7.4-10.8 | Kemiti chiribi taku | iceberg, he holds the picture | carved in ice, torn by a black stone-like crack | camera goes into the crack, ice melts to rain |
+| 5 | 10.8-13.3 | Barasare oda kari | rain, his coat keeps her and the picture dry; the wet words show what the rain would do to it | ink running down the wall | follow a drop into the puddle, puddle is the sea |
 | 6 | 13.4-16.6 | Mana kuhe debi taku | carved door, freezing sea, ship going down | stars | the heart in his hand opens into ten |
-| 7 | 16.8-20.0 | Mora baki ayusa | life bar empties into her | 3D blocks, AYUSA built from his hearts | the blocks stream into Rose, morning opens from her heart |
+| 7 | 16.8-20.0 | Mora baki ayusa | life bar empties into her | 3D blocks, AYUSA built from his hearts | the blocks stream into Rose, the sun comes up behind her, the camera flies over the water into it |
 | 8 | 20.2-23.4 | Ta sathire gote dina | pier, horse ride he promised | bulb sign | the day freezes into a photo on her bed |
 | 9 | 23.6-26.5 | Mora sahe barasa | old Rose, 100, quilt of 100 hearts | stitching | the diamond slides off the quilt into water |
 | 10 | 26.7-29.8 | Andhara taku daba luchei | diamond and drawing sink, dark climbs | lit only near the diamond | follow the blue light down |
@@ -43,6 +43,8 @@ Jack gives Rose his remaining life. That one gift becomes her hundred years. The
 | 13 | 37.1-40.18 | Dhire dhire chala re samaya | waltz in rose petals, seen from above | gold in the marble floor | through the glass, gold sky = frame 1 |
 
 ## Fixed facts
+- Held paper: fists sit on its side edges, a thumb lies in front (`grip`, `thumb` in w2.js). Hands never pass through the sheet.
+- One-shot join: `gate()` in flow.js gives the last camera in front of a surface; the next world is projected on that surface with it (paint in w1.js, sun in w3.js, page in cabin.js).
 - Ship: 269 x 28 m, four raked buff funnels with black tops, two masts, crow's nest, forecastle, well decks, bridge wings, A deck glazed forward and open aft, boats in two groups a side, name on the bow, red below water.
 - Staircase: oak, iron and gilt rail, cherub lamp, glass dome, clock between the two winged figures. Clock shows 2:20.
 - Script is romanised Odia. Every phrase is one string in `board.js`, so an Odia-script version needs an Odia font per line and no scene changes.
