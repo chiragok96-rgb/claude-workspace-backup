@@ -56,7 +56,7 @@ export const danceT=(FRZ)=>TK('day',19.4,FRZ+.1,[[19.4,PUB],[FRZ+.1,PUB]],[[19.4
   cl.forEach(([m,o],i)=>{const c=Math.abs(Math.sin((pu+.5*o)*PI/2)),up=ss(22.72,22.98,t)*(i%2?1:.8);m.position.y=hopp(t+o*B*.5,.035);m.userData.pose(t,{face:i===1?'smile':'happy',tilt:.07*Math.sin(pu*PI/2+i),headY:.06*Math.sin(t*2+i),wind:.05,armL:mix3([-1.35,-.42+.42*c,.75],[-2.75,.35,.2],up),armR:mix3([-1.35,-.42+.42*c,.75],[-2.75,.35,.2],up)})});
   // 1. hand in hand, round and round, leaning out
   const ph=(Math.min(t,T1)-bt(-2))*W1,cx=.0,cz=.30,out=ez((t-T1)/.36);
-  const ux=-Math.cos(ph),uz=Math.sin(ph),r=.46,le=.235*(1-out);
+  const ux=-Math.cos(ph),uz=Math.sin(ph),r=.32,le=.19*(1-out);
   const roll=ez((t-T3)/(T4-T3)),jig=ez((t-T2+.05)/.22)*(1-ez((t-T3)/.25)),sway=.15*Math.sin((t-T2)/B*PI/2)*jig;
   // her path
   const RY=q=>q<T1?PI/2+(q-bt(-2))*W1:q<T3?herm(q,T1,T2+.09,PI/2+2*PI,.12+6*PI,W1,0):.12+6*PI+2*PI*ez((q-T3)/(T4-T3)),ary=RY(t);
