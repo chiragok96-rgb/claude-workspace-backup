@@ -1,0 +1,3 @@
+import {K,EN,V3,obj} from './kit.js';import {studio} from './dolls.js';import {ROSE,curls,P9} from './cast.js';
+const E={sky:{top:'#ffffff',mid:'#ffffff',low:'#ffffff',midAt:.3,stars:0,gain:1.4},fog:['#ffffff',90,210],sun:{dir:[-.7,.6,.8],color:'#ffffff',power:2.4,size:8},ambient:['#ffffff','#d8d0d8',1.1],look:{bloom:0,exposure:1.0,sat:1.1}};
+export default{dur:200,fonts:[],after:studio,takes:[K(0,9,{...E,env:[EN(0,E),EN(9,E)]},[[0,[0,1.6,3.7],[0,1.3,0],34],[9,[0,1.6,3.7],[0,1.3,0],34]],s=>{const a=P9(s,ROSE,0,0,0,.42);curls(a,{st:{a:.2,W:[-1,.1,-.2],w:.12}});a.userData.pose(1.6,{face:'open',headY:-.18,tilt:-.08,armL:[-.6,.1,1.6],armR:[-.2,.1,.4],wind:.2})})]};
