@@ -58,3 +58,12 @@ Owner's notes on the first film: too clean and empty, normal font, everything to
 - Fire to sky is a plain camera rise; birds write BANA HANSI and then become the MEGHA cloud; camera falls with the rain to frame 0 (t=23 equals t=0).
 - Sheets: `storyboard/elegant_board_1..3.jpg`, made by `storyboard/make4.py`. Finished video: `rajahansi_third.mp4` (23 s, 1080x1920, loops).
 - Beauty pass before the render: silk scent ribbon (`silk`), dream skin and light (`dreamy`, `aura`), purple night plaza with moon, blossom trees, lotuses and diyas, golden palace arch with marigold swags, fire that stays on every step behind her, matte clouds (`cloudy`) instead of pink balls.
+
+## Fourth film (`film4.js`, `type4.js`, `many4.js`, `dense4.js` -> `rajahansi_fourth.mp4`)
+Every line is its own world and the words use 14 different typefaces (fonts/, all open licence from fontsource).
+Banaras ghats and her paan boat -> his heart leaves his chest and becomes the setting sun -> night falls, stars write RATI HELE ->
+his bed flies, she flies above him -> the moon inside her palace window -> hall of mirrors that all wink -> sky full of cages ->
+sea of hearts with arrows -> lake with hundreds of swans, fire only from NIA -> flight with hundreds of geese over Banaras -> rain -> frame 1.
+`many4.js` = one cheap merged model drawn hundreds of times: this is how a frame gets full and stays clean.
+
+Owner's rule: never use devotional songs, gods, or state/cultural anthems for celebrity or hero videos.
