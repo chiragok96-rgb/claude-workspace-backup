@@ -4,6 +4,8 @@ description: Make a vertical 9:16 lyric music video from a song in a premium blo
 ---
 # Voxel lyric film
 
+**Start with `BLOCK-WORLD-GUIDE.md` in this folder.** It is the newest summary of the method, the owner's rules and all finished films, and wins over anything below.
+
 ## READ FIRST: kit2 and the owner's latest rules (newest, outrank all below)
 The owner said the Hrudaya film had many mistakes and wants the reference level **in one go, without iteration rounds**.
 1. Read `REFERENCE-STUDY.md` fully before planning. It lists every hidden joint, word placement, light and rhythm figure.
