@@ -46,7 +46,7 @@ export const day=TK('day',19.4,FRZ+.1,[[19.4,{...DAY,sky:{...DAY.sky,top:'#7a8fc
  inst(r.g,BX,mat({roughness:.4,emissive:'#fff',emissiveIntensity:.25}),['#fff'],90,(i,t,O,R)=>{const f=[[.17,.65],[-.17,.55],[.18,-.6],[-.18,-.5]][i%4],u=(t*1.35+R[2]+(i%4)*.25)%1;O.position.set(f[0]+(R[0]-.5)*.7*u,.04+1.9*u*(1-u)*R[3],f[1]+(R[1]-.4)*.9*u);O.scale.setScalar(.022+.035*R[4])});
  return t=>{const d=lerp(-.62,.42,(t-19.4)/3.8),f=t*5.4;r.g.position.set(DV[0]*d-.12,.02*Math.abs(Math.sin(f)),DV[1]*d+.42);r.hs.userData.walk(f,t);const bb=.03*Math.sin(f*2);
   r.a.position.y=1.02+bb*.6;r.b.position.y=1.14+bb*.6;const one=ss(21.85,22.2,t),hug=ss(20.5,20.95,t);
-  r.a.userData.pose(t,{face:t<20.55?'smile':t<21.3?'happy':t<22.5?'smile':'happy',armL:[lerp(-.85,-.9,one),.05,.5],armR:[lerp(-1.35,-2.55,one),lerp(.2,.85,one),lerp(.75,.10,one)],headY:-.62+.12*one,headX:-.10*one,wind:.5,tilt:.06+.05*Math.sin(t*2.7),side:.03*Math.sin(f)});
+  r.a.userData.pose(t,{face:t<20.55?'open':t<21.3?'shy':t<22.5?'open':'happy',armL:[lerp(-.85,-.9,one),.05,.5],armR:[lerp(-1.35,-2.55,one),lerp(.2,.85,one),lerp(.75,.10,one)],headY:-.62+.12*one,headX:-.10*one,wind:.5,tilt:.06+.05*Math.sin(t*2.7),side:.03*Math.sin(f)});
   r.b.userData.pose(t,{face:t<20.6?'smile':t<22.5?'happy':'smile',armL:[-1.0,lerp(.1,-.12,hug),lerp(.7,.95,hug)],armR:[-1.0,lerp(.1,-.12,hug),lerp(.7,.95,hug)],headY:-.66,tilt:lerp(.12,-.06,hug),wind:.5,side:.03*Math.sin(f)});r.b.userData.legs.forEach((L,i)=>{L.h.rotation.z=(i?1:-1)*.62;L.h.rotation.x=-.35;L.k.rotation.x=.5})}
 },{tm:t=>Math.min(t,FRZ)});
 // 8  Mora sahe barasa
@@ -80,7 +80,7 @@ export const room=TK('room',FRZ,27.0,[[FRZ,ROOM0],[FRZ+.7,ROOM],[27,ROOM]],[[FRZ
  const core=J.children[0],gate=new THREE.Mesh(core.geometry,win('void main(){vec3 n=normalize(vN);float m=smoothstep(.02,.30,gu)*on,k=1.-smoothstep(.35,.95,gu);vec3 c=G(vec2(n.x,n.y-.35)*.16*k);float f=.75+.5*fract(sin(dot(floor(n*40.),vec3(12.9,78.2,37.7)))*4375.);c=mix(c,c*1.2*f+vec3(.02,.10,.42)*f,k);c+=vec3(.35,.6,1.)*pow(max(n.y*.5+n.z*.6,0.),14.)*k;gl_FragColor=vec4(c,m);}'));gate.scale.setScalar(1.004);J.add(gate);
  return t=>{pm.uniforms.ag.value=ss(23.35,24.5,t);const lo=ss(25.86,26.28,t);ph.position.copy(PP);ph.rotation.set(PT,0,0);ph.position.lerp(V3(0,.955,-.44),lo);ph.rotation.x=lerp(PT,-1.52,lo);bk.visible=t>FRZ+.02;
   const p1=clamp((t-23.66)/.55),p2=clamp((t-24.33)/.60),p3=clamp((t-25.39)/.62);QU.pr.value.set(p1,t<24.33?0:p2+.001,p3);const w=t<24.33?WQ[0]:t<25.39?WQ[1]:WQ[2],pp=t<24.33?p1:t<25.39?p2:p3,on=pp>0&&pp<1;nd.visible=on;tl.visible=on;if(on){const u=(w.x+w.w*pp)/2000,q=qf((u-.5)*2.86,(w.y-w.z*.3+Math.sin(t*46)*w.z*.22)/2000);nd.position.copy(q);nd.position.y+=.03+.05*Math.abs(Math.sin(t*23));nd.rotation.set(-.5,0,-.7);tl.position.copy(q);tl.position.y+=.06}
-  a.userData.pose(t,{face:t<24.2?'smile':t<25.3?'open':t<26?'happy':'shy',headX:lerp(.50,.36,ss(24,24.6,t))-.06*ss(25.4,25.9,t),armL:[lerp(-.62,-.42,lo),-.1,lerp(1.0,.6,lo)],armR:[lerp(-.6,-.42,lo),-.1,lerp(1.05,.6,lo)],wind:0,tilt:.05*Math.sin(t*1.4)});
+  a.userData.pose(t,{face:t<25.35?'open':'shy',headX:lerp(.50,.36,ss(24,24.6,t))-.06*ss(25.4,25.9,t),armL:[lerp(-.62,-.42,lo),-.1,lerp(1.0,.6,lo)],armR:[lerp(-.6,-.42,lo),-.1,lerp(1.05,.6,lo)],wind:0,tilt:.05*Math.sin(t*1.4)});
   for(const q of[0,1])reach(a,q,ph.localToWorld(V3((q?1:-1)*PW*.47,-PH*.10,.03)),1);
   const g=ss(25.8,26.35,t);jh.material.opacity=(.10+.40*g)*(1-ss(26.5,26.76,t));JL.intensity=.08+.24*g}
 });
