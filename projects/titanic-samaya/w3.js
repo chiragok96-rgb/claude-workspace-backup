@@ -53,6 +53,6 @@ export const seaT=TK('sea',13.0,20.6,[[13.0,FREEZE],[18.9,FREEZE],[20.3,{...FREE
   const chest=wpos(j,[.0,1.16,.42]);reach(j,0,palm.clone().add(V3(.02,-.10,-.02)),give);reach(j,1,chest.clone().add(V3(-.02,-.10,.05)),1-give);reach(a,1,palm.clone().add(V3(-.13,-.10,-.12)),ss(15.6,16.2,t)*.9);
   const out=1-ss(16.5,17.05,t),e=ez((t-15.0)/.72);h.position.copy(chest).lerp(palm,e);h.position.y+=Math.sin(e*3.1416)*.16+.05*e;const hs=(ss(13.3,13.7,t))*(.085+.018*e+.013*bt)*Math.max(.001,out);h.scale.setScalar(hs);h.rotation.y=-.25+.35*Math.sin(t*1.7);h.visible=out>.01;h.material.uniforms.k.value=1+.45*bt;hh.position.copy(h.position);hh.position.z-=.05;hh.scale.setScalar(1.05*(1+.35*bt)*ss(13.3,13.7,t));hh.material.opacity=(.42+.25*bt)*(.25+.75*out)*(1-ss(19,19.5,t));HL.position.copy(h.position).add(V3(0,.15,.3));HL.intensity=(1.5+1.6*bt)*ss(13.3,13.7,t)*(.3+.7*out)*(1-ss(19,19.6,t));L.intensity=5-2.6*fade;
   const lit=ss(16.4,16.9,t);barH.material.opacity=.10*lit*(1-ss(18.0,18.9,t));ayH.material.opacity=.11*ss(18.5,19.0,t)*(1-ss(19.3,19.7,t));txL.intensity=(1.4*lit+2.2*ss(18.5,19.1,t))*(1-ss(19.4,19.9,t));
-  const g=ss(19.25,19.85,t);herL.intensity=9*g;herH.material.opacity=.9*g;herH.scale.setScalar(.5+3.4*g)}
+  const g=ss(19.25,19.85,t);herL.intensity=9*g;herH.material.opacity=.9*g*(1-ss(19.62,19.78,t));herH.scale.setScalar(.5+3.4*g)}
 });
 export const HERPX=(t,Q)=>{Q.place(Q.A,t);const p=new Q.THREE.Vector3().copy(at(C6,432,1246,6.15).p).project(Q.cam);return[(p.x+1)/2,(p.y+1)/2,0,0]};
