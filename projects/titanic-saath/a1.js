@@ -30,8 +30,8 @@ export const INTO={a:7.95,b:8.42};
 const gc=cam(A1+2*D,4.9,.16,1.0,46),GG=gate(V3(...GEM),new THREE.Quaternion().setFromAxisAngle(V3(1,0,0),-.10),.085,48);
 const DIVE=zoomKeys({t:7.62,A:GEM,r:gc.p.map((v,i)=>v-GEM[i]),l:gc.l,f:46,lk:k=>Math.pow(k,.9)},{t:INTO.b,A:GEM,r:GG.p.map((v,i)=>v-GEM[i]),l:GEM,f:48},18,u=>ez(Math.pow(u,1.15))).concat([[9,GG.p,GG.l,48]]);
 // where the sun sits in the frame during the last second and a half before time 0: [x,y] in frame pixels, and its radius
-export const sunPx=t=>{const u=clamp((t+1.5)/1.5),k=cam(lerp(A0+3*D,A0+2*D,u),lerp(7.25,7.2,u),.02,.42,46),c=new THREE.PerspectiveCamera(k.f,9/16,.1,900),S=at(CA,540,775,230),pr=v=>{const q=v.project(c);return[540+q.x*540,960-q.y*960]};c.position.set(...k.p);c.lookAt(...k.l);c.updateMatrixWorld();const o=pr(S.p.clone()),up=pr(S.p.clone().add(V3(0,498*S.k,0).applyQuaternion(S.q)));return[...o,Math.hypot(up[0]-o[0],up[1]-o[1])]};
-export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9,HUSH]],[[-1.5,...Object.values(cam(A0+3*D,7.25,.02,.42,46))],[0,...Object.values(cam(A0+2*D,7.2,.02,.42,46))],[2.4,...Object.values(CA)],[3.95,...Object.values(cam(A0-1*D,6.95,.02,.42,46))],
+export const sunPx=t=>{const u=clamp((t+1.5)/1.5),k=cam(lerp(A0+3*D,A0+2*D,u),lerp(8.25,7.80,u),.02,.42,46),c=new THREE.PerspectiveCamera(k.f,9/16,.1,900),S=at(CA,540,775,230),pr=v=>{const q=v.project(c);return[540+q.x*540,960-q.y*960]};c.position.set(...k.p);c.lookAt(...k.l);c.updateMatrixWorld();const o=pr(S.p.clone()),up=pr(S.p.clone().add(V3(0,498*S.k,0).applyQuaternion(S.q)));return[...o,Math.hypot(up[0]-o[0],up[1]-o[1])]};
+export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9,HUSH]],[[-1.5,...Object.values(cam(A0+3*D,8.25,.02,.42,46))],[0,...Object.values(cam(A0+2*D,7.80,.02,.42,46))],[2.4,...Object.values(CA)],[3.95,...Object.values(cam(A0-1*D,6.95,.02,.42,46))],
   ...[...Array(13)].map((_,i)=>{const u=i/12,e=ez(u);return[lerp(4.08,5.16,u),...Object.values(cam(lerp(A0-1*D,A1,e),lerp(6.95,5.0,e)-.7*Math.sin(PI*e),lerp(.02,.16,e)-.05*Math.sin(PI*e),lerp(.42,1.02,ez(u*1.05)),46))]}),[6.4,...Object.values(cam(A1+1.2*D,4.96,.16,1.01,46))],...DIVE],s=>{
  const rt=o=>{const f=o.userData.up;o.userData.up=t=>f(wt(t));return o};             // things that obey the world's own time
  rt(sea(s,{cell:.5,rough:1,deep:'#34507e',sun:[Math.sin(A0),.10,Math.cos(A0)],sunC:'#ffc880',sunP:5,lod:46}));s.add(titanic({from:-70,bow:1,name:0,lit:.9,stay:0}));
@@ -39,7 +39,7 @@ export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9
  clouds(s,[[-150,46,-260,30],[130,30,-280,34],[-40,130,-330,24],[150,20,260,26],[-170,36,240,30]],{c:'#ffe0c8',c2:'#d98a96',seed:7});
  // ---- the sun
  const DD=230,ck=at(CA,540,775,DD),G=new THREE.Group();G.position.copy(ck.p);G.quaternion.copy(ck.q);G.scale.setScalar(ck.k);s.add(G);const R=498,q=R/1010;
- const dm=new THREE.MeshBasicMaterial({map:DIAL(2048,{low:1}),transparent:true,fog:false,color:new THREE.Color(1.10,1.05,.96)});G.add(new THREE.Mesh(new THREE.CircleGeometry(R,96),dm));
+ const dm=new THREE.MeshBasicMaterial({map:DIAL(2048,{low:1}),transparent:true,fog:false,color:new THREE.Color(1.10,1.05,.96)});{const m=new THREE.Mesh(new THREE.CircleGeometry(R,96),dm);m.renderOrder=-2;G.add(m)}
  halo(s,ck.p.x,ck.p.y,ck.p.z,R*2.1*ck.k,'#ff8a4a',.42);
  const hm=new THREE.MeshBasicMaterial({color:'#5e1f12',fog:false,side:2}),hand=(L,w,z,a)=>{const m=new THREE.Mesh(handShape(L,w),hm);m.position.z=z;m.rotation.z=-a;G.add(m);return m};
  hand(235,26,2,240*D);hand(330,18,3,120.5*D);const sg=new THREE.Group();sg.position.z=6;G.add(sg);{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,600),new THREE.MeshBasicMaterial({color:'#b3202c',fog:false}));m.position.y=185;sg.add(m);const c=new THREE.Mesh(new THREE.CircleGeometry(17,32),hm);sg.add(c)}
