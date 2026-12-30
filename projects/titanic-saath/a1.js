@@ -40,7 +40,7 @@ export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9
  // ---- the sun
  const DD=230,ck=at(CA,540,775,DD),G=new THREE.Group();G.position.copy(ck.p);G.quaternion.copy(ck.q);G.scale.setScalar(ck.k);s.add(G);const R=498,q=R/1010;
  const dm=new THREE.MeshBasicMaterial({map:DIAL(2048,{low:1}),transparent:true,fog:false,color:new THREE.Color(1.10,1.05,.96)});{const m=new THREE.Mesh(new THREE.CircleGeometry(R,96),dm);m.renderOrder=-2;G.add(m)}
- halo(s,ck.p.x,ck.p.y,ck.p.z,R*2.1*ck.k,'#ff8a4a',.42);
+ {const h=halo(s,ck.p.x,ck.p.y,ck.p.z,R*2.1*ck.k,'#ff8a4a',.42);h.renderOrder=-3;h.material.depthTest=false}
  const hm=new THREE.MeshBasicMaterial({color:'#5e1f12',fog:false,side:2}),hand=(L,w,z,a)=>{const m=new THREE.Mesh(handShape(L,w),hm);m.position.z=z;m.rotation.z=-a;G.add(m);return m};
  hand(235,26,2,240*D);hand(330,18,3,120.5*D);const sg=new THREE.Group();sg.position.z=6;G.add(sg);{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,600),new THREE.MeshBasicMaterial({color:'#b3202c',fog:false}));m.position.y=185;sg.add(m);const c=new THREE.Mesh(new THREE.CircleGeometry(17,32),hm);sg.add(c)}
  // seven hours from nine to three, seven letters: the second hand turns IX X XI XII I II III into P A L B H A R
@@ -70,7 +70,7 @@ export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9
   RU.rc.value.copy(g0);rw.position.copy(g0);rw.quaternion.copy(cam.quaternion);rw.visible=t>4.4;RU.rr.value.set(...bt.map(x=>t>x?(t-x)*2.5:-9));
   J.up(t,g0,a,pl);jh.position.copy(g0).addScaledVector(V3().copy(cam.position).sub(g0).normalize(),.12);jh.scale.setScalar(.55+.45*pl);jh.material.opacity=on*(.34+.36*Math.min(1,pl))*(1-ss(7.55,7.95,t));jl.position.copy(g0).add(V3(0,.02,.42));jl.intensity=on*(.5+1.3*Math.min(1.2,pl))*(1-ss(7.6,8.0,t));
   ln(t);s.userData.cp=cam.position;s.userData.cd=cam.getWorldDirection(V3());if(Q.get('log'))console.error('gem',g0.toArray().map((v,i)=>(v-[0,RY,RZ][i]).toFixed(4)).join())}
-},{tm:id==='bow'?undefined:t=>t-DUR,minSub:id==='bow'?3:3});
+},{tm:id==='bow'?undefined:t=>t-DUR,minSub:t=>t<2.95?9:3});
 // her name on the bow, in gold
 const paintName=(s,q)=>{const z=132.25,k=paint(s,2.6,.42,[['TITANIC',.27,0,0,2.3,'#1c2450']],{font:'Cinz',wear:.05,lit:.1,n:[24,2],fn:(x,y)=>{const Z=z-q*x,Y=deckY(Z)-.27+y;return[q*(hb(Z,clamp(Y/deckY(Z)))+.26),Y,Z]}});k.renderOrder=2};
 // ---- "dil ye sambhal jaaye": her heart runs through the still air as one line, first in sharp beats, then calm; the light writes the wish above them
