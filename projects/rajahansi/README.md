@@ -67,3 +67,6 @@ sea of hearts with arrows -> lake with hundreds of swans, fire only from NIA -> 
 `many4.js` = one cheap merged model drawn hundreds of times: this is how a frame gets full and stays clean.
 
 Owner's rule: never use devotional songs, gods, or state/cultural anthems for celebrity or hero videos.
+
+## Fifth film
+`film5.js` + `type5.js` -> `rajahansi_fifth.mp4`. Same story as film 4, rebuilt after the owner called film 4 washed out and cluttered: one big idea, one calm area and one line of words per scene; little glow; far fewer instances; new Banaras temples; real window with the moon outside.
