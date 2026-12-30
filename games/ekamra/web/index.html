@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="or">
+<head>
+<meta charset="utf-8">
+<title>Ekamra: Old Town to Rajmahal</title>
+<meta name="claude:search" content="Ekamra is an open-world action game set on the real streets of Bhubaneswar, Odisha, from Lingaraj temple and Bindu Sagara to Rajmahal Square. Walk, drive autos and bikes, fight, race, escape the police and finish missions in Odia with English subtitles. Realistic 3D, made for phones, also plays with a keyboard. In the style of a city crime sandbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b070c">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="ui" class="off">
+  <div id="radar"><canvas id="mm"></canvas><svg viewBox="0 0 100 100"><circle class="r0" cx="50" cy="50" r="47"/><path id="hpa" d="M50 97A47 47 0 0 1 50 3"/><path id="sta" d="M50 97A47 47 0 0 0 50 3"/></svg><b id="north">ଉ</b></div>
+  <p id="street"></p>
+  <div id="purse"><b id="cash">₹0</b><span id="wheels"></span><span id="clock"></span></div>
+  <button id="pz" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="goal"><b></b><i></i><em id="timer"></em></div>
+  <div id="foe"><span></span><i><u></u></i></div>
+  <div id="place"><b></b><i></i></div>
+  <div id="sub"><em></em><b></b><i></i></div>
+  <div id="toast"></div>
+  <div id="big"><b></b><i></i><u></u></div>
+  <div id="speed"><b>0</b><i>km/h</i></div>
+  <div id="pad"></div>
+  <div id="joy"><i></i></div>
+</div>
+<div id="fade"></div>
+<div id="menu"></div>
+<div id="boot">
+  <div class="art"></div>
+  <div class="name"><h1>ଏକାମ୍ର</h1><p>EKAMRA</p><h2>ପୁରୁଣା ସହରରୁ ରାଜମହଲ<span>Old Town to Rajmahal, Bhubaneswar</span></h2></div>
+  <div class="foot"><div id="bar"><i></i></div><p id="tip">Building the city</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
