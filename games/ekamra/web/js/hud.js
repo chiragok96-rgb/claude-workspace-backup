@@ -20,7 +20,7 @@ export class Hud {
   place(o, e) { const p = $('#place'); p.children[0].textContent = o; p.children[1].textContent = e; p.classList.add('on'); clearTimeout(this.pt); this.pt = setTimeout(() => p.classList.remove('on'), 4200); }
   toast(o, e, ms = 5200) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = o; d.append(b, e || ''); const t = $('#toast'); t.append(d); while (t.children.length > 2) t.firstChild.remove(); setTimeout(() => d.remove(), ms); }
   big(o, e = '', x = '', bad = false, ms = 3600) { const b = $('#big'); b.children[0].textContent = o; b.children[1].textContent = e; b.children[2].textContent = x; b.className = bad ? 'bad' : ''; requestAnimationFrame(() => b.classList.add('on')); clearTimeout(this.bt); this.bt = setTimeout(() => b.classList.remove('on'), ms); }
-  act(label, icon = 'talk') { const a = this.actE, k = label ? label + icon : ''; if (this.ak === k) return; this.ak = k; a.classList.toggle('sh', !!label); if (label) { a.innerHTML = svg(icon) + '<kbd>E</kbd>'; a.append(label); a.classList.add('k'); } }
+  act(label, icon = 'talk') { const a = this.actE, k = label ? label + icon : ''; if (this.ak === k) return; this.ak = k; a.classList.toggle('sh', !!label); $('#ui').classList.toggle('hasact', !!label); if (label) { a.innerHTML = svg(icon) + '<kbd>E</kbd>'; a.append(label); a.classList.add('k'); } }
   fade(v, ms = 400) { const f = $('#fade'); f.style.transitionDuration = ms + 'ms'; f.style.opacity = v ? 1 : 0; return new Promise(r => setTimeout(r, ms)); }
   // ---- map picture, half a metre per... two metres per pixel
   bake() {

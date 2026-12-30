@@ -1,5 +1,5 @@
 // The people of the street: walkers, talkers, vendors, devotees, riders, goons and police.
-import { THREE, U, Q } from './engine.js'; import { Pose, sample, mix, turn, fk, BONE as B } from './people.js'; import { ACT, UP, HEAD, loco, strideRate, guard, air, ride, carry, Ragdoll, prepClips, squat } from './body.js'; import { M } from './solid.js'; import { SPEC } from './cars.js';
+import { THREE, U, Q } from './engine.js'; import { Pose, sample, mix, turn, fk, BONE as B } from './people.js'; import { ACT, UP, HEAD, loco, strideRate, guard, air, ride, carry, Ragdoll, prepClips, squat, fist } from './body.js'; import { M } from './solid.js'; import { SPEC } from './cars.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], ang = a => { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; };
 export const FEM = new Set(['saree1', 'saree2', 'saree3', 'elderF', 'young']);
 const CL = [[.55, .05, .06], [.80, .42, .05], [.10, .25, .48], [.82, .80, .74], [.10, .36, .20], [.42, .10, .36], [.72, .62, .42], [.16, .17, .20], [.62, .70, .80], [.86, .84, .80], [.30, .42, .55]], TR = [[.10, .11, .14], [.22, .20, .18], [.30, .32, .36], [.36, .28, .20], [.09, .12, .22], [.62, .58, .50]], DH = [[.86, .84, .78], [.88, .86, .82], [.86, .80, .62], [.92, .62, .14], [.80, .22, .06]];
@@ -22,13 +22,13 @@ export class Person {
   }
   jump() { if (this.air || this.rd || this.act && this.act != 'land') return; this.act = null; this.snap(.12); this.air = true; this.vy = 4.3; this.y += .02; }
   rise() { this.h = this.rd.h; const f = this.rd.pose(this.rig, this.o); this.sn.copy(f); this.rd = null; this.bt = this.bd = .75; this.play2 = .9; this.st2 = 0; this.clip = null; this.vy = 0; this.air = false; this.up = 1.0; if (this.hp < 20) this.hp = 20; }
-  hurt(d, dx, dz, by) { this.hp -= d; this.last = by; this.pain = 1; if (this.onhurt) this.onhurt(d, by); if (!this.rd) { if (this.hp <= 0 || d > 25) this.fall(dx * (2.2 + d * .06), 1.4 + d * .025, dz * (2.2 + d * .06), rnd(-1.5, 1.5)); else this.do('hit', .05); } if (this.brain) this.brain.hit && this.brain.hit(this, by); }
+  hurt(d, dx, dz, by) { this.hp -= d; this.last = by; this.pain = 1; if (this.onhurt) this.onhurt(d, by); if (!this.rd) { if (this.hp <= 0 || d > 25) this.fall(dx * (2.2 + d * .06), 1.4 + d * .025, dz * (2.2 + d * .06), rnd(-1.5, 1.5)); else if (!this.isPlayer || d > 12 || !this.act) this.do('hit', .05); } if (this.brain) this.brain.hit && this.brain.hit(this, by); }
   /** full body pose for this frame */
   pose(dt) {
     const P = this.F.pack, o = this.o, g = this.rig; if (this.rd) { this.rd.pose(g, o); this.has = 1; return o; } if (this.up > 0) { this.up -= dt; }
     if (this.air) { sample(P.clips[this.idle], this.t, o); air(g, o, this.vy); } else { const v = this.v; this.ct = (this.ct || 0) + dt; const c = P.clips[this.up > .25 ? (this.sex == 'f' ? 'fcrouch' : 'crouch') : this.clip || this.idle]; if (v < .62) { if (!c) console.error('clip', this.clip); sample(c, this.clip ? this.ct : this.t, o); if (this.clip && !c.loop && this.ct > c.dur - .3) this.clip = null, this.snap(.3); if (v > .06) mix(o, loco(P, this.sex, .7, this.ph, T0), v / .62); } else loco(P, this.sex, v, this.ph, o); }
     fk(g, o); if (this.gd > 0 || this.guarding) { this.gd = clamp((this.gd || 0) + (this.guarding ? dt * 5 : -dt * 4), 0, 1); if (this.v < 1 && !this.act) guard(g, o, this.gd); } if (this.act) { ACT[this.act].f(g, o, this.at); fk(g, o); } if (this.carry) carry(g, o); if (this.gaze !== undefined) { const a = clamp(ang(this.gaze - this.h), -1.05, 1.05); this.look2 += (a - this.look2) * Math.min(1, dt * 5); } else this.look2 *= 1 - Math.min(1, dt * 4); if (Math.abs(this.look2) > .01 && !this.act) { turn(o, HEAD, 0, 1, 0, this.look2 * .7); turn(o, [3], 0, 1, 0, this.look2 * .2); }
-    if (this.bt > 0) { this.bt -= dt; const k = clamp(this.bt / this.bd, 0, 1), w = k * k * (3 - 2 * k); mix(o, this.sn, w); } fk(g, o); this.has = 1; return o;
+    if (this.bt > 0) { this.bt -= dt; const k = clamp(this.bt / this.bd, 0, 1), w = k * k * (3 - 2 * k); mix(o, this.sn, w); } const gr = Math.max(this.gd || 0, ['jab', 'cross', 'hook', 'kick', 'lathi', 'block'].includes(this.act) ? 1 : 0); if (gr > 0 || this.arm) fist(g, o, 'R', this.arm ? 1 : gr); if (gr > 0) fist(g, o, 'L', gr); fk(g, o); this.has = 1; return o;
   }
 }
 const STALL = ['tea', 'dahi', 'fruit', 'paan', 'flower', 'coco', 'gupchup', 'lunchcart'];

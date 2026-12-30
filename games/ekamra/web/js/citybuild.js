@@ -189,7 +189,7 @@ export class Builder {
   wall(k, near) {
     const a = this.W.a, o0 = a.wVo[k], o1 = a.wVo[k + 1], sd = a.wHead[k * 2], hh = (a.wHead[k * 2 + 1] & 1023) / 100, r = rngOf(sd * 131 + k), s = r(), lay = s < .34 ? L.dirty : s < .5 ? L.mould : s < .62 ? L.cement : s < .74 ? L.laterite : s < .86 ? L.brick : s < .93 ? L.brickpatch : L.algae, col = lay == L.dirty || lay == L.mould || lay == L.algae ? [...PAL, ...LIME][Math.floor(r() * 25)] : WHITE, S = this.S, t = .075;
     for (let i = o0; i < o1 - 1; i++) {
-      const x0 = a.wVert[i * 2] / 16, z0 = a.wVert[i * 2 + 1] / 16, x1 = a.wVert[i * 2 + 2] / 16, z1 = a.wVert[i * 2 + 3] / 16, l = Math.hypot(x1 - x0, z1 - z0); if (l < .3) continue; const seg = Math.max(1, Math.round(l / 9));
+      const x0 = a.wVert[i * 2] / 16, z0 = a.wVert[i * 2 + 1] / 16, x1 = a.wVert[i * 2 + 2] / 16, z1 = a.wVert[i * 2 + 3] / 16, l = Math.hypot(x1 - x0, z1 - z0); if (l < .3 || l > 1500) continue; const seg = Math.max(1, Math.round(l / 9));
       for (let j = 0; j < seg; j++) { const p = [x0 + (x1 - x0) * j / seg, z0 + (z1 - z0) * j / seg], q = [x0 + (x1 - x0) * (j + 1) / seg, z0 + (z1 - z0) * (j + 1) / seg], g = Math.max(this.H(...p), this.H(...q)), gl = Math.min(this.H(...p), this.H(...q)), y = g + hh; for (const [A, B] of [[p, q], [q, p]]) { const f = new Frame(A[0], A[1], B[0], B[1], g, y); this.panel(S, f, 0, f.L, gl - .3, y, t, col, lay, .85, 0, 1); if (A == p) { this.flat(S, f, 0, f.L, -t - .02, t + .02, y, 1, [196, 190, 180], L.stain, 1); if (near) { this.side(S, f, 0, -t, t, gl - .3, y, -1, col, lay); this.side(S, f, f.L, -t, t, gl - .3, y, 1, col, lay); } } } }
     }
   }
