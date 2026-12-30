@@ -1,8 +1,14 @@
 # Titanic x "Tu Dhire Dhire Chal Re Samaya" - plan
 
-40 s, 1080x1920, 30 fps. One camera, no cuts. Status: storyboard made, waiting for the owner's approval. No film rendered yet.
-Stills: `storyboard/storyboard-1..3.jpg` (sheets), `storyboard/01..13.jpg` (full size).
-Render one still: `node shoot.mjs --film-file board.js --k 1 --s 3 --q "txt=new" --o <dir> <10*n+2>` (n = 0..12; 33 = ship, 34-37 = people).
+40 s, 1080x1920, 30 fps. One camera, no cuts, last frame = first frame. Status: film made (`film.js`), storyboard approved by the owner.
+Worlds: `w1.js` sky + bow, `w2.js` ice + rain, `w3.js` night sea, `w4.js` the promised day + her room, `w5.js` deep + wreck turning new + staircase. Tools: `flow.js`.
+Render: `node shoot.mjs --film --k 1 --j 4 --q "txt=new" --o F` (resumes; add `--from A --to B` for a part), then `sh finish.sh F audio/song.mp3 out.mp4`.
+Checks: `python3 tools/scan.py F` (jumps), `Q=txt=new node tools/safe.mjs` (words inside the safe area).
+Storyboard stills: `storyboard/storyboard-1..3.jpg` (sheets), `storyboard/01..13.jpg`; from `board.js`.
+
+Changed after approval: "Mora baki ayusa" is now written by one line of golden light that runs from his palm to her heart (no game look). The second "Dhire dhire chala re samaya" is a waltz: her turn lifts the rose petals and the words appear in gold in the marble around them.
+
+How places join: `film.js` `trans`. `fx` = both worlds full frame joined by a shader (paint, ripple, dawn, dark). `host` = one world is seen live through an opening in the other (crack in the ice, the diamond, the glass dome).
 
 ## What the five references do (feeling only, nothing copied)
 - One or two colours and one accent per place. Next place, new colours.
