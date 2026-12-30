@@ -72,7 +72,7 @@ export const danceT=(FRZ)=>TK('day',19.4,FRZ+.1,[[19.4,PUB],[FRZ+.1,PUB]],[[19.4
   const eL=seqP(t,[[0,hold],[T1,upA,.22],[T1+.45,sideA,.30],[T2,[-2.70,.55,.15],.24],[T3,[-1.2,-.1,1.5],.14],[T3+.22,[-2.45,.85,.10],.26]]),eR=seqP(t,[[0,hold],[T1,upA,.22],[T1+.45,sideA,.30],[T2,[-1.0,.3,.4],.2],[T3,[-1.2,-.1,1.5],.14],[T3+.22,[-1.15,-.25,1.55],.24]]);
   eL[1]+=wv_;a.userData.pose(t,{face:t>T1+.12&&t<T2-.12?'smile':'happy',walk:t*14,amp:.35*(1-roll),wind:.15,tilt:lerp(lerp(.06,tilt2,jig),-.17,roll),headX:lerp(-.08,-.04,out),headY:lerp(0,.05,roll),armL:eL,armR:eR,side:lerp(.03*Math.sin(pu*PI/2)*jig,-.05,roll)});
   const cl2=Math.abs(Math.sin(pu*PI/2)),clap=ez((t-T1-.12)/.18)*(1-ez((t-T2+.12)/.18)),jL=mix3(seqP(t,[[0,hold],[T1,[-1.35,.35,.2],.2],[T2-.15,[-1.0,.3,.4],.22],[T3+.1,[-1.0,.75,.7],.25]]),[-1.45,-.45+.45*cl2,.70],clap),jR=mix3(seqP(t,[[0,hold],[T1,[-1.35,.35,.2],.2],[T2-.12,[-2.70,.50,.15],.24],[T3+.2,[-2.55,.72,.08],.24]]),[-1.45,-.45+.45*cl2,.70],clap);
-  jR[1]+=wv_;j.userData.pose(t,{face:t<T1+.1?'happy':t<T2+.30?'open':'happy',walk:pu*PI,amp:.75*(1-roll)*(1-jig),wind:.1,tilt:lerp(lerp(-.05,tilt2,jig),.17,roll),headX:-.05,headY:lerp(0,-.05,roll),armL:jL,armR:jR,side:lerp(.03*Math.sin(pu*PI/2)*jig,.05,roll)});
+  jR[1]+=wv_;j.userData.pose(t,{face:t<T1+.1?'happy':t<T2-.10?'open':'happy',walk:pu*PI,amp:.75*(1-roll)*(1-jig),wind:.1,tilt:lerp(lerp(-.05,tilt2,jig),.17,roll),headX:-.05,headY:lerp(0,-.05,roll),armL:jL,armR:jR,side:lerp(.03*Math.sin(pu*PI/2)*jig,.05,roll)});
   legs(j,t,clamp(jig+out*(1-jig)*.55*(1-roll)),0);legs(a,t,jig*.30,0);
   // her dress and hair follow the turn a little late
   const wv=clamp(Math.abs(aw)/11,0,1.05);flare(.10+.95*Math.pow(wv,1.2)+.12*jig*Math.abs(Math.sin(pu*PI)),aw*.055,.10*Math.sin(pu*PI/2)*jig);
@@ -81,4 +81,4 @@ export const danceT=(FRZ)=>TK('day',19.4,FRZ+.1,[[19.4,PUB],[FRZ+.1,PUB]],[[19.4
   if(sp>0){const y=1.13+bob*.4,fx=Math.cos(ph),fz=-Math.sin(ph),sx=fz,sz=-fx,q=(o,d)=>V3(cx+sx*o+fx*d,y,cz+sz*o+fz*d);reach(a,1,q(.17,-.045),sp);reach(j,0,q(.17,.045),sp);reach(a,0,q(-.17,-.045),sp);reach(j,1,q(-.17,.045),sp)}
   const hh=ez((t-T2+.06)/.16)*(1-ez((t-T3-.02)/.12));if(hh>0){const H=V3((AX+JX2)/2,1.02+.10*Math.sin(pu*PI),.62);reach(a,1,H.clone().add(V3(-.04,0,0)),hh);reach(j,0,H.clone().add(V3(.04,0,0)),hh)}
   const ho=ez((t-T3-.16)/.22);if(ho>0){reach(j,0,V3(AX+.02,1.02,AZ-.20),ho);reach(a,1,V3(AX+.10,1.02,AZ+.34),ho)}}
-},{tm:t=>Math.min(t,FRZ)});
+},{tm:t=>Math.min(t,FRZ),minSub:12});
