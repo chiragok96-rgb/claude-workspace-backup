@@ -206,10 +206,18 @@ def csr(items,key):
     for i in it: c[key(i)+1]+=1
     return it,np.cumsum(c).astype('u4')
 q16=lambda a:np.round(np.asarray(a,float)*16).astype('i2')
-bl,off=csr(KEEP,lambda k:ci(k['g'].centroid.x,k['g'].centroid.y)); bh=[];bv=[];bo=[0]
+def eflags(c):   # per wall: open to the air? how far is the road?
+    P=np.array(c+[c[0]]); a,b=P[:-1],P[1:]; d=b-a; l=np.maximum(np.hypot(*d.T),1e-6)[:,None]; n=np.c_[d[:,1],-d[:,0]]/l; m=(a+b)/2; out=[]
+    for i in range(len(a)):
+        q=[m[i]+n[i]*1.2]+([a[i]+d[i]*.2+n[i]*1.2,a[i]+d[i]*.8+n[i]*1.2] if l[i]>3 else []); op=np.mean([rv(D['hb'],*z)<=0 for z in q])>.6; rd=0
+        for k,t in enumerate((1.,2.5,5.,9.)):
+            if rv(dR,*(m[i]+n[i]*t))<.25: rd=4-k; break
+        out.append((1 if op else 0)|(rd<<1 if op else 0))
+    return out
+bl,off=csr(KEEP,lambda k:ci(k['g'].centroid.x,k['g'].centroid.y)); bh=[];bv=[];bo=[0];be=[]
 for k in bl:
-    c=list(k['g'].exterior.coords)[:-1]; bh.append((len(c),k['ty'],min(255,round(k['h']*4)),min(k['front'],len(c)-1),k['seed']&255,k['seed']>>8,(1 if k['main'] else 0)|(2 if k['old'] else 0)|(4 if k['in'] else 0),k['shop'])); bv+=c; bo.append(len(bv))
-add('bOff',off); add('bHead',np.array(bh,'u1')); add('bVert',q16(bv)); add('bVo',np.array(bo,'u4'))
+    c=list(k['g'].exterior.coords)[:-1]; bh.append((len(c),k['ty'],min(255,round(k['h']*4)),min(k['front'],len(c)-1),k['seed']&255,k['seed']>>8,(1 if k['main'] else 0)|(2 if k['old'] else 0)|(4 if k['in'] else 0),k['shop'])); bv+=c; be+=eflags(c); bo.append(len(bv))
+add('bEdge',np.array(be,'u1')); add('bOff',off); add('bHead',np.array(bh,'u1')); add('bVert',q16(bv)); add('bVo',np.array(bo,'u4'))
 wl,off=csr(WL,lambda w:ci(*w[0].centroid.coords[0])); wo=[0];wv=[];wh=[]
 for w in wl: c=list(w[0].coords); wv+=c; wo.append(len(wv)); wh.append((w[1],round(w[2]*100)|(1024 if w[3] else 0)))
 add('wOff',off); add('wHead',np.array(wh,'u2')); add('wVert',q16(wv)); add('wVo',np.array(wo,'u4'))
