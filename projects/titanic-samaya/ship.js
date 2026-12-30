@@ -7,7 +7,7 @@ export const L2=134.5,hb=(z,k=1)=>{ // half width at z; k 1 = deck, 0 = waterlin
 export const sheer=z=>z>0?2.9*Math.pow(z/L2,2.3):1.7*Math.pow(-z/L2,2.2);
 const top=z=>10.2+sheer(z)+(z>92?2.3:z<-96?2.3:0),FO=12.5; // top of the black hull
 export const deckY=z=>top(z);
-export function titanic({night=0,wreck=0,from=-L2,to=L2,lit=.8,bow=0,name=1,seed=3,clear=0}={}){const g=new THREE.Group(),R=rng(seed),b=new Bag(5,mat({roughness:.7})),w=new Bag(6,glow()),W=wreck;
+export function titanic({night=0,wreck=0,from=-L2,to=L2,lit=.8,bow=0,name=1,seed=3,clear=0,dome=1}={}){const g=new THREE.Group(),R=rng(seed),b=new Bag(5,mat({roughness:.7})),w=new Bag(6,glow()),W=wreck;
   const C=W?{blk:'#3f342b',blk2:'#4d3d2e',wht:'#6b5a45',red:'#4a3226',buf:'#6e5436',dk:'#5a4a38',gold:'#7a6040',met:'#4a4036'}:{blk:'#16181f',blk2:'#1c1f28',wht:'#f4f0e6',red:'#8e2f24',buf:'#f2bd66',dk:'#d6c3a2',gold:'#e8b84a',met:'#3a3d46'};
   const add=(x,y,z,a,h,d,c,o)=>{if(z<from||z>to)return;b.add(x,y,z,a,h,d,c,o)},lamp=(x,y,z,a,h,d,o={})=>{if(z<from||z>to||W)return;if(R()<lit)w.add(x,y,z,a,h,d,R()<.7?'#ffcf86':'#ffe2ae',{j:.15,g:night?2.0:1.35,...o});else b.add(x,y,z,a,h,d,'#2a3040',o)};
   // ---- hull plates that follow the lines
@@ -20,6 +20,7 @@ export function titanic({night=0,wreck=0,from=-L2,to=L2,lit=.8,bow=0,name=1,seed
   // ---- decks: planks
   const deck=(z0,z1,y,ins=.5,c=C.dk,pw=.9,pl=7)=>{for(let z=z0;z<z1;z+=pl)for(let x=-14;x<=14;x+=pw){const zz=z+((Math.round(x/pw)*3)%4)*pl/4,za=Math.max(z0,zz),zb=Math.min(zz+pl,z1),zc=(za+zb)/2;if(zb-za<.2||Math.abs(x)>Math.min(hb(za,1),hb(zb,1))-ins)continue;add(x,(typeof y==='function'?y(zc):y),zc,pw*.95,.24,(zb-za)*.99,c,{j:W?.3:.09})}};
   deck(92,L2-1.2,z=>top(z)-.55,.35,C.dk,bow?.3:.9,bow?1.5:7);deck(78,92,z=>9.2+sheer(z)-.6);deck(-96,-84,8.6);deck(-L2+1,-96,z=>top(z)-.55);
+  if(!bow||from<60)for(let z=-100;z<100;z+=4)add(0,8.3+sheer(z)*.8,z,Math.min(hb(z,1),hb(z+4,1))*2-1.2,.3,4.05,C.dk,{j:.05});
   for(const s of[-1,1])for(let z=78;z<92;z+=2)add(s*(hb(z,1)-.2),top(z)-.3,z,.3,1.2,2,C.wht);
   // ---- rails: rods and posts round forecastle and poop
   const rail=(z0,z1,y,n=3,st=1.6,h=1.25)=>{for(const s of[-1,1])for(let z=z0;z<z1-.01;z+=st){const zb=Math.min(z1,z+st),x0=hb(z,1)-.16,x1=hb(zb,1)-.16,Y=typeof y==='function'?y(z):y,a=Math.atan2(x1-x0,zb-z);add(s*x0,Y+h/2,z,.07,h,.07,C.wht,{j:.02});for(let i=0;i<n;i++)add(s*(x0+x1)/2,Y+h*(i+1)/n-.02,(z+zb)/2,i===n-1?.1:.05,i===n-1?.09:.05,Math.hypot(zb-z,x1-x0)*1.02,C.wht,{ry:s*a,j:.02})}};
@@ -44,7 +45,7 @@ export function titanic({night=0,wreck=0,from=-L2,to=L2,lit=.8,bow=0,name=1,seed
   // bridge with its wing cabs
   for(let x=-12;x<=12;x+=1.5)add(x,17.0,74.4,1.5,2,.3,C.wht);for(const s of[-1,1]){add(s*13,17.6,73.4,2.2,3.2,2.2,C.wht);W||w.add(s*13,18.2,74.55,1.4,.8,.1,'#ffdca0',{g:1.4});add(s*13,19.4,73.4,2.7,.3,2.7,C.wht)}for(let x=-6;x<=6;x+=1.5)W||w.add(x,17.9,73.3,1.05,1.05,.12,'#ffd694',{g:1.5});add(0,19.6,69,17,.3,10.5,C.wht);
   // glass dome of the staircase between funnels 1 and 2
-  if(!W)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const h=Math.sqrt(Math.max(0,12.5-i*i-j*j))*.38;if(h)w.add(i*.95,18.75+h,31+j*.95,.86,.35,.86,'#fff0c4',{g:night?1.9:1.2})}
+  if(!W&&dome)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const h=Math.sqrt(Math.max(0,12.5-i*i-j*j))*.38;if(h)w.add(i*.95,18.75+h,31+j*.95,.86,.35,.86,'#fff0c4',{g:night?1.9:1.2})}
   // ---- funnels
   const FZ=[45,18,-9.5,-37.5];FZ.forEach((z,f)=>{if(z<from||z>to||(W&&f<9))return;const H=19.5,n=24,m=15;for(let j=0;j<m;j++){const y=18.6+(j+.5)*H/m,zz=z-(y-18.6)*.165;for(let i=0;i<n;i++){const a=i/n*6.28319,x=Math.cos(a)*3.0,q=Math.sin(a)*3.85;add(x,y,zz+q,.42,H/m*1.03,1.02,j>m-4.1?'#15161a':C.buf,{ry:Math.PI/2-a+(Math.PI/2)*1+0,j:.05})}add(0,y,zz,4.9,H/m,6.4,j>m-4.1?'#101114':C.buf,{j:.03})}add(0,18.9,z,7,.8,8.6,C.wht);for(const s of[-1,1]){add(s*1.1,26,z+2.9-1.2,.3,14,.3,'#c9a46a',{rx:-.163})}});
   // ventilators

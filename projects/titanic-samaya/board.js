@@ -220,3 +220,5 @@ const CARD=E1({top:'#d9d2c6',mid:'#efe6d8',low:'#f3e9dc',midAt:.3,gain:1},['#eee
 const card=(n,f)=>T.push(F(n,CARD,{p:[0,1.35,4.1],l:[0,1.0,0],f:34},s=>{s.add(obj(b=>b.add(0,-.1,0,30,.2,30,'#d9c4a4')));plane(s,60,30,mat({color:'#e9dfcf'}),0,5,-6);f(s)}));
 card(34,s=>{const a=P9(s,JACK,0,0,0,-.25);act(a,{face:'smile',armL:[-.1,.25,.3],armR:[-.1,.25,.3],headY:.1})});card(35,s=>{const a=P9(s,ROSE,0,0,0,.25);curls(a);act(a,{face:'smile',headY:-.1})});card(36,s=>{const a=P9(s,SWIM,0,0,0,.25);curls(a);act(a,{face:'open',headY:-.1})});card(37,s=>{const a=P9(s,IVORY,0,0,0,.25);curls(a);act(a,{face:'smile',headY:-.1})});
 export default{dur:400,fonts:[],after:studio,takes:T};
+// pieces used again by film.js
+export {GOLDEN,BOW,NIGHT,RAIN,FREEZE,DAY,ROOM,DEEP,ABYSS,HALL,POR,DAYP,ROSEP,PIL,YD,load,page,door,jewel,motes,pierSet,hall,dome,domeT,clock,bal,newel,cherub,horse,OAK,GILT,ST,LY,LZ};
