@@ -34,8 +34,8 @@ Jack gives Rose his remaining life. That one gift becomes her hundred years. The
 | 4 | 7.4-10.8 | Kemiti chiribi taku | iceberg, he holds the picture | carved in ice, torn by a black stone-like crack | camera goes into the crack, ice melts to rain |
 | 5 | 10.8-13.3 | Barasare oda kari | rain, his coat keeps her and the picture dry; the wet words show what the rain would do to it | ink running down the wall | follow a drop into the puddle, puddle is the sea |
 | 6 | 13.4-16.6 | Mana kuhe debi taku | carved door, freezing sea, ship going down | stars | the heart in his hand opens into ten |
-| 7 | 16.8-20.0 | Mora baki ayusa | life bar empties into her | 3D blocks, AYUSA built from his hearts | the blocks stream into Rose, the sun comes up behind her, the camera flies over the water into it |
-| 8 | 20.2-23.4 | Ta sathire gote dina | pier, horse ride he promised | bulb sign | the day freezes into a photo on her bed |
+| 7 | 16.8-20.0 | Mora baki ayusa | life bar empties into her | 3D blocks, AYUSA built from his hearts | the blocks stream into Rose, the sun comes up behind her, the camera flies over the water into it, they are already dancing inside |
+| 8 | 20.2-23.4 | Ta sathire gote dina | the party below deck: spin hand in hand, he twirls her, kick steps, into his arms (dance.js, every step on the .214 s pulse). `?day=horse` gives the pier ride of version 2 | paper flags that drop open | the last pose freezes into the photo she holds in bed; the horse photos stay on her quilt |
 | 9 | 23.6-26.5 | Mora sahe barasa | old Rose, 100, quilt of 100 hearts | stitching | the diamond slides off the quilt into water |
 | 10 | 26.7-29.8 | Andhara taku daba luchei | diamond and drawing sink, dark climbs | lit only near the diamond | follow the blue light down |
 | 11 | 30.0-33.2 | Lage bhari bhaya | the wreck, Jack with the light | rusted letters on the bow | light sweeps the wreck, rust turns to oak and gold |
