@@ -1,0 +1,2 @@
+import { buildTemple } from './temple.js';
+self.onmessage = e => { const { id, lod, T } = e.data; if (T.hg) { const g = T.hg; T.H = (x, z) => { const i = Math.max(0, Math.min(g.n - 1, Math.round((x - g.x) / g.s))), j = Math.max(0, Math.min(g.m - 1, Math.round((z - g.z) / g.s))); return g.h[j * g.n + i]; }; } const r = buildTemple(T, lod); self.postMessage({ id, lod, r }, [r.p.buffer, r.n.buffer, r.u.buffer, r.c.buffer, r.i.buffer]); };
