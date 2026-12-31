@@ -61,3 +61,7 @@ How the joins work: where two worlds meet, the shared thing (the iris, the tear,
 
 Render: `node shoot.mjs --film --k 1 --j 4 --q "txt=new" --film-file film3.js --o F3 --from A --to B` for 0-6.9, 23.7-39.2 and 42.4-44.47, then `tools/join3.sh` (copies the kept keyframe groups of v2 bit for bit, sound untouched).
 Word check: `Q="txt=new" node tools/safe.mjs .1 --film=film3.js --all`.
+
+The sea from very high up needs its own waves (`wv` in `sea.js`): the regular swell repeats and looks like knitted cloth. Flat glows over the sea need `polygonOffset`, or they flicker against it from that height.
+
+Status: v3 is finished: `deliverables/titanic-saath_share_v3.mp4` (1334 frames, 44.47 s, sound copied from v2).
