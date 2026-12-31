@@ -13,3 +13,4 @@ T*/
 D_*.jpg
 F/
 out/
+audio/*.npz
