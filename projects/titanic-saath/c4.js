@@ -1,5 +1,5 @@
 // Version 4, "bin bole baatein tumse karun": the great tear with him in it becomes the round window between them, and the camera drifts past while they write.
-import {THREE,V3,lerp,clamp,ss} from './kit.js';import {inst} from './flow.js';import {GUEST} from './vox.js';import {ez,zoomKeys} from './flow.js';import {mkEye,HG,HI} from './a4.js';import {mkDrops,BIG,TL0} from './b4.js';import {cv} from './b1.js';
+import {THREE,V3,lerp,clamp,ss} from './kit.js';import {inst} from './flow.js';import {GUEST} from './vox.js';import {ez,zoomKeys} from './flow.js';import {mkEye,HG,HI} from './a4.js';import {mkDrops,BIG,TL0} from './b4.js';import {cv} from './b1.js';import {W} from './song.js';
 const D=Math.PI/180,T23=Math.tan(23*D),RP=1.5;
 export const IN34={a:30.70,b:31.06};
 // the tear and the window share one path on the screen: middle and radius in frame pixels
@@ -9,7 +9,9 @@ const AZ=cv([[30.4,-25],[31.2,-21.5],[32.4,-12],[33.6,0],[35,14],[36.3,26],[37.6
 export const W4=t=>{const[x,y,r]=S4(t),u=r/RP,d=1920/(2*T23*u),a=AZ(t)*D,e=EL(t)*D,z=V3(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e)),X=V3(Math.cos(a),0,-Math.sin(a)),Y=V3().crossVectors(z,X),o=X.multiplyScalar((540-x)/u).addScaledVector(Y,-(960-y)/u);return{p:z.multiplyScalar(d).add(o).toArray(),l:o.toArray()}};
 const w=W4(37.55),keys=[...[...Array(143)].map((_,i)=>{const t=30.45+i*.05,c=W4(t);return[t,c.p,c.l,46]}).filter(k=>k[0]<=37.56),...zoomKeys({t:37.62,A:HG.l,r:W4(37.62).p.map((v,i)=>v-HG.l[i]),l:W4(37.62).l,f:46},{t:HI.b,A:HG.l,r:HG.p.map((v,i)=>v-HG.l[i]),l:HG.l,f:46},16,u=>ez(Math.pow(u,1.15))),[39.4,HG.p,HG.l,46]];
 export const drops4=mkDrops({S:S4});
-export const glass4=mkEye({id:'glass',from:30.45,keys,x:{inset:'him',insetTo:32.2,minSub:t=>t<31.4?6:3},build:(s,{px,py})=>{
+// the finger writing and its places come from the first film; the last line sits a little higher, clear of his hair
+const HAND=[['bin',368,572,160,W.bin-.04,W.bin+.42],['bole',652,572,160,W.bole-.04,W.bole+.62],['baatein',540,710,180,W.baatein-.04,W.baatein+1.25],['tumse',330,850,140,W.tumse-.04,W.tumse+.72],['karun',712,850,140,W.karun2-.06,W.karun2+.42]];
+export const glass4=mkEye({id:'glass',from:30.45,keys,hand:HAND,x:{inset:'him',insetTo:32.2,minSub:t=>t<31.4?6:3},build:(s,{px,py})=>{
  // what is not said aloud: warm sparks that drift out of his side of the glass, past her, towards us
  inst(s,new THREE.IcosahedronGeometry(1,2),new THREE.MeshBasicMaterial({color:new THREE.Color(2.3,1.45,.62),transparent:true,opacity:.92,fog:false}),['#fff'],64,(i,t,O,q)=>{const T=3.2+2.4*q[0],u=((t-31.6)/T+q[1])%1,b=t-u*T;if(b<31.2||t>38.25)return false;const k=Math.sin(Math.PI*u),z=.08+u*(.4+2.0*q[2]);O.position.set(px(760)-u*(1.2+2.2*q[3])+.22*Math.sin(t*1.1+i),py(1040)+(q[4]-.42)*3.4*Math.pow(u,.8)+.25*u+.10*Math.sin(t*1.6+i*2),z);O.scale.setScalar((.009+.020*q[2]*q[4])*Math.pow(k,.6)*(1-ss(37.5,38.2,t))+.0001)},{seed:9});
  // for a moment the window still shows what the tear showed; then her breath covers it

@@ -72,13 +72,14 @@ The owner on v3: the fall must happen in the bit of music before "pal bhar"; not
 
 | Seconds | What | File |
 |---|---|---|
-| 0 - 0.7 | The whole fall, one curve of distance (`LD`), over before "Pal" is sung at 0.70 | `c1.js` (`sky4`, `C4`) |
-| 0.7 - 4.5 | One unbroken circle round them; ivory letters are thrown up by the bow wave, rock on the wind and are blown away | `c1.js` (`wish`) |
+| 0 - 0.7 | The whole fall, one curve of distance (`LD`), ends at eye level before "Pal" is sung at 0.70 | `c1.js` (`sky4`, `C4`) |
+| 0.7 - 2.4 | The two of them sway and laugh; behind them the first film's watch with a new face (midnight blue, gold rim: same colours as the sea clock). Its second hand writes P A L B H A R | `c1.js` (`watch`, `pose`) |
+| 2.4 - 4.5 | "Thahar jaao": the world's own time stops (`wt4`): watch, sea, hair, gulls, both of them and the splash in the air; the camera only creeps. On "dil" everything runs on | `c1.js` (`wt4`, `splash`) |
 | 4.5 - 8.4 | Her heart leaves the diamond, flies round them with a line of light, stumbles, is caught in their hands and goes home; the camera follows it in | `c1.js` (`HP`, `heart`, `pose`) |
-| 30.6 - 39.2 | The great tear becomes the round window (one path, `S4`), then v2's glass scene with a camera that sweeps from her back to both faces (-25 to +36 degrees) and sparks from him to her | `c4.js` |
+| 30.6 - 39.2 | The great tear becomes the round window (one path, `S4`), then the glass scene with the first film's own finger writing (`hand` in `a4.js`) and a camera that sweeps from her back to both faces (-25 to +36 degrees) and sparks from him to her | `c4.js` |
 | 42.4 - 44.46 | Clock rim, matched to the new fall | `c5.js` |
 
 Everything else is v3, copied bit for bit. `a1`, `a4`, `b1`, `b4` only got options; without them they do what they did.
 Render 0-8.44, 30.63-39.2, 42.4-44.47 with `--film-file film4.js`, then `tools/join4.sh`.
 
-Lessons: say the time of the first sung word first, then plan the opening backwards from it. A held moment ("thahar") is acted, never frozen. A round thing on a wall shows no camera move until the angle changes by 40 degrees or more. Give each arm the side its own shoulder is on, or they cross.
+Lessons: say the time of the first sung word first, then plan the opening backwards from it. The stop on "thahar" works only if there is a lot of movement before it and it all runs on afterwards. `?dial=pearl` shows the light dial that lost against the blue one. A round thing on a wall shows no camera move until the angle changes by 40 degrees or more. Give each arm the side its own shoulder is on, or they cross.

@@ -1,16 +1,16 @@
 // Version 4, the opening: the whole fall fits into the bar of music before the first word, and the camera never stops after it.
 // 0 - 0.7 the fall. "Pal bhar thahar jaao": we circle the two of them, letters rock in the wind, he takes her hand: stay.
 // "Dil ye sambhal jaaye": her heart leaves her, flies round them, stumbles, is caught in their hands, and goes home; we follow it in.
-import {THREE,V3,rng,lerp,clamp,ss,mat,reach,wpos} from './kit.js';import {at,halo} from './common.js';import {titanic} from './ship.js';import {sea} from './sea.js';import {T as TX,M} from './type.js';import {phys} from './dolls.js';
-import {TK,ez,lin,mk,out3,inst,script,lightLine,zoomKeys} from './flow.js';import {bow,RZ,RY,CLK,HUSH,GG,GEM,INTO,smooth} from './a1.js';import {W,DUR} from './song.js';
+import {THREE,V3,rng,lerp,clamp,ss,mat,reach,wpos} from './kit.js';import {at,halo,canvasTex} from './common.js';import {titanic} from './ship.js';import {sea} from './sea.js';
+import {TK,ez,lin,mk,out3,inst,script,lightLine,zoomKeys} from './flow.js';import {bow,RZ,RY,CLK,HUSH,GG,GEM,INTO,smooth,handShape} from './a1.js';import {W,DUR} from './song.js';
 import {MS,AF,RM,RI,rot,WM,WS,dialTex,shipTex,glowDisc,cloudField,AIR,HI,cv,px2d,HD,gutter} from './b1.js';
 const PI=Math.PI,D=PI/180,BX=new THREE.BoxGeometry(1,1,1);
 // ---- one camera from the sky to her heart: distance, compass, height angle, look height, zoom
-const LD=cv([[-2.1,px2d(150)],[-1.1,px2d(152)],[-.7,px2d(166)],[-.35,px2d(212)],[0,px2d(330)],[.10,px2d(520)],[.17,620],[.23,330],[.29,170],[.35,86],[.41,46],[.47,27],[.54,17],[.62,11.8],[.70,9.5],[.80,8.3],[.95,7.6],[1.6,6.7],[2.6,6.05],[3.6,5.75],[4.4,5.55],[5.2,5.15],[6.1,4.5],[7.4,3.9],[8.6,3.8]],Math.log);
+const LD=cv([[-2.1,px2d(150)],[-1.1,px2d(152)],[-.7,px2d(166)],[-.35,px2d(212)],[0,px2d(330)],[.10,px2d(520)],[.17,620],[.23,330],[.29,170],[.35,86],[.41,46],[.47,27],[.54,17],[.62,11.6],[.70,9.4],[.80,8.4],[.95,7.7],[1.3,7.25],[1.7,7.1],[2.4,6.95],[3.2,6.85],[4.12,6.78],[4.6,6.0],[5.2,5.12],[6.1,4.5],[7.4,3.9],[8.6,3.8]],Math.log);
 export const dist4=t=>Math.exp(LD(t));
-const AZ=cv([[-2.1,-22],[-1,-4],[0,16],[.15,27],[.30,52],[.45,78],[.60,95],[.75,103],[.95,109],[2.0,123],[3.2,138.5],[4.4,153.5],[5.2,163.5],[6.1,173],[7.4,183],[8.6,186]]),
- EL=cv([[-2.1,85],[0,84.5],[.15,81],[.25,75],[.35,65],[.47,52],[.60,41],[.75,33.5],[1.0,28],[1.6,19.5],[2.6,8.5],[3.6,.5],[4.4,-2.5],[5.2,-1.5],[6.1,4],[7.4,10],[8.6,11]]),
- LY=cv([[-2.1,0],[.5,.05],[.8,.30],[1.6,.36],[2.6,.34],[3.6,.30],[4.4,.38],[5.2,.50],[6.1,.56],[7.4,.60],[8.6,.60]]);
+const AZ=cv([[-2.1,-22],[-1,-4],[0,16],[.15,28],[.30,57],[.44,89],[.56,107],[.68,115],[.80,117.2],[1.0,118],[1.4,118.5],[2.4,119.2],[3.2,119.7],[4.12,120],[4.32,122.5],[4.6,131],[5.0,147],[5.4,160],[5.8,168.5],[6.1,173],[7.4,183],[8.6,186]]),
+ EL=cv([[-2.1,85],[0,84.5],[.12,80.5],[.22,72.5],[.32,60],[.42,45],[.52,28.5],[.60,17],[.70,8],[.82,4],[1.05,2.2],[1.4,1.2],[2.4,.4],[4.12,.2],[4.5,-1.2],[5.2,-1.5],[6.1,4],[7.4,10],[8.6,11]]),
+ LY=cv([[-2.1,0],[.45,.05],[.70,.34],[.95,.45],[1.4,.48],[4.12,.48],[4.6,.42],[5.2,.50],[6.1,.56],[7.4,.60],[8.6,.60]]);
 const D0=px2d(540),d1=7;
 export const C4=t=>{const d=dist4(t),a=AZ(t)*D,e=EL(t)*D,k=Math.pow(clamp((d-d1)/(D0-d1)),1.25),w=clamp(1-(d-d1)/60),k1=1-Math.pow(clamp(1-(d-d1)/(D0-d1)),1.25),A=HD.map(v=>v*(1-k1));return{p:[A[0]-Math.sin(a)*Math.cos(e)*d,A[1]+Math.sin(e)*d,A[2]-Math.cos(a)*Math.cos(e)*d],l:[A[0]-.12*w,A[1]+LY(t)*w,A[2]-.10*w],f:46}};
 const keys=(a,b,f)=>[...Array(Math.round((b-a)*60)+1)].map((_,i)=>{const t=a+i/60,c=C4(t);return[t,f(c.p),f(c.l),c.f]});
@@ -32,16 +32,38 @@ export const sky4=(id,from,to)=>TK(id,from,to,[[from,AIR],[to,AIR]],keys(-1.95,.
 // ---- a thing that travels with us, a little late, so that it stands in the air and is not stuck on the glass. tm = when it is seen squarely
 const Q0=new THREE.Quaternion(),carry=(o,t,tm,d,lag=.12,turn=.55)=>{const a=at(C4(tm),540,960,d),b=at(C4(t),540,960,d);o.position.copy(b.p).lerp(a.p,lag);o.quaternion.copy(b.q).slerp(a.q,turn)};
 const KP=d=>2*d*Math.tan(23*D)/1920;                                                  // size of one frame pixel at distance d
-// ---- "Pal bhar / thahar jaao": ivory letters with a wine-red body, thrown up by the bow wave one after another, rocking on the wind
-const wish=s=>{const d=5.0,k=KP(d),G=new THREE.Group();s.add(G);const q=(t,L)=>L.map(v=>t-.05+v),L=[['Pal bhar',540,440,215,820,[...q(W.pal,[0,.10,.20]),0,...q(W.bhar,[0,.12,.24,.36])]],['thahar jaao',540,648,186,900,[...q(W.thahar,[0,.09,.18,.28,.38,.48]),0,...q(W.jaao,[0,.07,.14,.21])]]];
- const face=phys({color:'#fff1dc',roughness:.42,clearcoat:.5,envMapIntensity:.45,emissive:'#ffdcae',emissiveIntensity:.03}),side=phys({color:'#7a0f2c',roughness:.4,clearcoat:.5,envMapIntensity:.5,emissive:'#4a0818',emissiveIntensity:.25});
- const B=L.map(([str,x,y,h,mw,at_],w)=>{const t0=at_[0],g=TX(G,str,{f:'gloock',face,side,plate:side,grow:.040,h:h*k,w:mw*k,d:.18,b:.03,gap:.045,t:t0,inDur:.5,at:at_,shadow:false},(x-540)*k,(960-y)*k,0),up=g.userData.up;delete g.userData.up;g.userData.probe.b=4.05;return{g,up,at_,t0,w}});
- return(t,cam)=>{G.visible=t>.55&&t<5.0;if(!G.visible)return;carry(G,t,2.5,d,.03,.42);
-  for(const{g,up,at_,t0,w}of B){up(t);let n=0;for(const e of g.children){const i=e.userData.i,q=t-at_[i],u=clamp((q+.10)/.46),z=1-out3(u),ph=t*2.5-(e.position.x+g.position.x)*1.5;if(q<-.10){e.visible=false;continue}
-   e.visible=true;const S=e.userData.k*Math.max(.001,Math.min(1,.15+1.1*out3(u*1.25)));e.scale.setScalar(S);
-   e.position.x=e.userData.bx+z*(.75+.1*i);e.position.y=-z*1.15+Math.sin(u*PI)*.16+.030*Math.sin(ph)*u;e.position.z=z*.9;e.rotation.set(-.9*z,-1.5*z+.16*Math.sin(ph*.8+1),-.7*z+.045*Math.cos(ph));
-   // the wind takes them along, towards the sky behind us
-   const v=clamp((t-4.12-.03*i-.24*w)/.55),r=v*v;if(v>0){e.position.x-=r*(2.6+.5*n);e.position.y+=r*(1.5+.3*(i%3));e.position.z+=r*1.2;e.rotation.y+=r*2.2;e.rotation.z+=r*1.2;e.scale.multiplyScalar(1-.85*r);if(v>=1)e.visible=false}n++}}}};
+// ---- "thahar": the world's own time runs, is stopped on the word, and runs on when "dil" comes
+const FA=2.36,FD=.26,RA=4.24,FR=.34;
+export const wt4=t=>{if(t<FA)return t;const u=clamp((t-FA)/FD),v=clamp((t-RA)/FR);return FA+FD*(u-u*u/2)+FR*v*v/2+Math.max(0,t-RA-FR)};
+// ---- "pal bhar": the watch of the first film, a new face. Its second hand turns IX X XI XII I II III into P A L B H A R; on "thahar" it stops
+const PAL={pearl:{bg:['#fffdf8','#fdf1e6','#f6d9cb','#e8b4a6'],ink:'#6a2a3a',ln:'rgba(106,42,58,',lt:'#8e1024',sh:'rgba(255,252,244,.9)',hand:'#4e1626',sec:'#c0243a',halo:'#ff9a78',ho:.40},night:{bg:['#2a4088','#1d2c66','#131c48','#0a0f2c'],ink:'#f1d59a',ln:'rgba(241,213,154,',lt:'#fff3da',sh:'rgba(8,8,40,.75)',hand:'#f1d59a',sec:'#ff8a7a',halo:'#ffb080',ho:.42}};
+const P0=PAL[new URLSearchParams(location.search).get('dial')||'night'],NUM=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const face=()=>canvasTex(2048,2048,g=>{const c=1024,ring=(r,w,a)=>{g.strokeStyle=P0.ln+a+')';g.lineWidth=w;g.beginPath();g.arc(c,c,r,0,7);g.stroke()},disc=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,r,0,7);g.fill()};
+ // the case: polished gold, light and dark turning round it
+ const k=g.createConicGradient(-.9,c,c),G=['#fff3cf','#d79a4e','#8a4f22','#e7b566','#fff6da','#c98a42','#7c431d','#d9a055','#fff3cf'];G.forEach((q,i)=>k.addColorStop(i/8,q));disc(1016,'#5e3016');disc(1010,k);const k2=g.createConicGradient(2.3,c,c);G.forEach((q,i)=>k2.addColorStop(i/8,q));disc(962,k2);disc(944,'#6a3a1c');
+ const q=g.createRadialGradient(c,c-160,60,c,c,940);P0.bg.forEach((v,i)=>q.addColorStop([0,.5,.86,1][i],v));disc(938,q);
+ // fine engraving in the middle, only just there
+ for(let i=0;i<72;i++){const a=i/72*2*PI;g.strokeStyle=P0.ln+'.055)';g.lineWidth=2;g.beginPath();for(let r=40;r<=600;r+=20)g.lineTo(c+Math.sin(a+r/600*.9)*r,c-Math.cos(a+r/600*.9)*r);g.stroke()}
+ ring(905,3,.55);ring(628,3,.35);for(let i=0;i<60;i++){const a=i/60*2*PI,b=i%5===0;g.strokeStyle=P0.ln+(b?.9:.5)+')';g.lineWidth=b?10:3.5;g.beginPath();g.moveTo(c+Math.sin(a)*(b?862:874)*1,c-Math.cos(a)*(b?862:874));g.lineTo(c+Math.sin(a)*903,c-Math.cos(a)*903);g.stroke()}
+ g.fillStyle=P0.ink;g.textAlign='center';g.textBaseline='middle';NUM.forEach((n,i)=>{if(!(i>3&&i<9))return;const a=i/12*2*PI;g.save();g.translate(c+Math.sin(a)*755,c-Math.cos(a)*755+8);g.font='132px Cinz';const w=g.measureText(n).width;g.scale(Math.min(1,190/w),1);g.fillText(n,0,0);g.restore()})});
+const lab=(str,size,font,col,sh)=>{const c=document.createElement('canvas').getContext('2d');c.font=`${size}px ${font}`;const w=c.measureText(str).width+size*.5,h=size*1.7,t=canvasTex(w*1.6,h*1.6,g=>{g.scale(1.6,1.6);g.font=`${size}px ${font}`;if(sh){g.fillStyle=sh;g.fillText(str,size*.25+2,size*1.15+2.5)}g.fillStyle=col;g.fillText(str,size*.25,size*1.15)});return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}))};
+const back=u=>{u=clamp(u);return 1+2.4*(u-1)**3+1.4*(u-1)**2};
+const angS=cv([[-2,-215],[.45,-122],[.70,-90],[.86,-60],[1.02,-32],[1.54,0],[1.69,30],[1.84,60],[1.99,88],[2.30,99],[2.40,102.5],[2.47,101],[2.54,102],[RA,102],[RA+.3,112],[RA+.7,150],[9,900]]);
+const watch=s=>{const c=C4(2.6),ck=at(c,540,768,230),R=492,q=R/1016,G=new THREE.Group();G.position.copy(ck.p);G.quaternion.copy(ck.q);G.scale.setScalar(ck.k);s.add(G);
+ const h=halo(s,ck.p.x,ck.p.y,ck.p.z,R*2.0*ck.k,P0.halo,P0.ho);h.renderOrder=-3;h.material.depthTest=false;
+ const dm=new THREE.Mesh(new THREE.CircleGeometry(R,128),new THREE.MeshBasicMaterial({map:face(),transparent:true,fog:false,color:new THREE.Color(.97,.95,.93)}));dm.renderOrder=-2;G.add(dm);
+ const hm=new THREE.MeshBasicMaterial({color:P0.hand,fog:false,side:2}),hand=(L,w,z,a)=>{const m=new THREE.Mesh(handShape(L,w),hm);m.position.z=z;m.rotation.z=-a*D;G.add(m);return m},hh=hand(215,22,2,240),mh=hand(320,15,3,120);
+ const sg=new THREE.Group();sg.position.z=6;G.add(sg);{const m=new THREE.Mesh(new THREE.PlaneGeometry(4.5,540),new THREE.MeshBasicMaterial({color:P0.sec,fog:false}));m.position.y=170;sg.add(m);sg.add(new THREE.Mesh(new THREE.CircleGeometry(14,32),hm))}
+ const LAT=[W.pal,W.pal+.16,W.pal+.32,W.bhar,W.bhar+.15,W.bhar+.30,W.bhar+.45],ring=['IX','X','XI','XII','I','II','III'].map((n,i)=>{const a=(i-3)*30*D,p=V3(Math.sin(a)*755*q,Math.cos(a)*755*q,5),A=lab(n,132*q,'Cinz',P0.ink),B=lab('PALBHAR'[i],258*q,'Cinz',P0.lt,P0.sh);A.position.copy(p);B.position.copy(p).add(V3(0,5,1));G.add(A,B);return{n:A,l:B,t:LAT[i]}});
+ {const o=new THREE.Object3D;o.position.set(0,-10,5);o.userData={t:W.pal,w:860,probe:{str:'PAL BHAR',a:2.1,b:4.2,h:470}};G.add(o)}
+ const wm=[['Thahar',206,W.thahar,.62],['jaao',84,W.jaao,.46]].map(([str,y,t0,d])=>{const w=lab(str,150,'Berk',P0.lt,P0.sh),U={rv:{value:0}};w.position.set(0,y,7);G.add(w);w.material.onBeforeCompile=z=>{Object.assign(z.uniforms,U);z.fragmentShader='uniform float rv;\n'+z.fragmentShader.replace('#include <alphamap_fragment>','diffuseColor.a*=1.-smoothstep(rv-.10,rv,vMapUv.x+.05*sin(vMapUv.y*9.));')};const o=new THREE.Object3D;o.userData={t:t0,w:w.geometry.parameters.width*.82,probe:{str,a:t0+.4,b:4.2,h:140}};w.add(o);return t=>{w.visible=t>t0-.06;U.rv.value=lerp(-.05,1.25,clamp((t-t0+.06)/d))}});
+ return t=>{G.visible=h.visible=t>.18&&t<6;if(!G.visible)return;const a=angS(t);sg.rotation.z=-a*D;mh.rotation.z=-(120+(t>RA?(a-102)/12:0))*D;hh.rotation.z=-(240+(t>RA?(a-102)/60:0))*D;
+  ring.forEach(({n,l,t:T})=>{const u=clamp((t-T+.05)/.26);n.material.opacity=1-ss(0,.45,u);n.visible=u<.5;l.visible=u>0;l.scale.setScalar(Math.max(.001,back(u)*(1+.10*Math.exp(-Math.max(0,t-T)*7))))});wm.forEach(f=>f(t))}};
+// ---- the bow breaks a wave: thin jets of drops fan out on both sides of them, are caught in the air on "thahar", and fall when time runs again
+const splash=s=>{const c=C4(2.6),f=V3(...c.l).sub(V3(...c.p)).setY(0).normalize(),r=V3().crossVectors(f,V3(0,1,0)).normalize(),O=V3(...HD),J=22,N=44,Rn=rng(77),L=[...Array(J)].map((_,j)=>{const sd=j%2?1:-1,q=(j>>1)/(J/2-1);return{sd,x:sd*(.84+.46*q),vx:sd*(.10+.95*Math.pow(q,1.2)+.16*Rn()),vy:lerp(4.55,3.0,q)+.42*Rn(),z:-(.35+.9*Rn()),vz:-(.05+.35*Rn()),t0:1.62+.12*q+.10*Rn(),dt:.0115+.004*Rn()}});
+ const M=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,e;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);n=normalize(mat3(modelMatrix*instanceMatrix)*normal);e=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 n,e;void main(){vec3 N=normalize(n);float f=1.-max(dot(N,e),0.);vec3 r=reflect(-e,N);vec3 k=mix(vec3(1.10,.86,.74),vec3(.98,1.0,1.18),smoothstep(-.8,.7,N.y));float h=smoothstep(.80,.97,dot(r,normalize(vec3(.77,.55,-.40))))+smoothstep(.90,.985,dot(r,normalize(vec3(-.5,.8,.6))));gl_FragColor=vec4(k*(.55+.60*f*f)+vec3(1.3,1.12,.95)*h,clamp(.30+.62*pow(f,1.3)+h,0.,1.)*smoothstep(1.03,.80,f));}'});
+ const vv=V3(),up=V3(0,1,0);inst(s,new THREE.IcosahedronGeometry(1,3),M,['#fff'],J*N,(i,t,o,R)=>{const j=L[i%J],n=(i/J)|0,w=wt4(t),a=w-j.t0-n*j.dt-.02*R[0];if(a<=0||a>1.25||t>5.6)return false;const g=7.2,sp=.012+.0016*n*(1+R[0]),x=j.x+j.vx*a+(R[1]-.5)*sp*2,y=-1.55+j.vy*a-.5*g*a*a+(R[2]-.5)*sp*2,z=j.z+j.vz*a+(R[3]-.5)*sp*2;o.position.copy(O).addScaledVector(r,x).addScaledVector(f,z);o.position.y+=y;vv.copy(r).multiplyScalar(j.vx).addScaledVector(f,j.vz);vv.y=j.vy-g*a;const v=vv.length(),mv=1-ss(FA,FA+FD,t)+ss(RA,RA+FR,t);o.quaternion.setFromUnitVectors(up,vv.normalize());const b=(.007+.021*Math.pow(R[4],3))*lerp(1.2,.6,n/N)*ss(0,.08,a);o.scale.set(b,b*(1.35+.16*v*(.55+.45*mv)),b)},{seed:31});
+ return()=>{}};
 // ---- the heart. HP(t) = where it is, HS(t) = how big
 const G0=V3(...GEM),PALM=V3(.0,RY+1.035,RZ+.53);
 export const HP=(()=>{const w=t=>{const u=clamp((t-4.56)/1.50);return u};
@@ -67,23 +89,21 @@ const heart=s=>{const TV='varying vec3 n,e,o_;varying vec2 u_;void main(){u_=uv;
   hh.position.copy(p);hh.scale.setScalar(HS(t)*lerp(6.4,8.0,Math.min(1,pl)));hh.material.opacity=h.visible?(.30+.30*Math.min(1,pl)):0;hh.visible=h.visible;
   const hd=cu(t);TU.h.value=hd;TU.l.value=t>tb?lerp(cu(tb-.62),1.001,clamp((t-tb)/.55)):cu(t-.62)-.002;t1.visible=t2.visible=t>ta&&t<tb+.55}};
 // ---- the two of them. arms wide and laughing; he takes her hand; then four hands hold the heart
-const pose=(a,b,w,t)=>{const fl=Math.sin(t*2.1)*.05,st=ez((t-2.28)/.62),cu=ez((t-5.70)/.52),hm=ez((t-7.46)/.40),up=1-ez((t-.5)/1.2);
- const L=(p,q,k)=>p.map((v,i)=>lerp(v,q[i],k)),sw=Math.sin(t*1.35);
- a.userData.pose(t,{face:t<2.1?'happy':t<3.4?'shy':t<4.5?'happy':t<5.0?'open':t<6.2?'open':t<7.6?'smile':'shy',armL:L([.12,1.50+fl,.1],[-.9,.15,.9],cu),armR:L([.05,1.62+fl,.05],[-.9,.15,.9],cu),tilt:.05*sw+lerp(0,-.10,st)*(1-cu),wind:1.2+.25*Math.sin(t*3.1),headY:lerp(lerp(-.10,-.42,st),0,cu)+.10*Math.sin(t*2.4)*ss(4.6,4.9,t)*(1-cu),headX:lerp(lerp(-.20*up-.06,-.06,st),.20,cu),twist:.07*sw});
- b.userData.pose(t,{face:t<2.3?'happy':t<4.5?'smile':t<6.2?'open':'smile',armL:[-.8,.1,1.2],armR:[-.8,.1,1.2],tilt:.10+.03*sw,headX:lerp(-.06,.12,cu),headY:lerp(.10,.40,st)*(1-cu*.5),lean:.05,wind:.9,twist:.06*sw});
- a.userData.veil??=(()=>{const L=[];a.traverse(m=>{if(m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.material.transparent&&m.material.side===2&&m.material.opacity===.78)L.push(m)});return L})();for(const m of a.userData.veil){m.material.opacity=.78*(1-cu);m.visible=cu<.99}
+const pose=(a,b,w,t)=>{const go=ss(5.0,5.6,t),k=(1-.72*go)*(1-ss(6.6,7.4,t)),fl=Math.sin(w*5.4)*.20*k,cu=ez((t-5.70)/.52),hm=ez((t-7.46)/.40);
+ const L=(p,q,k)=>p.map((v,i)=>lerp(v,q[i],k)),sw=Math.sin(w*2.7-.4),s2=Math.sin(w*2.7-.75);
+ a.userData.pose(w,{face:t<4.45?'happy':t<6.2?'open':t<7.6?'smile':'shy',armL:L([.12+.10*sw*k,1.52+fl,.1],[-.9,.15,.9],cu),armR:L([.05-.10*sw*k,1.62-fl*.9,.05],[-.9,.15,.9],cu),tilt:.10*sw*k*(1-cu),side:.085*sw*k*(1-cu),wind:1.2+.25*Math.sin(w*3.1),headY:lerp(-.12,0,cu)+.10*Math.sin(w*2.4)*(1-cu),headX:lerp(-.12+.05*Math.sin(w*5.4),.20,cu),twist:.13*sw*k*(1-.6*cu)});
+ b.userData.pose(w,{face:t<4.45?'happy':t<6.2?'open':'smile',armL:[-.8,.1,1.2],armR:[-.8,.1,1.2],tilt:.10+.07*s2*k,side:.075*s2*k*(1-cu),headX:lerp(-.06,.12,cu),headY:.12*(1-cu*.5),lean:.05,wind:.9,twist:.10*s2*k});
+ a.userData.veil??=(()=>{const L=[];a.traverse(m=>{if(m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.material.transparent&&m.material.side===2&&m.material.opacity===.78)L.push(m)});return L})();for(const m of a.userData.veil)m.visible=false;
  a.updateWorldMatrix(true,true);b.updateWorldMatrix(true,true);
  if(cu>0){const p=PALM.clone().lerp(G0,hm*.55),z=.012*Math.sin(t*3),X=i=>a.userData.arms[i].h.getWorldPosition(V3()).x,m=X(1)<X(0)?1:0;reach(a,m,V3(p.x-.088,p.y-.145+z,p.z+.075),cu);reach(a,1-m,V3(p.x+.088,p.y-.145+z,p.z+.075),cu);a.updateWorldMatrix(true,true)}
- const ws=[a.localToWorld(V3(-.16,.74,.10)),a.localToWorld(V3(.20,.74,-.02))],h1=a.userData.hand[1].getWorldPosition(V3()),h0=a.userData.hand[0].getWorldPosition(V3());
- b.userData.near=[h0,h1];const dd=b.position.x<a.position.x;
- // her hand on his side: out on the wind first, later under the heart
- const side=h0.x<h1.x?h0:h1,T1=side.clone().add(V3(0,-.03,-.09)).lerp(V3(PALM.x-.15,PALM.y-.235,PALM.z+.03),cu);
- reach(b,1,ws[0].lerp(T1,Math.max(st,cu)),1);reach(b,0,ws[1],1)};
+ const ws=[a.localToWorld(V3(-.16,.74,.10)),a.localToWorld(V3(.20,.74,-.02))];
+ const T1=V3(PALM.x-.15,PALM.y-.235,PALM.z+.03);
+ reach(b,1,ws[0].lerp(T1,cu),1);reach(b,0,ws[1],1)};
 const c5=C4(7.50),DIVE4=zoomKeys({t:7.50,A:GEM,r:c5.p.map((v,i)=>v-GEM[i]),l:c5.l,f:46,lk:k=>Math.pow(k,.9)},{t:INTO.b,A:GEM,r:GG.p.map((v,i)=>v-GEM[i]),l:GEM,f:48},22,u=>ez(Math.pow(u,1.10))).concat([[9,GG.p,GG.l,48]]);
-export const front4=bow('bow',-.2,9,{wt:t=>t,envs:[[.10,HI],[.24,HI],[.55,CLK],[3.8,CLK],[5.3,HUSH],[9,HUSH]],pose,heart,sea:{foam:dialTex(),rect:[0,0,WM,WM],dial:{ship:shipTex(),size:WS,a:RI,b:0}},
+export const front4=bow('bow',-.2,9,{wt:wt4,envs:[[.10,HI],[.24,HI],[.55,CLK],[4.0,CLK],[5.3,HUSH],[9,HUSH]],pose,heart,sea:{foam:dialTex(),rect:[0,0,WM,WM],dial:{ship:shipTex(),size:WS,a:RI,b:0}},
  keys:[...keys(-.05,7.45,p=>p),...DIVE4],x:{minSub:t=>t<.85?6:4,maxSub:t=>t<.85?28:t<7.4?10:14},
  after:(t,cam,{jh,jl,rw,RU,pl})=>{const p=HP(t);if(t>4.5&&t<7.86){jh.position.copy(p);jh.material.opacity*=.25;jl.position.copy(p).add(V3(cam.position.x-p.x,0,cam.position.z-p.z).setLength(.42).add(V3(0,.22,0)));jl.intensity=lerp(1.5+1.6*Math.min(1.2,pl),.55+.5*Math.min(1.2,pl),ss(5.8,6.3,t));jl.distance=4.2}rw.visible=false},
- build:(s,{S,fill})=>{const U=S.userData.U,far=titanic({from:-134.5,to:-70.01,lit:.6,stay:0}),g1=glowDisc(s,0,0,RM*1.12,'#ffa040',.95,.35),g2=glowDisc(s,...(p=>[p[0],p[2]])(rot([RM*.5,0,-RM*.75],-RI,1)),RM*2.1,'#ff7a4a',.34,.4),gt=gutter(s),w=wish(s);s.add(far);
+ build:(s,{S,fill})=>{const U=S.userData.U,far=titanic({from:-134.5,to:-70.01,lit:.6,stay:0}),g1=glowDisc(s,0,0,RM*1.12,'#ffa040',.95,.35),g2=glowDisc(s,...(p=>[p[0],p[2]])(rot([RM*.5,0,-RM*.75],-RI,1)),RM*2.1,'#ff7a4a',.34,.4),gt=gutter(s),w=watch(s);splash(s);s.add(far);
   const c0=new THREE.Color('#1a5a86'),c1=new THREE.Color('#1b4680'),c2=new THREE.Color('#34507e'),A0=119*D,v0=V3(...rot([.35,.8,-.45],-RI,1)),v1=V3(.8,.35,.5).normalize(),v2=V3(Math.sin(A0),.10,Math.cos(A0)).normalize(),fl=new THREE.PointLight('#ffe0cc',0,11,1.3);s.add(fl);
   return(t,cam)=>{const a=ss(.18,.46,t),b=ss(1.2,3.0,t);U.sw.value=-9;U.wv.value=1-ss(.30,.60,t);U.fo.value=1-ss(.33,.56,t);U.deep.value.copy(c0).lerp(c1,a).lerp(c2,b);U.sd.value.copy(v0).lerp(v1,a).lerp(v2,b).normalize();U.sp.value=lerp(lerp(1.5,4,a),5,b);U.ld.value=lerp(230,46,ss(.20,.50,t));U.mr.value=lerp(.12,.9,ss(.2,.6,t));
-   const g=1-ss(.20,.44,t);g1(g);g2(g);far.visible=t<1.6;gt.visible=true;fl.intensity=8*ss(.40,.70,t)*(1-ss(4.2,5.2,t));const c=C4(t).p;fl.position.set(lerp(HD[0],c[0],.6),RY+2.4,lerp(HD[2],c[2],.6));w(t,cam)}}});
+   const g=1-ss(.20,.44,t);g1(g);g2(g);far.visible=t<1.6;gt.visible=true;fl.intensity=1.5*ss(.40,.70,t)*(1-ss(4.2,5.2,t));const c=C4(t).p;fl.position.set(lerp(HD[0],c[0],.6),RY+2.4,lerp(HD[2],c[2],.6));w(t)}}});

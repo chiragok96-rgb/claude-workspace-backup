@@ -1,7 +1,7 @@
 // World 4: aankhon mein tum ko bharun / bin bole baatein tumse karun. Inside her eye he sits and draws her; the pupil opens until it is the round window between them.
 import {THREE,obj,V3,rng,lerp,clamp,ss,Bag,glow,mat,holdIn,reach,wpos} from './kit.js';import {phys} from './dolls.js';import {ROSE,JACK,curls,P9} from './cast.js';
 import {halo,canvasTex,plane,at,E1} from './common.js';import {T as TX,M} from './type.js';import {paint} from './inlay.js';
-import {TK,ez,out3,in3,inst,mk,lin,zoomKeys,gate,win,fitS} from './flow.js';import {W} from './song.js';
+import {TK,ez,out3,in3,inst,mk,lin,zoomKeys,gate,win,script,fitS} from './flow.js';import {W} from './song.js';
 const PI=Math.PI,D=PI/180,BX=new THREE.BoxGeometry(1,1,1),RP=1.5,PX=287,FLR=-2.30,DK=-2.80,LW=12,JF=[.445,-.73];       // window radius; frame pixels per unit at the glass; deck height
 const px=x=>(x-540)/PX,py=y=>(800-y)/PX;                                          // frame pixel -> place on the glass
 const E4=E1({top:'#04101c',mid:'#0a2236',low:'#123850',midAt:.4,stars:0,gain:.6},['#08202e',30,90],{dir:[-.45,.65,1],color:'#eafcff',power:1.7,size:5},['#bfeee6','#12343a',.75],{bloom:.6,sat:1.10}),
@@ -11,7 +11,7 @@ const AZ=u=>{const a=27*D*ez(u),d=lerp(7.88,7.05,ez(u));return{p:[Math.sin(a)*d,
 export const HI={a:37.75,b:39.18};
 const DR0=[-.05,-1.95,-1.55];                                                       // his stool
 export const mkEye=(o={})=>TK(o.id||'eye',o.from||23.9,39.4,o.from?[[o.from,E5],[39.4,E5]]:[[23.9,E4],[30.6,E4],[31.6,E5],[39.4,E5]],o.keys||[[23.9,[0,-.557,8.3],[0,-.557,0],46],[25.4,CE,[0,-.557,0],46],[30.4,[0,-.557,7.72],[0,-.557,0],46],[31.6,CE,[0,-.557,0],46],...[...Array(9)].map((_,i)=>{const u=i/8,c=AZ(u);return[lerp(31.9,37.35,u),c.p,c.l,46]}),
- ...zoomKeys({t:37.6,A:HG.l,r:AZ(1.03).p.map((v,i)=>v-HG.l[i]),l:AZ(1.03).l,f:46},{t:HI.b,A:HG.l,r:HG.p.map((v,i)=>v-HG.l[i]),l:HG.l,f:46},16,u=>ez(Math.pow(u,1.2))),[39.4,HG.p,HG.l,46]],s=>{const ex=o.build?.(s,{px,py});
+ ...zoomKeys({t:37.6,A:HG.l,r:AZ(1.03).p.map((v,i)=>v-HG.l[i]),l:AZ(1.03).l,f:46},{t:HI.b,A:HG.l,r:HG.p.map((v,i)=>v-HG.l[i]),l:HG.l,f:46},16,u=>ez(Math.pow(u,1.2))),[39.4,HG.p,HG.l,46]],s=>{const ex=o.build?.(s,{px,py}),FX_=o.hand||FW;
  const F0=o.from?1:0,open=t=>F0?9:mk(t,[[23.9,.70],[24.9,.74],[26.4,.86],[30.1,.95,u=>u],[31.75,6.4,u=>u*u*(2.2-1.2*u)]]);                                            // radius of the pupil
  const beat=t=>t<24.5||t>30.4?0:.022*Math.exp(-((t-.183)%.9756)*5);
  // ---- the iris: rings of cut stone, gold at the pupil, then emerald, then the deep sea
@@ -52,8 +52,10 @@ export const mkEye=(o={})=>TK(o.id||'eye',o.from||23.9,39.4,o.from?[[o.from,E5],
  const T=2048,mk_=canvasTex(T,T,g=>{g.fillStyle='#000';g.fillRect(0,0,T,T);g.lineCap=g.lineJoin='round';const X=x=>T/2+(x-540)/PX/(2*RP)*T,Y=y=>T/2+(y-800)/PX/(2*RP)*T,k=T/(2*RP)/PX;
   // finger writing: real letters; the green channel holds the moment at which the finger passes
   const wr=(str,cx,y,z,t0,t1)=>{const w=AW[str]*z,x0=X(cx-w/2),x1=X(cx+w/2),e=q=>Math.round((q-31)/8*255);g.font=`${z*k}px Cour`;g.textAlign='left';g.textBaseline='alphabetic';for(const pass of[.38,1]){const G=g.createLinearGradient(x0,0,x1,0),R=255*pass|0;G.addColorStop(0,`rgb(${R},${e(t0)},0)`);G.addColorStop(1,`rgb(${R},${e(t1)},0)`);if(pass<1){g.strokeStyle=G;g.lineWidth=9*k;g.strokeText(str,x0,Y(y))}else{g.fillStyle=G;g.strokeStyle=G;g.lineWidth=2.2*k;g.strokeText(str,x0,Y(y));g.fillText(str,x0,Y(y))}}};
-  for(const w of FW)wr(...w)},0);mk_.generateMipmaps=false;mk_.minFilter=THREE.LinearFilter;
- for(const[str,cx,y,z,t0,t1]of FW){const o=new THREE.Object3D,wd=AW[str]*z/PX;o.position.set(px(cx),py(y),.02);o.userData={t:t0,w:wd,probe:{str,a:t1,b:38.0,h:z*.7/PX}};s.add(o)}
+  // the first film's own writing: one finger, one line, drawn in the order in which a hand draws it
+  const wrH=(str,cx,y,z,t0,t1)=>{const S=script(str,.07),x0=cx-S.w*z/2;let L=0;const P=S.S.map(q=>{const c=q.length>2?new THREE.CatmullRomCurve3(q.map(v=>V3(v[0],v[1],0)),false,'centripetal').getPoints((q.length-1)*8):q.map(v=>V3(v[0],v[1],0));return c});const tot=P.reduce((v,c)=>{for(let i=1;i<c.length;i++)v+=c[i].distanceTo(c[i-1]);return v},0);g.lineCap=g.lineJoin='round';for(const pass of[[LW*1.7,.38],[LW,1]]){L=0;for(const c of P){if(c.length===1||c[0].distanceTo(c.at(-1))<.02&&c.length<4){const e=(lerp(t0,t1,L/tot)-31)/8*255|0;g.fillStyle=`rgb(${255*pass[1]|0},${e},0)`;g.beginPath();g.arc(X(x0+c[0].x*z),Y(y-c[0].y*z),pass[0]*k*.55,0,7);g.fill();continue}for(let i=1;i<c.length;i++){L+=c[i].distanceTo(c[i-1]);const e=Math.round((lerp(t0,t1,L/tot)-31)/8*255);g.strokeStyle=`rgb(${255*pass[1]|0},${e},0)`;g.lineWidth=pass[0]*k;g.beginPath();g.moveTo(X(x0+c[i-1].x*z),Y(y-c[i-1].y*z));g.lineTo(X(x0+c[i].x*z),Y(y-c[i].y*z));g.stroke()}}}};
+  for(const w of FX_)(o.hand?wrH:wr)(...w)},0);mk_.generateMipmaps=false;mk_.minFilter=THREE.LinearFilter;
+ for(const[str,cx,y,z,t0,t1]of FX_){const wd=(FX_===FW?AW[str]:script(str,.07).w)*z/PX,o=new THREE.Object3D;o.position.set(px(cx),py(y),.02);o.userData={t:t0,w:wd,probe:{str,a:t1,b:38.0,h:z*.7/PX}};s.add(o)}
  const FU={mk_:{value:mk_},fg:{value:0},cl:{value:0},F:{value:HG.M},gd:{value:0},jf:{value:new THREE.Vector2(.445,-.73)},wp:{value:0},zs:{value:1},hd:{value:new THREE.Vector2(0,0)}},fm=win(`uniform mat4 F;uniform sampler2D mk_;uniform float fg,cl,gd,wp,zs;uniform vec2 hd,jf;float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec2 p=vL.xy;float r=length(p)/${RP.toFixed(2)},ns=n(p*3.)*.55+n(p*9.)*.3+n(p*31.)*.15;
    float sp=length(p-vec2(-.10,-.62))-fg+(ns-.5)*.7,A=smoothstep(.05,-.55,sp)*(.90+.10*ns)*mix(1.,smoothstep(.36,.50,length((p-jf)*vec2(1.,.94))+(ns-.5)*.10),wp);
