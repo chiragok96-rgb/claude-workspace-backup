@@ -49,3 +49,7 @@ Jack gives Rose his remaining life. That one gift becomes her hundred years. The
 - Staircase: oak, iron and gilt rail, cherub lamp, glass dome, clock between the two winged figures. Clock shows 2:20.
 - Script is romanised Odia. Every phrase is one string in `board.js`, so an Odia-script version needs an Odia font per line and no scene changes.
 - Text stays inside x 40-1040, y 250-1470. Faces stay clear.
+
+## Version 4: a new first and last second (the owner asked for the aerial opening of the Hindi film here too)
+`film4.js` + `w0.js`: we hang above the clouds, fall during the bar before "Ankichi" (.67 s), keep gliding while the sea is written ("mun" now comes at 1.34 s, about .2 s sooner, as sung) and go on into the old dive. The last second rises out of the dome to the same clouds, so the film loops. `w1.js` only got optional arguments.
+Render with `--q "txt=new" --film-file film4.js`; frames 0-78 and 1176-1204 are new, `tools/join4.sh` joins them with version 3. Result: `deliverables/titanic-samaya_share_v4.mp4` (1205 frames, same sound). Version 3 stays as it is.
