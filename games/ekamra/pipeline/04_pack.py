@@ -31,7 +31,7 @@ for t in TP:   # points that fell inside the lake go to the nearest free bank
         if best: break
     if best: log('moved',t['n'],'to',round(best[0]),round(best[1])); t['x'],t['z'],t['r']=round(best[0],1),round(best[1],1),best[2]
 isl=Polygon(bindu['g'].interiors[0]).centroid; TP.append(dict(n='Jala Mandira',x=round(isl.x,1),z=round(isl.y,1),t='island',h=7.5,r=9))
-TY={n:i for i,n in enumerate('pole light1 light2 xfmr bin tea dahi fruit paan cowsit cow dog goat chairs bench pump tulsi barricade flower coco p_auto p_scoot p_bike p_car p_truck p_bus rick cycle hoarding sign signal busstop sand bricks p_erick lamp trash sacks pots shrine gate cart gupchup lunchcart'.split())}
+TY={n:i for i,n in enumerate('pole light1 light2 xfmr bin tea dahi fruit paan cowsit cow dog goat chairs bench pump tulsi barricade flower coco p_auto p_scoot p_bike p_car p_truck p_bus rick cycle hoarding sign signal busstop sand bricks p_erick lamp trash sacks pots shrine gate cart gupchup lunchcart umb tent hall'.split())}
 PR=[];occ={}
 def free(x,z,r):
     for i in range(int((x-r)//4),int((x+r)//4)+1):
@@ -51,8 +51,19 @@ ga=math.atan2(u[1],u[0])
 for k in range(-4,5):
     if k in(-1,0,1): continue
     q=gate+u*3.2+v*k*4.6; put(['flower','coco','flower','tea'][abs(k)%4],q[0],q[1],-ga+math.pi/2,1.5,rng.integers(256))
-q=gate+u*17+v*16; [put('p_auto',*(q+v*i*2.1-u*0),-ga,1.0,rng.integers(256)) for i in range(5)]
+[put('p_auto',-130.5+i*.25,1082+i*2.0,-.25,1.0,rng.integers(256)) for i in range(5)]
 for i in range(6): q=gate+u*rng.uniform(7,20)+v*rng.uniform(-26,26); put('cowsit' if i%2 else 'cow',q[0],q[1],rng.uniform(0,6.28),1.4,rng.integers(256))
+import fix
+for x,z in fix.UMB: put('umb',x,z,rng.uniform(0,6.28),1.1,rng.integers(256))
+for q in fix.TENT: c=np.mean(q,0); a=np.array(q[1])-q[0]; b=np.array(q[3])-q[0]; put('tent',c[0],c[1],math.atan2(-a[1],a[0]),6,0,chk=False)
+for x,z,l_,w_,h_ in fix.HALL: put('hall',x,z,-ga,1,round(l_*4),round(w_*4),chk=False)
+def row(a,b,st,kind,pool):
+    a,b=np.array(a,float),np.array(b,float); L=math.dist(a,b); d=(b-a)/L; an=math.atan2(-d[1],d[0])
+    for i in range(int(L/st)+1):
+        if rng.random()<.1: continue
+        p=a+d*(i*st+rng.normal(0,.08)); put(pool[int(rng.integers(len(pool)))],p[0],p[1],an+(math.pi/2 if kind==1 else 0)+(math.pi if rng.random()<.35 else 0)+rng.normal(0,.03),st*.42,rng.integers(256))
+for a,b,st,k in fix.CARS: row(a,b,st,min(k,1),['p_bike','p_scoot'] if k==2 else ['p_car','p_car','p_car','p_auto'] if k else ['p_car','p_car','p_auto'])
+for a,b,st in fix.BUS: row(a,b,st,1,['p_bus'])
 # ---- median + roadside lights, poles
 for m in MED:
     mr=m.minimum_rotated_rectangle.exterior.coords; a=max([(math.dist(mr[i],mr[i+1]),i) for i in range(4)]); 
@@ -244,7 +255,9 @@ def slab(poly,kind):
                         if ex.distance(Point((a[0]+b[0])/2,(a[1]+b[1])/2))<.02 and math.dist(a,b)>.05: g['k'].append((*a,*b,kind))
 for p in FP: slab(p,0)
 for p in MED: slab(p,1)
-slab(plaza,2)
+for p in polys(plaza): slab(p,2)
+for q,k in((D['lot'],4),(D['lawn'],5),(D['walk'],6)):
+    for p in polys(q): slab(p,k)
 for p in polys(ring): slab(p,3)
 gv=[];gt=[];gk=[];o1=[0];o2=[0];o3=[0]
 for c in range(NC):
@@ -273,7 +286,7 @@ json_=dict(b=[X0,Z0,X1,Z1],ras=[RX0,RZ0,NX,NZ],chunk=[CX0,CZ0,NCX,NCZ,CS],hgt=[f
  nodes=[[round(a,1),round(b,1)] for a,b in NP],water=[dict(n=w['n'],l=l,p=[[round(a,1),round(b,1)] for a,b in w['g'].exterior.coords[:-1]],h=[[[round(a,1),round(b,1)] for a,b in r.coords[:-1]] for r in w['g'].interiors]) for w,l in zip(WP,lev)],
  streams=[dict(c=s['c'],p=[[round(a,1),round(b,1)] for a,b in l.coords]) for s in STR for l in getattr(s['g'],'geoms',[s['g']])],rails=[[[round(a,1),round(b,1)] for a,b in r.simplify(.15).coords] for r in rails],decks=FL,
  temples=TP,ling=dict(peak=[round(float(q),1) for q in peak],ang=round(ang,4),comp=[[round(a,1),round(b,1)] for a,b in comp.exterior.coords[:-1]],gate=[round(float(q),1) for q in gate],shr=[[round(a,1),round(b,1),round(c)] for a,b,c in shr]),
- plaza=[[round(a,1),round(b,1)] for a,b in plaza.exterior.coords[:-1]],sq={k:[round(q) for q in p] for k,p in SQ.items()},exits=EG)
+ plaza=[[round(a,1),round(b,1)] for a,b in max(polys(plaza),key=lambda p:p.area).exterior.coords[:-1]],hall=fix.HALL,gard=fix.GARD,sq={k:[round(q) for q in p] for k,p in SQ.items()},exits=EG)
 cl=['primary','trunk','secondary','tertiary','unclassified','residential','living_street','service','unknown','pedestrian','footway','path','steps','cycleway','track']; cc={id(e):e.get('conc',0) for e in veh}; vk={(e['a'],e['b'],round(e['g'].length,1)):e.get('conc',0) for e in veh}; ED=[]
 for e in E:
     dk=-1
@@ -296,5 +309,5 @@ for q in ED:
 log('side streets detached from ramps',cut)
 json_['edges']=ED; json.dump(json_,open(f'{OUT}/world.json','w'),separators=(',',':'),ensure_ascii=False); open(f'{OUT}/world.bin','wb').write(buf)
 def sv(a,n,q=92): Image.fromarray(np.uint8(a)).save(f'{OUT}/{n}.webp',quality=q,method=6)
-sv(D['dR'],'g_road',95);sv(D['dP'],'g_pave',93);sv(D['ao0'],'g_ao',88);sv(D['typ'],'g_type',80);sv(np.clip(D['hs']*4,0,255),'g_hs',95);sv(ndi.zoom(D['veg'],.5,order=1),'g_veg',80);sv(ndi.zoom(D['ao6'],.5,order=1),'g_ao6',85)
+D['cov'] is not None and sv(np.clip(np.concatenate([a.reshape(NZ//2,2,NX//2,2).mean((1,3)) for a in D['cov']])*255,0,255),'g_cov',82);sv(D['dR'],'g_road',95);sv(D['dP'],'g_pave',93);sv(D['ao0'],'g_ao',88);sv(D['typ'],'g_type',80);sv(np.clip(D['hs']*4,0,255),'g_hs',95);sv(ndi.zoom(D['veg'],.5,order=1),'g_veg',80);sv(ndi.zoom(D['ao6'],.5,order=1),'g_ao6',85)
 import os; log('files',{f:os.path.getsize(f'{OUT}/{f}')//1024 for f in sorted(os.listdir(OUT))},'bin gz',len(gzip.compress(bytes(buf)))//1024)

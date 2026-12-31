@@ -31,6 +31,8 @@ for _,r in wt.iterrows():
         for p in polys(g):
             if p.area>120 and p.intersects(W.buffer(200)): WP.append(dict(g=p.simplify(.4),n=r['name'] or '',c=r['class']))
     elif g.geom_type.endswith('LineString') and g.intersects(W.buffer(100)): STR.append(dict(g=g.intersection(W.buffer(100)),c=r['class']))
+import fix
+WP+=[dict(g=Polygon(p),n='',c='pond') for p in fix.POND]
 bindu=max([w for w in WP if 'Bindu' in w['n']],key=lambda w:w['g'].area); log('water',[(w['n'] or w['c'],round(w['g'].area)) for w in WP],'streams',len(STR),'bindu holes',len(bindu['g'].interiors))
 waterU=unary_union([Polygon(w['g'].exterior) for w in WP])
 streamU=unary_union([s['g'].buffer(5.5 if s['c']=='canal' else 2.6) for s in STR])
@@ -72,17 +74,21 @@ for _,r in tm.sort_values('confidence',ascending=False).iterrows():
     p=Point(r.x,r.z)
     if comp.buffer(4).contains(p) or 'Lingaraj' in r['name']: continue
     if 'Rajarani' in r['name'] and r.x<500: continue
-    if 'Vaital' in r['name'] and r.z<800: continue
+    if 'Vaital' in r['name'] and any('Vaital' in t['n'] for t in TP): continue
+    fx_=next((v for k,v in fix.TEMPLES.items() if k in r['name']),0)
+    if fx_ is None: continue
+    if fx_: p=Point(fx_[0],fx_[1])
     if any(p.distance(Point(t['x'],t['z']))<16 for t in TP): continue
     ty,hgt='rekha',float(rng.uniform(6.5,10.5))
     for k,(a_,b_) in known.items():
         if k in r['name']: ty,hgt=a_,b_
-    TP.append(dict(n=r['name'],x=float(r.x),z=float(r.z),t=ty,h=hgt))
+    TP.append(dict(n=r['name'],x=float(p.x),z=float(p.y),t=ty,h=hgt)|({'a':fx_[2]} if fx_ and fx_[2] is not None else {})|({'fix':fx_[3] or 1} if fx_ else {}))
 log('temples',len(TP))
 BL=list(B.geometry); bt=STRtree(BL); drop=set(); 
 for t in TP:   # snap to footprint/clear road+water, remove the footprint it replaces
     p=Point(t['x'],t['z']); foot=t['h']*(.36 if t['t']!='vaital' else .5)+1.2; ob=roadU.buffer(foot+.4).union(waterU.buffer(foot))
-    if ob.contains(p) or ob.distance(p)==0:
+    if 'fix' in t: foot=t['fix'] if t['fix']>1 else foot
+    elif ob.contains(p) or ob.distance(p)==0:
         best=None
         for rr in np.arange(1.5,34,1.5):
             for aa in np.arange(0,2*math.pi,.4):
@@ -116,6 +122,52 @@ for j,g in enumerate(BL):
     if len(gg.exterior.coords)>25: gg=Polygon(gg.exterior).simplify(1.2)
     if not gg.is_valid or gg.area<8: continue
     KEEP.append(dict(g=gg,src=j,name=B.name[j],sub=B.subtype[j]))
+# ---- buildings checked against the satellite picture: wrong ones go, missing ones come
+CV=fix.cover(); clr=fix.U(fix.CLEAR); KEEP=[k for k in KEEP if not k['g'].centroid.within(clr)]; n0=len(KEEP)
+hand=[Polygon(p) for p,*_ in fix.BLD]; KEEP=[k for k in KEEP if all(k['g'].intersection(h).area<.3*k['g'].area for h in hand)]
+if CV:
+    def frac(g,a):
+        x0,y0,x1,y1=g.bounds; i0,j0,i1,j1=int(x0-RX0),int(y0-RZ0),int(x1-RX0)+2,int(y1-RZ0)+2
+        if i0<0 or j0<0 or j1>a.shape[0] or i1>a.shape[1]: return None
+        m=rasterize([g],(j1-j0,i1-i0),transform=Affine(1,0,RX0+i0,0,1,RZ0+j0),all_touched=True)>0; return float(a[j0:j1,i0:i1][m].astype('f4').mean())
+    K2=[]; kz=fix.U(fix.KEEPZ)
+    for k in KEEP:
+        b=frac(k['g'],CV['bld'])
+        if b is not None:
+            t=frac(k['g'],CV['tree']); 
+            if kz.contains(k['g'].centroid): K2.append(k); continue
+            if b<.2 and Point(-130,1080).distance(k['g'].centroid)>330:   # dark roofs: ask the height data as well
+                x0,y0,x1,y1=k['g'].bounds; c0=int((x0+OX-T[2])/T[0]);c1=int((x1+OX-T[2])/T[0])+1;r0,r1=sorted((int((OY-y0-T[5])/T[4]),int((OY-y1-T[5])/T[4])))
+                if r0>=0 and c0>=0 and r1<pp.shape[0] and c1<pp.shape[1] and pp[r0:r1+1,c0:c1].mean()>.42 and hh[r0:r1+1,c0:c1].mean()>2.2 and frac(k['g'],CV['red'])<.45 and (t<.5 or k['g'].area<260): K2.append(k); continue
+            if b<.2 and not (t>.55 and k['g'].area<130): continue
+            if b<.1 and k['g'].area>110: continue
+        K2.append(k)
+    log('wrong buildings removed',len(KEEP)-len(K2)); KEEP=K2; ex=unary_union([k['g'].buffer(1.2,join_style=2) for k in KEEP]); have=rasterize([ex],(3960,2200),transform=Affine(1,0,RX0,0,1,RZ0))>0
+    no=rasterize([roadU.buffer(1.2),clr]+OB,(3960,2200),transform=Affine(1,0,RX0,0,1,RZ0))>0
+    mk=(CV['bld'].astype('f4')>.55)&~have&~no; mk=ndi.binary_opening(mk,iterations=1,structure=np.ones((3,3))); lb,nl=ndi.label(mk); from rasterio.features import shapes; add=0
+    for shp,val in shapes(lb.astype('i4'),mask=mk,transform=Affine(1,0,RX0,0,1,RZ0)):
+        g=shapely.geometry.shape(shp).buffer(.4).simplify(1.1)
+        if g.area<26 or not W.buffer(60).contains(g): continue
+        mr=g.minimum_rotated_rectangle; c=list(mr.exterior.coords); a,b=[np.array(c[1])-c[0],np.array(c[3])-c[0]]; la,lb_=np.hypot(*a),np.hypot(*b); o=np.array(c[0])
+        na,nb=(max(1,round(la/9.5)),max(1,round(lb_/11))) if g.area>240 else (1,1)
+        for i in range(na):
+            for j in range(nb):
+                q=Polygon([tuple(o+a*(i+p)/na+b*(j+r)/nb) for p,r in((0,0),(1,0),(1,1),(0,1))]).buffer(-.15,join_style=2); w_=q.intersection(g)
+                if w_.area<.5*q.area: 
+                    ps=polys(w_); 
+                    if not ps: continue
+                    q=max(ps,key=lambda p:p.area).minimum_rotated_rectangle
+                if q.area<18: continue
+                hit=OT.query(q,predicate='intersects')
+                if len(hit):
+                    ps=polys(q.difference(unary_union([OB[i_] for i_ in hit])))
+                    if not ps: continue
+                    q=max(ps,key=lambda p:p.area)
+                    if q.area<18 or q.area/q.minimum_rotated_rectangle.area<.6: continue
+                KEEP.append(dict(g=shapely.geometry.polygon.orient(Polygon(q.exterior).simplify(.3),1.0),src=-1,name='',sub=None)); add+=1
+    log('missing buildings added',add)
+for p,h,ty,n in fix.BLD: KEEP.append(dict(g=shapely.geometry.polygon.orient(Polygon(p),1.0),src=-1,name=n,sub=None,hh=h,hty=ty))
+shr=[s for s in shr if min(math.hypot(s[0]-q[0],s[1]-q[1]) for q in fix.SHR)>7]+list(fix.SHR); shr=[s for s in shr if comp.buffer(-3).contains(Point(s[:2]))]
 # remove overlaps
 KEEP.sort(key=lambda k:-k['g'].area); gs=[k['g'] for k in KEEP]; t=STRtree(gs); dead=set()
 for i,g in enumerate(gs):
@@ -160,6 +212,7 @@ for k in KEEP:
     elif (not oldz) and fl<=2 and cen.x<120 and cen.y<-700 and ar<190: ty=5
     elif best[2]<6.5 and rng.random()<.13: ty=2
     else: ty=1
+    if 'hh' in k: k['h'],ty=k['hh'],k['hty']; k['fl']=1
     k['ty']=ty; k['seed']=int(rng.integers(0,65536)); k['old']=int(oldz)
 log('types',pd.Series([k['ty'] for k in KEEP]).value_counts().sort_index().to_dict(),'floors',pd.Series([k['fl'] for k in KEEP]).value_counts().sort_index().to_dict())
 pickle.dump(dict(WP=WP,STR=STR,bindu=bindu,roadU=roadU,MED=MED,KEEP=KEEP,TP=TP,comp=comp,peak=peak,ang=ang,ling=ling,shr=shr,veh=veh,ped=ped,big=big,waterU=waterU,streamU=streamU,medU=medU,railU=railU,brU=brU,deg=deg),open(f'{GEO}/stage2.pkl','wb')); log('saved')

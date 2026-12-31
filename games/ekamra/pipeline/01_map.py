@@ -88,6 +88,7 @@ for i,r in R.iterrows():
         if not q.intersects(W.buffer(260)): continue
         q=q.simplify(.25); A=nid(Point(q.coords[0]),ka); B=nid(Point(q.coords[-1]),kb)
         E.append(dict(a=A,b=B,g=q,w=r.w,c=r['class'],ow=int(r.ow),br=bool(r.br),n=nameid(r['name']),cov=bool(r['cov'])))
+import fix; E,NP=fix.roads(E,NP); E=[e for e in E if e]
 print('edges',len(E),'nodes',len(NP))
 # rail
 RL=S[S.subtype=='rail'].reset_index(drop=True); rails=[g.intersection(WB) for g in RL.geometry if g.intersects(WB)]

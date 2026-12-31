@@ -23,6 +23,9 @@ sx=(np.array([0,0])); half=Polygon([tuple(CC+u*30+v*-120),tuple(CC+u*160+v*-120)
 plaza=polys(comp.buffer(46).intersection(half).difference(comp.buffer(.6)).difference(roadU.buffer(1.2)).difference(waterU.buffer(3))); plaza=max(plaza,key=lambda p:p.area)
 KEEP=[k for k in KEEP if not (k['g'].centroid.within(plaza) and k['g'].area<140)]; gs=[k['g'] for k in KEEP]; BT=STRtree(gs)
 plaza=max(polys(plaza.difference(unary_union([gs[i] for i in BT.query(plaza,predicate='intersects')] or [Polygon()]).buffer(.3))),key=lambda p:p.area)
+import fix
+walk=unary_union([LineString(l).buffer(w/2,cap_style=2) for l,w in fix.STRIP]).difference(roadU); lawn=fix.U(fix.LAWN).difference(walk.buffer(.2)).difference(roadU.buffer(.3)); lot=fix.U(fix.LOT).difference(roadU.buffer(-.1)).difference(walk); plaza=fix.U(fix.PAVE).difference(unary_union([walk,lawn,lot])).difference(roadU.buffer(.05)).difference(waterU.buffer(.5)); hard=unary_union([walk,lot,plaza]).buffer(.05)
+KEEP=[k for k in KEEP if k['g'].intersection(hard).area<.25*k['g'].area or 'hh' in k]; gs=[k['g'] for k in KEEP]; BT=STRtree(gs)
 ring=Polygon(bindu['g'].exterior).buffer(4.6).difference(Polygon(bindu['g'].exterior).buffer(.2)).difference(roadU); log('plaza',round(plaza.area),'ring',round(ring.area))
 # ---- raised footpaths beside main roads
 fp=unary_union([e['g'].buffer(e['w']/2+2.35,cap_style=2) for e in big if e['g'].intersects(W.buffer(60))]).difference(roadU.buffer(.02)).difference(medU.buffer(.2)).difference(brU).difference(waterU.buffer(.5)).difference(railU.buffer(5))
@@ -38,7 +41,7 @@ def sdf(m):  # metres, +outside; 0.5 m grid -> 1 m
     d=np.where(m>0,-(ndi.distance_transform_edt(m>0).astype('f4')-.5),ndi.distance_transform_edt(m==0).astype('f4')-.5)*.5
     return d.reshape(NZ,2,NX,2).mean((1,3))
 from concurrent.futures import ThreadPoolExecutor
-p5=ras(FP+[plaza]+polys(ring)+[e['g'].buffer(e['w']/2+.3) for e in ped],.5)
+p5=ras(FP+[plaza,walk,lawn,lot]+polys(ring)+[e['g'].buffer(e['w']/2+.3) for e in ped],.5)
 with ThreadPoolExecutor(2) as ex: dR,dP=ex.map(sdf,(r5,p5))
 enc=lambda d:np.uint8(np.clip(np.round(128+d*15.9),0,255)); log('sdf')
 hb=np.zeros((NZ,NX),'f4')
@@ -58,8 +61,9 @@ q=np.stack(np.meshgrid(np.arange(NZ),np.arange(NX),indexing='ij'),-1).reshape(-1
 px=RGI(ax,(gx-CT[2])/CT[0],bounds_error=False,fill_value=None)(q).reshape(NZ,NX); py=RGI(ax,(gy-CT[5])/CT[4],bounds_error=False,fill_value=None)(q).reshape(NZ,NX)
 ch=ndi.map_coordinates(C.astype('f4'),[py,px],order=1,mode='constant'); log('canopy',ch.max())
 bm=ndi.binary_dilation(hb>0,iterations=1); sm=ndi.gaussian_filter(ch,1.1); mx=ndi.maximum_filter(sm,size=7); pk=np.argwhere((sm==mx)&(sm>2.6))
-wat=ras([Polygon(w['g'].exterior).buffer(.8) for w in WP]+[streamU])>0; block=bm|(dR<.9)|wat|(ras([railU.buffer(7),brU,plaza,comp])>0); 
+wat=ras([Polygon(w['g'].exterior).buffer(.8) for w in WP]+[streamU])>0; block=bm|(dR<.9)|wat|(ras([railU.buffer(7),brU,hard.buffer(.4),comp])>0); 
 fr=~block; edt,(iz,ix)=ndi.distance_transform_edt(block==0,return_indices=True) if False else ndi.distance_transform_edt(block,return_indices=True)
+CV=fix.cover()
 TR=[];occ=np.zeros((NZ,NX),bool)
 for z,x in pk[np.argsort(-sm[pk[:,0],pk[:,1]])]:
     h=float(ch[max(0,z-1):z+2,max(0,x-1):x+2].max())
@@ -75,6 +79,14 @@ for z,x in pk[np.argsort(-sm[pk[:,0],pk[:,1]])]:
     elif r_<.12: sp=3                                                 # krushnachura (gulmohar)
     else: sp=1                                                        # neem / mango
     TR.append((X,Z,sp,min(h*(1.25 if sp==0 else 1),21),rng.integers(0,256)))
+TR+=[(x,z,sp,h,int(rng.integers(0,256))) for x,z,h,sp in fix.CTREE]
+if CV:   # tree crowns on the picture that the canopy model missed
+    tp=ndi.gaussian_filter(CV['tree'].astype('f4'),1.6); gap=ndi.distance_transform_edt(~occ); mx2=(tp==ndi.maximum_filter(tp,size=7))&(tp>.5); add=0; cv_=CV['tree'].astype('f4')
+    for z,x in np.argwhere((tp>.55)&(gap>4.2)&~block)[rng.permutation(int(((tp>.55)&(gap>4.2)&~block).sum()))]:
+        if occ[max(0,z-4):z+5,max(0,x-4):x+5].any(): continue
+        occ[z,x]=1; big_=float(cv_[max(0,z-3):z+4,max(0,x-3):x+4].mean()); h=float(rng.uniform(5.5,8.5)+3.5*(big_>.85)); q=rng.random(); TR.append((x+RX0+.5,z+RZ0+.5,0 if q<.13 else 2 if h>10.5 and q<.35 else 3 if q>.93 else 1,h,int(rng.integers(0,256)))); add+=1
+    log('trees added from the picture',add)
+    n0=len(TR); TR=[t for t in TR if comp.contains(Point(t[0],t[1])) or t[3]<4 or CV['tree'][int(t[1]-RZ0),int(t[0]-RX0)]>.12 or CV['bld'][int(t[1]-RZ0),int(t[0]-RX0)]>.5]; log('trees not on the picture',n0-len(TR))
 log('trees',len(TR),np.bincount([t[2] for t in TR]))
 veg=np.clip(ndi.gaussian_filter((ch>1.2).astype('f4'),5)*1.35,0,1); hs=np.maximum(hb,np.where(ch>2.5,ch*.82,0)*(ras([Point(t[0],t[1]).buffer(1.3+t[3]*.2) for t in TR])>0))
 @njit(parallel=True,fastmath=True)
@@ -132,4 +144,4 @@ for e in veh:
                 if len(run)>=4: WL.append((LineString(run).simplify(.18),int(rng.integers(0,65536)),float(rng.uniform(1.25,2.0)),int(id(e) in bigset)))
                 run=[]
 log('walls',len(WL),round(sum(w[0].length for w in WL)))
-pickle.dump(dict(plaza=plaza,ring=ring,FP=FP,KEEP=KEEP,dR=enc(dR),dP=enc(dP),ao0=np.uint8(ao0*255),ao6=np.uint8(ao6*255),hb=hb,hs=hs,typ=np.uint8(typ*255),old=np.uint8(old*255),mac=np.uint8(ndi.zoom(mac,(NZ/mac.shape[0]/2,NX/mac.shape[1]/2),order=1)*255),veg=np.uint8(veg*255),TR=TR,WL=WL,veh=veh),open(f'{GEO}/stage3.pkl','wb')); log('saved')
+pickle.dump(dict(plaza=plaza,ring=ring,FP=FP,KEEP=KEEP,dR=enc(dR),dP=enc(dP),ao0=np.uint8(ao0*255),ao6=np.uint8(ao6*255),hb=hb,hs=hs,cov=(np.stack([CV['pave'],CV['grass'],CV['red']]).astype('f4') if CV else None),walk=walk,lawn=lawn,lot=lot,typ=np.uint8(typ*255),old=np.uint8(old*255),mac=np.uint8(ndi.zoom(mac,(NZ/mac.shape[0]/2,NX/mac.shape[1]/2),order=1)*255),veg=np.uint8(veg*255),TR=TR,WL=WL,veh=veh),open(f'{GEO}/stage3.pkl','wb')); log('saved')

@@ -10,11 +10,11 @@ mat3 rY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);} 
 void main(){ vec3 p=aPos.xyz/${sc.toFixed(1)},n=aNrm.xyz/127.; int w=int(aPos.w+.5),fl=int(aFl.x+.5),st=int(i2.w+.5); if((fl==3&&(st&1)==0)||(fl==4&&(st&3)==0)) p=vec3(0.,.5,0.); if(w>0){ vec4 h=uWh[w-1]; p-=h.xyz; mat3 m=rZ(-i1.w); if(h.x>0.) m=rY(i1.z)*m; p=m*p+h.xyz; n=m*n; } vL=p.y; mat3 M=rY(i0.w)*rZ(i1.x)*rX(i1.y); p=M*p+i0.xyz; vP=p; vN=M*n; vUv=aUv/65535.; vF=vec4(aFl.x,aNrm.w/127.,aFl.z/255.,aFl.w); vT=i2; vF.w=aFl.w; vT.w=i2.w; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 const FS = `in vec3 vP,vN; in vec2 vUv; in float vL; flat in vec4 vF; flat in vec4 vT; uniform sampler2DArray uV; vec3 dec(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}
 void main(){ vec4 t=texture(uV,vec3(vUv,vF.w)); vec3 N=normalize(vN),V=normalize(uCam-vP); if(dot(N,V)<0.&&!gl_FrontFacing) N=-N; vec3 a=dec(t.rgb),em=vec3(0); float r=vF.y,sv; vec3 F0=vec3(.04); int f=int(vF.x+.5),s=int(vT.w+.5);
-  float pm=smoothstep(.35,.65,t.a); a=mix(a,a*vT.rgb*1.55,pm); r=mix(r,.24,pm*.85); float dirt=smoothstep(.75,.05,vL)*(.35+.65*vn(vP.xz*3.+vP.y*4.))*.55+.10; a=mix(a,vec3(.20,.145,.10),dirt*(f==0?1.:.25)*.55);
+  float pm=smoothstep(.35,.65,t.a); a=mix(a,a*pow(vT.rgb,vec3(1.35))*1.45,pm); r=mix(r,.34,pm*.85); float dirt=smoothstep(.75,.05,vL)*(.35+.65*vn(vP.xz*3.+vP.y*4.))*.55+.10; a=mix(a,vec3(.20,.145,.10),dirt*(f==0?1.:.25)*.55);
   if(f==1){ a=vec3(.012,.015,.016)+vec3(.02,.014,.009)*dirt; r=.05; F0=vec3(.07); if(uNight>.3) em=vec3(.012,.010,.007); }
   if(f==3){ a=vec3(.75); em=vec3(1.,.95,.82)*((s&1)==1?14.:.12); } if(f==4){ a=vec3(.30,.01,.01); em=vec3(1.,.035,.02)*((s&2)==2?7.:(s&1)==1?1.4:.03); }
   if(f==6){ a=vec3(.2); float ph=step(.5,fract(uTime*2.2)); em=((s&4)==4)?mix(vec3(9.,.2,.1),vec3(.1,.5,10.),ph):vec3(.05); }
-  vec3 c=lit(vP,N,V,a,r,F0,vF.z,0.,sv)+em/uExp*1.1; emit(c,vP); }`;
+  vec3 c=lit(vP,N,V,a,r,F0,vF.z,0.,sv)+em/uExp*1.1; float ck=max(pm,f==1?1.:0.)*(1.-dirt*.8); if(ck>.05){ float nv=max(dot(N,V),0.),fr=.045+.955*pow(1.-nv,5.); vec3 R=reflect(-V,N); float az=atan(R.z,R.x),hz=.07+.20*vn(vec2(az*4.+floor(vP.x*.05),3.))*step(.25,vn(vec2(az*9.,7.))); vec3 st=irr(vec3(0,1,0))*vec3(.15,.13,.11)+uSunC*max(uSun.y,0.)*vec3(.05,.045,.038); vec3 rc=mix(st,textureLod(uEnv,R,0.).rgb,smoothstep(hz-.02,hz+.03,R.y)); c=mix(c,rc,clamp(fr*ck*vF.z*(f==1?1.25:1.),0.,1.)); c+=spec(N,V,uSun,vec3(.045),.10)*uSunC*sv*ck*max(dot(N,uSun),0.); } emit(c,vP); }`;
 export class Inst {
   // pack: from loadPack, tex: array texture, cap: max instances per type and LOD
   constructor(pack, tex, cap = 64, o = {}) {

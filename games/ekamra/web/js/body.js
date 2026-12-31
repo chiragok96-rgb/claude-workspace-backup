@@ -7,7 +7,7 @@ export function prepClips(pack) { // align every walk cycle on the same foot
 }
 /** locomotion at speed v; phase 0..1 advances with the distance covered */
 export function loco(pack, sex, v, ph, o) { const L = pack['loco' + sex]; let i = 0; while (i < L.length - 2 && L[i + 1].v < v) i++; const a = L[i], b = L[i + 1], k = clamp((v - a.v) / (b.v - a.v), 0, 1); sample(a.c, ((ph + a.off) % 1) * a.c.dur, o); if (k > .01) mix(o, sample(b.c, ((ph + b.off) % 1) * b.c.dur, P2), k); return o; }
-export function strideRate(pack, sex, v) { const L = pack['loco' + sex]; let i = 0; while (i < L.length - 2 && L[i + 1].v < v) i++; const a = L[i], b = L[i + 1], k = clamp((v - a.v) / (b.v - a.v), 0, 1), r = (1 - k) / a.c.dur + k / b.c.dur, sv = Math.min(1.35, Math.max(.35, v / (a.v + (b.v - a.v) * k))); return r * sv; }
+export function strideRate(pack, sex, v, real = v) { const L = pack['loco' + sex]; let i = 0; while (i < L.length - 2 && L[i + 1].v < v) i++; const a = L[i], b = L[i + 1], k = clamp((v - a.v) / (b.v - a.v), 0, 1), r = (1 - k) / a.c.dur + k / b.c.dur, sv = Math.min(1.42, Math.max(.35, real / (a.v + (b.v - a.v) * k))); return r * sv; }
 const keep = (o, b) => o.q.slice(b * 4, b * 4 + 4), put = (o, b, q) => o.q.set(q, b * 4);
 export function plant(rig, o, side, x, y, z, w = 1, flat = null) { const a = side == 'L' ? B.LFoot : B.RFoot, k = flat ? [flat.q.slice(a * 4, a * 4 + 4), flat.q.slice(a * 4 + 4, a * 4 + 8)] : [keep(o, a), keep(o, a + 1)]; reach(rig, o, side + 'L', x, y, z, side == 'L' ? .12 : -.12, .2, 1, w); put(o, a, k[0]); put(o, a + 1, k[1]); fk(rig, o); }
 const hand = (rig, o, s, x, y, z, w = 1, px = s == 'L' ? .7 : -.7, py = -1, pz = -.35) => reach(rig, o, s, x, y, z, px, py, pz, w);
