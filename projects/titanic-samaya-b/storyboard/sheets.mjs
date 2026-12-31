@@ -1,0 +1,17 @@
+// node storyboard/sheets.mjs -> storyboard-1..3.jpg
+import {createRequire} from 'module';import fs from 'fs';const D=new URL('.',import.meta.url).pathname,{chromium}=createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright');
+const L=[['0.0','Ankichi mun','From high above, the sea is only a pencil drawing. Colour spreads out from the ship.','The camera dives down the pencil to the deck'],
+['1.9','Chhabi tara','He draws her, and she steps out of the page.','Over the rail and down the side of the same ship'],
+['4.1','Hate ranga tuli dhari','They paint the words on the ship, like real sign painters.','The red paint runs down. Night falls. The line becomes a tear'],
+['7.4','Kemiti chiribi taku','Ice tears the page. He holds it shut before it reaches her face.','Through the tear, ice turns to rain'],
+['10.9','Barasare oda kari','Rain washes the chalk words away. He covers her picture with his body.','The puddle widens and becomes the sea'],
+['13.4','Mana kuhe debi taku','One lifebelt for two. His heart says: give it to her.','The camera rises from the ring and sees the ship behind'],
+['16.8','Mora baki ayusa','The ship’s windows spell it. His years fly into her lantern as light.','Into the lantern. Its flame is the morning sun'],
+['20.2','Ta sathire gote dina','The one day he dreamed of, written in the sand.','A wave wipes the words. The shore leads to a tree'],
+['23.6','Mora sahe barasa','His hundred years: growing old with her under one tree.','The leaves turn dark and fall as drops of ink'],
+['26.7','Andhara taku daba luchei','Ink runs over the drawing and hides her. He tries to push it back.','We sink into the ink. It is the deep sea'],
+['30.0','Lage bhari bhaya','Fear is iron. It hangs over him on the anchor chain.','The iron lands, the dust clears, gold light comes up'],
+['33.5','Tu dhire dhire chala re samaya','He pushes back the hand of the ship’s clock so she can stay.','The camera rises over the clock and it lies down flat'],
+['37.1','Dhire dhire chala re samaya','Time is still. The clock is his drawing page again.','Into the small ship: that is picture 1, so it loops']];
+const b=await chromium.launch(),im=i=>'data:image/jpeg;base64,'+fs.readFileSync(`${D}${String(i+1).padStart(2,'0')}.jpg`).toString('base64');
+for(const[n,[a,z]]of[[0,4],[4,8],[8,13]].entries()){const p=await b.newPage({viewport:{width:1500,height:800}});await p.setContent(`<style>*{box-sizing:border-box}body{margin:0;background:#14161c;color:#f3ead8;font-family:Inter,Arial,sans-serif;padding:36px}main{display:grid;grid-template-columns:1fr 1fr;gap:44px 36px}img{width:100%;display:block;border-radius:14px}h2{font-size:36px;margin:20px 0 8px;line-height:1.15;color:#ffd98a}p{font-size:27px;line-height:1.35;margin:0 0 10px}small{font-size:23px;line-height:1.35;color:#9fc7dc;display:block}b{color:#8d93a3;font-weight:600;font-size:24px}aside{align-self:center;padding:50px;font-size:40px;line-height:1.4;color:#ffd98a}</style><main>${L.slice(a,z).map((l,i)=>`<div><img src="${im(a+i)}"><h2>${a+i+1}. ${l[1]} <b>${l[0]} s</b></h2><p>${l[2]}</p><small>→ ${l[3]}</small></div>`).join('')}${z===13?'<aside>One drawing. One clock. One camera, no cuts.<br><br>One day with her is worth his hundred years, so he asks time to walk slowly.</aside>':''}</main>`);await p.waitForTimeout(300);await p.screenshot({path:`${D}storyboard-${n+1}.jpg`,type:'jpeg',quality:88,fullPage:true})}await b.close();
