@@ -33,7 +33,11 @@ void main(){ vec4 t=vU.z>10.5?vec4(.42,.45,.20,1.):texture(uL,vU); if(t.a<.5) di
 #ifdef TUFT
 a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.72)*.52;
 #endif
- float r=leaf?.55:.92; vec3 c=lit(vP,N,V,a,r,vec3(leaf?.030:.03),vA,leaf?.35:0.,sv); if(leaf){ float b=pow(max(dot(-V,uSun),0.),3.); c+=a*vec3(1.35,1.45,.45)*uSunC*sv*(.05+.42*b)*vA; } emit(c,vP); }`;
+ float r=leaf?.55:.92,F=.03;
+#ifdef TUFT
+r=1.; F=.004;
+#endif
+ vec3 c=lit(vP,N,V,a,r,vec3(F),vA,leaf?.35:0.,sv); if(leaf){ float b=pow(max(dot(-V,uSun),0.),3.); c+=a*vec3(1.35,1.45,.45)*uSunC*sv*(.05+.42*b)*vA; } emit(c,vP); }`;
 const VSI = `in vec2 position; in vec4 i0,i1; uniform vec4 uCell[16]; out vec3 vP; out vec2 vU; flat out vec4 vI; flat out vec2 vR; void main(){ int v=int(i1.w+.5); vec4 ce=uCell[v]; float s=i1.x*ce.x; vec3 d=uCam-i0.xyz; float a=atan(d.x,d.z); vec2 r=vec2(cos(a),-sin(a)); vec3 p=i0.xyz+vec3(r.x*position.x*s,(position.y+.5)*s+ce.y*i1.x,r.y*position.x*s)*1.; float k=mod(floor((a-i0.w)/6.28318*8.+.5)+16.,8.); vU=vec2((k+position.x+.5)/8.,(float(v)+position.y+.5)/16.); vP=p+vec3(d.x,0.,d.z)/max(length(d.xz),1.)*s*.2; vI=i1; vR=vec2(cos(i0.w),sin(i0.w)); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 const FSI = `in vec3 vP; in vec2 vU; flat in vec4 vI; flat in vec2 vR; uniform sampler2D uA,uB; uniform vec2 uFade; void main(){ vec4 t=texture(uA,vU); if(t.a<.42) discard; float D=distance(uCam,vP); if(D<uFade.x+1./uFade.y&&ign(gl_FragCoord.xy)>=(D-uFade.x)*uFade.y) discard; vec4 n=texture(uB,vU); vec3 a=t.rgb/t.a; a*=a; vec3 N=n.rgb/t.a*2.-1.; N=normalize(vec3(vR.x*N.x+vR.y*N.z,N.y,-vR.y*N.x+vR.x*N.z)); a*=.80*vec3(1.+vI.y*.35,1.+vI.y*.10,1.-vI.y*.3)*(1.+vI.z*.3); vec3 V=normalize(uCam-vP); float sv; vec3 c=lit(vP,N,V,a,.7,vec3(.02),n.a/t.a,.35,sv); c+=a*vec3(1.35,1.45,.45)*uSunC*sv*(.05+.42*pow(max(dot(-V,uSun),0.),3.))*n.a/t.a; emit(c,vP); }`;
 export class Trees {
