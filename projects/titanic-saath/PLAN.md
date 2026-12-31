@@ -83,3 +83,7 @@ Everything else is v3, copied bit for bit. `a1`, `a4`, `b1`, `b4` only got optio
 Render 0-8.44, 30.63-39.2, 42.4-44.47 with `--film-file film4.js`, then `tools/join4.sh`.
 
 Lessons: say the time of the first sung word first, then plan the opening backwards from it. The stop on "thahar" works only if there is a lot of movement before it and it all runs on afterwards. `?dial=pearl` shows the light dial that lost against the blue one. A round thing on a wall shows no camera move until the angle changes by 40 degrees or more. Give each arm the side its own shoulder is on, or they cross.
+
+Fixed on the way: coming out of the locket (8.43 s) every earlier version slipped by about 20 px in one frame, because the picture in the diamond was still enlarged by 10 % on arrival (`fitS`); `front4` now eases it to 1 before the camera is through.
+
+Status: v4 is finished: `deliverables/titanic-saath_share_v4.mp4` (1334 frames, 44.47 s, sound copied from v3).
