@@ -87,3 +87,7 @@ Lessons: say the time of the first sung word first, then plan the opening backwa
 Fixed on the way: coming out of the locket (8.43 s) every earlier version slipped by about 20 px in one frame, because the picture in the diamond was still enlarged by 10 % on arrival (`fitS`); `front4` now eases it to 1 before the camera is through.
 
 Status: v4 is finished: `deliverables/titanic-saath_share_v4.mp4` (1334 frames, 44.47 s, sound copied from v3).
+
+## v5: the camera never stops
+The owner called v4 perfect except that the camera stood still on "thahar jaao". `c1.js`: the camera now glides on (about 8 degrees round them towards the front, slowly closer) while the world stands still; the watch goes most of the way with it (`WZ`) so the words stay in the frame. Only frames 30-163 are new (`tools/join5.sh`).
+Status: finished, `deliverables/titanic-saath_share_v5.mp4`.
