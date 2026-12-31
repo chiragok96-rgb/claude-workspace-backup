@@ -38,3 +38,8 @@ Checks: `python3 tools/scan.py F` (jumps), `Q=txt=new node tools/safe.mjs .1` (w
 ## Patching a finished film
 `tools/splice.sh` encodes only the new frames with the film's own x264 settings (level 4.1, ref 4, two passes, so SPS/PPS are identical), `tools/join.sh` copies the untouched keyframe groups and the sound. Both use scratch paths at the top: set `S` first. Groups must start on a keyframe; seek with the exact time (`N/30`), a small offset either way loses or shifts a frame.
 Fast zooms need many blur samples: 3-8 per frame shows stacked outlines, 24-40 is smooth.
+
+## Next version: storyboard (2026-12-31, waiting for the owner's yes)
+The owner rejected v2 as the same film again and missed the aerial start. `storyboard/storyboard-1.jpg` and `-2.jpg` show the new version. New stills are real 3D scenes in `storyboard/new.js` (render: `node shoot.mjs --k 1 --o T --film-file storyboard/new-a.js --q "txt=new" 2 12 22 32 42 52 62 72`; 92-122 are the pictures inside the tears).
+- New: aerial sea clock with the ship as its hand (0.0-2.3), dive (2.3-3), frozen splash (to 4.4), her eye (24.6), falling tears (26), lamp light on the ship's side (31.4) and her answer (36.3), the clock opens onto the aerial view (43-44.46).
+- Kept: heart, rockets and leap, party, staircase.
