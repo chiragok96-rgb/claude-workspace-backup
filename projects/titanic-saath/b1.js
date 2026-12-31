@@ -12,7 +12,7 @@ export const dist=t=>Math.exp(LD(t));
 const AZ=cv([[-1.9,30],[-1.4,27.5],[-.6,14],[0,5],[.35,12],[.75,25],[1.2,30],[1.75,30.3],[1.98,33],[2.19,64],[2.38,108],[2.56,134],[2.75,140.6],[3.1,142]]),EL=cv([[-1.9,85],[1.8,84.5],[2.03,82.5],[2.19,76],[2.33,61],[2.47,46],[2.61,38.5],[2.8,35.8],[3.1,e1]]);
 const D0=px2d(540),fall=t=>{const d=dist(t),a=AZ(t)*D,e=EL(t)*D,k=Math.pow(clamp(1-(d-d1)/(D0-d1)),1.25),A=HD.map(v=>v*k),w=clamp(1-(d-d1)/70);return{p:[A[0]-Math.sin(a)*Math.cos(e)*d,A[1]+Math.sin(e)*d,A[2]-Math.cos(a)*Math.cos(e)*d],l:[A[0]+1.35*w,A[1]-.12*w,A[2]-1.75*w],f:lerp(46,47,w)}};
 const rot=(p,a,k)=>[(p[0]*Math.cos(a)+p[2]*Math.sin(a))*k,p[1]*k,(-p[0]*Math.sin(a)+p[2]*Math.cos(a))*k];
-const keys=(a,b,f)=>[...Array(Math.round((b-a)*60)+1)].map((_,i)=>{const t=a+i/60,c=fall(t);return[t,f(c.p),f(c.l),c.f]});
+const keys=(a,b,f,tw=t=>t)=>[...Array(Math.round((b-a)*60)+1)].map((_,i)=>{const t=a+i/60,c=fall(tw(t));return[t,f(c.p),f(c.l),c.f]});
 // ---- the clock: the ship turns, its bow wipes the upper numerals into the letters
 export const shipA=cv([[-1.9,-241],[-.8,-203],[0,-150],[.45,-108],[.70,-86],[.86,-60],[1.02,-36],[1.22,-21],[1.44,-10],[1.56,8],[1.72,24],[1.92,30],[3,30]].map(([t,a])=>[t,a*D]));
 const sweep=t=>lin(t,[[.60,-108],[.74,-79],[.90,-49],[1.06,-19],[1.36,-14],[1.45,10],[1.53,40],[1.61,70],[1.70,106]])*D;
@@ -33,7 +33,7 @@ const cloudField=(s,L)=>{const R=rng(8),Q=[];L.forEach(([x,y,z,r,o])=>{const n=2
  const m=new THREE.Mesh(G,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:puffTex()}},vertexShader:'attribute vec4 c;attribute vec3 k;varying vec2 v,p;varying vec2 q;void main(){float C=cos(k.y),S=sin(k.y);p=position.xy;v=mat2(C,-S,S,C)*position.xy*.5+.5;vec4 w=viewMatrix*vec4(c.xyz,1.);float d=-w.z;q=vec2(k.x,k.z*smoothstep(c.w*.4,c.w*3.2,d));w.xy+=position.xy*c.w;gl_Position=projectionMatrix*w;}',fragmentShader:'uniform sampler2D m;varying vec2 v,p,q;void main(){vec4 t=texture2D(m,v);float l=clamp(q.x+.20*dot(p,vec2(.55,.75))+.34*(t.r-.5),0.,1.);vec3 k=mix(vec3(.54,.44,.68),vec3(.98,.68,.58),smoothstep(.06,.42,l));k=mix(k,vec3(1.02,.93,.82),smoothstep(.42,.80,l));gl_FragColor=vec4(k,t.a*.80*q.y);}'}));m.frustumCulled=false;m.renderOrder=20;s.add(m);return()=>{}};
 const AIR=E1({top:'#8f8fd0',mid:'#f0a48c',low:'#ffd9a0',midAt:.25,gain:1.0},['#ffcb9a',900,1900],{dir:[-.90,.42,.30],color:'#ffd2a0',power:3.2,size:62},['#ffe9dc','#a88aa0',1.15],{bloom:.55,sat:1.12});
 const HI=E1({top:'#6a72c0',mid:'#f3a084',low:'#ffd9a0',midAt:.25,gain:1.05},['#ffcb9a',900,1900],{dir:[.77,.42,-.60],color:'#ffd2a0',power:3.2,size:150},['#ffe9dc','#a88aa0',1.2],{bloom:.55,sat:1.12});
-export const sky=(id,from,to)=>TK(id,from,to,[[from,AIR],[to,AIR]],keys(-1.95,2.3,p=>rot(p,RI,MS)),s=>{const u=MS;
+export const sky=(id,from,to,o={})=>TK(id,from,to,[[from,AIR],[to,AIR]],keys(-1.95,2.3,p=>rot(p,RI,MS),o.tw),s=>{const u=MS;
  const S=sea(s,{cell:.52,rough:1.0,deep:'#1a5a86',sun:[.35,.8,-.45],sunC:'#ffc67a',sunP:1.5,foam:dialTex(),rect:[0,0,WM*u,WM*u],lod:900,rad:900,mirror:.75,dial:{ship:shipTex(),size:WS*u}}).material?.uniforms;
  glowDisc(s,0,0,RM*u*1.12,'#ffa040',.95,.12);glowDisc(s,RM*u*.5,-RM*u*.75,RM*u*2.1,'#ff7a4a',.34,.14);
  const sh=titanic({lit:.6});sh.scale.setScalar(u);sh.position.y=.1;s.add(sh);
@@ -46,12 +46,12 @@ export const sky=(id,from,to)=>TK(id,from,to,[[from,AIR],[to,AIR]],keys(-1.95,2.
  inst(s,new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color:new THREE.Color(1.5,1.35,1.2),transparent:true,opacity:.75,fog:false}),['#fff'],150,(i,t,O,q)=>{const c=s.userData.cp;if(!c)return false;const y=lerp(210,690,q[0]),d=c.y-y;if(d<34||d>150)return false;const a=q[1]*6.283,r=(.10+.42*q[2])*lerp(26,90,q[3]);O.position.set(c.x+Math.cos(a)*r-0,y,c.z+Math.sin(a)*r);O.scale.setScalar(.035+.055*q[4]*q[4])},{seed:4});
  // a few gulls, far below us
  inst(s,BX,mat({color:'#fff',roughness:.9,emissive:'#fff',emissiveIntensity:.25}),['#ffffff'],5*3,(i,t,O)=>{const n=i/3|0,p=i%3,P=[[-36,112,-52],[-42,104,-60],[-31,107,-61],[38,106,60],[44,101,52]][n],f=.25+.35*Math.sin(t*7+n*1.3),ry=-.7;O.position.set(P[0]+t*5,P[1],P[2]-t*4);if(!p)O.scale.set(.35,.2,1.5);else{const e=p===1?-1:1;O.position.x+=e*.95*Math.cos(ry);O.position.z-=e*.95*Math.sin(ry);O.position.y+=.35*Math.sin(f)*2;O.scale.set(1.8,.08,.55);O.rotation.z=e*f*.6}O.rotation.y=ry});
- return(t,cam)=>{s.userData.cp=cam.position;const A=shipA(t);sh.rotation.y=PI-A;S.ga.value=-(PI-A);S.sw.value=sweep(t);S.wv.value=1-ss(1.0,1.95,t);S.mr.value=lerp(.75,.12,S.wv.value);cl(t,cam)}
+ return(t,cam)=>{s.userData.cp=cam.position;const A=shipA(t);sh.rotation.y=PI-A;S.ga.value=-(PI-A);S.sw.value=(o.sweep||sweep)(t);S.wv.value=1-ss(1.0,1.95,t);S.mr.value=lerp(.75,.12,S.wv.value);cl(t,cam)}
 },{minSub:4,maxSub:t=>t>1.8?28:12,...(id==='sky'?{}:{tm:t=>t-DUR})});
 // ---- the bow. letters made of water drops
 const dropM=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec3 n,e;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);n=normalize(position);e=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 n,e;void main(){float f=1.-max(dot(n,e),0.);vec3 r=reflect(-e,n);float h=pow(max(dot(r,normalize(vec3(.77,.55,-.40))),0.),18.)+pow(max(dot(r,normalize(vec3(-.6,.7,.5))),0.),40.);gl_FragColor=vec4(mix(vec3(1.02,.86,.60),vec3(.66,.34,.20),f*f)+vec3(1.0,.95,.8)*h,.97);}'});
-const FC=(()=>{const c=fall(3.1);return{p:c.p,l:c.l,f:47}})();
-const words=s=>{const step=11,R=rng(3),P=[];[['Thahar',575,494,262,W.thahar-.06,.34],['jaao',735,732,262,W.jaao-.10,.22]].forEach(([str,x,y,z,t0,dt],wi)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d',{willReadFrequently:true});g.font=`${z}px Berk`;g.textAlign='center';g.fillStyle='#fff';g.fillText(str,x,y);const w=g.measureText(str).width,im=g.getImageData(0,0,1080,1920).data;for(let b=0;b<1920;b+=step)for(let a=0;a<1080;a+=step){const X=a+(R()-.5)*step*.5+(b/step&1)*step/2,Y=b+(R()-.5)*step*.5;if(X<0||Y<0||X>1079||Y>1919||im[((Y|0)*1080+(X|0))*4+3]<130)continue;P.push({X,Y,r:step*(.56+.34*R()),z:(R()-.5)*.10,t:t0+dt*(X-x+w/2)/w+.05*R(),w:wi,s:R(),q:R(),v:R()})}
+const FC0=(()=>{const c=fall(3.1);return{p:c.p,l:c.l,f:47}})();
+const words=(s,FC=FC0)=>{const step=11,R=rng(3),P=[];[['Thahar',575,494,262,W.thahar-.06,.34],['jaao',735,732,262,W.jaao-.10,.22]].forEach(([str,x,y,z,t0,dt],wi)=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d',{willReadFrequently:true});g.font=`${z}px Berk`;g.textAlign='center';g.fillStyle='#fff';g.fillText(str,x,y);const w=g.measureText(str).width,im=g.getImageData(0,0,1080,1920).data;for(let b=0;b<1920;b+=step)for(let a=0;a<1080;a+=step){const X=a+(R()-.5)*step*.5+(b/step&1)*step/2,Y=b+(R()-.5)*step*.5;if(X<0||Y<0||X>1079||Y>1919||im[((Y|0)*1080+(X|0))*4+3]<130)continue;P.push({X,Y,r:step*(.56+.34*R()),z:(R()-.5)*.10,t:t0+dt*(X-x+w/2)/w+.05*R(),w:wi,s:R(),q:R(),v:R()})}
    const o=new THREE.Object3D,A=at(FC,x,y,5.2);o.position.copy(A.p);o.quaternion.copy(A.q);o.userData={t:t0,w:w*A.k,probe:{str,a:t0+dt+.3,b:4.05,h:z*.70*A.k}};s.add(o)});
  const n0=P.length;for(let i=0;i<620;i++){const o=P[R()*n0|0],a=R()*6.28,r=20+150*R()*R();P.push({X:o.X+Math.cos(a)*r,Y:o.Y+Math.sin(a)*r*.8+30*R(),r:1.2+4.5*R()*R(),z:(R()-.5)*.8,t:W.thahar-.04+.30*R(),w:2,s:R(),q:R(),v:R()})}
  // every drop is thrown up from the bow wave and stops in its place
@@ -72,4 +72,4 @@ export const front=bow('bow',-1.5,9,{envs:[[1.5,HI],[2.12,HI],[2.50,CLK],[3.9,CL
    const g=1-ss(2.09,2.31,t);g1(g);g2(g);far.visible=t<3.2;gt.visible=t<4.9;fl.intensity=8*ss(2.3,2.6,t)*(1-ss(4.2,4.9,t))}}});
 export const FALL={a:2.03,b:2.13};
 
-export {rot,WM,WS,dialTex,shipTex,glowDisc,cloudField,AIR,HI,cv,px2d,HD,gutter};
+export {rot,WM,WS,dialTex,shipTex,glowDisc,cloudField,AIR,HI,cv,px2d,HD,gutter,words,LD as LDb,AZ as AZb,EL as ELb};

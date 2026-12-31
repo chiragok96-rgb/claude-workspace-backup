@@ -91,3 +91,8 @@ Status: v4 is finished: `deliverables/titanic-saath_share_v4.mp4` (1334 frames, 
 ## v5: the camera never stops
 The owner called v4 perfect except that the camera stood still on "thahar jaao". `c1.js`: the camera now glides on (about 8 degrees round them towards the front, slowly closer) while the world stands still; the watch goes most of the way with it (`WZ`) so the words stay in the frame. Only frames 30-163 are new (`tools/join5.sh`).
 Status: finished, `deliverables/titanic-saath_share_v5.mp4`.
+
+## v6 (storyboard sent, full render waits for the owner's OK)
+Owner: the clock on the sea and the two lamps were better. `film6.js` + `c6.js`: b1's clock, zoom begins on "bhar", the camera glides through "thahar" and sinks into v5's heart scene; lamps and ending as in v3.
+Render plan: frames ~42-175 new; 0-41 and 919-end from v3; the rest from v5.
+To do in the full render: v5 joins with a small step at frame 165 in the preview, so render further and join later; "Thahar" ends slightly above y=250; the lamp camera is almost still at 32-34.7 s and 36.3-38.1 s, give it the same slow glide.
