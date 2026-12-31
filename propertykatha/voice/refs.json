@@ -1,0 +1,6 @@
+{
+ "_": "Short clean pieces of Chirag's own recordings; clone.py cuts them out of files already in this repo. 'text' must be word for word what is spoken there.",
+ "steady":  {"file": "../mothers-sari/audio/vo_original.mp3", "from": 53.90, "to": 60.02, "text": "ଯଦି ମା' ନିଜେ ଜମି କିଣିଥାନ୍ତି ଏବଂ ତାଙ୍କର କୌଣସି ସନ୍ତାନ ନଥାନ୍ତି, ତେବେ ପ୍ରଥମେ ସ୍ୱାମୀ,"},
+ "explain": {"file": "../mothers-sari/audio/vo_original.mp3", "from": 34.90, "to": 41.10, "text": "ମା'ଙ୍କ ସ୍ୱାମୀ, ପୁଅ ଓ ଝିଅ ଭାଗ ପାଇବେ। ଯଦି କୌଣସି ସନ୍ତାନଙ୍କ ମୃତ୍ୟୁ ହୋଇଥାଏ,"},
+ "hook":    {"file": "../mothers-sari/audio/vo_original.mp3", "from": 0.0, "to": 6.75, "text": "ମା'ଙ୍କ ମୃତ୍ୟୁ ପରେ ଭାଇ ଯଦି ସବୁ ଜମି ନିଜ ନାଁକୁ କରିନିଏ, ତେବେ ଭଉଣୀମାନେ କ'ଣ ନିଜ ଅଧିକାର ହରାଇଦେବେ?"}
+}

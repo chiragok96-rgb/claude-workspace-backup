@@ -1,0 +1,12 @@
+# Before sending any video
+- [ ] Law and steps checked; unconfirmed points told to the owner
+- [ ] Words of the voice checked against the script; any mismatch told
+- [ ] Draft of every frame watched as contact sheets (every transition, every phrase); `scan.py` shows no jump
+- [ ] Nothing crosses a caption; no label or face cut; no hand on a face; feet on the ground
+- [ ] People rules (`rules-people-and-reuse.md`) read against every person and house
+- [ ] `check_mix.py`: voice on top, no two neighbouring moves alike
+- [ ] First 3 s: finished picture, question on screen, something happens
+- [ ] Whole island in one circle, then logo, PropertyKatha, Follow with the hand pressing it on the spoken word
+- [ ] File: 1080x1920, 30 fps, right length, -14 LUFS, peak at or below -1.5 dB
+- [ ] Source committed and pushed; one new lesson written into the skill
+- [ ] Honest list of what is still not perfect

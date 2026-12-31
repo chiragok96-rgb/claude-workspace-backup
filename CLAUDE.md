@@ -46,4 +46,10 @@ Opuscar-hosted films (bali-rap = latest, bali-toon = rejected cartoon attempt).
   and splice instead of re-rendering everything.
 
 ## PropertyKatha videos
-Use the `propertykatha-reel` skill (`skills/propertykatha-reel/SKILL.md`). Always ask first: **3D or paper-cut?** One connected world, one camera, no cuts, whole-world circle ending. Its rules replace rules 2 and 5 above for these videos.
+Use the `propertykatha-reel` skill (`skills/propertykatha-reel/SKILL.md` and its `references/`). Its rules replace rules 2 and 5 above for these videos.
+- Ask first: **3D or paper-cut?** (if the owner says "you decide", choose and give the reason). One connected world, one camera, no cuts, whole-world circle ending, hand presses Follow.
+- **Sound matters most:** voice always on top, a different soft sound for each camera move, music that follows the meaning, few effects (`references/rules-sound.md`).
+- **Do not reuse people or houses drawn for a community** (`references/rules-people-and-reuse.md`).
+- Script, voice (owner's cloned voice, `propertykatha/voice/`), pictures and sound can all be made here. The owner approves the script first.
+- Test everything yourself before sending (`references/checklist.md`); tell the owner exact seconds of anything doubtful.
+- Improve quality every time, with less time and fewer tokens: start from the newest film of the same style, write each new lesson into the skill, and push.

@@ -6,6 +6,14 @@ description: Make a PropertyKatha reel (Odia property, land and legal explainer,
 
 Approved reference: **"The Gold Thread"** (55 s, made in both styles). The owner said: *"everything was really connected. This is how I really want."* This folder holds the complete working engine, so it works in any account.
 
+**New here (another account, a new month)?** Read this file, then `references/`:
+- `rules-sound.md` music and transition sounds (**most important to the owner**)
+- `rules-people-and-reuse.md` who and what may be reused from old films, and dignity rules
+- `rules-script-and-voice.md` writing the script and making the voice in the owner's own cloned voice
+- `checklist.md` to go through before sending anything
+
+**The whole film can be made here:** topic → script (owner approves) → cloned voice (tested) → pictures → sound → full HD. The owner should only have to say the topic and approve the script. Reply in short, plain English.
+
 ## Step 1: ask which style (every time, before any work)
 If the owner has not already named one, ask, and show `references/style-3d.jpg` and `references/style-paper.jpg`:
 > Which style for this video: **3D** or **paper-cut**? (Or both.)
@@ -19,7 +27,8 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 - The bold look (deep teal and dark red, strong contrast, heavy colours) was accepted but not preferred. **Paper-cut default = the softer earlier look** (Gold Thread / Right Price: ivory and warm gold light, gentle contrast). A little of the bold look may be mixed in, for example at the warning moment.
 - Keep from Four Ribbons: large dark ink on papers, larger captions with a soft dark plate, details between places so no stretch is empty, `tools/` checks. Text must stay easy to read in the softer light.
 - Vary in moderation and learn from what performs; do not lock into one recipe.
-- For the video after Four Ribbons, the owner asked Claude to choose the style from the script and audio, and tell them the choice with the reason.
+- For "Mother's Sari" the owner let Claude choose and got soft paper-cut (family story). If they say "you decide": **paper-cut for family, inheritance, culture; 3D for fraud, documents, office steps**, and tell them why.
+- **Latest paper-cut code and look: `propertykatha/mothers-sari/`** (daylight cream, sage hills, laterite and gold, dark ink captions; dark red only at the warning word). 3D: `kit/`.
 
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
 
@@ -32,20 +41,22 @@ Both share the story, voice, captions, camera idea and ending. Only the material
 6. **One visual metaphor per spoken phrase**, and motion in every frame (wind, breathing, blinking, dust, drifting camera).
 7. **Premium, authentic, never cartoonish.** Ivory, laterite red, leaf green, gold, deep brown. No blue-violet, emoji or sticker fonts. Odisha details must be real. Show Adivasi and SC/ST people with dignity.
 8. **Captions:** 2-4 Odia key words, one accent word in gold or red, small spaced English line below. Out of the top 250 px and bottom 450 px. Nothing may cross them; dark scrim behind when the picture is busy.
-9. **Sound:** voice first, real recorded instruments, foley on every visible action, -14 LUFS, peak <= -1.5 dB.
+9. **Sound:** follow `references/rules-sound.md`: the voice always on top, a different sound for each camera move, music that follows the meaning, few effects, -14 LUFS, peak <= -1.5 dB.
+10. **Follow card:** a paper (or 3D) hand comes in and presses Follow exactly when the voice says it.
+11. **People and houses:** follow `references/rules-people-and-reuse.md`.
 
 For PropertyKatha these replace any general workspace rule about romanised captions or mixing many styles.
 
 ## Step 3: workflow
 Work in the cloud, never on the owner's computer. Never edit `kit/` or an older film; always start a new folder.
-1. **Set up:** `sh setup.sh <new film folder> --asr` (about 1 min; fetches fonts, three.js, Poly Haven textures, recorded instruments and foley, speech model). Needs Node, Python, ffmpeg, Chromium with Playwright, and network access to npm, PyPI, github.com, api.polyhaven.com and dl.polyhaven.org. The folder starts as a full copy of The Gold Thread, which renders as is: use it as the worked example and replace its content.
+1. **Set up:** `sh skills/propertykatha-reel/new_film.sh paper|3d propertykatha/<new-name>` copies the newest approved code of that style and installs everything. (Or by hand: `sh setup.sh <new film folder> --asr`) (about 1 min; fetches fonts, three.js, Poly Haven textures, recorded instruments and foley, speech model). Needs Node, Python, ffmpeg, Chromium with Playwright, and network access to npm, PyPI, github.com, api.polyhaven.com and dl.polyhaven.org. The folder starts as a full copy of The Gold Thread, which renders as is: use it as the worked example and replace its content.
 2. **Time the voice:** put it at `audio/vo.mp3`. `ffmpeg -i audio/vo.mp3 -af silencedetect=n=-34dB:d=0.12 -f null -` for phrase edges, `python3 tools/asr.py audio/vo.mp3 ~/pk-sounds/sherpa-onnx-whisper-turbo 0-2.6 2.7-3.9 ...` for words. Tell the owner about lines spoken but not in the script, or the reverse.
 3. **Fact-check** legal claims by web search. List what could not be confirmed. Names, plots and papers are samples marked as such; never copy a government form.
 4. **Plan in a table:** time, phrase, place on the island, metaphor, action, caption, sound. Pick the linking object and the resolved ending first.
 5. **Set the numbers** (see "Where the timing lives").
 6. **Build the scenes** in `one3d.js` or `onepaper.js`, one `S(name, end, {keys, build, up})` each. `build(o)` returns the models, `up(o)` returns `(t,E)=>...` which poses them at time t. Everything is a pure function of t.
 7. **Test stills:** `node shoot.mjs --f 3d --k .3 --s 3 --j 4 --o T 0 1.2 2.7 ...` then `python3 tools/tc.py T sheet.png 8`. Look at every phrase middle and every journey between places. **Then look at the opening and every face, hand and stamp at full size** (`--k 1`, cropped); small sheets hide blur and floating objects.
-8. **Sound:** rewrite the sections, chords and cue times in `score.py`, then `python3 score.py 3d && python3 mix.py 3d` (or `paper`).
+8. **Sound:** read `references/rules-sound.md`, then rewrite the sections, `JOURNEY` (one sound per camera move),, chords and cue times in `score.py`, then `python3 score.py film && python3 mix.py film -6 -8.5 && python3 tools/check_mix.py` (older films use `3d` or `paper` as the name).
 9. **Final:** `node shoot.mjs --film --f 3d --s 6 --k 1 --r .75 --j 3 --an 4 --o F` in the background. On 4 cores it takes about 9 s per frame, so 4-5 hours for a 55 s film; it resumes and skips finished frames. Give the owner an honest time from the first 50 frames. Never edit the film's files while it renders: pages reload and pick up the change.
 10. **Check:** `python3 tools/scan.py F` for jumps, `python3 tools/sheet.py F sheet.jpg 0 <dur> .8 18` for the whole film.
 11. **Encode:** `sh finish.sh F 3d <Name>` → `out/<Name>.mp4`. Send it, say honestly what is still imperfect, commit the source (not assets, frames, wavs or videos).
@@ -67,6 +78,11 @@ To patch: move only the changed frames to a backup folder and run step 9 again. 
 `cast.js` people: walk, side-step, reach, nod, worry, clothes, skin tones · `puppets.js` paper people · `acts.js` animation helpers (`walk`, `reach`, `kf`, `ss`, `drawTube`, `imp`) · `real.js` trees, grass, clouds, houses · `papers.js` permission letter, patta, tahasil page, stamps, seals · `world.js` Odisha relief map · `cut.js` paper sheets, thread, rings · `kit.js` magnifier, pen, coins, stamp, brass scales.
 
 ## Mistakes already made (do not repeat)
+- The same whoosh at every transition, and thumps as loud as the voice (now measured by `check_mix.py`).
+- A tribal family drawn like characters from other scenes, with the darkest skin and a temple-topped house.
+- A sister's hand over her mother's face in the photo; a swinging cradle crossing a caption; coins that looked like wood.
+- A legal line spoken wrongly because the recording skipped two words: always compare the recording with the script.
+- Running the voice model and four picture workers together: out of memory. One heavy job at a time.
 - **Blurred main person in the opening** (focus was on the house). Focus on the person, aperture about .03.
 - **Cartoonish walking.** No creeping, sliding, sudden turns or back-and-forth. Best is standing, then one real step with the foot lifting and landing. Tie leg phase to distance moved.
 - **Floating:** dancers' feet and objects in hands. Attach props to the hand, feet to the ground height.

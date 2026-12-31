@@ -1,0 +1,20 @@
+# Sound rules (the owner calls this the most important part)
+1. **The voice always wins.** Music about 13-15 dB under it, effects lower still. `mix.py` has a voice guard (effects at least 11 dB, music at least 9 dB under every spoken word). Run `python3 tools/check_mix.py` after every mix: it must say "voice on top everywhere: ok".
+2. **Never one whoosh for every transition.** Each camera move gets its own sound, chosen from what passes the camera (list `JOURNEY` in `score.py`): cloth, leaves, page, footsteps, heavy door air, low breath, rising light. Two neighbours must never be alike; the checker prints "TOO ALIKE". A sound may return only after several others.
+3. **Quiet and slow by default.** Moves sit about 18-24 dB under the voice. Vary pitch, length, direction and pan. Sad move: a low breath or nothing. Happy move: light and rising.
+4. **Do not decorate everything.** An action gets a sound only if the viewer sees it. At most one hard hit in the film (the warning word); then half a second of near silence, which makes it stronger.
+5. **Music follows the meaning**, with real recorded instruments:
+
+| Moment | Music |
+|---|---|
+| Family, memory, loss | soft piano or harp, solo cello, slow |
+| Dispute, fraud, question ("controversial") | harp stops, low string pulse, quiet tremolo, no melody |
+| Warning word | one hit, then a held breath |
+| Law, documents, steps | light plucked strings, few notes, one small bell for each item |
+| Solution | warmth returns, flute or violin takes the tune |
+| Whole island | full strings, the only big moment, light drums |
+| Follow card | the tune resolves; ends on a complete chord |
+
+6. One short melody per film, belonging to its main person or object. It starts alone, breaks at the problem, and is whole at the end.
+7. Drums only where the picture asks. Never under a sad line.
+8. Final file: -14 LUFS, peak at or below -1.5 dB. Claude cannot hear like a person: it measures. Ask the owner to listen once on a phone speaker.

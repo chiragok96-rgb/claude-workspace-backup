@@ -1,11 +1,31 @@
-# PropertyKatha — handoff
+# PropertyKatha: start here on a new account
 
-Paste this into a new Claude Code session that has this repo open:
+**First message to paste in a new Claude Code session with this repository selected:**
 
-> Read `propertykatha/HANDOFF.md` and continue the PropertyKatha work.
+> Read `CLAUDE.md`, `propertykatha/HANDOFF.md` and `skills/propertykatha-reel/SKILL.md` with its references. We are continuing the PropertyKatha page. My next topic is: ...
 
-## Start here for any new video
-Use the skill `skills/propertykatha-reel/SKILL.md`. **Ask Chirag first: 3D or paper-cut?** Both are the approved format from "The Gold Thread" (`gold-thread/`): one connected island, one camera, no cuts, and an ending where the whole world is seen in one circle before the Follow card. Where older notes below differ, the skill wins.
+## Once, on the new account
+1. Connect GitHub to the new Claude account and give it this repository.
+2. Make a cloud environment. In its network settings allow the hosts listed in `propertykatha/voice/setup.sh` (voice) and also: `api.polyhaven.com`, `dl.polyhaven.org`, `registry.npmjs.org`, `pypi.org`, `files.pythonhosted.org`, `github.com`, `release-assets.githubusercontent.com`, `raw.githubusercontent.com` (pictures and sounds).
+3. Other skills: `bash scripts/install-skills.sh`. The PropertyKatha skill loads by itself through `.claude/skills/`.
+4. If the work is not on the `main` branch, say in the first message which branch to use.
+
+## Films so far
+| Film | Folder | Style | Owner's verdict |
+|---|---|---|---|
+| The Gate | `film/` | 3D land and map | first video |
+| Registry vs Patta | `the-name/` | desk, brass figures | "too great" |
+| Ten Years | `ten-years/` | desk | delivered |
+| The Gold Thread (SC/ST land) | `gold-thread/` | 3D **and** paper-cut | "this is how I really want", the format |
+| The Right Price (compensation) | `right-price/` | paper-cut | liked, soft look |
+| The Four Keys | `four-keys/` | realistic 3D | rejected: no realistic Blender look again |
+| The Four Ribbons (Section 44) | `four-ribbons/` | bold paper-cut | good, but too much contrast |
+| Mother's Sari (Section 15) | `mothers-sari/` | soft paper-cut | newest code, sound and people rules |
+
+Finished MP4 files are not all in this repository (they are large): keep your own copies from the chats. Any film can be rendered again from its folder.
+
+## Owner in one paragraph
+Not a technical person; wants short, plain answers and honest opinions, not many questions. Wants premium, clean, never cartoonish work, one continuous shot, voice clear above everything, varied soft sounds, and every video better than the last with little time and few tokens. Give a real time estimate, send the full HD file, and say what is still not perfect.
 
 ## The project
 - **PropertyKatha** is Chirag's premium, classic Instagram page about Odisha property and real estate. It is not a religious page.
@@ -59,7 +79,7 @@ Use the skill `skills/propertykatha-reel/SKILL.md`. **Ask Chirag first: 3D or pa
 - **Canvas 2D:** subtitles, map, documents, magnifier, stamp, grain, vignette.
 - **Python (NumPy + SciPy):** `score.py` synthesises the piano, strings and sound effects. `score_split.py` with `NOMUSIC=1` writes the sound effects without the music.
 - **FFmpeg 6.1:** ducks the music under the voice (sidechain), sets loudness, encodes H.264 at 9 Mbps with AAC 256k and faststart.
-- **Known limit:** Hugging Face downloads are blocked in the cloud container, so Whisper ASR can't run there. Time the phrases with `ffmpeg silencedetect` instead.
+- Speech-to-text works from the k2-fsa GitHub release (`tools/asr.py` in each newer film).
 
 ## How to re-render (from `propertykatha/film/`)
 ```bash
