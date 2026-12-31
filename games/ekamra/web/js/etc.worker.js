@@ -18,4 +18,5 @@ export function decode(s, w, h, n, alpha) {
     }
   } return out;
 }
-if (typeof self !== 'undefined' && typeof WorkerGlobalScope !== 'undefined') self.onmessage = e => { const { id, src, w, h, n, a } = e.data, out = decode(new Uint8Array(src), w, h, n, a); self.postMessage({ id, out }, [out.buffer]); };
+export const job = () => (m, post) => { const { id, src, w, h, n, a } = m, out = decode(new Uint8Array(src), w, h, n, a); post({ id, out }, [out.buffer]); };
+if (typeof WorkerGlobalScope !== 'undefined') { const f = job(); self.onmessage = e => f(e.data, (d, t) => self.postMessage(d, t)); self.postMessage('up'); }

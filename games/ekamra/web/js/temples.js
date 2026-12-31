@@ -1,4 +1,5 @@
 // All temples of the map: placement, stone material, level of detail, waving flags.
+import { Job } from './job.js';
 import { THREE, U, Q, mat, depthFS } from './engine.js';
 const u = v => ({ value: v }), DEC = 'vec3 dec(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}\n';
 const FLAG = 'if(int(aCol.a+.5)==7){ float a=aUv.x/2048.,t=uTime*4.2-a*6.+w.x; w.x+=0.; w.z+=sin(t)*a*.42; w.y+=(cos(t*1.3)*.10-a*.22)*a; }';
@@ -19,7 +20,7 @@ export class Temples {
     const G = W.ling, L = this.list = []; const add = (t, x, z, h, r, a, o = {}) => L.push({ t, x, z, h, r, a, y: city.H(x, z), seed: Math.abs(Math.round(x * 13 + z * 7)) % 997 + 1, o: 0, ...o }); add('ling', G.peak[0], G.peak[1], 55, 36, G.ang, { big: 1 }); add('gate', G.gate[0], G.gate[1], 16, 8, G.ang);
     const cx = -251, cz = 1163, hg = { x: cx - 110, z: cz - 110, s: 5, n: 45, m: 45, h: null }; hg.h = Float32Array.from({ length: 2025 }, (_, k) => city.H(hg.x + (k % 45) * 5, hg.z + Math.floor(k / 45) * 5)); add('wall', cx, cz, 5.4, 105, 0, { pts: G.comp, gate: G.gate, gw: 6.3, th: 1.1, mer: 1, hg }); for (const s of G.shr) { const w = Math.sqrt(s[2]); add('rekha', s[0], s[1], 3.4 + w * .95, w * .52, G.ang, { painted: false }); }
     for (const t of W.temples) if (!(Math.abs(t.x - G.peak[0]) < 6 && Math.abs(t.z - G.peak[1]) < 6)) { const k = Math.abs(Math.round(t.x * 3 + t.z * 5)) % 10; add(t.t, t.x, t.z, t.h, t.r, FACE[t.t] ?? (/Kedar|Gouri/.test(t.n) ? Math.PI / 2 : k < 7 ? 0 : k < 9 ? Math.PI : Math.PI / 2), { n: t.n }); }
-    this.list.forEach((T, i) => { T.id = i; T.L = [null, null, null]; T.cur = -1; }); this.w = new Worker(new URL('./temple.worker.js', import.meta.url), { type: 'module' }); this.busy = null; this.w.onmessage = e => this.got(e.data); this.w.onerror = e => console.error('temple worker', e.message, e.lineno);
+    this.list.forEach((T, i) => { T.id = i; T.L = [null, null, null]; T.cur = -1; }); this.w = new Job('temple'); this.busy = null; this.w.onmessage = e => this.got(e.data);
   }
   got({ id, lod, r }) { this.busy = null; const T = this.list[id], g = new THREE.BufferGeometry(), at = (n, a, s) => g.setAttribute(n, new THREE.BufferAttribute(a, s, false)); at('aPos', r.p, 4); at('aNrm', r.n, 4); at('aUv', r.u, 2); at('aCol', r.c, 4); g.setIndex(new THREE.BufferAttribute(r.i, 1)); let R = 0; for (let i = 0; i < r.p.length; i += 4) { const x = r.p[i] / 256, z = r.p[i + 2] / 256; R = Math.max(R, x * x + z * z); } const cy = (r.y0 + r.y1) / 2; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, cy, 0), Math.hypot(Math.sqrt(R), (r.y1 - r.y0) / 2)); const m = new THREE.Mesh(g, this.m), s = new THREE.Mesh(g, this.d); for (const q of [m, s]) { q.position.set(T.x, 0, T.z); q.updateMatrix(); q.updateMatrixWorld(true); q.matrixAutoUpdate = false; q.visible = false; } m.renderOrder = 1; this.g.add(m); this.sg.add(s); T.L[lod] = { m, s, n: r.i.length / 3 }; T.w = -1; }
   update(cam) {
