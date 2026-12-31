@@ -56,3 +56,6 @@ Render with `--q "txt=new" --film-file film4.js`; frames 0-78 and 1176-1204 are 
 
 ## Version 5: one straight fall
 The owner found v4's zoom into the ship odd and wanted to be with the two of them just after 1 s. v4 also had one wrong frame (73: the camera was inside the ship). `film5.js` + `w0b.js`: we look at the two of them from the first frame, the distance shrinks in one breath, through the middle of the skylight, there by about 1.2 s; "Ankichi mun" stands in the room and he draws while it is sung. `cabin.js` only got optional arguments. Join: `tools/join5.sh`.
+
+## Version 6: the fall on a slant
+The owner felt v5 "just dipped in" from straight overhead (80 degrees) and asked for 65-75. `film6.js` + `w0c.js`: from behind and above at 60 degrees (reads as about 65 with the wide lens), starting closer (1500), eased softer, the tilt to the room spread over .75-1.68 s so fall and tilt are one move. Clouds that stood in the way of the rise at the end are left out. Frames 54-194 are v5's. Join: `tools/join6.sh`.
