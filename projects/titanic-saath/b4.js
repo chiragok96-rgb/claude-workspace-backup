@@ -29,7 +29,7 @@ export const IN1={a:24.14,b:24.42},IN2={a:26.02,b:26.32},IN3={a:30.74,b:31.02},I
 // ---- the tear in her eye: it swells on the lid, lets go, and we go with it. SG(t) = where it is on the screen and how big
 const TX0=.62,TR=.34,TF0=25.76,tearE=t=>{const u=ez((t-24.98)/.70),q=Math.max(0,t-TF0);return{x:TX0,y:cy-lerp(.74,1.17,u*u)-5.2*q*q-7*q*q*q,z:.92,k:.02+.98*u,on:t>24.98}};
 const c0=(()=>{const z=zoomAt(TF0),p=z.p.multiplyScalar(SC).add(IG),T=tearE(TF0),d=p.z-T.z;return[540+(T.x-p.x)/d/PXU,960-(T.y-p.y-(-.0))/d/PXU,TR/d/PXU]})();
-const BIG=[540,846,300],SG=t=>{const u=(t-TF0)/.62,e=ez(u);return[lerp(c0[0],BIG[0],e),lerp(c0[1],BIG[1],e),Math.exp(lerp(Math.log(c0[2]),Math.log(BIG[2]),e))]};
+const BIG=[540,846,300];export const SG=t=>{const u=(t-TF0)/.62,e=ez(u);return[lerp(c0[0],BIG[0],e),lerp(c0[1],BIG[1],e),Math.exp(lerp(Math.log(c0[2]),Math.log(BIG[2]),e))]};
 const eyeKeys=[...range(23.9,TF0,60).map(t=>{const z=zoomAt(t);return[t,z.p.multiplyScalar(SC).add(IG).toArray(),z.l.multiplyScalar(SC).add(IG).toArray(),z.f,z.roll]}),...range(TF0+.02,26.48,37).map(t=>{const[x,y,r]=SG(t),T=tearE(t),d=TR/(r*PXU),k=d*PXU,px=T.x-(x-540)*k,py=T.y+(y-960)*k,L=zoomAt(TF0),l0=L.l.multiplyScalar(SC).add(IG),w=ez((t-TF0)/.2);return[t,[px,py,T.z+d],[px,py,T.z+d-9],46,0]})];
 const EYV=E1({top:'#1a1016',mid:'#3a2020',low:'#5a3028',midAt:.4,gain:.5},['#3a2020',60,120],{dir:[-.5,.8,.9],color:'#ffeadc',power:2.0,size:6},['#ffe4da','#8a5a58',.95],{bloom:.5,sat:1.12});
 export const eyeB=TK('eyeB',23.9,26.5,[[23.9,EYV],[26.5,EYV]],eyeKeys,s=>{const w=2.06,top=x=>1.12*Math.pow(Math.max(0,1-Math.pow(Math.abs(x-.10)/(w+(x>0?.04:-.02)),2.3)),.72),bot=x=>-.86*Math.pow(Math.max(0,1-Math.pow(Math.abs(x+.04)/(w+(x>0?.10:-.08)),2.2)),.80);

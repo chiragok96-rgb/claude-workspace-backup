@@ -7,15 +7,15 @@ export const MS=.212,AF=30*D,RM=241,RI=PI-AF;                                   
 const cv=(L,f=v=>v)=>{const g=pchip(L.map(q=>q[0]),L.map(q=>f(q[1])));return t=>g(clamp(t,L[0][0],L.at(-1)[0]))};
 // ---- the fall, in ship metres. RP = radius of the clock in frame pixels, then the distance to the two of them
 const px2d=r=>RM*960/(Math.tan(23*D)*r),FZ={az:142,r:6.1,h:4.3},d1=Math.hypot(FZ.r,FZ.h),e1=Math.atan2(FZ.h,FZ.r)/D;
-const LD=cv([[-1.9,px2d(150)],[-1.0,px2d(151)],[-.4,px2d(158)],[0,px2d(170)],[.35,px2d(202)],[.7,px2d(246)],[1.1,px2d(315)],[1.54,px2d(425)],[1.84,px2d(540)],[1.95,px2d(700)],[2.05,px2d(1150)],[2.15,240],[2.25,92],[2.35,37],[2.45,18],[2.55,11.4],[2.66,8.9],[2.82,7.8],[3.1,d1]],Math.log);
+const LD=cv([[-1.9,px2d(150)],[-1.0,px2d(151)],[-.4,px2d(158)],[0,px2d(170)],[.35,px2d(202)],[.7,px2d(246)],[1.1,px2d(315)],[1.54,px2d(420)],[1.84,px2d(516)],[1.97,px2d(592)],[2.06,px2d(800)],[2.14,px2d(1380)],[2.21,190],[2.29,80],[2.38,32],[2.47,16.6],[2.56,11.2],[2.66,8.9],[2.82,7.8],[3.1,d1]],Math.log);
 export const dist=t=>Math.exp(LD(t));
-const AZ=cv([[-1.9,30],[-1.4,27.5],[-.6,14],[0,5],[.35,12],[.75,25],[1.2,30],[1.75,30.5],[1.95,35],[2.15,64],[2.35,108],[2.55,134],[2.75,140.6],[3.1,142]]),EL=cv([[-1.9,85],[1.8,84.5],[2.0,82],[2.15,76],[2.3,61],[2.45,46],[2.6,38.5],[2.8,35.8],[3.1,e1]]);
+const AZ=cv([[-1.9,30],[-1.4,27.5],[-.6,14],[0,5],[.35,12],[.75,25],[1.2,30],[1.75,30.3],[1.98,33],[2.19,64],[2.38,108],[2.56,134],[2.75,140.6],[3.1,142]]),EL=cv([[-1.9,85],[1.8,84.5],[2.03,82.5],[2.19,76],[2.33,61],[2.47,46],[2.61,38.5],[2.8,35.8],[3.1,e1]]);
 const D0=px2d(540),fall=t=>{const d=dist(t),a=AZ(t)*D,e=EL(t)*D,k=Math.pow(clamp(1-(d-d1)/(D0-d1)),1.25),A=HD.map(v=>v*k),w=clamp(1-(d-d1)/70);return{p:[A[0]-Math.sin(a)*Math.cos(e)*d,A[1]+Math.sin(e)*d,A[2]-Math.cos(a)*Math.cos(e)*d],l:[A[0]+1.35*w,A[1]-.12*w,A[2]-1.75*w],f:lerp(46,47,w)}};
 const rot=(p,a,k)=>[(p[0]*Math.cos(a)+p[2]*Math.sin(a))*k,p[1]*k,(-p[0]*Math.sin(a)+p[2]*Math.cos(a))*k];
 const keys=(a,b,f)=>[...Array(Math.round((b-a)*60)+1)].map((_,i)=>{const t=a+i/60,c=fall(t);return[t,f(c.p),f(c.l),c.f]});
 // ---- the clock: the ship turns, its bow wipes the upper numerals into the letters
 export const shipA=cv([[-1.9,-241],[-.8,-203],[0,-150],[.45,-108],[.70,-86],[.86,-60],[1.02,-36],[1.22,-21],[1.44,-10],[1.56,8],[1.72,24],[1.92,30],[3,30]].map(([t,a])=>[t,a*D]));
-const sweep=t=>lin(t,[[.60,-108],[.74,-79],[.90,-49],[1.06,-19],[1.44,-13],[1.54,10],[1.64,40],[1.74,70],[1.84,106]])*D;
+const sweep=t=>lin(t,[[.60,-108],[.74,-79],[.90,-49],[1.06,-19],[1.36,-14],[1.45,10],[1.53,40],[1.61,70],[1.70,106]])*D;
 const WM=520,q=4,dialTex=()=>canvasTex(WM*q,WM*q,g=>{g.fillStyle='#000';g.fillRect(0,0,WM*q,WM*q);g.globalCompositeOperation='lighter';g.translate(WM*q/2,WM*q/2);g.scale(q,q);const R=RM;g.strokeStyle='#f00';for(const[r,w]of[[R,5.4],[R*.925,2.6]]){g.lineWidth=w;g.beginPath();g.arc(0,0,r,0,7);g.stroke()}
  for(let i=0;i<60;i++){const a=i/30*PI;g.lineWidth=i%5?2.9:7;g.beginPath();g.moveTo(Math.sin(a)*R*.925,-Math.cos(a)*R*.925);g.lineTo(Math.sin(a)*R,-Math.cos(a)*R);g.stroke()}
  g.textAlign='center';g.textBaseline='middle';const N=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'],tx=(s,i,z,c)=>{const a=i/6*PI;g.font=`${z}px Cinz`;g.fillStyle=c;g.fillText(s,Math.sin(a)*R*.755,-Math.cos(a)*R*.755+z*.04)};N.forEach((n,i)=>tx(n,i,38,i>3&&i<9?'#f00':'#0f0'));[...'PALBHAR'].forEach((c,i)=>tx(c,i-3,75,'#00f'))},0);
@@ -68,6 +68,6 @@ export const front=bow('bow',-1.5,9,{envs:[[1.5,HI],[2.12,HI],[2.50,CLK],[3.9,CL
  keys:[...keys(1.75,3.08,p=>p),...swing,[6.4,...Object.values(orbCam(A1+1.2*D,4.96,.16,1.01,46))],...DIVE],x:{minSub:t=>t<2.7?6:3,maxSub:t=>t<2.8?28:12},
  build:(s,{S,fill})=>{const U=S.userData.U,far=titanic({from:-134.5,to:-70.01,lit:.6,stay:0}),g1=glowDisc(s,0,0,RM*1.12,'#ffa040',.95,.35),g2=glowDisc(s,...(p=>[p[0],p[2]])(rot([RM*.5,0,-RM*.75],-RI,1)),RM*2.1,'#ff7a4a',.34,.4),gt=gutter(s),w=words(s);s.add(far);
   const c0=new THREE.Color('#1a5a86'),c1=new THREE.Color('#1b4680'),c2=new THREE.Color('#34507e'),A0=119*D,v0=V3(...rot([.35,.8,-.45],-RI,1)),v1=V3(.8,.35,.5).normalize(),v2=V3(Math.sin(A0),.10,Math.cos(A0)).normalize(),fl=new THREE.PointLight('#ffe0cc',0,11,1.3);fl.position.set(...orb(128*D,4,1.5));s.add(fl);
-  return t=>{const a=ss(2.0,2.3,t),b=ss(4.1,4.9,t);U.sw.value=9;U.fo.value=1-ss(2.18,2.42,t);U.deep.value.copy(c0).lerp(c1,a).lerp(c2,b);U.sd.value.copy(v0).lerp(v1,a).lerp(v2,b).normalize();U.sp.value=lerp(lerp(1.5,4,a),5,b);U.ld.value=lerp(230,46,ss(2.05,2.35,t));U.mr.value=lerp(.75,.9,a);
-   const g=1-ss(2.05,2.28,t);g1(g);g2(g);far.visible=t<3.2;gt.visible=t<4.9;fl.intensity=8*ss(2.3,2.6,t)*(1-ss(4.2,4.9,t))}}});
-export const FALL={a:1.965,b:2.085};
+  return t=>{const a=ss(2.04,2.33,t),b=ss(4.1,4.9,t);U.sw.value=9;U.fo.value=1-ss(2.21,2.44,t);U.deep.value.copy(c0).lerp(c1,a).lerp(c2,b);U.sd.value.copy(v0).lerp(v1,a).lerp(v2,b).normalize();U.sp.value=lerp(lerp(1.5,4,a),5,b);U.ld.value=lerp(230,46,ss(2.09,2.37,t));U.mr.value=lerp(.75,.9,a);
+   const g=1-ss(2.09,2.31,t);g1(g);g2(g);far.visible=t<3.2;gt.visible=t<4.9;fl.intensity=8*ss(2.3,2.6,t)*(1-ss(4.2,4.9,t))}}});
+export const FALL={a:2.03,b:2.13};
