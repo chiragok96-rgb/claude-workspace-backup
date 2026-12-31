@@ -15,6 +15,12 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 
 **Only these two.** A third look, photo-realistic Blender people with faces kept out of frame ("The Four Keys", first version), was rejected by the owner. "3D" always means the Gold Thread look with this engine, even when the owner asks for more realism.
 
+**Owner's latest direction (after "The Four Ribbons", the bold paper-cut):**
+- The bold look (deep teal and dark red, strong contrast, heavy colours) was accepted but not preferred. **Paper-cut default = the softer earlier look** (Gold Thread / Right Price: ivory and warm gold light, gentle contrast). A little of the bold look may be mixed in, for example at the warning moment.
+- Keep from Four Ribbons: large dark ink on papers, larger captions with a soft dark plate, details between places so no stretch is empty, `tools/` checks. Text must stay easy to read in the softer light.
+- Vary in moderation and learn from what performs; do not lock into one recipe.
+- For the video after Four Ribbons, the owner asked Claude to choose the style from the script and audio, and tell them the choice with the reason.
+
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
 
 ## Step 2: the rules that make it this format (never drop these)
