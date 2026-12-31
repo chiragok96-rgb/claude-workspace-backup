@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">ଏକାମ୍ର Ekamra</string>
+  <style name="Game" parent="@android:style/Theme.NoTitleBar.Fullscreen"><item name="android:windowBackground">@color/bg</item></style>
+  <color name="bg">#2b070c</color>
+</resources>
