@@ -30,9 +30,11 @@ export const stairs=TK('stairs',37.6,44.5,[[37.6,HALL],[44.5,{...HALL,look:{...H
  const a=P9(s,{...IVORY,veil:'#d9c8a8'},0,0,0,0),b=P9(s,JACK,-CS,LY,CZ0,PI,1.04);curls(a,{st:t=>({a:.06+.10*(1-ss(40.8,41.4,t)),W:[.1,-.1,.5],w:.06})});const gown=[];a.traverse(o=>{const m=o.material;if(m?.map?.image?.width===2048){o.material=m.clone();o.material.onBeforeCompile=m.onBeforeCompile;o.material.emissive=new THREE.Color('#fff6e8');o.material.emissiveMap=m.map;gown.push(o.material)}});for(const m of gown)m.emissiveIntensity=.03;
  const fill=new THREE.PointLight('#ffe8cc',2.6,9,1.4);s.add(fill);const HL=new THREE.PointLight('#ffc46a',0,4,1.5);s.add(HL);const hh=halo(s,0,LY+1.0,CZ0+.25,1.2,'#ffc46a',0);
  // rose petals fall when their hands meet
- const PC=['#c8142f','#a80f28','#e23b50','#f06a78','#f7cfc8','#fff1e4'],near=p=>ss(.9,2.2,p.distanceTo(s.userData.cp||V3(0,99,0)));
- inst(s,petalG,new THREE.MeshStandardMaterial({side:2,roughness:.65,emissive:'#7a1020',emissiveIntensity:.30}),PC,330,(i,t,O,R)=>{const t0=W.saath+.05+R[1]*2.4,q=t-t0;if(q<0)return false;const v=.75+.5*R[3],y=LY+4.6-v*q;if(y<LY+.05)return false;O.position.set((R[0]-.5)*4.4+.22*Math.sin(q*1.7+i),y,LZ-1.1+R[2]*4.6+.12*Math.sin(q*1.3+i*2));const c=Math.abs(O.position.x)<1.2&&O.position.z>LZ-.1&&y>LY+2.25?0:1;O.rotation.set(q*1.6+i,q*1.1+i*2,i);O.scale.setScalar((.075+.05*R[4])*near(O.position)*c)});
- inst(s,BX,new THREE.MeshBasicMaterial({color:new THREE.Color(1.8,1.3,.65),fog:false}),['#fff'],260,(i,t,O,R)=>{O.position.set((R[0]-.5)*4.6,LY-1+R[1]*6+.15*Math.sin(t*.9+i),LZ-1+R[2]*5);O.scale.setScalar((.007+.014*R[3]*R[3])*(.6+.4*Math.sin(t*3+i))*near(O.position))});
+ const PC=['#c8142f','#a80f28','#e23b50','#f06a78','#f7cfc8','#fff1e4'],near=p=>ss(.9,2.2,p.distanceTo(s.userData.cp||V3(0,99,0))),
+  // nothing ever falls across the title: seen from the camera, petals and sparks fade out before they reach the letters
+  TA=at(C6,44,262,DS).p,TB=at(C6,1000,606,DS).p,clear=p=>{const c=s.userData.cp;if(!c||p.z<Z||p.z>c.z-.05)return 1;const k=(c.z-Z)/(c.z-p.z),x=c.x+(p.x-c.x)*k,y=c.y+(p.y-c.y)*k;return ss(.01,.15,Math.hypot(Math.max(TA.x-x,x-TB.x,0),Math.max(TB.y-y,y-TA.y,0)))};
+ inst(s,petalG,new THREE.MeshStandardMaterial({side:2,roughness:.65,emissive:'#7a1020',emissiveIntensity:.30}),PC,330,(i,t,O,R)=>{const t0=W.saath+.05+R[1]*2.4,q=t-t0;if(q<0)return false;const v=.75+.5*R[3],y=LY+4.6-v*q;if(y<LY+.05)return false;O.position.set((R[0]-.5)*4.4+.22*Math.sin(q*1.7+i),y,LZ-1.1+R[2]*4.6+.12*Math.sin(q*1.3+i*2));O.rotation.set(q*1.6+i,q*1.1+i*2,i);O.scale.setScalar((.075+.05*R[4])*near(O.position)*clear(O.position))});
+ inst(s,BX,new THREE.MeshBasicMaterial({color:new THREE.Color(1.8,1.3,.65),fog:false}),['#fff'],260,(i,t,O,R)=>{O.position.set((R[0]-.5)*4.6,LY-1+R[1]*6+.15*Math.sin(t*.9+i),LZ-1+R[2]*5);O.scale.setScalar((.007+.014*R[3]*R[3])*(.6+.4*Math.sin(t*3+i))*near(O.position)*clear(O.position))});
  // her steps: one stair at a time, arriving as his hand reaches her
  const N0=8,S0=37.9,SD=.345,climb=t=>{const x=clamp((t-S0)/SD,0,N0),i=Math.floor(x),f=x-i;return i+ss(0,1,f)*.7+f*.3};
  return(t,cam)=>{s.userData.cp=cam.position;wf.uniforms.t.value=t;const gu=clamp((t-HO.a)/(HO.b-HO.a));
@@ -44,6 +46,6 @@ export const stairs=TK('stairs',37.6,44.5,[[37.6,HALL],[44.5,{...HALL,look:{...H
   b.userData.pose(t,{face:t<41.4?'smile':t<42.3?'happy':'smile',armL:[-.12,.10,.2],armR:[-.12,.10,.2],headX:lerp(.02,.16,tj)*(1-ss(40.3,41,t))-.02,headY:.18*tj*(1-ss(40.4,41,t))+.08*tr,tilt:.05*tj+.05*lean,lean:.05*lean,wind:.05});a.updateWorldMatrix(true,true);b.updateWorldMatrix(true,true);
   // one hand held out, then held; then both
   const jn=ss(W.saath-.38,W.saath,t),hb=ss(W.saath+.05,W.ho,t),HP=V3(lerp(.02,.0,jn),LY+lerp(.98,1.02,hb),CZ0+lerp(.42,.26,hb)),HF=V3(0,LY+1.02,CZ0-.20);reach(b,0,HP,of);reach(a,1,HP.clone().add(V3(.03,.02,0)),jn);reach(b,1,HF,hb);reach(a,0,HF.clone().add(V3(.03,.02,0)),hb);
-  const gl=ss(W.saath-.15,W.saath+.55,t);HL.position.set(0,LY+1.12,CZ0+.55);HL.intensity=.7*gl;hh.position.set(0,LY+1.02,CZ0+.36);hh.material.opacity=.20*gl*(1-ss(42.9,43.3,t));hh.scale.setScalar(.9+.5*gl);
-  fill.intensity=lerp(1.5,2.4,ss(40.2,40.9,t))*(1-.65*ss(42.7,43.4,t));fill.position.set(.5,LY+2.0,Math.max(a.position.z,LZ)+2.9);wl.intensity=15*ss(38.9,39.4,t)}
+  const gl=ss(W.saath-.15,W.saath+.55,t);HL.position.set(0,LY+1.12,CZ0+.55);HL.intensity=.55*gl*(1-.9*ss(42.65,43.15,t));hh.position.set(0,LY+1.02,CZ0+.36);hh.material.opacity=.20*gl*(1-ss(42.6,43.05,t));hh.scale.setScalar(.9+.5*gl);
+  fill.intensity=lerp(1.5,2.4,ss(40.2,40.9,t))*(1-.78*ss(42.6,43.2,t));fill.position.set(.5,LY+2.0,Math.max(a.position.z,LZ)+2.9);wl.intensity=15*ss(38.9,39.4,t)}
 },{minSub:3});

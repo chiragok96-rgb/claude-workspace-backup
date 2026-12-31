@@ -74,6 +74,7 @@ export const night=TK('night',7.9,16.3,[[7.9,NT],[16.3,NT]],[[7.9,...Object.valu
   a.updateWorldMatrix(true,true);j.updateWorldMatrix(true,true);
   if(hold>0){const m=V3(15.98,lerp(16.62,16.44,ss(8.4,10.1,t)),ZA);reach(j,1,m.clone().add(V3(-.05,.02,.10)),hold);reach(j,0,m.clone().add(V3(-.05,.02,-.10)),hold);reach(a,0,m.clone().add(V3(.05,-.02,.10)),hold);reach(a,1,m.clone().add(V3(.05,-.02,-.10)),hold)}
   else if(t<11.6){const k=1-ss(11.2,11.6,t),gp=.30*ss(10.1,10.7,t);const m=V3(15.98,16.44,ZA);reach(j,1,m.clone().add(V3(-.05,.0,.10)),k);reach(j,0,m.clone().add(V3(-.05,.0,-.10)),k);reach(a,0,m.clone().add(V3(.05,-.04-gp,.10)),k);reach(a,1,m.clone().add(V3(.05,-.04-gp,-.10)),k)}
+  if(st>0&&t<TC+1){const op=st*(1-emb);reach(j,0,j.localToWorld(V3(-.50,1.04,.26)),op);reach(j,1,j.localToWorld(V3(.50,1.04,.26)),op)}
   if(emb>0){reach(j,0,a.localToWorld(V3(.10,.92,-.20)),emb);reach(j,1,a.localToWorld(V3(-.12,.78,-.20)),emb);reach(a,0,j.localToWorld(V3(.13,1.12,-.19)),emb);reach(a,1,j.localToWorld(V3(-.13,1.12,-.19)),emb)}}
 },{minSub:4});
 const mix=(A,B,k)=>A.map((v,i)=>lerp(v,B[i],k));
