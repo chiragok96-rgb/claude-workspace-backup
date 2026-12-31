@@ -72,4 +72,4 @@ export const front=bow('bow',-1.5,9,{envs:[[1.5,HI],[2.12,HI],[2.50,CLK],[3.9,CL
    const g=1-ss(2.09,2.31,t);g1(g);g2(g);far.visible=t<3.2;gt.visible=t<4.9;fl.intensity=8*ss(2.3,2.6,t)*(1-ss(4.2,4.9,t))}}});
 export const FALL={a:2.03,b:2.13};
 
-export {rot,WM,WS,dialTex,shipTex,glowDisc,cloudField,AIR,HI,cv,px2d,HD,gutter,words,LD as LDb,AZ as AZb,EL as ELb};
+export {rot,WM,WS,dialTex,shipTex,glowDisc,cloudField,AIR,HI,cv,px2d,HD,gutter,words,dropM,LD as LDb,AZ as AZb,EL as ELb};
