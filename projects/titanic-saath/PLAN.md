@@ -96,3 +96,4 @@ Status: finished, `deliverables/titanic-saath_share_v5.mp4`.
 Owner: the clock on the sea and the two lamps were better. `film6.js` + `c6.js`: b1's clock, zoom begins on "bhar", the camera glides through "thahar" and sinks into v5's heart scene; lamps and ending as in v3.
 Render plan: frames ~42-175 new; 0-41 and 919-end from v3; the rest from v5.
 To do in the full render: v5 joins with a small step at frame 165 in the preview, so render further and join later; "Thahar" ends slightly above y=250; the lamp camera is almost still at 32-34.7 s and 36.3-38.1 s, give it the same slow glide.
+v6b: the owner said the first preview was out of sync; the opening now keeps version 3's own times (letters done at 1.70, fall from about 1.95) with only a slight push on "bhar". Full quality clip `deliverables/titanic-saath_opening_v6b.mp4`: frames 0-44 v3, 45-163 new, from 164 v5. Lamps and full film wait for the owner's OK on this.
