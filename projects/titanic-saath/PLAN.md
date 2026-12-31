@@ -43,3 +43,21 @@ Fast zooms need many blur samples: 3-8 per frame shows stacked outlines, 24-40 i
 The owner rejected v2 as the same film again and missed the aerial start. `storyboard/storyboard-1.jpg` and `-2.jpg` show the new version. New stills are real 3D scenes in `storyboard/new.js` (render: `node shoot.mjs --k 1 --o T --film-file storyboard/new-a.js --q "txt=new" 2 12 22 32 42 52 62 72`; 92-122 are the pictures inside the tears).
 - New: aerial sea clock with the ship as its hand (0.0-2.3), dive (2.3-3), frozen splash (to 4.4), her eye (24.6), falling tears (26), lamp light on the ship's side (31.4) and her answer (36.3), the clock opens onto the aerial view (43-44.46).
 - Kept: heart, rockets and leap, party, staircase.
+
+## v3: new opening, new middle, new ending (`film3.js`)
+
+v2 (`film.js`, a1-a5) is unchanged and can still be rendered. v3 keeps its heart, rockets, party and staircase, and replaces the rest:
+
+| Seconds | What | File |
+|---|---|---|
+| 0 - 2.4 | One fall from the first frame: clouds, the sea is a clock made of foam, the ship is its hand and wipes the numerals into PAL BHAR | `b1.js` (`sky`), `sea.js` (`dial`) |
+| 2.4 - 5.2 | Everything stops: the splash hangs in the air and is "Thahar jaao"; the camera swings round to her | `b1.js` (`front`) |
+| 24.1 - 26.2 | Into her eye, Jack is alive in it; a tear swells and falls | `b4.js` (`eyeB`, `him`) |
+| 26.1 - 30.9 | "tum ko bharun": one great tear full of him, four small ones with their days (hands, jump, drawing, dance); glass letters fill with light | `b4.js` (`dropsB`), `art/tears/` |
+| 30.7 - 39.2 | The tear falls past her balcony into his lamp and lights it; they talk with light; the pool of light opens into the staircase | `b4.js` (`deckB`) |
+| 42.4 - 44.46 | Through the rim of the clock, straight into the fall of the first frame | `b5.js` |
+
+How the joins work: where two worlds meet, the shared thing (the iris, the tear, the clock face) has one path written once, and both worlds place it at the same spot and size on the screen.
+
+Render: `node shoot.mjs --film --k 1 --j 4 --q "txt=new" --film-file film3.js --o F3 --from A --to B` for 0-6.9, 23.7-39.2 and 42.4-44.47, then `tools/join3.sh` (copies the kept keyframe groups of v2 bit for bit, sound untouched).
+Word check: `Q="txt=new" node tools/safe.mjs .1 --film=film3.js --all`.

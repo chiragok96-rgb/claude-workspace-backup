@@ -1,0 +1,7 @@
+// The end: the clock between them is the sea again. We fly through its rim and are already falling.
+import {THREE,V3,lerp,clamp,ss} from './kit.js';import {zoomKeys,win,ez} from './flow.js';import {mkStairs,CY,CZ,CR} from './a5.js';import {LY,LZ} from './board.js';import {dist,RM} from './b1.js';import {DUR} from './song.js';
+const T23=Math.tan(23*Math.PI/180),D=Math.PI/180;export const OUT={a:42.42,b:43.92};
+const x0=mkStairs.x0||0,A=[0,CY,CZ],FE=50,DE=CR*960/(Math.tan(FE/2*D)*1230);
+export const stairsB=mkStairs({zoom:[...zoomKeys({t:42.62,A,r:[0,LY+1.42-CY,LZ+5.18-CZ],l:[0,LY+1.42,CZ],f:47},{t:OUT.b,A,r:[0,0,DE],l:A,f:FE},18,u=>ez(Math.pow(u,1.05))),[44.5,[0,CY,CZ+DE],A,FE]],
+ build:(s,G)=>{const U={of:{value:new THREE.Vector2()},sc:{value:1},al:{value:0},R:{value:CR}},m=new THREE.Mesh(new THREE.CircleGeometry(CR+.004,120),win('uniform vec2 of;uniform float sc,al,R;void main(){vec2 q=(gl_FragCoord.xy/r-.5-of)/sc+.5;float d=length(vL.xy)/R;vec3 k=texture2D(g,clamp(1.-abs(1.-mod(q,2.)),.001,.999)).rgb;k*=1.-.35*smoothstep(.90,1.,d)*(1.-smoothstep(.6,.95,gu));gl_FragColor=vec4(k,on*al);}',U));m.position.z=.016;m.renderOrder=8;G.add(m);const v=V3();
+  return(t,cam)=>{v.set(0,CY,CZ+.016).project(cam);const w=1-ss(43.3,43.85,t);U.of.value.set(v.x/2*w,v.y/2*w);const dz=cam.position.distanceTo(V3(0,CY,CZ)),rim=CR*960/(Math.tan(cam.fov/2*D)*dz),RP=RM*960/(T23*dist(t-DUR));U.sc.value=Math.min(1,rim/(RP*1.04));U.al.value=ss(42.44,42.86,t)}}});

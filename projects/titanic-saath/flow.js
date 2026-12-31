@@ -41,6 +41,8 @@ export const script=(str,tk=.05)=>{const S=[];let X=0,last=null;for(const c of s
 // ---- screen joins
 export const FX={
  mix:'void main(){gl_FragColor=vec4(mix(texture2D(a,v).rgb,texture2D(b,v).rgb,S(u)),1.);}',
+ // the next world opens from one point outward, both already in the same place there
+ open:'void main(){vec2 p=(v-c.xy)*vec2(1.,asp);float d=length(p),R=mix(-.10,1.75,pow(u,1.25)),w=mix(.10,.42,u);gl_FragColor=vec4(mix(texture2D(a,v).rgb,texture2D(b,v).rgb,1.-smoothstep(R-w,R+.02,d)),1.);}',
  // one loaded brush crosses the frame: her blue paint, wet and streaked, leaves the night behind it
  paint:`void main(){vec2 p=vec2(v.x,v.y*asp);float ang=.42;vec2 d=vec2(cos(ang),sin(ang)),n=vec2(-d.y,d.x);float s=dot(p,d),q=dot(p,n);s+=.10*sin(q*2.1+.6)+.05*sin(q*4.7);float L=1.75,br=ns(vec2(q*62.,s*1.3))*.5+ns(vec2(q*150.,s*2.4+9.))*.3+ns(vec2(q*17.,3.))*.5;float e=mix(-.62,L+.12,S(u)*.35+u*.65);float lead=e+.50+(br-.6)*.24,tail=e-.05+(br-.6)*.30;float A=smoothstep(lead,lead-.012,s),B=smoothstep(tail+.05,tail-.05,s);vec3 blue=mix(vec3(.018,.075,.32),vec3(.10,.36,.80),clamp(br*1.25-.35,0.,1.));blue=mix(blue,vec3(.42,.70,.95),smoothstep(.86,1.06,br)*.55);float ed=smoothstep(lead-.09,lead,s)*A;blue*=1.+.35*ed;blue=mix(blue,vec3(.012,.04,.13),smoothstep(tail+.34,tail,s)*.75);vec3 k=mix(texture2D(a,v).rgb,blue,A);k=mix(k,texture2D(b,v).rgb,B);gl_FragColor=vec4(k,1.);}`,
  // a drop lands: rings run outward and the next water is already inside them

@@ -31,16 +31,17 @@ const gc=cam(A1+2*D,4.9,.16,1.0,46),GG=gate(V3(...GEM),new THREE.Quaternion().se
 const DIVE=zoomKeys({t:7.62,A:GEM,r:gc.p.map((v,i)=>v-GEM[i]),l:gc.l,f:46,lk:k=>Math.pow(k,.9)},{t:INTO.b,A:GEM,r:GG.p.map((v,i)=>v-GEM[i]),l:GEM,f:48},18,u=>ez(Math.pow(u,1.15))).concat([[9,GG.p,GG.l,48]]);
 // where the sun sits in the frame during the last second and a half before time 0: [x,y] in frame pixels, and its radius
 export const sunPx=t=>{const u=clamp((t+1.5)/1.5),k=cam(lerp(A0+3*D,A0+2*D,u),lerp(8.25,7.80,u),.02,.42,46),c=new THREE.PerspectiveCamera(k.f,9/16,.1,900),S=at(CA,540,775,230),pr=v=>{const q=v.project(c);return[540+q.x*540,960-q.y*960]};c.position.set(...k.p);c.lookAt(...k.l);c.updateMatrixWorld();const o=pr(S.p.clone()),up=pr(S.p.clone().add(V3(0,498*S.k,0).applyQuaternion(S.q)));return[...o,Math.hypot(up[0]-o[0],up[1]-o[1])]};
-export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9,HUSH]],[[-1.5,...Object.values(cam(A0+3*D,8.25,.02,.42,46))],[0,...Object.values(cam(A0+2*D,7.80,.02,.42,46))],[2.4,...Object.values(CA)],[3.95,...Object.values(cam(A0-1*D,6.95,.02,.42,46))],
+export {CLK,HUSH,cam as orbCam,orb,DIVE,A1};
+export const bow=(id,from,to,o={})=>TK(id,from,to,o.envs||[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9,HUSH]],o.keys||[[-1.5,...Object.values(cam(A0+3*D,8.25,.02,.42,46))],[0,...Object.values(cam(A0+2*D,7.80,.02,.42,46))],[2.4,...Object.values(CA)],[3.95,...Object.values(cam(A0-1*D,6.95,.02,.42,46))],
   ...[...Array(13)].map((_,i)=>{const u=i/12,e=ez(u);return[lerp(4.08,5.16,u),...Object.values(cam(lerp(A0-1*D,A1,e),lerp(6.95,5.0,e)-.7*Math.sin(PI*e),lerp(.02,.16,e)-.05*Math.sin(PI*e),lerp(.42,1.02,ez(u*1.05)),46))]}),[6.4,...Object.values(cam(A1+1.2*D,4.96,.16,1.01,46))],...DIVE],s=>{
  const rt=o=>{const f=o.userData.up;o.userData.up=t=>f(wt(t));return o};             // things that obey the world's own time
- rt(sea(s,{cell:.5,rough:1,deep:'#34507e',sun:[Math.sin(A0),.10,Math.cos(A0)],sunC:'#ffc880',sunP:5,lod:46}));s.add(titanic({from:-70,bow:1,name:0,lit:.9,stay:0}));
+ const S=rt(sea(s,{cell:.5,rough:1,deep:'#34507e',sun:[Math.sin(A0),.10,Math.cos(A0)],sunC:'#ffc880',sunP:5,lod:46,...o.sea}));s.add(titanic({from:-70,bow:1,name:0,lit:.9,stay:0}));
  for(const q of[-1,1])paintName(s,q);
  clouds(s,[[-150,46,-260,30],[130,30,-280,34],[-40,130,-330,24],[150,20,260,26],[-170,36,240,30]],{c:'#ffe0c8',c2:'#d98a96',seed:7});
  // ---- the sun
- const DD=230,ck=at(CA,540,775,DD),G=new THREE.Group();G.position.copy(ck.p);G.quaternion.copy(ck.q);G.scale.setScalar(ck.k);s.add(G);const R=498,q=R/1010;
+ const DD=230,ck=at(CA,540,775,DD),G=new THREE.Group();G.position.copy(ck.p);G.quaternion.copy(ck.q);G.scale.setScalar(ck.k);if(!o.build)s.add(G);const R=498,q=R/1010;
  const dm=new THREE.MeshBasicMaterial({map:DIAL(2048,{low:1}),transparent:true,fog:false,color:new THREE.Color(1.10,1.05,.96)});{const m=new THREE.Mesh(new THREE.CircleGeometry(R,96),dm);m.renderOrder=-2;G.add(m)}
- {const h=halo(s,ck.p.x,ck.p.y,ck.p.z,R*2.1*ck.k,'#ff8a4a',.42);h.renderOrder=-3;h.material.depthTest=false}
+ if(!o.build){const h=halo(s,ck.p.x,ck.p.y,ck.p.z,R*2.1*ck.k,'#ff8a4a',.42);h.renderOrder=-3;h.material.depthTest=false}
  const hm=new THREE.MeshBasicMaterial({color:'#5e1f12',fog:false,side:2}),hand=(L,w,z,a)=>{const m=new THREE.Mesh(handShape(L,w),hm);m.position.z=z;m.rotation.z=-a;G.add(m);return m};
  hand(235,26,2,240*D);hand(330,18,3,120.5*D);const sg=new THREE.Group();sg.position.z=6;G.add(sg);{const m=new THREE.Mesh(new THREE.PlaneGeometry(6,600),new THREE.MeshBasicMaterial({color:'#b3202c',fog:false}));m.position.y=185;sg.add(m);const c=new THREE.Mesh(new THREE.CircleGeometry(17,32),hm);sg.add(c)}
  // seven hours from nine to three, seven letters: the second hand turns IX X XI XII I II III into P A L B H A R
@@ -62,15 +63,15 @@ export const bow=(id,from,to)=>TK(id,from,to,[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9
  const ln=heartLine(s);
  const J=gemWin(s),jh=halo(s,0,0,0,.5,'#3a8cff',0),jl=new THREE.PointLight('#5aa8ff',0,3.4,1.5);s.add(jl);
  const RW=win('uniform vec4 rr;void main(){float d=length(vL.xy),a=0.;for(int i=0;i<4;i++){float R=i==0?rr.x:i==1?rr.y:i==2?rr.z:rr.w;if(R<0.)continue;a+=(exp(-pow((d-R)/.018,2.))*.9+exp(-pow((d-R)/.10,2.))*.28*step(d,R))*exp(-R*.62);}gl_FragColor=vec4(vec3(.22,.60,1.7)*a,1.);}',{rr:RU.rr},{blending:THREE.AdditiveBlending,depthWrite:false}),rw=new THREE.Mesh(new THREE.PlaneGeometry(9,9),RW);rw.position.set(...GEM);rw.renderOrder=4;s.add(rw);
- const g0=V3();
- return(t,cam)=>{const w=wt(t);pose1(a,b,w);sg.rotation.z=-angH(t);
+ const g0=V3(),ex=o.build?.(s,{a,b,S,fill,f2,at});
+ return(t,cam)=>{const w=wt(t);(o.pose||pose1)(a,b,w,t);ex?.(t,cam);sg.rotation.z=-angH(t);
   ring.forEach(({n,l,t:T})=>{const u=clamp((t-T+.05)/.26);n.material.opacity=1-ss(0,.45,u);n.visible=u<.5;l.visible=u>0;l.scale.setScalar(Math.max(.001,back(u)*(1+.10*Math.exp(-Math.max(0,t-T)*7))))});
   wm[0].rv.value=lerp(-.05,1.25,clamp((t-W.thahar+.06)/.62));wm[1].rv.value=lerp(-.05,1.25,clamp((t-W.jaao+.06)/.5));w1.visible=t>W.thahar-.06;w2.visible=t>W.jaao-.06;
   fill.intensity=9-5*ss(4.4,5.2,t);f2.intensity=7-3.6*ss(4.4,5.2,t)-1.8*ss(7.6,8.1,t);a.userData.gem.getWorldPosition(g0);const bt=[W.dil,W.ye,6.28,7.10],pl=bt.reduce((v,x,i)=>v+(t>x?Math.exp(-(t-x)*6)+.6*Math.exp(-Math.max(0,t-x-.17)*8)*(t>x+.17):0),0),on=ss(4.35,4.6,t);
   RU.rc.value.copy(g0);rw.position.copy(g0);rw.quaternion.copy(cam.quaternion);rw.visible=t>4.4;RU.rr.value.set(...bt.map(x=>t>x?(t-x)*2.5:-9));
   J.up(t,g0,a,pl,cam);jh.position.copy(g0).addScaledVector(V3().copy(cam.position).sub(g0).normalize(),.12);jh.scale.setScalar(.55+.45*pl);jh.material.opacity=on*(.34+.36*Math.min(1,pl))*(1-ss(7.55,7.95,t));jl.position.copy(g0).add(V3(0,.02,.42));jl.intensity=on*(.5+1.3*Math.min(1.2,pl))*(1-ss(7.6,8.0,t));
   ln(t);s.userData.cp=cam.position;s.userData.cd=cam.getWorldDirection(V3());if(Q.get('log'))console.error('gem',g0.toArray().map((v,i)=>(v-[0,RY,RZ][i]).toFixed(4)).join())}
-},{tm:id==='bow'?undefined:t=>t-DUR,minSub:t=>t<2.95?9:3});
+},{tm:id==='bow'?undefined:t=>t-DUR,minSub:t=>t<2.95?9:3,...o.x});
 // her name on the bow, in gold
 const paintName=(s,q)=>{const z=132.25,k=paint(s,2.6,.42,[['TITANIC',.27,0,0,2.3,'#1c2450']],{font:'Cinz',wear:.05,lit:.1,n:[24,2],fn:(x,y)=>{const Z=z-q*x,Y=deckY(Z)-.27+y;return[q*(hb(Z,clamp(Y/deckY(Z)))+.26),Y,Z]}});k.renderOrder=2};
 // ---- "dil ye sambhal jaaye": her heart runs through the still air as one line, first in sharp beats, then calm; the light writes the wish above them

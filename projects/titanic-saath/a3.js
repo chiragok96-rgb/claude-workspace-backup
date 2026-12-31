@@ -12,8 +12,8 @@ const mix3=(A,Bb,k)=>A.map((v,i)=>lerp(v,Bb[i],k)),seqP=(t,L)=>{let v=L[0][1];fo
 const hopp=(t,h=.06)=>{const u=((t-Z0)/B%1+1)%1;return h*Math.sin(u*PI)};
 // her eye at the end of the dance (measured), and the gate into it
 export const EYE=V3(-.255,1.735,.755),EG=gate(EYE,new THREE.Quaternion(),.105,46),EY={a:24.10,b:24.62};
-export const party=TK('party',15.3,24.8,[[15.3,PUB],[24.8,PUB]],[[15.3,[1.75,1.44,7.5],[.16,2.28,0],47],[16.12,[1.50,1.40,7.1],[.12,2.32,0],47],[17.4,[.95,1.40,6.72],[.05,2.38,0],47],[18.9,[.28,1.45,6.48],[.02,2.40,0],47],[20.2,CD.p,CD.l,47],...[21.55,21.85,22.15,22.45,22.75,23.1].map(t=>{const u=(t-20.2)/3.35;return[t,[lerp(-.06,-.15,u),lerp(1.5,1.53,u),lerp(6.42,6.14,u)],[lerp(.02,0,u),lerp(2.40,2.34,u),0],47,.07*HEEL(t)]}),
- ...zoomKeys({t:23.55,A:EYE.toArray(),r:[-.15,1.53,6.12].map((v,i)=>v-EYE.toArray()[i]),l:[0,2.33,0],f:46.6,roll:.045,lk:k=>Math.pow(Math.max(0,k),.8)},{t:EY.b,A:EYE.toArray(),r:EG.p.map((v,i)=>v-EYE.toArray()[i]),l:EYE.toArray(),f:46,roll:0},18,u=>ez(Math.pow(u,1.1)))],s=>{
+export const mkParty=o=>TK('party',15.3,24.8,[[15.3,PUB],[24.8,PUB]],[[15.3,[1.75,1.44,7.5],[.16,2.28,0],47],[16.12,[1.50,1.40,7.1],[.12,2.32,0],47],[17.4,[.95,1.40,6.72],[.05,2.38,0],47],[18.9,[.28,1.45,6.48],[.02,2.40,0],47],[20.2,CD.p,CD.l,47],...[21.55,21.85,22.15,22.45,22.75,23.1].map(t=>{const u=(t-20.2)/3.35;return[t,[lerp(-.06,-.15,u),lerp(1.5,1.53,u),lerp(6.42,6.14,u)],[lerp(.02,0,u),lerp(2.40,2.34,u),0],47,.07*HEEL(t)]}),
+ ...(o?.zoom||[...zoomKeys({t:23.55,A:EYE.toArray(),r:[-.15,1.53,6.12].map((v,i)=>v-EYE.toArray()[i]),l:[0,2.33,0],f:46.6,roll:.045,lk:k=>Math.pow(Math.max(0,k),.8)},{t:EY.b,A:EYE.toArray(),r:EG.p.map((v,i)=>v-EYE.toArray()[i]),l:EYE.toArray(),f:46,roll:0},18,u=>ez(Math.pow(u,1.1)))])],s=>{
  {const m=new THREE.Mesh(new THREE.PlaneGeometry(60,40),new THREE.MeshBasicMaterial({color:'#4a2410',fog:false}));m.position.set(0,6,-4.6);s.add(m)}
  // ---- the room: painted beams, pine wall, round windows on the night, lamps that sway with the ship
  const b=new Bag(4,mat({roughness:.62})),w=new Bag(6,mat({roughness:.55})),g=new Bag(5,glow()),br=new Bag(7,mat({roughness:.3,metalness:.4}));
@@ -98,3 +98,4 @@ export const party=TK('party',15.3,24.8,[[15.3,PUB],[24.8,PUB]],[[15.3,[1.75,1.4
   const hh=ez((t-T2+.06)/.16)*(1-ez((t-T3-.02)/.12));if(hh>0){const H=V3((AX+JX2)/2,1.02+.10*Math.sin(pu*PI),.62);reach(a,1,H.clone().add(V3(-.04,0,0)),hh);reach(j,0,H.clone().add(V3(.04,0,0)),hh)}
   const ho=ez((t-T3-.16)/.22);if(ho>0){reach(j,0,V3(AX+.02,1.02,AZ-.20),ho);reach(a,1,V3(AX+.10,1.02,AZ+.34),ho)}}
 },{minSub:12});
+export const party=mkParty();
