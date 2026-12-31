@@ -65,3 +65,20 @@ Word check: `Q="txt=new" node tools/safe.mjs .1 --film=film3.js --all`.
 The sea from very high up needs its own waves (`wv` in `sea.js`): the regular swell repeats and looks like knitted cloth. Flat glows over the sea need `polygonOffset`, or they flicker against it from that height.
 
 Status: v3 is finished: `deliverables/titanic-saath_share_v3.mp4` (1334 frames, 44.47 s, sound copied from v2).
+
+## v4: the camera is with them before the first word (`film4.js`)
+
+The owner on v3: the fall must happen in the bit of music before "pal bhar"; nothing may stand still at "thahar jaao"; something must happen at "dil ye sambhal"; the tears stay; choose the better "bin bole baatein" and make it flow.
+
+| Seconds | What | File |
+|---|---|---|
+| 0 - 0.7 | The whole fall, one curve of distance (`LD`), over before "Pal" is sung at 0.70 | `c1.js` (`sky4`, `C4`) |
+| 0.7 - 4.5 | One unbroken circle round them; ivory letters are thrown up by the bow wave, rock on the wind and are blown away | `c1.js` (`wish`) |
+| 4.5 - 8.4 | Her heart leaves the diamond, flies round them with a line of light, stumbles, is caught in their hands and goes home; the camera follows it in | `c1.js` (`HP`, `heart`, `pose`) |
+| 30.6 - 39.2 | The great tear becomes the round window (one path, `S4`), then v2's glass scene with a camera that sweeps from her back to both faces (-25 to +36 degrees) and sparks from him to her | `c4.js` |
+| 42.4 - 44.46 | Clock rim, matched to the new fall | `c5.js` |
+
+Everything else is v3, copied bit for bit. `a1`, `a4`, `b1`, `b4` only got options; without them they do what they did.
+Render 0-8.44, 30.63-39.2, 42.4-44.47 with `--film-file film4.js`, then `tools/join4.sh`.
+
+Lessons: say the time of the first sung word first, then plan the opening backwards from it. A held moment ("thahar") is acted, never frozen. A round thing on a wall shows no camera move until the angle changes by 40 degrees or more. Give each arm the side its own shoulder is on, or they cross.
