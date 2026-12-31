@@ -1,0 +1,2 @@
+cd /tmp/ekamra; export PAGE=index.html
+timeout 100 node play.mjs shots/fl "tier=0&w=320&h=180&dpr=1&skip=1&norender=1" "$(cat bot.js)" 'const W=G.W; warp(-32,1175); W.focus.set(-32,0,1175); W.populate(); for(let i=0;i<60;i++) one({}); const o=[]; for(const c of W.traffic.L||W.traffic.C||[]) if(Math.hypot(c.x+40,c.z-1200)<60) o.push([c.k||c.kind||c.t,c.x.toFixed(1),c.z.toFixed(1),(c.y-W.city.H(c.x,c.z)).toFixed(2),c.st||c.mode]); return [Object.keys(W.traffic).slice(0,40),o]' > fl.log 2>&1; tail -3 fl.log | cut -c1-1800

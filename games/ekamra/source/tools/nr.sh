@@ -1,0 +1,2 @@
+cd /tmp/ekamra; export PAGE=index.html
+timeout 60 node play.mjs shots/nr "tier=0&w=320&h=180&dpr=1&skip=1&norender=1" "$(cat bot.js)" "const W=G.W,S=W.solid,o=[]; for(const [x,z] of $1){ const r=W.nav.near(x,z,30); const P=[]; for(let i=0;i<W.city.W.a.pPos.length/2;i++){ const px=W.city.W.a.pPos[i*2]/16,pz=W.city.W.a.pPos[i*2+1]/16; if(Math.hypot(px-x,pz-z)<4) P.push(W.city.W.types[W.city.W.a.pAtt[i*4]]+' '+px.toFixed(1)+','+pz.toFixed(1)); } o.push([x,z,r&&[r.e.c,r.e.w,+r.d.toFixed(1)],P]); } return o" > nr.log 2>&1; tail -1 nr.log | cut -c1-1500

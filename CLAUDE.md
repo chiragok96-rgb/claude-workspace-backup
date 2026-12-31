@@ -47,3 +47,6 @@ Opuscar-hosted films (bali-rap = latest, bali-toon = rejected cartoon attempt).
 
 ## PropertyKatha videos
 Use the `propertykatha-reel` skill (`skills/propertykatha-reel/SKILL.md`). Always ask first: **3D or paper-cut?** One connected world, one camera, no cuts, whole-world circle ending. Its rules replace rules 2 and 5 above for these videos.
+
+## Ekamra game
+For anything about the Odia phone game (Ekamra, Old Town to Rajmahal), read `games/ekamra/HANDOFF.md` first and follow it. The film rules 2, 3, 4 and 5 above do not apply to the game.

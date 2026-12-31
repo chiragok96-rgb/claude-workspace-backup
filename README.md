@@ -67,3 +67,6 @@ Secrets/tokens (none stored), `node_modules/`, venvs, ffmpeg binaries (re-downlo
 
 ## PropertyKatha (Odisha property Instagram page)
 See `propertykatha/HANDOFF.md` for the brief, Chirag's preferences, the toolchain, how to re-render, and the delivered videos.
+
+## Ekamra (Odia open-world phone game)
+In `games/ekamra/`. Start with `games/ekamra/HANDOFF.md`: what the owner wants, how to work, tests, map rules, what to improve next. The Android app is `games/ekamra/android/Ekamra.apk`.

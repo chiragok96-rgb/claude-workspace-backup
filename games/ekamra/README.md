@@ -3,9 +3,11 @@
 Open-world action game for phones, set on the real streets of Bhubaneswar, from Lingaraj temple to Rajmahal Square.
 Everything runs in the browser (three.js, WebGL2, plain modules, no build step). The Android app is a thin wrapper around the same files.
 
+**Working on it? Read `HANDOFF.md` first.**
+
 - `web/` the whole game. Serve the folder with any web server and open `index.html`.
 - `android/` the Android app. `EKAMRA_KEY=<password> sh android/build.sh <work dir> <key store> <out.apk>` (needs Ubuntu packages aapt, zipalign, apksigner, dalvik-exchange, libandroid-23-java and a JDK). Updates install over an older copy only if signed with the same key store.
-- `pipeline/` the scripts that made the data: map, buildings, textures, people, vehicles, animals, sounds, music, voices. Raw downloads are not kept here.
+- `pipeline/` the scripts that made the data: map, buildings, textures, people, vehicles, animals, sounds, music, voices. Their inputs, working tools and `setup.sh` are in `source/`.
 
 Handy page options: `?tier=0|1|2` picture quality, `?skip=1` no opening, `?new=1` fresh save.
 

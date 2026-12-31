@@ -1,0 +1,4 @@
+# poster takes: hero with his auto before the lake and Lingaraj, evening
+cd /tmp/ekamra; export PAGE=index.html
+P='G.set.rain=0; document.querySelector("#ui").classList.add("off"); const W=G.W; W.pxmax=4; window.sc=async(h,px,pz,hh,cx,cy,cz,tx,ty,tz,fov,au)=>{ warp(px,pz); W.focus.set(px,0,pz); W.setHour(h); W.populate(); one(); const p=W.player; p.p.h=hh; p.yaw=hh; if(au&&!window.AU){ window.AU=G.story.car("auto",au[0],au[1],au[2]); } const D0=k=>{p.yaw=hh;return {my:.55};}; await go(1.55,D0); const T=(await import("./js/world.js")).THREE; const y=W.city.H(px,pz); G.W.player.view=()=>{}; const c=W.cam; c.position.set(cx,y+cy,cz); c.up.set(0,1,0); c.lookAt(tx,y+ty,tz); c.fov=fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); W.camF=new T.Vector3(px,y,pz); W.still=1; };'
+timeout 110 node play.mjs shots/$1 "tier=2&w=$2&h=$3&dpr=1&skip=1" "$(cat bot.js)" "$P" "$4" 'shot:a' > $1.log 2>&1; grep "ERR\|^shot" $1.log

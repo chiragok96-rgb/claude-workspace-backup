@@ -1,0 +1,3 @@
+# pp.sh "names"  -> build raw meshes in parallel, pack everything that exists
+S=/tmp/ekamra; P=/home/user/claude-workspace-backup/games/ekamra/pipeline/people; cd $S; N=($1); [ -n "$N" ] && { venv/bin/python $P/people.py layers pp/raw; for k in 0 1 2 3; do l=""; for ((i=k;i<${#N[@]};i+=4)); do l="$l ${N[$i]}"; done; [ -n "$l" ] && venv/bin/python $P/people.py geo pp/raw $l 2>&1 | grep -v "^Info" & done; wait; }
+A=$(venv/bin/python $P/people.py list); L=""; for a in $A; do [ -f pp/raw/$a.raw ] && L="$L $a"; done; cd tools && node $P/people.mjs ../pp/raw ../pp/clips.bin $P/../../web/assets/people.bin $L

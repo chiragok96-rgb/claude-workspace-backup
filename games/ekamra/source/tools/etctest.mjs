@@ -1,0 +1,2 @@
+import {decode} from '/home/user/claude-workspace-backup/games/ekamra/web/js/etc.worker.js'; import fs from 'fs';
+for (const a of [0,1]){ const s=new Uint8Array(fs.readFileSync(`/tmp/ekamra/e${a}.bin`)), w=new Uint8Array(fs.readFileSync(`/tmp/ekamra/e${a}.raw`)); const t=performance.now(), o=decode(s,256,256,1,a); let bad=0,mx=0; for(let i=0;i<o.length;i++){ const j=(i&3)==0?i+2:(i&3)==2?i-2:i; const d=Math.abs(o[i]-w[j]); if(d>1){bad++; mx=Math.max(mx,d);} } console.log('alpha',a,'mismatch',bad,'of',o.length,'max',mx,'ms',(performance.now()-t).toFixed(0)); }
