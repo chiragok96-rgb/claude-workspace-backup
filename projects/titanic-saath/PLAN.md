@@ -29,3 +29,12 @@ Checks: `python3 tools/scan.py F` (jumps), `Q=txt=new node tools/safe.mjs .1` (w
 - Transparent things on the same plane need a `renderOrder`; without it the clock lost some numerals at certain camera angles.
 - Letters on a bright textured ground get lost: the iris needed a dark enamel ring behind the words.
 - Handwriting on glass must be thin and not glow, otherwise it cannot be read.
+
+## Status (2026-12-31)
+- `deliverables/titanic-saath_share.mp4`: the owner's finished film. Kept as it is.
+- `deliverables/titanic-saath_share_v2.mp4`: the same film with fixes, 1334 frames, 44.47 s, same sound. Frames 0-59, 147-206 and 429-911 are copied from the first file bit for bit; 60-146, 207-428 and 912-1333 are new.
+- Fixed in v2: clock words (2-4.9 s), the dive into the heart (7.8-8.4), arms open for the leap (12.4-12.8), writing on the glass and his hand (32-38), Rose leaving through the wall (38.4-38.7), petals over the title and glare on the hands (39-43.2).
+
+## Patching a finished film
+`tools/splice.sh` encodes only the new frames with the film's own x264 settings (level 4.1, ref 4, two passes, so SPS/PPS are identical), `tools/join.sh` copies the untouched keyframe groups and the sound. Both use scratch paths at the top: set `S` first. Groups must start on a keyframe; seek with the exact time (`N/30`), a small offset either way loses or shifts a frame.
+Fast zooms need many blur samples: 3-8 per frame shows stacked outlines, 24-40 is smooth.
