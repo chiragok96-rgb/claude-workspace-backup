@@ -33,3 +33,6 @@ p,h1,h2,h3{margin:0}i,em,u{font-style:normal;text-decoration:none}button{font:in
 .hasact #sub{bottom:calc(var(--d) + var(--b)*3.5 + 58px)}
 @media(max-height:480px){#goal{max-width:40vw;padding:4px 12px 5px}#goal b{font-size:15px}#sub{bottom:calc(var(--d) + 12px);width:42vw}#speed{bottom:calc(var(--d) + 2px)}#speed b{font-size:26px}.pb.act{bottom:calc(var(--d) + 6px)}.carry .pb.act{bottom:calc(var(--d) + 48px)}.carry #sub{bottom:calc(var(--d) + 50px)}.hasact #sub{bottom:calc(var(--d) + 58px)}.carry.hasact #sub{bottom:calc(var(--d) + 100px)}#toast{width:min(28vw,250px)}#toast div{font-size:13px;padding:6px 10px}#place{bottom:auto;top:calc(var(--t) + 92px)}#boot h1{font-size:30vmin}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+@media(orientation:portrait){#boot .name{align-self:stretch;display:flex;flex-direction:column;padding-top:calc(var(--t) + 18px)}#boot h1{font-size:25vw}#boot .name p{flex:1}#boot .art::after{background:linear-gradient(#2b070c99 0,#2b070c00 26%,#2b070c00 66%,#2b070cd9 82%,#2b070c 100%)}}
+@media(orientation:landscape){#boot .foot{max-width:380px}}
