@@ -1,0 +1,5 @@
+// Titanic x Agar Tum Saath Ho, version 4: the fall is over before the first word, nothing stands still, the heart flies, the tear becomes the window.
+import {studio} from './dolls.js';import {FX} from './flow.js';import {sky4,front4,FALL4} from './c1.js';import {INTO} from './a1.js';import {night,INN} from './a2.js';import {partyB,eyeB,him,SG,IN1,IN2} from './b4.js';import {drops4,glass4,S4,IN34} from './c4.js';import {HI} from './a4.js';import {stairs4} from './c5.js';import {OUT} from './b5.js';
+export default{dur:44.46,steady:{bow:[INTO.a,INTO.b-.06],party:[23.75,24.05]},fonts:[],after:studio,fx:FX,order:['sky','bow','night','party','eyeB','dropsB','glass','stairs','sky2'],
+ trans:[{...FALL4,fx:'mix'},{a:INTO.a,b:INTO.b,host:0},{a:INN.a,b:INN.b,host:0},{...IN1,fx:'open',at:t=>[.465+.03*Math.min(1,Math.max(0,(t-24.14)/.28)),.487,0,0]},{...IN2,fx:'open',at:t=>{const q=SG(t);return[q[0]/1080,1-q[1]/1920,0,0]}},{...IN34,fx:'open',at:t=>{const q=S4(t);return[q[0]/1080,1-q[1]/1920,0,0]}},{a:HI.a,b:HI.b,host:0},{...OUT,host:0}],
+ takes:[sky4('sky',-2,.6),front4,night,partyB,him,eyeB,drops4,glass4,stairs4,sky4('sky2',42.3,44.6)]};

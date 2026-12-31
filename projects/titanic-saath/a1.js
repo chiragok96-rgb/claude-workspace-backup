@@ -23,6 +23,7 @@ const CLK=E1({top:'#6a72c0',mid:'#f3a084',low:'#ffd9a0',midAt:.25,gain:1.05},['#
 const label=(str,size,font,col,{track=0,sh}={})=>{const c=document.createElement('canvas').getContext('2d');c.font=`${size}px ${font}`;c.letterSpacing=track+'px';const w=c.measureText(str).width+size*.5,h=size*1.7,t=canvasTex(w*1.5,h*1.5,g=>{g.scale(1.5,1.5);g.font=`${size}px ${font}`;g.letterSpacing=track+'px';g.textAlign='left';if(sh){g.fillStyle=sh;g.fillText(str,size*.25+2.5,size*1.15+3)}g.fillStyle=col;g.fillText(str,size*.25,size*1.15)});return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}))};
 const back=u=>{u=clamp(u);return 1+2.4*(u-1)**3+1.4*(u-1)**2};
 // she stays exactly like this while time stands still
+const WT=wt;
 export const pose1=(a,b,t)=>{const fl=Math.sin(t*2.1)*.05;a.userData.pose(t,{face:'shy',armL:[.12,1.50+fl,.1],armR:[.05,1.62+fl,.05],tilt:.05+.03*Math.sin(t*1.7),wind:1.15,headY:-.12,headX:-.05});b.userData.pose(t,{face:'smile',armL:[-.8,.1,1.2],armR:[-.8,.1,1.2],tilt:.10,headX:-.06,headY:.10,lean:.05,wind:.8});
  a.updateWorldMatrix(true,true);b.updateWorldMatrix(true,false);reach(b,1,a.localToWorld(V3(-.16,.74,.10)),1);reach(b,0,a.localToWorld(V3(.20,.74,-.02)),1)};
 const GEM=[0,RY+1.174,RZ+.180];                                                      // the diamond, while time stands still
@@ -31,9 +32,9 @@ const gc=cam(A1+2*D,4.9,.16,1.0,46),GG=gate(V3(...GEM),new THREE.Quaternion().se
 const DIVE=zoomKeys({t:7.62,A:GEM,r:gc.p.map((v,i)=>v-GEM[i]),l:gc.l,f:46,lk:k=>Math.pow(k,.9)},{t:INTO.b,A:GEM,r:GG.p.map((v,i)=>v-GEM[i]),l:GEM,f:48},18,u=>ez(Math.pow(u,1.15))).concat([[9,GG.p,GG.l,48]]);
 // where the sun sits in the frame during the last second and a half before time 0: [x,y] in frame pixels, and its radius
 export const sunPx=t=>{const u=clamp((t+1.5)/1.5),k=cam(lerp(A0+3*D,A0+2*D,u),lerp(8.25,7.80,u),.02,.42,46),c=new THREE.PerspectiveCamera(k.f,9/16,.1,900),S=at(CA,540,775,230),pr=v=>{const q=v.project(c);return[540+q.x*540,960-q.y*960]};c.position.set(...k.p);c.lookAt(...k.l);c.updateMatrixWorld();const o=pr(S.p.clone()),up=pr(S.p.clone().add(V3(0,498*S.k,0).applyQuaternion(S.q)));return[...o,Math.hypot(up[0]-o[0],up[1]-o[1])]};
-export {CLK,HUSH,cam as orbCam,orb,DIVE,A1};
+export {CLK,HUSH,cam as orbCam,orb,DIVE,A1,GG,GEM,smooth};
 export const bow=(id,from,to,o={})=>TK(id,from,to,o.envs||[[-1.5,CLK],[3.9,CLK],[5.3,HUSH],[9,HUSH]],o.keys||[[-1.5,...Object.values(cam(A0+3*D,8.25,.02,.42,46))],[0,...Object.values(cam(A0+2*D,7.80,.02,.42,46))],[2.4,...Object.values(CA)],[3.95,...Object.values(cam(A0-1*D,6.95,.02,.42,46))],
-  ...[...Array(13)].map((_,i)=>{const u=i/12,e=ez(u);return[lerp(4.08,5.16,u),...Object.values(cam(lerp(A0-1*D,A1,e),lerp(6.95,5.0,e)-.7*Math.sin(PI*e),lerp(.02,.16,e)-.05*Math.sin(PI*e),lerp(.42,1.02,ez(u*1.05)),46))]}),[6.4,...Object.values(cam(A1+1.2*D,4.96,.16,1.01,46))],...DIVE],s=>{
+  ...[...Array(13)].map((_,i)=>{const u=i/12,e=ez(u);return[lerp(4.08,5.16,u),...Object.values(cam(lerp(A0-1*D,A1,e),lerp(6.95,5.0,e)-.7*Math.sin(PI*e),lerp(.02,.16,e)-.05*Math.sin(PI*e),lerp(.42,1.02,ez(u*1.05)),46))]}),[6.4,...Object.values(cam(A1+1.2*D,4.96,.16,1.01,46))],...DIVE],s=>{const wt=o.wt||WT;
  const rt=o=>{const f=o.userData.up;o.userData.up=t=>f(wt(t));return o};             // things that obey the world's own time
  const S=rt(sea(s,{cell:.5,rough:1,deep:'#34507e',sun:[Math.sin(A0),.10,Math.cos(A0)],sunC:'#ffc880',sunP:5,lod:46,...o.sea}));s.add(titanic({from:-70,bow:1,name:0,lit:.9,stay:0}));
  for(const q of[-1,1])paintName(s,q);
@@ -60,7 +61,7 @@ export const bow=(id,from,to,o={})=>TK(id,from,to,o.envs||[[-1.5,CLK],[3.9,CLK],
  const drM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...RU,hu:{value:0}},vertexShader:'uniform vec4 rr;uniform vec3 rc;varying vec3 n,e;varying float b;void main(){vec4 c=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.),w=modelMatrix*instanceMatrix*vec4(position,1.);n=normalize(position);e=normalize(cameraPosition-w.xyz);vec4 k=exp(-pow((vec4(distance(c.xyz,rc))-rr)/.20,vec4(2.)))*step(vec4(0.),rr);b=k.x+k.y+k.z+k.w;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform float hu;varying vec3 n,e;varying float b;void main(){float f=1.-max(dot(n,e),0.);vec3 r=reflect(-e,n);vec3 k=mix(vec3(1.5,.86,.42),vec3(.60,.50,1.05),smoothstep(-.7,.8,-n.y+.2*n.x));k=mix(k,k*vec3(.55,.62,1.05),hu);float h=pow(max(dot(r,normalize(vec3(.77,.55,-.40))),0.),24.)+pow(max(dot(r,normalize(vec3(-.5,.8,.6))),0.),60.)*1.4;gl_FragColor=vec4(k*(.35+.9*f*f)+vec3(1.9,1.6,1.3)*h+vec3(.25,.75,2.4)*b*(.5+f),clamp(.26+.72*pow(f,1.6)+h+b*.6,0.,1.));}'});
  inst(s,new THREE.IcosahedronGeometry(1,3),drM,['#ffffff'],520,(i,t0,O,R)=>{const t=wt(t0),az=(52+R[0]*190)*D,r=1.15+3.9*Math.sqrt(R[1]),T=1.5+.9*R[2],u=((t/T+R[3])%1+1)%1,H=1.2+2.9*R[4],p=orb(az,r,0);O.position.set(p[0]+(u-.5)*(R[5]-.5)*1.6,RY-1.0+H*4*u*(1-u),p[2]-(u-.5)*2.2);const c=s.userData.cp;if(c){const d=O.position.distanceTo(c),v=O.position.clone().sub(c),L=v.dot(s.userData.cd),off=v.addScaledVector(s.userData.cd,-L).length();if(d<1.3)return false}O.scale.setScalar(.008+.030*Math.pow(R[5],3));O.scale.y*=1+1.3*(1-ss(FA,FA+FD,t0))},{seed:12});
  // ---- the heart: one line of light leaves the diamond, stumbles, steadies, and writes
- const ln=heartLine(s);
+ const ln=(o.heart||heartLine)(s);
  const J=gemWin(s),jh=halo(s,0,0,0,.5,'#3a8cff',0),jl=new THREE.PointLight('#5aa8ff',0,3.4,1.5);s.add(jl);
  const RW=win('uniform vec4 rr;void main(){float d=length(vL.xy),a=0.;for(int i=0;i<4;i++){float R=i==0?rr.x:i==1?rr.y:i==2?rr.z:rr.w;if(R<0.)continue;a+=(exp(-pow((d-R)/.018,2.))*.9+exp(-pow((d-R)/.10,2.))*.28*step(d,R))*exp(-R*.62);}gl_FragColor=vec4(vec3(.22,.60,1.7)*a,1.);}',{rr:RU.rr},{blending:THREE.AdditiveBlending,depthWrite:false}),rw=new THREE.Mesh(new THREE.PlaneGeometry(9,9),RW);rw.position.set(...GEM);rw.renderOrder=4;s.add(rw);
  const g0=V3(),ex=o.build?.(s,{a,b,S,fill,f2,at});
@@ -70,7 +71,7 @@ export const bow=(id,from,to,o={})=>TK(id,from,to,o.envs||[[-1.5,CLK],[3.9,CLK],
   fill.intensity=9-5*ss(4.4,5.2,t);f2.intensity=7-3.6*ss(4.4,5.2,t)-1.8*ss(7.6,8.1,t);a.userData.gem.getWorldPosition(g0);const bt=[W.dil,W.ye,6.28,7.10],pl=bt.reduce((v,x,i)=>v+(t>x?Math.exp(-(t-x)*6)+.6*Math.exp(-Math.max(0,t-x-.17)*8)*(t>x+.17):0),0),on=ss(4.35,4.6,t);
   RU.rc.value.copy(g0);rw.position.copy(g0);rw.quaternion.copy(cam.quaternion);rw.visible=t>4.4;RU.rr.value.set(...bt.map(x=>t>x?(t-x)*2.5:-9));
   J.up(t,g0,a,pl,cam);jh.position.copy(g0).addScaledVector(V3().copy(cam.position).sub(g0).normalize(),.12);jh.scale.setScalar(.55+.45*pl);jh.material.opacity=on*(.34+.36*Math.min(1,pl))*(1-ss(7.55,7.95,t));jl.position.copy(g0).add(V3(0,.02,.42));jl.intensity=on*(.5+1.3*Math.min(1.2,pl))*(1-ss(7.6,8.0,t));
-  ln(t);s.userData.cp=cam.position;s.userData.cd=cam.getWorldDirection(V3());if(Q.get('log'))console.error('gem',g0.toArray().map((v,i)=>(v-[0,RY,RZ][i]).toFixed(4)).join())}
+  ln(t);o.after?.(t,cam,{jh,jl,rw,RU,a,b,g0,pl});s.userData.cp=cam.position;s.userData.cd=cam.getWorldDirection(V3());if(Q.get('log'))console.error('gem',g0.toArray().map((v,i)=>(v-[0,RY,RZ][i]).toFixed(4)).join())}
 },{tm:id==='bow'?undefined:t=>t-DUR,minSub:t=>t<2.95?9:3,...o.x});
 // her name on the bow, in gold
 const paintName=(s,q)=>{const z=132.25,k=paint(s,2.6,.42,[['TITANIC',.27,0,0,2.3,'#1c2450']],{font:'Cinz',wear:.05,lit:.1,n:[24,2],fn:(x,y)=>{const Z=z-q*x,Y=deckY(Z)-.27+y;return[q*(hb(Z,clamp(Y/deckY(Z)))+.26),Y,Z]}});k.renderOrder=2};

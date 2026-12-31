@@ -71,3 +71,5 @@ export const front=bow('bow',-1.5,9,{envs:[[1.5,HI],[2.12,HI],[2.50,CLK],[3.9,CL
   return t=>{const a=ss(2.04,2.33,t),b=ss(4.1,4.9,t);U.sw.value=9;U.fo.value=1-ss(2.21,2.44,t);U.deep.value.copy(c0).lerp(c1,a).lerp(c2,b);U.sd.value.copy(v0).lerp(v1,a).lerp(v2,b).normalize();U.sp.value=lerp(lerp(1.5,4,a),5,b);U.ld.value=lerp(230,46,ss(2.09,2.37,t));U.mr.value=lerp(.75,.9,a);
    const g=1-ss(2.09,2.31,t);g1(g);g2(g);far.visible=t<3.2;gt.visible=t<4.9;fl.intensity=8*ss(2.3,2.6,t)*(1-ss(4.2,4.9,t))}}});
 export const FALL={a:2.03,b:2.13};
+
+export {rot,WM,WS,dialTex,shipTex,glowDisc,cloudField,AIR,HI,cv,px2d,HD,gutter};
