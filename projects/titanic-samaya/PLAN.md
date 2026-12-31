@@ -53,3 +53,6 @@ Jack gives Rose his remaining life. That one gift becomes her hundred years. The
 ## Version 4: a new first and last second (the owner asked for the aerial opening of the Hindi film here too)
 `film4.js` + `w0.js`: we hang above the clouds, fall during the bar before "Ankichi" (.67 s), keep gliding while the sea is written ("mun" now comes at 1.34 s, about .2 s sooner, as sung) and go on into the old dive. The last second rises out of the dome to the same clouds, so the film loops. `w1.js` only got optional arguments.
 Render with `--q "txt=new" --film-file film4.js`; frames 0-78 and 1176-1204 are new, `tools/join4.sh` joins them with version 3. Result: `deliverables/titanic-samaya_share_v4.mp4` (1205 frames, same sound). Version 3 stays as it is.
+
+## Version 5: one straight fall
+The owner found v4's zoom into the ship odd and wanted to be with the two of them just after 1 s. v4 also had one wrong frame (73: the camera was inside the ship). `film5.js` + `w0b.js`: we look at the two of them from the first frame, the distance shrinks in one breath, through the middle of the skylight, there by about 1.2 s; "Ankichi mun" stands in the room and he draws while it is sung. `cabin.js` only got optional arguments. Join: `tools/join5.sh`.

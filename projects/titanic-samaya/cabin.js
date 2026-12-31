@@ -8,7 +8,7 @@ const W=.565,page=(()=>{const o=new THREE.Object3D;put(o,CC,322,1112,2.85);o.rot
 const FC=(()=>{const c=new THREE.PerspectiveCamera(CC.f,9/16,.05,900),d=1.387*W/2/Math.tan(CC.f*Math.PI/360),l=page.localToWorld(V3(.02*W,.06*W,.004)),p=page.localToWorld(V3(.02*W,.06*W,.004+d));c.position.copy(p);c.lookAt(l);const up=V3(0,1,0).applyQuaternion(page.quaternion),x=V3(1,0,0).applyQuaternion(c.quaternion),y=V3(0,1,0).applyQuaternion(c.quaternion),r=Math.atan2(-up.dot(x),up.dot(y));c.rotateZ(r);c.updateMatrixWorld();return{p:p.toArray(),l:l.toArray(),r,d,M:c.projectionMatrix.clone().multiply(c.matrixWorldInverse)}})();
 // from his shoulder into the paper: distance to the page shrinks evenly, like every other flight in the film
 const PUSH=(()=>{const L=V3(...FC.l),a=V3(...CC.p).sub(L),b=V3(...FC.p).sub(L),da=a.length(),db=b.length(),q=new THREE.Quaternion().setFromUnitVectors(a.clone().normalize(),b.clone().normalize()),I=new THREE.Quaternion,o=[];a.normalize();for(let i=0;i<=16;i++){const u=i/16,e=ez(u),d=Math.exp(lerp(Math.log(da*.925),Math.log(db),e)),k=(da*.925-d)/(da*.925-db),v=a.clone().applyQuaternion(I.identity().slerp(q,e)).multiplyScalar(d).add(L);o.push([lerp(3.22,PG.b,u),v.toArray(),CC.l.map((c,j)=>lerp(c,FC.l[j],Math.pow(clamp(k),.85))),CC.f,FC.r*e])}return o})();
-export const cabin=TK('cabin',1.8,4.1,[[1.8,ROOMX]],[...DROP,...PUSH],s=>{
+export const mkCabin=(o={})=>TK('cabin',o.from??1.8,4.1,[[o.from??1.8,ROOMX]],[...(o.drop||DROP),...PUSH],s=>{const more=o.more?.(s);
  const b=new Bag(4,mat({roughness:.7})),G=new Bag(5,glow());for(let x=-4;x<4;x+=.3)b.add(x,-.05,1,.29,.1,9,'#7a4a2c',{j:.08});b.add(0,-.12,1,9,.1,9.4,'#4a2a18');for(let i=0;i<9;i++)b.add(0,.012,.9,3.3-i*.3,.02+.004*i,3.0-i*.28,['#5e1a2a','#c9a25e','#6e2032','#6e2032','#6e2032','#c9a25e','#7a2638','#7a2638','#7a2638'][i]);
  // panelled wall with a round-topped window on the sea
  for(let x=-3.6;x<=3.6;x+=.2)for(let y=0;y<4.6;y+=.2){const in_=Math.abs(x)<1.02&&y>1.5&&(y<3||Math.hypot(x,y-3)<1.02);if(!in_)b.add(x,y+.1,-2.4,.2,.2,.12,y<1.2?'#e9ddc6':'#dfe7dc',{j:.018})}
@@ -38,8 +38,9 @@ export const cabin=TK('cabin',1.8,4.1,[[1.8,ROOMX]],[...DROP,...PUSH],s=>{
    vec2 o=max(-q,q-1.);float m=max(o.x*1.,o.y*1.6)+(w-.5)*.05+(gr-.5)*.02;A*=1.-smoothstep(.045,.060,m);
    float ed=smoothstep(e-.30,e-.05,d);k*=mix(vec3(1.),vec3(.80,.78,.84),ed*.6);k=mix(k,k*(.88+.20*gr),(1.-smoothstep(.55,1.,gu)));gl_FragColor=vec4(k,A);}`,{F:{value:FC.M}}));al.position.z=.006;al.renderOrder=3;g.add(al);
  const pen=obj(q=>{q.add(0,0,0,.017,.18,.017,'#2a2a2e')}),H=holdIn(j,1,pen,[.02,-.05,.07],[.9,0,.3]);
- return t=>{const wr=lin(t,[[2.0,0],[2.92,.60],[3.08,.63],[3.34,1.02]]),off=ss(3.36,3.62,t);K.PU.rv.value=wr;K.PU.dr.value=lin(t,[[1.7,.35],[2.7,1]]);
+ return t=>{const wr=lin(t,[[2.0,0],[2.92,.60],[3.08,.63],[3.34,1.02]]),off=ss(3.36,3.62,t);K.PU.rv.value=wr;K.PU.dr.value=lin(t,o.dr||[[1.7,.35],[2.7,1]]);more?.(t);
   a.userData.pose(t,{face:'open',armL:[-2.2,.9,1.9],armR:[-.30,.06,.45+.04*Math.sin(t*2)],headX:.02+.02*Math.sin(t*1.3),tilt:-.80+.03*Math.sin(t*1.7),headY:.06,wind:0});
   j.userData.pose(t,{face:'smile',sit:1,armL:[-.8,.1,.6],armR:[-1.1,-.1,.8],headY:lerp(-.05,.26,ss(2.4,2.75,t)*(1-ss(3.15,3.4,t))),headX:.04,tilt:0,wind:0});
   const tip=K.wl((clamp(wr)-.5)*W*.86);reach(j,1,tip.add(V3(.07+.5*off,-.02-.1*off,.10+.1*off)),.96)}
 });
+export const cabin=mkCabin();
