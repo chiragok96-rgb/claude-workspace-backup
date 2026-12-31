@@ -83,6 +83,7 @@ To patch: move only the changed frames to a backup folder and run step 9 again. 
 - A sister's hand over her mother's face in the photo; a swinging cradle crossing a caption; coins that looked like wood.
 - A legal line spoken wrongly because the recording skipped two words: always compare the recording with the script.
 - Running the voice model and four picture workers together: out of memory. One heavy job at a time.
+- A stopped render was still running beside the new one: slow, and it mixed old pictures into the new film. After stopping, confirm it is gone (`ps`), delete frames made before the last edit, and look at a few frames of every stretch before encoding.
 - **Blurred main person in the opening** (focus was on the house). Focus on the person, aperture about .03.
 - **Cartoonish walking.** No creeping, sliding, sudden turns or back-and-forth. Best is standing, then one real step with the foot lifting and landing. Tie leg phase to distance moved.
 - **Floating:** dancers' feet and objects in hands. Attach props to the hand, feet to the ground height.

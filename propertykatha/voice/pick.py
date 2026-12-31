@@ -17,7 +17,7 @@ def norm(t):   # Odia -> the Hindi letters the recogniser writes, vowels length 
         if 0x0B00<=n<0x0B80:n=n-0x0B00;n=DV.get(n,n);c=chr(0x0900+n)
         if '\u0904'<=c<='\u0939' or c.isalpha() and c.isascii():o+={'श':'स','ष':'स','ण':'न','ळ':'ल','य':'ज','व':'ब','ई':'इ','ऊ':'उ'}.get(c,c.lower())
     return o
-def heard(x):s=asr.create_stream();s.accept_waveform(16000,x);asr.decode_stream(s);return s.result.text
+def heard(x):s=asr.create_stream();s.set_option('max_tokens_per_second','25');s.accept_waveform(16000,x);asr.decode_stream(s);return s.result.text
 def trim(x,sr):
     h=int(.01*sr);e=np.array([np.sqrt((x[i:i+h]**2).mean()) for i in range(0,len(x)-h,h)]);on=np.where(e>max(.006,e.max()*.03))[0];return x[max(0,on[0]*h-int(.03*sr)):min(len(x),(on[-1]+1)*h+int(.09*sr))]
 best=[];ok=True
