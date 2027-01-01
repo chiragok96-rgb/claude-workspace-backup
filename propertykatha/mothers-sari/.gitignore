@@ -15,3 +15,6 @@ F/
 out/
 audio/*.npz
 V/
+NA/
+na/
+shoot_na.mjs
