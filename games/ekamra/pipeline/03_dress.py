@@ -146,6 +146,7 @@ for e in veh:
             if (not ok or q==n) and run:
                 if len(run)>=4: WL.append((LineString(run).simplify(.18),int(rng.integers(0,65536)),float(rng.uniform(1.25,2.0)),int(id(e) in bigset)))
                 run=[]
+WL=[w for w in WL if w[0].length>=11]   # a short piece standing alone on the grass looks like a mistake
 WL=[w for w in WL if all(w[0].distance(LineString(p))>3 for p,_ in fix.WALLS)]+[(LineString(p),7,float(h),2) for p,h in fix.WALLS]
 log('walls',len(WL),round(sum(w[0].length for w in WL)))
 pickle.dump(dict(plaza=plaza,ring=ring,FP=FP,KEEP=KEEP,dR=enc(dR),dP=enc(dP),ao0=np.uint8(ao0*255),ao6=np.uint8(ao6*255),hb=hb,hs=hs,cov=(np.stack([CV['pave'],CV['grass'],CV['red']]).astype('f4') if CV else None),walk=walk,lawn=lawn,lot=lot,typ=np.uint8(typ*255),old=np.uint8(old*255),mac=np.uint8(ndi.zoom(mac,(NZ/mac.shape[0]/2,NX/mac.shape[1]/2),order=1)*255),veg=np.uint8(veg*255),TR=TR,WL=WL,veh=veh),open(f'{GEO}/stage3.pkl','wb')); log('saved')

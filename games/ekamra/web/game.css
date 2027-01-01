@@ -37,3 +37,5 @@ p,h1,h2,h3{margin:0}i,em,u{font-style:normal;text-decoration:none}button{font:in
 #boot .foot{max-width:380px}
 .rot{--l:max(14px,env(safe-area-inset-top,0px));--r:max(14px,env(safe-area-inset-bottom,0px));--t:max(12px,env(safe-area-inset-right,0px));--d:max(14px,env(safe-area-inset-left,0px))}
 .pb.lt,.pb.rt{width:calc(var(--b)*1.42);height:calc(var(--b)*1.42)}.pb.gas{width:calc(var(--b)*1.18);height:calc(var(--b)*1.55);border-radius:28px}.pb.brk{width:calc(var(--b)*1.12);height:calc(var(--b)*1.12)}
+
+.car #clock{position:absolute;right:54px;top:36px;white-space:nowrap}.car #place{right:calc(var(--r) + 112px)}.inside #speed.on{opacity:0}
