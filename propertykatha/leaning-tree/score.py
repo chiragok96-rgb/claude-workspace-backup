@@ -4,7 +4,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from band import *;import foley as Y
 FM='film';DUR=json.load(open('film.json'))['dur'];MX=Mix(DUR);R=np.random.default_rng(11)
 LN=json.load(open('film.json'))['L'];WD=json.load(open('film.json'))['wide'];v=lambda i,u=0.:LN[i][0]+(LN[i][1]-LN[i][0])*u
-HIT=v(0,.44);RW=LN[1][0]-.1;SF=v(3,.55);CUT=v(5,.90);PU=(v(9,.44),v(9,.64));P2=v(10,.50);GV=v(10,.84);SHR=v(12,.35);NM=LN[13][0]-.25;FO=v(13,.42);PR=v(13,.72)
+HIT=v(0,.44);RW=LN[1][0]-.1;SF=v(3,.48);CUT=v(5,.90);PU=(v(9,.49),v(9,.69));P2=v(10,.46);GV=v(10,.70);SHR=v(12,.35);NM=LN[13][0]-.25;FO=v(13,.46);PR=v(13,.80)
 b_=[0,HIT,RW,LN[2][0]-.2,LN[3][0]-.25,LN[4][0]-.3,LN[5][0]-.3,LN[7][0]-.35,LN[8][0]-.3,LN[9][0]-.3,LN[10][0]-.3,WD[0]+.1,LN[12][0]-.1,DUR]
 SEG=[(b_[i],b_[i+1],max(2,round((b_[i+1]-b_[i])/(.62 if i in(4,10) else .80)))) for i in range(13)]
 def T(s,b):a,z,n=SEG[s];return a+(z-a)*b/n
@@ -69,7 +69,7 @@ tune('flute',8,.32,0,0,8,1,1.2);tune('celloF',9,.36,-2,0,8,0,1.3);tune('vlnF',9,
 line('horn',10,[(1,'D3',3),(5,'Bb2',2.5)],.28)
 for n_,g_2,o_ in(('vlnF',.44,0),('flute',.32,0),('celloF',.34,-2)):tune(n_,11,g_2,o_,0,8,0,SEG[11][2]/8.)
 line('horn',11,[(0,'A3',2),(SEG[11][2]/2,'F3',2)],.38);tune('vlnF',12,.34,0,3,2);line('celloF',12,[(0,'F3',2),(2,'D3',2),(4,'E3',2),(6,'F3',3.4)],.34);line('vlnF',12,[(2.2,'D5',1.8),(4,'E5',2),(6,'F5',3.4)],.34)
-for i,t in enumerate((v(4,.30),v(4,.44),v(9,.03),PU[1]+.2,v(9,.90)+.15)):P('glock',(84,89,81,84,89)[i],t,None,.16);P('harp',(72,77,69,72,77)[i],t,None,.36)
+for i,t in enumerate((v(4,.30),v(4,.58),v(9,.03),PU[1]+.2,v(9,.90)+.15)):P('glock',(84,89,81,84,89)[i],t,None,.16);P('harp',(72,77,69,72,77)[i],t,None,.36)
 for i,m in enumerate((77,81,84,89)):P('glock',m,NM+.1+i*.16,None,.15);P('harp',m-12,NM+.1+i*.16,None,.36)
 [P('harp',m,min(PR+1.3,DUR-1.5)+i*.05,None,.28) for i,m in enumerate((41,48,53,57,60,65,69,72,77))]
 G_={5:.45,6:.40,9:.45,11:.70}
@@ -126,7 +126,7 @@ JOURNEY=[ # one sound for every move of the camera, chosen from what passes it
  (v(8,.30),lambda t:(steps([t+.15,t+.45,t+.75,t+1.05],.20,-.1),air(t,.8,(700,450),.018,(.3,-.2),(.4,1.5)))),   # he walks there
  (v(8,.98),lambda t:fx(Y.stone(120),t+.2,.20,.1)),                                       # stone
  (v(9,.29),lambda t:air(t,1.0,(3400,2600),.022,(.4,-.4),(.4,1.3),11,.5)),                # leaves, falling
- (v(9,.69),lambda t:(pap(t+.1,.30,-.1,1,.9),pap(t+.45,.20,.2,2))),                       # the order is unfolded
+ (v(9,.735),lambda t:(pap(t+.1,.30,-.1,1,.9),pap(t+.45,.20,.2,2))),                       # the order is unfolded
  (v(9,.99),lambda t:air(t,1.4,(360,240,170),.046,(-.2,.1),(.6,1.8))),                    # the light turns red
  (v(10,.97),lambda t:air(t,2.3,(180,420,900,1600),.085,(-.2,.2),(.55,1.5),3)),           # up to the whole island
  (WD[1]-1.1,lambda t:(air(t,1.5,(1300,700,300),.034,(.3,-.1),(.4,1.4),6),bel(t+1.2,.05,.2,2)))]   # and down home
@@ -134,7 +134,7 @@ json.dump([float(t) for t,_ in JOURNEY],open('audio/journey.json','w'))
 for t_,f_ in JOURNEY:f_(t_)
 # 1 the fall, the rolling coin, time running back
 crk(.25,.34,.4,.8);crk(HIT-1.1,.5,.3,.75);crk(HIT-.55,.55,.2,1.1);air(HIT-.6,.75,(500,1300),.06,(.4,-.2),(.85,1.6),12);crash(HIT,1.);leaves(HIT+.1,1.6,.05);steps([HIT-.7,HIT-.5,HIT-.3,HIT-.1],.26,-.4)
-q_=v(0,.6);fx(Y.metal([620,1240,2300],.5,8),q_+.2,.10,.1);[coin(q_+.5+.36*i,.10,.3*(-1)**i) for i in range(4)]
+q_=v(0,.66);fx(Y.metal([620,1240,2300],.5,8),q_+.2,.10,.1);[coin(q_+.5+.36*i,.10,.3*(-1)**i) for i in range(4)]
 fx(Y.riser(1.25,300,2600),RW,.22);leaves(RW+.1,1.2,.045);[fx(Y.wood(300+40*i,.07),RW+.15+.11*i,.14,R.random()-.5) for i in range(8)];crk(RW+1.2,.22,.3,1.2)
 # 2 he sees it and walks away
 crk(v(2,.06),.30,-.2,.8);Kn('metal_latch',v(2,.10),.14,0);steps([v(2,.33)+.33*i for i in range(7)],.26,.4);crk(v(2,.28),.24,-.2,.9)
@@ -143,10 +143,10 @@ crk(v(2,.06),.30,-.2,.8);Kn('metal_latch',v(2,.10),.14,0);steps([v(2,.33)+.33*i 
 # 4 storm
 a_=v(2,.95);bed(a_,v(3,1.0)+.5,1800,6500,.020,.2);bed(a_+.3,v(3,1.0)+.3,130,520,.035,-.3);crk(SF-1.0,.45,.2,.8);crash(SF,.72);[coin(v(3,.64)+i*.14+.1,.10,-.2-.05*i) for i in range(11)];fx(Y.thud(48,1.6,2.2,.5),v(3,.13),.35,-.4)
 # 5 two models
-[(fx(Y.stone(150+30*i),t-.1,.22,p),pop_(t+.32,.36,p,430+80*i)) for i,(t,p) in enumerate(((v(4,.30),-.3),(v(4,.44),.3)))]
+[(fx(Y.stone(150+30*i),t-.1,.22,p),pop_(t+.32,.36,p,430+80*i)) for i,(t,p) in enumerate(((v(4,.30),-.3),(v(4,.58),.3)))]
 # 6 the saw, the bough, the lock
 fx(Y.shimmer(1.,84),v(5,.36),.16,.1);s0=v(5,.63);[fx(Y.bp(Y.nz(.17),900+500*(i%2),4200)*Y.hann(.17,.5),s0+i*.21,.16,.05) for i in range(int((CUT-s0)/.21))]
-crk(CUT-.1,.3,0,1.3);leaves(CUT,.7,.05,-.2);fx(Y.thud(110,.3,14,.6),CUT+.58,.5,-.3);Kn('book_place_2',CUT+.6,.4,-.3);steps([v(6,.06)+.3*i for i in range(3)],.2,-.1);rib(v(6,.28),.6,.2,.3,9);X_=v(6,.50);clank(X_,.42,.3);Kn('metal_latch',X_+.12,.5,.3)
+crk(CUT-.1,.3,0,1.3);leaves(CUT,.7,.05,-.2);fx(Y.thud(110,.3,14,.6),CUT+.58,.5,-.3);Kn('book_place_2',CUT+.6,.4,-.3);steps([v(6,.06)+.3*i for i in range(3)],.2,-.1);rib(v(6,.46),.6,.2,.3,9);X_=v(6,.66);clank(X_,.42,.3);Kn('metal_latch',X_+.12,.5,.3)
 # 7 it hangs over the home
 fx(Y.crickets(v(7,1)-v(7,0)),v(7,0),.20);[(crk(v(7,u)-.05,.5,.3,.7),crk(v(7,u)+.25,.35,.1,1.),fx(Y.thud(60,.7,6,.4),v(7,u),.35)) for u in(.30,.72)]
 # 8 axe in the stump, then the letter

@@ -15,13 +15,17 @@ def norm(t):   # Odia -> the Hindi letters the recogniser writes, vowels length 
     for c in t:
         n=ord(c)
         if 0x0B00<=n<0x0B80:n=n-0x0B00;n=DV.get(n,n);c=chr(0x0900+n)
+        for b_ in (0x0A80,0x0980,0x0A00):   # the recogniser sometimes answers in Gujarati, Bengali or Gurmukhi letters: same sounds, same table
+            if b_<=n<b_+0x80:c=chr(0x0900+n-b_)
         if '\u0904'<=c<='\u0939' or c.isalpha() and c.isascii():o+={'श':'स','ष':'स','ण':'न','ळ':'ल','य':'ज','व':'ब','ई':'इ','ऊ':'उ'}.get(c,c.lower())
     return o
 def heard(x):s=asr.create_stream();s.set_option('max_tokens_per_second','25');s.accept_waveform(16000,x);asr.decode_stream(s);return s.result.text
 def trim(x,sr):
     h=int(.01*sr);e=np.array([np.sqrt((x[i:i+h]**2).mean()) for i in range(0,len(x)-h,h)]);on=np.where(e>max(.006,e.max()*.03))[0];return x[max(0,on[0]*h-int(.03*sr)):min(len(x),(on[-1]+1)*h+int(.09*sr))]
 best=[];ok=True
+ONLY=[int(q) for q in os.environ.get('ONLY','').split(',') if q]
 for i,l in enumerate(S['lines']):
+    if ONLY and i not in ONLY:continue
     T=[]
     for f in sorted(glob.glob(f'{D}/{i:02d}_*_*.wav')):
         x=trim(ld(f,16000),16000);h=heard(x);w=difflib.SequenceMatcher(None,norm(l['text']),norm(h),autojunk=False).ratio();s=float(emb(x)@C);T.append((w,s,len(x)/16000,f,h))
