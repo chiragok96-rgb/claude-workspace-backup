@@ -9,7 +9,7 @@
 - [ ] People rules (`rules-people-and-reuse.md`) read against every person and house
 - [ ] `check_mix.py`: voice on top, no two neighbouring moves alike
 - [ ] First 3 s: finished picture, question on screen, something happens
-- [ ] Whole island in one circle, then logo, PropertyKatha, Follow with the hand pressing it on the spoken word
+- [ ] Whole island in one circle, then logo, PropertyKatha, Follow: name turns gold when spoken, button lights up on "Follow", no finger; no patch behind any caption
 - [ ] File: 1080x1920, 30 fps, right length, -14 LUFS, peak at or below -1.5 dB
 - [ ] Source committed and pushed; one new lesson written into the skill
 - [ ] Honest list of what is still not perfect

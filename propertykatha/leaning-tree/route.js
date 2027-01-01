@@ -13,11 +13,12 @@ export function route(film,SC){const stops=BASE.map(b=>{const d={...b,prune:12};
  const E=360*RAD,[a,b]=FJ.wide;keys.push({t:a+1.35,p:[E-.06,77,67],q:[E-.02,1.2,-8],f:[E,16,0],ap:.05,fov:47,sy:.02},{t:b-1.15,p:[E+.10,76,67],q:[E+.03,1.2,-8],f:[E,16,0],ap:.05,fov:47,sy:.02});
  keys.sort((a,b)=>a.t-b.t);return {stops,keys}}
 // ---- one day: warm morning, a storm, clear light, dusk under the tree, a new morning, a red hour for the penalty, full day
-const P3={day:{sky:['#f6dfb0','#fbeecd','#f2ecd2','#cfe0cf'],key:'#ffd29a',ki:4.3,kp:[-8,6.5,5],fill:'#ffd9b0',fi:.28,ei:.3,dome:1.2,dc:'#ffe6c8',exp:1.0,sat:1.05,fog:'#eadfc0',scr:0,vig:.12,bloom:.2},
+const P3={day:{sky:['#f0c27e','#e0bd84','#86aa96','#1f5d66'],key:'#ffcf92',ki:5.2,kp:[-8,6.5,5],fill:'#ffd9b0',fi:.2,ei:.24,dome:1.0,dc:'#f4e6cc',exp:1.02,sat:1.12,fog:'#c9c29a',scr:.10,vig:.2,bloom:.2},
  storm:{sky:['#9c8f78','#b5a78c','#857b69','#565045'],key:'#e9dcc0',ki:1.9,kp:[-5,8,6],fill:'#a59a86',fi:.34,ei:.24,dome:.75,dc:'#d6cdb8',exp:.98,sat:.9,fog:'#7d725f',scr:.22,vig:.26,bloom:.2},
  eve:{sky:['#c8713a','#f0a058','#c2633a','#7a3420'],key:'#ffbf80',ki:3.0,kp:[-7,6,6.5],fill:'#c98a68',fi:.34,ei:.27,dome:.62,dc:'#ffb98a',exp:1.12,sat:1.03,fog:'#b0603a',scr:.22,vig:.26,bloom:.3},
  red:{sky:['#9a4426','#dc7a44','#b4583a','#6b3020'],key:'#ff9a5a',ki:3.2,kp:[-6,7,8],fill:'#c05030',fi:.3,ei:.2,dome:.4,dc:'#ff9a70',exp:1.15,sat:1.05,fog:'#9a3a1e',scr:.28,vig:.28,bloom:.34}};
-const TL=[[-1,'day'],[T(2,.85),'day'],[T(3,.12),'storm'],[T(3,.92),'storm'],[T(4,.40),'day'],[T(6,.9),'day'],[T(7,.25),'eve'],[T(8,.28),'eve'],[T(8,.42),'day'],[T(9,1),'day'],[T(10,.25),'red'],[T(10,.95),'red'],[T(11,.3),'day'],[999,'day']];
+P3.wide={...P3.day,sky:['#8fae9a','#6f9f96','#3f7f82','#1d5862'],fog:'#a9b79a'};
+const TL=[[-1,'day'],[T(2,.85),'day'],[T(3,.12),'storm'],[T(3,.92),'storm'],[T(4,.40),'day'],[T(6,.9),'day'],[T(7,.25),'eve'],[T(8,.28),'eve'],[T(8,.42),'day'],[T(9,1),'day'],[T(10,.25),'red'],[T(10,.95),'red'],[T(11,.25),'wide'],[FJ.wide[1]-.9,'wide'],[FJ.wide[1]+.2,'day'],[999,'day']];
 const cc=new Map(),col=c=>{if(!cc.has(c))cc.set(c,new THREE.Color(c));return cc.get(c)};
 export function light(film,t){let i=0;while(i<TL.length-2&&t>=TL[i+1][0])i++;const A=P3[TL[i][1]],B=P3[TL[i+1][1]],w=ss(TL[i][0],TL[i+1][0],t),n=k=>lerp(A[k],B[k],w),c=(a,b)=>col(a).clone().lerp(col(b),w);const o={};for(const k of ['ki','fi','ei','dome','exp','sat','scr','vig','bloom'])o[k]=n(k);for(const k of ['key','fill','dc','fog'])o[k]=c(A[k],B[k]);o.kp=A.kp.map((v,i)=>lerp(v,B.kp[i],w));o.sky=A.sky.map((v,i)=>c(v,B.sky[i]));return o}
 const edge=a=>23.6+.9*Math.sin(a*5+1)+1.3*(nz(Math.cos(a)*3+7,Math.sin(a)*3+7,3)-.5);

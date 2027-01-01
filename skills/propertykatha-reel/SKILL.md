@@ -25,7 +25,7 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 
 **Owner's latest direction (after "The Four Ribbons", the bold paper-cut):**
 - The bold look (deep teal and dark red, strong contrast, heavy colours) was accepted but not preferred. **Paper-cut default = the softer earlier look** (Gold Thread / Right Price: ivory and warm gold light, gentle contrast). A little of the bold look may be mixed in, for example at the warning moment.
-- Keep from Four Ribbons: large dark ink on papers, larger captions with a soft dark plate, details between places so no stretch is empty, `tools/` checks. Text must stay easy to read in the softer light.
+- Keep from Four Ribbons: large dark ink on papers, larger captions (no plate), details between places so no stretch is empty, `tools/` checks. Text must stay easy to read in the softer light.
 - Vary in moderation and learn from what performs; do not lock into one recipe.
 - For "Mother's Sari" the owner let Claude choose and got soft paper-cut (family story). If they say "you decide": **paper-cut for family, inheritance, culture; 3D for fraud, documents, office steps**, and tell them why.
 - **Latest paper-cut code and look: `propertykatha/mothers-sari/`** (daylight cream, sage hills, laterite and gold, dark ink captions; dark red only at the warning word). 3D: `kit/`.
@@ -40,9 +40,9 @@ Both share the story, voice, captions, camera idea and ending. Only the material
 5. **Opening:** a finished picture on frame one, question caption already up, **main person in sharp focus**. Someone does one clear thing (raises an offer, takes one step), and the warning word makes them stop and draw back. Something must happen in the first 3 s.
 6. **One visual metaphor per spoken phrase**, and motion in every frame (wind, breathing, blinking, dust, drifting camera).
 7. **Premium, authentic, never cartoonish.** Ivory, laterite red, leaf green, gold, deep brown. No blue-violet, emoji or sticker fonts. Odisha details must be real. Show Adivasi and SC/ST people with dignity.
-8. **Captions:** 2-4 Odia key words, one accent word in gold or red, small spaced English line below. Out of the top 250 px and bottom 450 px. Nothing may cross them; dark scrim behind when the picture is busy.
+8. **Captions:** 2-4 Odia key words, one accent word in gold or red, small spaced English line below. Out of the top 250 px and bottom 450 px. Nothing may cross them. **Owner's fixed rule: nothing behind the words** (no glow, plate, dark or white patch), and **one look in the whole film**: white letters with one gold accent, slight 3D depth, a tight drop shadow. Make them readable with a deep sky and by keeping trees and buildings below them, never with a patch.
 9. **Sound:** follow `references/rules-sound.md`: the voice always on top, a different sound for each camera move, music that follows the meaning, few effects, -14 LUFS, peak <= -1.5 dB.
-10. **Follow card:** a paper (or 3D) hand comes in and presses Follow exactly when the voice says it.
+10. **Follow card (owner's fixed rule):** no hand or finger. The logo disc pops up, then the raised letters of PropertyKatha stand up one by one **with no box behind them**, on clear sky. When the voice says "Property Katha" the letters turn to gold one after another; when it says "Follow" the button swells, brightens and a gold cord is drawn round it. Each has its own soft sound. Code: scene `end` in `propertykatha/leaning-tree/one3d.js`.
 11. **People and houses:** follow `references/rules-people-and-reuse.md`.
 
 For PropertyKatha these replace any general workspace rule about romanised captions or mixing many styles.
@@ -108,3 +108,4 @@ The earlier desk style ("Registry vs Patta", one take over a wooden desk with br
 - Wide shot: look-at is `[angle, radius, height]`; a small radius brings the island lower, clear of the words. Pull the last ring of ground in to the cliff edge so the bottom is not jagged.
 - Cracks, splits, wounds in wood: dark opening with a thin torn pale edge, tapered at both ends (`split` in `one3d.js`). Bright or glowing squiggles look cartoonish.
 - Look at one real HD frame two minutes into the final render; small drafts hide such things.
+- **Contrast (owner asked for it):** deep teal to warm horizon sky, strong warm key light, low fill, saturation about 1.12 (`P3.day` in leaning-tree `route.js`). Pale cream skies look washed out and force patches behind the words.

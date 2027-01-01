@@ -11,7 +11,7 @@ def v(i,u=0.):
     if u>=A[-1][0]:return A[-1][1]+(u-A[-1][0])*(e-s)
     return float(np.interp(u,[a for a,_ in A],[b for _,b in A]))
 
-HIT=v(0,.44);RW=3.95;RS=LN[4][0]-.05;SF=v(3,.48);CUT=v(5,.90);PU=(v(9,.49),v(9,.69));P2=v(10,.46);GV=v(10,.70);SHR=v(12,.35);NM=LN[13][0]-.25;FO=v(13,.46);PR=v(13,.80)
+HIT=v(0,.44);RW=3.95;RS=LN[4][0]-.05;SF=v(3,.48);CUT=v(5,.90);PU=(v(9,.49),v(9,.69));P2=v(10,.46);GV=v(10,.70);SHR=v(12,.35);NM=LN[13][0]-.66;FO=v(13,.46);PR=v(13,.80)
 b_=[0,HIT,RW,LN[2][0]-.2,LN[3][0]-.25,RS,LN[5][0]-.3,LN[7][0]-.35,v(8,.30),LN[9][0]-.3,LN[10][0]-.3,WD[0]+.1,LN[12][0]-.1,DUR]
 SEG=[(b_[i],b_[i+1],max(2,round((b_[i+1]-b_[i])/(.62 if i in(4,10) else .80)))) for i in range(13)]
 def T(s,b):a,z,n=SEG[s];return a+(z-a)*b/n
@@ -78,6 +78,8 @@ for n_,g_2,o_ in(('vlnF',.44,0),('flute',.32,0),('celloF',.34,-2)):tune(n_,11,g_
 line('horn',11,[(0,'A3',2),(SEG[11][2]/2,'F3',2)],.38);tune('vlnF',12,.34,0,3,2);line('celloF',12,[(0,'F3',2),(2,'D3',2),(4,'E3',2),(6,'F3',3.4)],.34);line('vlnF',12,[(2.2,'D5',1.8),(4,'E5',2),(6,'F5',3.4)],.34)
 for i,t in enumerate((RS+1.0,RS+1.4,v(9,.03),PU[1]+.2,v(9,.90)+.15)):P('glock',(84,89,81,84,89)[i],t,None,.16);P('harp',(72,77,69,72,77)[i],t,None,.36)
 for i,m in enumerate((77,81,84,89)):P('glock',m,NM+.1+i*.16,None,.15);P('harp',m-12,NM+.1+i*.16,None,.36)
+[P('harp',m,LN[13][0]+.04+.045*i,None,.20) for i,m in enumerate((65,67,69,72,74,77,79,81,84,86,89,91,93))]
+P('glock',89,FO+.06,None,.18);P('glock',84,FO+.64,None,.14)
 [P('harp',m,min(PR+1.3,DUR-1.5)+i*.05,None,.28) for i,m in enumerate((41,48,53,57,60,65,69,72,77))]
 G_={5:.45,6:.40,9:.45,11:.70}
 for s,(a,z_,n) in enumerate(SEG):
@@ -166,7 +168,10 @@ X_=v(9,.90);Kn('book_place_3',X_,.8);fx(Y.thud(88,.4,12,.9),X_,.75)
 pap(v(10,.24),.45,.1,1);rib(v(10,.25),.8,.28,.1,9);steps([v(10,.24)+.3*i for i in range(3)],.22,-.3);fx(Y.slam(1.),P2,.34);fx(Y.stone(80),P2,.55);fx(Y.thud(55,.8,6,.7),P2,.55)
 fx(Y.wood(180,.25),GV,.7,.2);fx(Y.thud(100,.3,16,.6),GV,.6,.2);fx(Y.wood(180,.2),GV+.17,.25,.2)
 # 11-14 the island, home, share, follow
-bed(WD[0]+.8,WD[1]-.3,150,700,.014);[(pop_(SHR+i*.13,.26,-.45+.15*i,430+45*i),pap(SHR+.05+i*.13,.16,-.45+.15*i,1+i%3,1.3)) for i in range(7)];pop_(NM+.15,.42,0,470);fx(Y.shimmer(.7,86),NM+.15,.2);pop_(FO-.05,.5,0,560);[(Kn('metal_click',t,.7),fx(Y.tick(2900,1.),t,.45)) for t in(PR,PR+1.25)];bel(PR+.02,.13,0,3)
+bed(WD[0]+.8,WD[1]-.3,150,700,.014);[(pop_(SHR+i*.13,.26,-.45+.15*i,430+45*i),pap(SHR+.05+i*.13,.16,-.45+.15*i,1+i%3,1.3)) for i in range(7)];pop_(NM+.15,.40,0,470);[fx(Y.tick(1500+60*i,.6),NM+.14+i*.028,.10,-.4+.065*i) for i in range(13)]
+# the name turns to gold letter by letter; then the button swells and the gold cord is drawn round it (no finger, no click)
+fx(Y.shimmer(.9,84),LN[13][0]+.02,.22,-.1)
+pop_(FO+.02,.55,0,520);rib(FO-.1,.75,.22,0,11);fx(Y.shimmer(1.0,89),FO+.1,.24,.1);bel(FO+.06,.15,0,3)
 f=verb(F(MX.b['fx'],35,'high'),.10,d=1.3,seed=5)
 fade=np.ones(MX.n);k=int(.45*SR);fade[-k:]=np.cos(np.linspace(0,np.pi/2,k))**1.2
 for n,x in(('mus',mus),('fx',f)):x=x*fade[:,None];wavfile.write(f'audio/{FM}_{n}.wav',SR,x.astype(np.float32));print(FM,n,'peak',np.abs(x).max().round(2),'rms',np.sqrt((x**2).mean()).round(4))
