@@ -108,6 +108,7 @@ The earlier desk style ("Registry vs Patta", one take over a wooden desk with br
 - Look for these on the draft sheet: a dust puff that reads as a ball (leave it out), a roof under the small English line (make the building 10% smaller and raise the look-at), a caption still up when the camera lifts or dives (end it .3 s before the move), small signs whose English line touches the border, one frame that suddenly gets darker (count lamps smoothly, not one by one).
 - A long question and its answer in one take come out flat: make each sentence its own take, then join.
 - Sharper pictures: aperture .022 near people.
+- Real render time of this film: 1703 frames in 85 minutes (3 s a frame; the first 60 frames looked like 2 s). Quote 90 minutes for a 57 s film, not 55.
 - `shoot.mjs --film` ignores the times given after it and starts the whole film; for a few full-size test pictures leave `--film` out.
 
 Also still true (from `leaning-tree/`, 90 s, 14 lines):
