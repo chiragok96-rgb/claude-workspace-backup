@@ -57,7 +57,7 @@ Work in the cloud, never on the owner's computer. Never edit `kit/` or an older 
 6. **Build the scenes** in `one3d.js` or `onepaper.js`, one `S(name, end, {keys, build, up})` each. `build(o)` returns the models, `up(o)` returns `(t,E)=>...` which poses them at time t. Everything is a pure function of t.
 7. **Test stills:** `node shoot.mjs --f 3d --k .3 --s 3 --j 4 --o T 0 1.2 2.7 ...` then `python3 tools/tc.py T sheet.png 8`. Look at every phrase middle and every journey between places. **Then look at the opening and every face, hand and stamp at full size** (`--k 1`, cropped); small sheets hide blur and floating objects.
 8. **Sound:** read `references/rules-sound.md`, then rewrite the sections, `JOURNEY` (one sound per camera move),, chords and cue times in `score.py`, then `python3 score.py film && python3 mix.py film -6 -8.5 && python3 tools/check_mix.py` (older films use `3d` or `paper` as the name).
-9. **Final:** `node shoot.mjs --film --f 3d --s 6 --k 1 --r .75 --j 3 --an 4 --o F` in the background. On 4 cores it takes about 9 s per frame, so 4-5 hours for a 55 s film; it resumes and skips finished frames. Give the owner an honest time from the first 50 frames. Never edit the film's files while it renders: pages reload and pick up the change.
+9. **Final:** `node shoot.mjs --film --f 3d --s 6 --k 1 --r .75 --j 3 --an 4 --o F` in the background. On 4 cores the older films took about 9 s per frame (4-5 hours for 55 s); with the faster `one.js` of `leaning-tree/` (each sub-frame refreshes only one of the two shadow maps, light forest sections) it starts at about 1.5 s per frame, so about 1-2 hours for 90 s. Measure the first 60 frames before quoting a time; it resumes and skips finished frames. Give the owner an honest time from the first 50 frames. Never edit the film's files while it renders: pages reload and pick up the change.
 10. **Check:** `python3 tools/scan.py F` for jumps, `python3 tools/sheet.py F sheet.jpg 0 <dur> .8 18` for the whole film.
 11. **Encode:** `sh finish.sh F 3d <Name>` → `out/<Name>.mp4`. Send it, say honestly what is still imperfect, commit the source (not assets, frames, wavs or videos).
 To patch: move only the changed frames to a backup folder and run step 9 again. Give every new version a new name.
@@ -97,3 +97,14 @@ To patch: move only the changed frames to a backup folder and run step 9 again. 
 
 ## Older look
 The earlier desk style ("Registry vs Patta", one take over a wooden desk with brass figures) is in `references/desk-style.md`. Use it only if the owner asks for it by name; it needs the `propertykatha/the-name/` folder from the repo.
+
+## Start here for the next 3D film
+`propertykatha/leaning-tree/` (90 s, 14 lines, whole voice made with the owner's cloned voice) is the newest and fastest 3D film. Copy it, then:
+1. Make the voice, run `voice/pick.py`, then `python3 retime.py`: every scene, caption, light and sound is written as `T(line, fraction)`, so all of it follows the voice.
+2. Measure pauses inside each line (silencedetect at -32 dB, 0.13 s) and put each action on its word.
+3. `python3 stills.py OUT .3 line:frac ...` for quick looks; draft; `tools/scan.py D`; `python3 tools/every.py D from to step out.jpg` for contact sheets.
+- A stop must stay visible until the camera has really left: end its window at `T(next, .15)`, never before the move (this made a one-frame jump at 54.87 s).
+- Tree tops must end below the small English line: raise the look-at height, pull back a little.
+- Wide shot: look-at is `[angle, radius, height]`; a small radius brings the island lower, clear of the words. Pull the last ring of ground in to the cliff edge so the bottom is not jagged.
+- Cracks, splits, wounds in wood: dark opening with a thin torn pale edge, tapered at both ends (`split` in `one3d.js`). Bright or glowing squiggles look cartoonish.
+- Look at one real HD frame two minutes into the final render; small drafts hide such things.
