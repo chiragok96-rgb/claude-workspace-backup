@@ -1,3 +1,6 @@
+# Order of work (saves hours)
+1. Script approved. 2. Voice finished and approved (its length sets every other time). 3. Scenes, people check and sound, all judged on the quick draft (about 15 minutes for every frame). 4. Only then ONE full HD render, with nothing else running: about 4 seconds a frame on 4 cores, so 60 s of film = about 2 hours, 86 s = about 2 h 45. Tell the owner this time before starting.
+
 # Before sending any video
 - [ ] Law and steps checked; unconfirmed points told to the owner
 - [ ] Words of the voice checked against the script; any mismatch told
