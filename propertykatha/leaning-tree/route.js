@@ -1,10 +1,11 @@
 // The island of the leaning tree: where every stop stands, the one camera path, the light of the day, and the land with its living root.
-import * as THREE from 'three';import * as K from './kit.js';import * as R from './real.js';import {nz} from './panels.js';import {clamp,lerp,ss,rng} from './lib.js';import {FJ} from './film.js';
-export const R0=18;const RAD=Math.PI/180,L=FJ.L,T=(i,u)=>L[i][0]+(L[i][1]-L[i][0])*u;
+import * as THREE from 'three';import * as K from './kit.js';import * as R from './real.js';import {nz} from './panels.js';import {clamp,lerp,ss,rng} from './lib.js';import {FJ,T} from './film.js';
+export const R0=18;const RAD=Math.PI/180,L=FJ.L;
 // a: degrees round the island, v: when the stop is on the ground
-export const DEG=[11,39,66,94,121,150,179,206,232,258,285,310,335];
+// stops 5 (two models) and 8 (axe) are not used: the voice is short, and fewer moves are calmer
+const DROP=[5,8],ALL=[11,43,76,109,0,142,175,0,208,241,273,304,334];export const DEG=ALL.filter((a,i)=>!DROP.includes(i+1));
 const V=[[-1,T(3,.1)],[T(1,.2),T(4,0)],[T(1,.9),T(4,.9)],[T(2,.45),T(5,.6)],[T(3,.3),T(6,.6)],[T(4,-.3),T(7,.8)],[T(5,.6),T(8,.7)],[T(6,.6),T(9,.25)],[T(7,.7),T(9,.15)],[T(7,.9),T(9,.5)],[T(8,.6),T(9,.95)],[T(8,.95),T(10,.8)],[T(9,.3),T(11,0)],[T(9,.75),FJ.wide[0]+1]];
-const BASE=DEG.map((a,i)=>({i:i+1,a,v:V[i]})).concat([{i:14,a:371,v:[FJ.wide[0]-.9,999]}]);
+const BASE=ALL.map((a,i)=>({i:i+1,a,v:V[i]})).filter(b=>!DROP.includes(b.i)).concat([{i:14,a:371,v:[FJ.wide[0]-.9,999]}]);
 export function skirt(m){const p=m.geometry.attributes.position,x=m.geometry.index,K=[];for(let i=0;i<x.count;i+=3){const t=[x.getX(i),x.getX(i+1),x.getX(i+2)];if(t.some(j=>Math.max(Math.abs(p.getX(j)),Math.abs(p.getZ(j)))>26.9))K.push(...t)}m.geometry.setIndex(K);m.frustumCulled=false;return m}
 export function route(film,SC){const stops=BASE.map(b=>{const d={...b,prune:12};d.M=new THREE.Matrix4().makeRotationY(d.a*RAD).multiply(new THREE.Matrix4().makeTranslation(0,d.y||0,R0));d.all=d.i>1;return d});
  const keys=[];const cy=(v,M,a0)=>{const q=new THREE.Vector3(...v).applyMatrix4(M);let a=Math.atan2(q.x,q.z);while(a<a0-Math.PI)a+=2*Math.PI;while(a>a0+Math.PI)a-=2*Math.PI;return [a,Math.hypot(q.x,q.z),q.y]};
@@ -16,7 +17,7 @@ const P3={day:{sky:['#f6dfb0','#fbeecd','#f2ecd2','#cfe0cf'],key:'#ffd29a',ki:4.
  storm:{sky:['#9c8f78','#b5a78c','#857b69','#565045'],key:'#e9dcc0',ki:1.9,kp:[-5,8,6],fill:'#a59a86',fi:.34,ei:.24,dome:.75,dc:'#d6cdb8',exp:.98,sat:.9,fog:'#7d725f',scr:.22,vig:.26,bloom:.2},
  eve:{sky:['#c8713a','#f0a058','#c2633a','#7a3420'],key:'#ffbf80',ki:3.0,kp:[-7,6,6.5],fill:'#c98a68',fi:.34,ei:.27,dome:.62,dc:'#ffb98a',exp:1.12,sat:1.03,fog:'#b0603a',scr:.22,vig:.26,bloom:.3},
  red:{sky:['#9a4426','#dc7a44','#b4583a','#6b3020'],key:'#ff9a5a',ki:3.2,kp:[-6,7,8],fill:'#c05030',fi:.3,ei:.2,dome:.4,dc:'#ff9a70',exp:1.15,sat:1.05,fog:'#9a3a1e',scr:.28,vig:.28,bloom:.34}};
-const TL=[[-1,'day'],[T(2,.85),'day'],[T(3,.12),'storm'],[T(3,.92),'storm'],[T(4,.35),'day'],[T(6,.9),'day'],[T(7,.25),'eve'],[T(8,-.03),'eve'],[T(8,.25),'day'],[T(9,1),'day'],[T(10,.25),'red'],[T(10,.95),'red'],[T(11,.3),'day'],[999,'day']];
+const TL=[[-1,'day'],[T(2,.85),'day'],[T(3,.12),'storm'],[T(3,.92),'storm'],[T(4,.40),'day'],[T(6,.9),'day'],[T(7,.25),'eve'],[T(8,.28),'eve'],[T(8,.42),'day'],[T(9,1),'day'],[T(10,.25),'red'],[T(10,.95),'red'],[T(11,.3),'day'],[999,'day']];
 const cc=new Map(),col=c=>{if(!cc.has(c))cc.set(c,new THREE.Color(c));return cc.get(c)};
 export function light(film,t){let i=0;while(i<TL.length-2&&t>=TL[i+1][0])i++;const A=P3[TL[i][1]],B=P3[TL[i+1][1]],w=ss(TL[i][0],TL[i+1][0],t),n=k=>lerp(A[k],B[k],w),c=(a,b)=>col(a).clone().lerp(col(b),w);const o={};for(const k of ['ki','fi','ei','dome','exp','sat','scr','vig','bloom'])o[k]=n(k);for(const k of ['key','fill','dc','fog'])o[k]=c(A[k],B[k]);o.kp=A.kp.map((v,i)=>lerp(v,B.kp[i],w));o.sky=A.sky.map((v,i)=>c(v,B.sky[i]));return o}
 const edge=a=>23.6+.9*Math.sin(a*5+1)+1.3*(nz(Math.cos(a)*3+7,Math.sin(a)*3+7,3)-.5);

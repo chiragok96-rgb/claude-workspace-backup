@@ -15,3 +15,7 @@ The owner's own voice, cloned with their permission, only for this page.
 - The voice model (OmniVoice) is licensed for **non-commercial** use. If the page starts earning or selling, change the model or buy a licence first.
 - The voice samples allow anyone to copy this voice. Keep the repo private.
 - **Length is a viral rule.** Never return a script longer than the owner's without saying so: give both word counts and seconds (about 1.75 Odia words per second in our voices) before making anything. If a fact must be added, cut as many words elsewhere. Aim for 55-60 s, about 100 words. The question in the hook must be answered within about 10 seconds.
+
+- **Spoken section names:** the tree law is BNSS 152, never "BNS 152" (a different crime). Check the recording itself for B-N-S-S; `voice_in.py` in leaning-tree repeats the owner's own S.
+- **Writing for a voice tool:** keep English words in English letters (Sub-Collector, Executive Magistrate, Section 152, Conditional Order, Property Katha); Odia spelling of English words is read badly. Our cloned voice was judged flat and AI-like; the owner's own generated voice is preferred. Ask for it first.
+- A new voice for a finished film: put line times and word anchors in `retime.py` (A table); `T(line, fraction)` bends every scene, caption, light and sound to the words.
