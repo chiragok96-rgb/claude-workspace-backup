@@ -101,7 +101,16 @@ To patch: move only the changed frames to a backup folder and run step 9 again. 
 The earlier desk style ("Registry vs Patta", one take over a wooden desk with brass figures) is in `references/desk-style.md`. Use it only if the owner asks for it by name; it needs the `propertykatha/the-name/` folder from the repo.
 
 ## Start here for the next 3D film
-`propertykatha/leaning-tree/` (90 s, 14 lines, whole voice made with the owner's cloned voice) is the newest and fastest 3D film. Copy it, then:
+`propertykatha/fathers-water/` (57 s, January 2027) is the newest 3D film and the one `new_film.sh 3d` copies. Everything in it (topic, script, voice, pictures, sound) was made here in one evening. New compared with `leaning-tree/`:
+- **Every action sits on a spoken word.** `voice.py` joins the chosen takes (`audio/picks.json`) → `voice/words.py script.json vo.mp3 lines.json` prints the second of every word → write those seconds into `audio/words.json` against the fractions used in the scenes → `retime.py` writes `film.json`. Scenes, captions, lights and sound all follow.
+- **Streams as the connected thread** (`water.js`): the same stream passes under the camera in every move, so a journey is never empty.
+- A still talking scene needs something being made while the voice speaks (the ribbon ties itself round the land, then comes undone on the word that cancels it).
+- Look for these on the draft sheet: a dust puff that reads as a ball (leave it out), a roof under the small English line (make the building 10% smaller and raise the look-at), a caption still up when the camera lifts or dives (end it .3 s before the move), small signs whose English line touches the border, one frame that suddenly gets darker (count lamps smoothly, not one by one).
+- A long question and its answer in one take come out flat: make each sentence its own take, then join.
+- Sharper pictures: aperture .022 near people.
+- `shoot.mjs --film` ignores the times given after it and starts the whole film; for a few full-size test pictures leave `--film` out.
+
+Also still true (from `leaning-tree/`, 90 s, 14 lines):
 1. Make the voice, run `voice/pick.py`, then `python3 retime.py`: every scene, caption, light and sound is written as `T(line, fraction)`, so all of it follows the voice.
 2. Measure pauses inside each line (silencedetect at -32 dB, 0.13 s) and put each action on its word.
 3. `python3 stills.py OUT .3 line:frac ...` for quick looks; draft; `tools/scan.py D`; `python3 tools/every.py D from to step out.jpg` for contact sheets.
