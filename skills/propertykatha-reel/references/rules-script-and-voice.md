@@ -14,3 +14,4 @@ The owner's own voice, cloned with their permission, only for this page.
 6. A full film in the cloned voice has not been made yet (only one 5 s line in "Mother's Sari"). For the first one, send the voice alone and get a yes before the pictures.
 - The voice model (OmniVoice) is licensed for **non-commercial** use. If the page starts earning or selling, change the model or buy a licence first.
 - The voice samples allow anyone to copy this voice. Keep the repo private.
+- **Length is a viral rule.** Never return a script longer than the owner's without saying so: give both word counts and seconds (about 1.75 Odia words per second in our voices) before making anything. If a fact must be added, cut as many words elsewhere. Aim for 55-60 s, about 100 words. The question in the hook must be answered within about 10 seconds.
