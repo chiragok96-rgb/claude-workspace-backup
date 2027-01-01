@@ -1,0 +1,13 @@
+takes/
+*.log
+audio/*.wav
+audio/*.npz
+node_modules
+assets
+maps
+out/
+F/
+T*/
+D/
+V/
+__pycache__/
