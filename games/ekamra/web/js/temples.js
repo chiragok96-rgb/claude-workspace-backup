@@ -10,10 +10,12 @@ void main(){ int L=int(vC.a+.5); vec3 N=normalize(vN),V=normalize(uCam-vP),em=ve
   vec3 c=dec(t.rgb); float wx=dot(vP.xz,T0.xz); float n1=fbm(vP.xz*.21+vP.y*.17),n2=vn(vec2(wx*2.3,vP.y*.33+floor(wx*.2)*3.)),n3=fbm(vec2(wx*.8,vP.y*.7)+3.);
   if(L<=4||L==9){ alb=c*tint*4.6; float up=smoothstep(.25,.95,vN.y); float st=smoothstep(.46,.80,n2*.6+n1*.55); alb=mix(alb,vec3(.045,.043,.036)*(.6+lum0(c)*2.4),st*.62*(1.-up*.5)); alb=mix(alb,vec3(.16,.155,.12)*(.4+n3*.9),up*.55); alb*=mix(vec3(1.06,.99,.92),vec3(.92,1.,1.04),n3)*(.78+.44*n1); ao*=.55+.45*smoothstep(.0,.35,t.a); if(L==4&&t.a<.085){ alb*=.4; vec2 q=(vUv-vec2(.25,.80))*vec2(2.2,1.6); if(vUv.x<.5) em=vec3(1.,.50,.16)*(.05+.9*exp(-dot(q,q)*26.))*(.35+uNight*.8)*(.92+.08*sin(uTime*9.+vP.x)); } }
   else if(L==5){ alb=tint*(.80+.35*lum0(c)*2.); float st=smoothstep(.48,.82,n2*.6+n1*.5); alb=mix(alb,vec3(.07,.068,.055),st*.62); alb=mix(alb,vec3(.30,.19,.12),smoothstep(.62,.80,n3)*.35); alb*=.80+.35*n1; r=.86; }
+  else if(L>=10){ alb=L==13?mix(vec3(.62,.60,.56),vec3(.40,.035,.03),step(.5,fract(vUv.x))):tint*(.82+.30*n1); float st=smoothstep(.55,.88,n2*.6+n1*.5); alb=mix(alb,vec3(.10,.10,.085),st*.45); r=.86;
+    if(L<13){ float nt=smoothstep(.15,.6,uNight); vec3 gl=L==10?vec3(1.,.62,.12):L==11?vec3(1.,.12,.30):vec3(.10,.95,.38); em=alb*gl*nt*(L==10?.85:1.15)*(.65+.35*sin(vP.y*2.4+1.)); } }
   else if(L==6){ alb=vec3(.02); F0=tint*1.05; r=.30; } else if(L==7){ alb=tint*(.8+.4*sin(vUv.x*9.+uTime*4.)*.3); r=.8; if(!gl_FrontFacing) N=-N; }
   else { alb=tint; }
   float wet=uWet*smoothstep(.2,1.,max(N.y,.4)); alb*=mix(1.,.6,wet); r=mix(r,.3,wet*.7); vec3 o=lit(vP,N,V,alb,r,F0,ao,L==7?.4:0.,sv)+em; emit(o,vP); }`.replace('void main(){', 'float lum0(vec3 c){return dot(c,vec3(.3,.6,.1));}\nvoid main(){');
-const FACE = { mukteswar: Math.PI, parasu: Math.PI, vaital: 0, rajarani: 0, ananta: Math.PI };
+const FACE = { island: .401, kedar: Math.PI / 2, gouri: Math.PI,  mukteswar: Math.PI, parasu: Math.PI, vaital: 0, rajarani: 0, ananta: Math.PI };
 export class Temples {
   constructor(city, sh, tex) {
     this.city = city; this.sh = sh; const W = city.W; this.g = new THREE.Group(); this.sg = new THREE.Group(); city.scene.add(this.g); sh.s0.add(this.sg); this.m = mat({ vs: VS, fs: FS, uniforms: { uT: u(tex) } }); this.d = mat({ raw: 1, vs: 'in vec4 aPos; void main(){gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(aPos.xyz/256.,1.);}', fs: depthFS, side: THREE.DoubleSide, poly: [1.5, 3] });

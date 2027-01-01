@@ -1,0 +1,8 @@
+// pl.mjs query lat,lng tag : open a place page and look at the visitors' pictures shown on it, one contact sheet
+import { createRequire } from 'module'; const { chromium } = createRequire('/tmp/ekamra/')('playwright'); 
+const [q, ll, tag] = process.argv.slice(2); const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: 1000, height: 1000 }, locale: 'en-IN' });
+await p.goto(`https://www.google.com/maps/search/${encodeURIComponent(q)}/@${ll},18z?hl=en`, { waitUntil: 'domcontentloaded', timeout: 30000 }); await p.waitForTimeout(6500);
+const c = await p.$('a.hfpxzc'); if (c) { await c.click(); await p.waitForTimeout(3500); }
+for (let i = 0; i < 9; i++) { await p.mouse.move(280, 700); await p.mouse.wheel(0, 1600); await p.waitForTimeout(700); }
+const u = await p.evaluate(() => [...new Set([...document.querySelectorAll('img,button,div')].map(e => e.currentSrc || (getComputedStyle(e).backgroundImage.match(/url\("(.*?)"/) || [])[1] || '').filter(s => /googleusercontent.com\/(gps|grass|p\/)/.test(s)).map(s => s.replace(/=[^=]*$/, '=w640-h480-k-no')))].slice(0, 12)); console.log(tag, await p.title(), u.length);
+await p.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#222">${u.map(s => `<img src="${s}" referrerpolicy="no-referrer" style="width:100%;height:320px;object-fit:cover">`).join('')}`); await p.setViewportSize({ width: 1500, height: 1296 }); await p.waitForTimeout(4000); await p.screenshot({ path: `ref/pl_${tag}.jpg`, quality: 85, type: 'jpeg' }); await b.close();

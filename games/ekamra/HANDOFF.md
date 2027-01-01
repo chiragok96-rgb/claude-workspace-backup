@@ -30,6 +30,21 @@ Cost per frame while driving (calls / triangles): Fast 209/355K, middle 290/524K
 - People and trees still look like a game up close. The auto's body is plain. Large open ground looks empty in places.
 - No laptop layout.
 
+## 3a. Map and Bindu Sagara pass (1 Jan 2027)
+The owner said the map felt made up. Checked against a satellite picture of **13 January 2026** (0.34 m, Esri/Vantor) and visitors' photographs (one of April 2026, the rest 2022-2024 or undated). Roads, lake edge, tanks and the Lingaraj wall line up; what stood beside the roads was wrong.
+- **Rebuilt from photographs:** Bindu Sagara with red laterite steps, lily beds, floating fountain (colour show 18:36-21:00), green cabin, light rings; Jala Mandira island; Kedareswara and Gouri; small ghat shrines; red earth round Sukasari; the sellers' umbrella rows and white corner pavilion at Lingaraj; Ananta Basudeva's laterite yard. 402 trees in hand-drawn groves replace invented houses.
+- **Life by the clock** (`web/js/fair.js`): 78 carts in 23 groups, bathers in the morning, food row lit in the evening, empty at night.
+- Parked vehicles and transformers can no longer stand in the carriageway (about 465 removed). `python onroad.py` lists anything that does.
+- Lane walls stand only where a real yard is behind (8,209 to 4,185): the old ones blocked shop fronts and trapped riders.
+- Mission 8: Tiger now waits for a rider who fell behind (it used to fail at once), and goons walk round bikes and carts.
+- All 8 missions, touch in both positions, rides, menus, sound and memory pass. Driving cost (calls/triangles): Fast 210/375K, middle 270/489K, best 330/573K.
+- The menu error "reading 'p'" was seen once earlier and never again; cause unknown.
+- Riding buttons no longer touch; radio moved away from the steering thumb.
+- `fix.py` has new lists: `GROVE`, `EARTH`, `SHRINE`, `WALLS`, `TANK`, `END`. After a change to roads run `01_map.py` first, then `map.sh` and `post.sh`.
+
+**Street View is not checked.** Google refuses its pictures to the cloud browser (403); do not disguise the browser. Ways that work: the owner's Google Map Tiles API key saved as a network secret (host `tile.googleapis.com`, header `X-Goog-Api-Key`), a shared computer folder, or best, a walking video from the owner. Look only, never copy or trace.
+**Still generic:** most house and shop fronts, Gourishankar (place not found), Mukteswar garden details, Markandeswara walls, everything north of the lake.
+
 ## 4. Best next improvements (in this order)
 1. Owner's corrections of lanes and places (section 7 tells how).
 2. Real phone speed: tune `guess()` in `main.js` and the tier table.

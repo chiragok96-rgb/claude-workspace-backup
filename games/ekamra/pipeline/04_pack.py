@@ -41,6 +41,7 @@ def free(x,z,r):
     return True
 def put(t,x,z,rot,r,var=0,ex=0,chk=True):
     if chk and (not free(x,z,r) or rv(wm,x,z) or not(X0-60<x<X1+60 and Z0-60<z<Z1+60)): return False
+    if chk and (t[:2]=='p_' or t in('cycle','rick','chairs','bench','sand','bricks','sacks','hoarding')) and rv(dR,x,z)<-1.35: return False   # nothing parked out in the carriageway
     occ.setdefault((int(x//4),int(z//4)),[]).append((x,z,r)); PR.append((TY[t],x,z,rot%(2*math.pi),int(var)&255,int(ex)&255)); return True
 at=lambda g,s:(lambda p,a,b:(p.x,p.y,(b.x-a.x)/(a.distance(b) or 1),(b.y-a.y)/(a.distance(b) or 1)))(g.interpolate(s),g.interpolate(max(0,s-.5)),g.interpolate(min(g.length,s+.5)))
 # tree trunks occupy space
@@ -54,7 +55,7 @@ for k in range(-4,5):
 [put('p_auto',-130.5+i*.25,1082+i*2.0,-.25,1.0,rng.integers(256)) for i in range(5)]
 for i in range(6): q=gate+u*rng.uniform(7,20)+v*rng.uniform(-26,26); put('cowsit' if i%2 else 'cow',q[0],q[1],rng.uniform(0,6.28),1.4,rng.integers(256))
 import fix
-for x,z in fix.UMB: put('umb',x,z,rng.uniform(0,6.28),1.1,rng.integers(256))
+for x,z in fix.UMB: put('umb',x,z,rng.uniform(0,6.28),1.1,rng.integers(256),chk=False)
 for q in fix.TENT: c=np.mean(q,0); a=np.array(q[1])-q[0]; b=np.array(q[3])-q[0]; put('tent',c[0],c[1],math.atan2(-a[1],a[0]),6,0,chk=False)
 for x,z,l_,w_,h_ in fix.HALL: put('hall',x,z,-ga,1,round(l_*4),round(w_*4),chk=False)
 def row(a,b,st,kind,pool):
@@ -104,7 +105,9 @@ for i,p in enumerate(poles):
         if nb>=3: break
         g=KEEP[k]['g']; q=g.exterior.interpolate(g.exterior.project(Point(p[0],p[1])))
         if 2<q.distance(Point(p[0],p[1]))<17: WR.append((p[0],p[1],7.0,q.x,q.y,min(KEEP[k]['h']-.3,rng.uniform(3,5.6)),1)); nb+=1
-    if rng.random()<.055: put('xfmr',p[0]+.1,p[1]+.1,0,.1,0,chk=False)
+    if rng.random()<.12:   # a transformer needs all three legs off the road and clear of walls
+        fit=lambda r:min(min(rv(dR,p[0]+c*1.4*math.cos(r),p[1]-c*1.4*math.sin(r))-.25,rv(bd,p[0]+c*1.4*math.cos(r),p[1]-c*1.4*math.sin(r))-.6) for c in(-1,1)); r_=max((k*math.pi/8 for k in range(8)),key=fit)
+        if fit(r_)>0: put('xfmr',p[0],p[1],r_,.1,0,chk=False)
 log('wires',len(WR))
 # ---- stalls, parking, clutter by road frontage
 SH=[k for k in KEEP if k['ty'] in(2,4) and k['in']]; SP=STRtree([k['g'] for k in SH]) ; stall=['tea','paan','fruit','dahi','gupchup','coco','flower','fruit','tea','lunchcart']
@@ -216,7 +219,8 @@ def csr(items,key):
     o=np.argsort([key(i) for i in items],kind='stable') if items else []; it=[items[i] for i in o]; c=np.zeros(NC+1,'u4')
     for i in it: c[key(i)+1]+=1
     return it,np.cumsum(c).astype('u4')
-q16=lambda a:np.round(np.asarray(a,float)*16).astype('i2')
+q16=lambda a:np.round(np.clip(np.asarray(a,float),-2047,2047)*16).astype('i2')   # past 2048 m a corner would wrap round to the other side of the city
+KEEP=[k for k in KEEP if max(map(abs,k['g'].bounds))<2040]; TR=[t for t in TR if max(abs(t[0]),abs(t[1]))<2040]; PR=[p for p in PR if max(abs(p[1]),abs(p[2]))<2040]
 def eflags(c):   # per wall: open to the air? how far is the road?
     P=np.array(c+[c[0]]); a,b=P[:-1],P[1:]; d=b-a; l=np.maximum(np.hypot(*d.T),1e-6)[:,None]; n=np.c_[d[:,1],-d[:,0]]/l; m=(a+b)/2; out=[]
     for i in range(len(a)):
@@ -230,7 +234,7 @@ for k in bl:
     c=list(k['g'].exterior.coords)[:-1]; bh.append((len(c),k['ty'],min(255,round(k['h']*4)),min(k['front'],len(c)-1),k['seed']&255,k['seed']>>8,(1 if k['main'] else 0)|(2 if k['old'] else 0)|(4 if k['in'] else 0),k['shop'])); bv+=c; be+=eflags(c); bo.append(len(bv))
 add('bEdge',np.array(be,'u1')); add('bOff',off); add('bHead',np.array(bh,'u1')); add('bVert',q16(bv)); add('bVo',np.array(bo,'u4'))
 wl,off=csr(WL,lambda w:ci(*w[0].centroid.coords[0])); wo=[0];wv=[];wh=[]
-for w in wl: c=list(w[0].coords); wv+=c; wo.append(len(wv)); wh.append((w[1],round(w[2]*100)|(1024 if w[3] else 0)))
+for w in wl: c=list(w[0].coords); wv+=c; wo.append(len(wv)); wh.append((w[1],round(w[2]*100)|(1024 if w[3]&1 else 0)|(2048 if w[3]&2 else 0)))
 add('wOff',off); add('wHead',np.array(wh,'u2')); add('wVert',q16(wv)); add('wVo',np.array(wo,'u4'))
 tl,off=csr(TR,lambda t:ci(t[0],t[1])); add('tOff',off); add('tPos',q16([t[:2] for t in tl])); add('tAtt',np.array([(t[2],round(t[3]*10),t[4],0) for t in tl],'u1'))
 pl,off=csr(PR,lambda p:ci(p[1],p[2])); add('pOff',off); add('pPos',q16([p[1:3] for p in pl])); add('pAtt',np.array([(p[0],round(p[3]/(2*math.pi)*256)&255,p[4],p[5]) for p in pl],'u1'))

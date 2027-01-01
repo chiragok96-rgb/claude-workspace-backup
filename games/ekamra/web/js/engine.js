@@ -30,7 +30,7 @@ vec3 lampL(vec3 P,vec3 N,float yg){ float l=texture(uLampMap,rasUV(P.xz)).r; flo
 // one light model for everything
 vec3 lit(vec3 P,vec3 N,vec3 V,vec3 alb,float rough,vec3 F0,float ao,float wrap,out float sv){
   vec2 ruv=rasUV(P.xz); vec2 hs=texture(uHS,ruv).rg; vec4 mc=texture(uMac,ruv); float hgt=max(P.y-hs.g,0.); float mao=mix(mc.r,mc.g,clamp(hgt/6.,0.,1.)); mao=mix(mao,1.,clamp((hgt-6.)/10.,0.,1.)); mao=mix(1.,mao,step(0.,ruv.x)*step(ruv.x,1.)*step(0.,ruv.y)*step(ruv.y,1.));
-  float a=ao*mix(.16,1.,mao*mao); float ndl=(dot(N,uSun)+wrap)/(1.+wrap); sv=ndl>0.?sunShadow(P,N,hs):0.; ndl=clamp(ndl,0.,1.)*sv;
+  float a=ao*mix(.24,1.,mao*mao); float ndl=(dot(N,uSun)+wrap)/(1.+wrap); sv=ndl>0.?sunShadow(P,N,hs):0.; ndl=clamp(ndl,0.,1.)*sv;
   vec3 I=irr(N)*a; I+=uSunC*max(uSun.y,0.)*vec3(.30,.235,.17)*(.55-.45*N.y)*mao*.34*ao;  // sunlight bounced off the street
   vec3 c=alb*(I+uSunC*ndl); float nv=max(dot(N,V),0.); vec3 R=reflect(-V,N); R.y=abs(R.y)*.92+.08*R.y;
   c+=spec(N,V,uSun,F0,max(rough,.09))*uSunC*ndl; c+=textureLod(uEnv,R,rough*5.).rgb*envB(F0,rough,nv)*a*mix(1.,a,rough);

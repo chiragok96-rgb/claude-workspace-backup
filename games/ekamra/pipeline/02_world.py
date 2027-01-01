@@ -33,6 +33,8 @@ for _,r in wt.iterrows():
     elif g.geom_type.endswith('LineString') and g.intersects(W.buffer(100)): STR.append(dict(g=g.intersection(W.buffer(100)),c=r['class']))
 import fix
 WP+=[dict(g=Polygon(p),n='',c='pond') for p in fix.POND]
+for p,(dx,dz) in fix.TANK:
+    w=min(WP,key=lambda w:w['g'].centroid.distance(Point(p))); assert w['g'].centroid.distance(Point(p))<4,'TANK not found'; w['g']=shapely.affinity.translate(w['g'],dx,dz)
 bindu=max([w for w in WP if 'Bindu' in w['n']],key=lambda w:w['g'].area); log('water',[(w['n'] or w['c'],round(w['g'].area)) for w in WP],'streams',len(STR),'bindu holes',len(bindu['g'].interiors))
 waterU=unary_union([Polygon(w['g'].exterior) for w in WP])
 streamU=unary_union([s['g'].buffer(5.5 if s['c']=='canal' else 2.6) for s in STR])
@@ -69,7 +71,7 @@ comp=max(polys(comp.buffer(-6,join_style=2).buffer(6,join_style=2).simplify(2.5)
 bad='Rest House|Stay|Bank|GBS|Temple City|Smart city|Stunning|Ekamrakshetra|Samity|Market|Prayer|Apollo|Matha|Math$|Hotel|Lodge|Heritage|Committee|Mandapa|Netra|Colony|Nagar|Shrutee|Rama Krishna|Ramakrishna|Seva|Precinct'
 tm=pl[(pl.confidence>.45)&(pl.cat.isin(['hindu_place_of_worship','historic_site','religious_organization'])|pl.name.fillna('').str.contains('temple|mandir|deula',case=False))&~pl.name.fillna('').str.contains(bad,case=False)&pl.name.fillna('').str.contains('temple|mandir|deula|swar|ଜୟ|jagannath',case=False)]
 TP=[]
-known={'Mukteswar':('mukteswar',10.5),'Parasurameswara':('parasu',12.8),'Rajarani':('rajarani',17.7),'Vaital':('vaital',10.8),'Ananta':('ananta',18),'Brahma Temple, B':('rekha',14),'Uttareswara':('rekha',11),'Rameshwar':('rekha',14),'Chitrakarini':('rekha',13),'Yameshwar':('rekha',15),'Kedar Gouri':('rekha',13.6),'Siddheswara':('rekha',14.3),'Lakhmaneswara':('rekha',8),'Kotitirth':('rekha',9),'Tirthesvara':('rekha',7)}
+known={'Mukteswar':('mukteswar',10.5),'Parasurameswara':('parasu',12.8),'Rajarani':('rajarani',17.7),'Vaital':('vaital',10.8),'Ananta':('ananta',18),'Brahma Temple, B':('rekha',14),'Uttareswara':('rekha',11),'Rameshwar':('rekha',14),'Chitrakarini':('rekha',13),'Yameshwar':('rekha',15),'Kedar Gouri':('kedar',15.2),'Siddheswara':('rekha',14.3),'Lakhmaneswara':('rekha',8),'Kotitirth':('rekha',9),'Tirthesvara':('rekha',7)}
 for _,r in tm.sort_values('confidence',ascending=False).iterrows():
     p=Point(r.x,r.z)
     if comp.buffer(4).contains(p) or 'Lingaraj' in r['name']: continue
@@ -83,7 +85,7 @@ for _,r in tm.sort_values('confidence',ascending=False).iterrows():
     for k,(a_,b_) in known.items():
         if k in r['name']: ty,hgt=a_,b_
     TP.append(dict(n=r['name'],x=float(p.x),z=float(p.y),t=ty,h=hgt)|({'a':fx_[2]} if fx_ and fx_[2] is not None else {})|({'fix':fx_[3] or 1} if fx_ else {}))
-log('temples',len(TP))
+TP+=[dict(n=n,x=float(x),z=float(z),t=t,h=h,fix=r)|({} if a is None else {'a':a}) for n,x,z,t,h,r,a in fix.SHRINE]; log('temples',len(TP))
 BL=list(B.geometry); bt=STRtree(BL); drop=set(); 
 for t in TP:   # snap to footprint/clear road+water, remove the footprint it replaces
     p=Point(t['x'],t['z']); foot=t['h']*(.36 if t['t']!='vaital' else .5)+1.2; ob=roadU.buffer(foot+.4).union(waterU.buffer(foot))

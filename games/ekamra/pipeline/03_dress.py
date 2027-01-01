@@ -87,6 +87,9 @@ if CV:   # tree crowns on the picture that the canopy model missed
         occ[z,x]=1; big_=float(cv_[max(0,z-3):z+4,max(0,x-3):x+4].mean()); h=float(rng.uniform(5.5,8.5)+3.5*(big_>.85)); q=rng.random(); TR.append((x+RX0+.5,z+RZ0+.5,0 if q<.13 else 2 if h>10.5 and q<.35 else 3 if q>.93 else 1,h,int(rng.integers(0,256)))); add+=1
     log('trees added from the picture',add)
     n0=len(TR); TR=[t for t in TR if comp.contains(Point(t[0],t[1])) or t[3]<4 or CV['tree'][int(t[1]-RZ0),int(t[0]-RX0)]>.12 or CV['bld'][int(t[1]-RZ0),int(t[0]-RX0)]>.5]; log('trees not on the picture',n0-len(TR))
+GV=[Polygon(p) for p,*_ in fix.GROVE]; GU=unary_union(GV); TR=[t for t in TR if not GU.contains(Point(t[0],t[1])) or comp.contains(Point(t[0],t[1]))]; tpU=unary_union([Point(t['x'],t['z']).buffer(t['r']+1.6) for t in TP]); g_=fix.grove(lambda x,z:not block[int(z-RZ0),int(x-RX0)] and dR[int(z-RZ0),int(x-RX0)]>1.2 and not tpU.contains(Point(x,z))); TR+=[(x,z,sp,h,int(rng.integers(0,256))) for x,z,h,sp in g_]; log('trees placed by hand in groves',len(g_))
+er=ras([Polygon(p) for p in fix.EARTH])>0; TR=[t for t in TR if not er[int(t[1]-RZ0),int(t[0]-RX0)] or GU.contains(Point(t[0],t[1]))]
+if CV: CV['red']=np.where(er,1,CV['red']).astype('f4'); CV['grass']=np.where(er,0,CV['grass']).astype('f4'); CV['pave']=np.where(er,0,CV['pave']).astype('f4')
 log('trees',len(TR),np.bincount([t[2] for t in TR]))
 veg=np.clip(ndi.gaussian_filter((ch>1.2).astype('f4'),5)*1.35,0,1); hs=np.maximum(hb,np.where(ch>2.5,ch*.82,0)*(ras([Point(t[0],t[1]).buffer(1.3+t[3]*.2) for t in TR])>0))
 @njit(parallel=True,fastmath=True)
@@ -116,7 +119,7 @@ for k,e in enumerate(veh):
     if e['conc']: conc.append(e['g'].buffer(e['w']/2+.6))
 typ=ndi.gaussian_filter(ras(conc).astype('f4'),1.2); old=np.fromfunction(lambda j,i:1/(1+np.exp(-((j+RZ0)+430)/60)),(NZ,NX)).astype('f4')
 yy=np.random.default_rng(3).normal(size=(NZ//8+1,NX//8+1)); mac=ndi.gaussian_filter(yy,3); mac=(mac-mac.min())/(mac.max()-mac.min())
-# ---- lane-side compound walls
+# ---- lane-side compound walls, only where there is a real yard behind: a wall closer than that to a house makes a pocket that traps riders
 edT=STRtree([e['g'] for e in veh]); ew=np.array([e['w'] for e in veh]); fpU=STRtree(FP); WL=[]; medT=STRtree(MED); tpP=STRtree([Point(t['x'],t['z']).buffer(t['r']+3) for t in TP]); bigset=set(id(e) for e in big)
 park=ras([plaza,comp.buffer(5)]+[Point(t['x'],t['z']).buffer(t['r']+4) for t in TP]); wp1=wat; hbB=hb>0
 bdt=ndi.distance_transform_edt(~hbB).astype('f4')
@@ -132,7 +135,7 @@ for e in veh:
             s_=min(L-.01,q*1.5); p=g.interpolate(s_); p2=g.interpolate(min(L,s_+.6)); p1=g.interpolate(max(0,s_-.6)); dx,dz=p2.x-p1.x,p2.y-p1.y; l=math.hypot(dx,dz) or 1; nx,nz=-dz/l*sd,dx/l*sd; x,z=p.x+nx*off,p.y+nz*off
             ok=W.contains(Point(x,z)) if q%8==0 else True
             d1=rv(dR,x,z); b=rv(bdt,x,z)
-            ok=ok and d1>.35 and b>.9 and not rv(wp1,x,z) and not rv(park,x,z)
+            ok=ok and d1>.35 and b>3.2 and not rv(wp1,x,z) and not rv(park,x,z)
             if ok:   # building behind within 16 m, on this side
                 f=False
                 for t_ in(2,4,6.5,9.5,13):
@@ -143,5 +146,6 @@ for e in veh:
             if (not ok or q==n) and run:
                 if len(run)>=4: WL.append((LineString(run).simplify(.18),int(rng.integers(0,65536)),float(rng.uniform(1.25,2.0)),int(id(e) in bigset)))
                 run=[]
+WL=[w for w in WL if all(w[0].distance(LineString(p))>3 for p,_ in fix.WALLS)]+[(LineString(p),7,float(h),2) for p,h in fix.WALLS]
 log('walls',len(WL),round(sum(w[0].length for w in WL)))
 pickle.dump(dict(plaza=plaza,ring=ring,FP=FP,KEEP=KEEP,dR=enc(dR),dP=enc(dP),ao0=np.uint8(ao0*255),ao6=np.uint8(ao6*255),hb=hb,hs=hs,cov=(np.stack([CV['pave'],CV['grass'],CV['red']]).astype('f4') if CV else None),walk=walk,lawn=lawn,lot=lot,typ=np.uint8(typ*255),old=np.uint8(old*255),mac=np.uint8(ndi.zoom(mac,(NZ/mac.shape[0]/2,NX/mac.shape[1]/2),order=1)*255),veg=np.uint8(veg*255),TR=TR,WL=WL,veh=veh),open(f'{GEO}/stage3.pkl','wb')); log('saved')
