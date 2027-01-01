@@ -30,6 +30,8 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 - For "Mother's Sari" the owner let Claude choose and got soft paper-cut (family story). If they say "you decide": **paper-cut for family, inheritance, culture; 3D for fraud, documents, office steps**, and tell them why.
 - **Latest paper-cut code and look: `propertykatha/mothers-sari/`** (daylight cream, sage hills, laterite and gold, dark ink captions; dark red only at the warning word). 3D: `kit/`.
 
+- **Latest 3D code and look: `propertykatha/fathers-water/`** (January 2027; topic, script and voice also made by Claude when the owner said "from scratch, you decide"). New there: `water.js` (streams, falls, sluice gates, fields that turn green or crack dry, stepped tank), anchors tied to single spoken words (`audio/words.json` + `retime.py`), crisp focus (aperture .022). Start the next 3D film from it, but invent a **new linking object and new people**; do not reuse the water story.
+
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
 
 ## Step 2: the rules that make it this format (never drop these)

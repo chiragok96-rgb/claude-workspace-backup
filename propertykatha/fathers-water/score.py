@@ -11,7 +11,7 @@ def v(i,u=0.):
     if u>=A[-1][0]:return A[-1][1]+(u-A[-1][0])*(e-s)
     return float(np.interp(u,[a for a,_ in A],[b for _,b in A]))
 
-HIT=v(0,.90);RB=v(6,.80);ST=v(5,.80);NM=LN[10][0]+FJ['nm'];HN=v(10,FJ['hn']);FO=v(10,FJ['fo']);SHR=WD[1]-.1;LA=v(7,.50);LB=v(7,1.)+.15
+HIT=v(0,.90);RB=v(6,.80);ST=v(5,.80);NM=LN[10][0]+FJ['nm'];HN=v(10,FJ['hn']);FO=v(10,FJ['fo']);SHR=v(9,.80);LA=v(7,.50);LB=v(7,1.)+.15
 # 0 before the gate falls | 1 emptiness | 2 the question | 3 his own well | 4 the ancestors | 5 the deed, the court | 6 Supreme Court | 7 the lamps | 8 the chest | 9 the whole island | 10 home
 b_=[0,HIT,LN[2][0]-.35,LN[3][0]-.3,LN[4][0]-.3,LN[5][0]-.3,LN[6][0]-.35,LN[7][0]-.35,LN[8][0]-.35,WD[0]+.1,LN[10][0]-.1,DUR]
 SEG=[(b_[i],b_[i+1],max(2,round((b_[i+1]-b_[i])/(.66 if i in(5,7) else .78)))) for i in range(11)]
@@ -135,16 +135,16 @@ def stream(a,b,g,p=0.,fi=.4,fo=.5,**k):
     d=b-a;e=np.minimum(1,np.minimum(Y.tt(d)/fi,(d-Y.tt(d))/fo)).clip(0);x=water(d,**k)*e;y=water(d,**{**k,'seed':k.get('seed',1)+50})*e;n=min(len(x),len(y));MX.add('fx',np.stack([x[:n]*(1-.5*max(p,0)),y[:n]*(1+.5*min(p,0))],1)*g,a,1.,0.)
 [bird(q,2900+R.random()*900,R.random()*1.6-.8) for q in(.5,v(3,.3),v(3,.8),v(4,.4),v(8,.5),v(8,.9),WD[0]+1.6,WD[1]+.5,v(10,.3))]
 # water is the story: it pours, stops dead, trickles, is followed upstream, comes down the steps, is dammed, and runs free for everyone at the end
-stream(0,HIT+.05,.34,0,.05,.05,dens=150,f=(300,2400),body=1.,hiss=.7,seed=1);stream(HIT-.05,LN[2][0]-.4,.07,-.6,.1,.5,dens=40,seed=2);[fx(Y.wood(900+260*R.random(),.05),q,.12,.2) for q in(v(1,.15),v(1,.55),v(1,.97))]
-stream(LN[2][0]-.5,LN[3][0]+.1,.20,.1,.7,.6,dens=60,f=(380,1500),body=.6,hiss=.2,seed=3);stream(v(3,.50),LN[4][0]-.1,.26,.1,.12,.5,dens=120,f=(420,2400),body=.6,hiss=.4,seed=4)
-stream(v(4,0)-.2,v(5,.12),.26,0,.8,.8,dens=150,f=(280,2000),body=1.1,hiss=.55,seed=5);stream(v(5,.12),v(5,.42),.18,-.2,.4,.12,dens=70,seed=6);stream(LN[7][0]-.2,LN[8][0],.05,.2,.6,.5,dens=22,f=(300,900),body=.6,hiss=0,seed=8)
+stream(0,HIT+.05,.34,0,.05,.05,dens=150,f=(300,2400),body=1.,hiss=.7,seed=1);stream(HIT-.05,LN[1][1]-.3,.05,-.6,.1,.5,dens=14,f=(300,700),body=.2,hiss=0,seed=2);[fx(Y.wood(900+260*R.random(),.05),q,.12,.2) for q in(v(1,.15),v(1,.55),v(1,.97))]
+stream(LN[2][0]-.1,LN[3][0]+.1,.20,.1,.7,.6,dens=60,f=(380,1500),body=.6,hiss=.2,seed=3);stream(v(3,.50),LN[4][0]-.1,.26,.1,.12,.5,dens=120,f=(420,2400),body=.6,hiss=.4,seed=4)
+stream(v(4,0)-.2,v(4,1.)+.1,.24,0,.8,.5,dens=150,f=(280,2000),body=1.1,hiss=.55,seed=5);stream(LN[5][0]+.6,v(5,.42),.16,-.2,.5,.12,dens=70,seed=6);stream(LN[7][0]-.2,LN[8][0],.05,.2,.6,.5,dens=22,f=(300,900),body=.6,hiss=0,seed=8)
 stream(WD[0]+.3,WD[1]+.1,.20,0,1.,.6,dens=160,f=(500,2600),body=.7,hiss=.4,seed=9);stream(WD[1]-.2,DUR,.22,0,.6,.9,dens=110,f=(320,2200),body=.8,hiss=.45,seed=10)
 JOURNEY=[ # one sound for every move of the camera, chosen from what passes it
- (v(1,.02),lambda t:air(t,1.5,(900,520,300),.030,(-.3,.4),(.35,1.5),3)),                                        # dry wind over cracked earth
- (v(1,1.0),lambda t:(steps([t+.15+.30*i for i in range(6)],.15,-.1),air(t+.1,1.2,(1800,2600,2000),.016,(-.4,.4),(.5,1.3),7,.5))),   # she walks away along the bank
+ (v(1,.02),lambda t:air(t,1.6,(420,260,170),.040,(-.3,.4),(.35,1.5),3)),                                        # dry wind over cracked earth
+ (v(1,1.0),lambda t:(steps([t+.15+.30*i for i in range(6)],.15,-.1),air(t+.1,1.3,(3000,4300,3200),.024,(-.4,.4),(.5,1.3),7,.5))),   # she walks away along the bank
  (v(2,1.0),lambda t:(crk(t+.1,.26,.2,1.15),crk(t+.5,.20,.1,1.3))),                                               # the rope wheel of the well
  (v(3,1.0),lambda t:(air(t,1.2,(240,420,760),.046,(.3,-.3),(.7,1.5)),bel(t+.5,.06,-.2,1))),                      # a deep breath towards the old steps
- (v(4,1.0),lambda t:(pap(t+.15,.28,.2,3),air(t,.9,(1100,1900),.016,(-.3,.4),(.6,1.4)))),                         # a page
+ (v(4,1.0),lambda t:(pap(t+.15,.34,.2,3),pap(t+.55,.22,-.2,1,1.1),air(t,.9,(2200,3400),.018,(-.3,.4),(.6,1.4)))),                         # a page
  (v(5,1.0),lambda t:(air(t,1.3,(420,700,500),.030,(-.4,.3),(.5,1.5)),fx(Y.bowl(62,3.),t+.35,.13,.1))),           # the long bell of the high court
  (v(6,1.0),lambda t:(fx(Y.lp(Y.nz(1.5),160)*Y.hann(1.5,1.2),t,.34,0),air(t,1.5,(230,170,130),.040,(.3,-.3),(.5,2.0)))),   # night comes, the stone wheel
  (v(7,1.0)+.1,lambda t:(air(t,1.2,(3000,4000,3200),.022,(.4,-.4),(.5,1.3),9,.5),[bel(t+.2+.22*i,.05,.3-.2*i,i) for i in range(3)])),   # leaves and small bells, morning
@@ -168,13 +168,13 @@ pop_(v(4,.32),.24,0,360);[pop_(v(4,.60),.24,p,480) for p in(-.5,.5)];pop_(v(4,.9
 fx(Y.stone(95),v(5,.18),.20);crk(v(5,.20),.24,0,.75);fx(Y.grit(1.2),v(5,.18),.22);fx(Y.thud(80,.4,12,.5),v(5,.43),.45);steps([v(5,.45)+.3*i for i in range(4)],.15,-.4);steps([v(5,.47)+.3*i for i in range(4)],.15,.4);pap(v(5,.60),.34,.3,2)
 Kn('book_place_3',ST,.8);fx(Y.thud(88,.4,12,.9),ST,.75)
 # 6 the slab lands; the cord comes loose
-fx(Y.stone(90),v(6,.06),.5);fx(Y.thud(58,.6,7,.7),v(6,.06),.5);pop_(v(6,.43),.26,0,420);rib(RB,1.0,.42,.1,8);air(RB,.9,(1600,2600,1200),.030,(0,.6),(.4,1.4));pop_(RB+.12,.34,.2,300)
+fx(Y.stone(90),v(6,.06),.5);fx(Y.thud(58,.6,7,.7),v(6,.06),.5);rib(v(6,.25),1.1,.20,-.1,7);pop_(v(6,.45),.24,0,520);pop_(v(6,.50),.20,0,400);rib(RB,1.0,.42,.1,8);air(RB,.9,(1600,2600,1200),.030,(0,.6),(.4,1.4));pop_(RB+.12,.34,.2,300)
 # 7 twelve lamps, twelve soft breaths; a low drum that slows
 fx(Y.crickets(v(7,1)-v(7,0)+.6),v(7,0)-.2,.20);[(lamp(LA+(LB-LA)*i/12.,.13,.6*np.sin(i/12*6.28)),fx(Y.tick(1100-30*i,.5),LA+(LB-LA)*i/12.,.10,.6*np.sin(i/12*6.28))) for i in range(12)];[fx(Y.thud(52,.7,6,.3),v(7,u),.34) for u in(.12,.36,.62,.88)]
 # 8 the chest
 Kn('metal_latch',v(8,.12),.34,0);crk(v(8,.15),.42,0,.8);crk(v(8,.21),.26,.1,1.);pap(v(8,.27),.42,-.2,1,.9);pap(v(8,.38),.36,.3,2);steps([v(8,.0)+.28*i for i in range(4)],.14,.4);fx(Y.shimmer(.9,79),v(8,.80),.16,.1);pop_(v(8,.66),.18,.2,620)
 # 9-10 the island, share, the name, follow
-[(pop_(SHR+i*.13,.26,-.45+.15*i,430+45*i),pap(SHR+.05+i*.13,.16,-.45+.15*i,1+i%3,1.3)) for i in range(7)];pop_(NM+.15,.40,0,470);[fx(Y.tick(1500+60*i,.6),NM+.14+i*.028,.10,-.4+.065*i) for i in range(13)]
+[(pop_(SHR+i*.10,.26,-.45+.15*i,430+45*i),pap(SHR+.05+i*.10,.16,-.45+.15*i,1+i%3,1.3)) for i in range(7)];pop_(NM+.15,.40,0,470);[fx(Y.tick(1500+60*i,.6),NM+.14+i*.028,.10,-.4+.065*i) for i in range(13)]
 fx(Y.shimmer(.9,84),HN+.02,.22,-.1);pop_(FO+.02,.55,0,520);rib(FO-.1,.75,.22,0,11);fx(Y.shimmer(1.0,88),FO+.1,.24,.1);bel(FO+.06,.15,0,3)
 f=verb(F(MX.b['fx'],35,'high'),.10,d=1.3,seed=5)
 fade=np.ones(MX.n);k=int(.45*SR);fade[-k:]=np.cos(np.linspace(0,np.pi/2,k))**1.2
