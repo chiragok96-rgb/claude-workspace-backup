@@ -13,3 +13,8 @@ Ankichi .1 mun .55 | Chhabi tara 1.9 | Hate 4.12 ranga 4.82 tuli 5.44 dhari 6.04
 - Scene 9: sapling grows through the seasons first; the couple ages; make them really sit on the bench.
 - Scene 11: iron must not touch his hair; arms take the weight. Scene 6: he pushes the ring over to her.
 - No flashes; every join hidden in paper, water, flame, wave, leaves, ink, gold light. Scene 13 ends on the frame of scene 1.
+
+## Finished film
+`deliverables/tu-dhire-dhire-samaya-v2.mp4` (1080x1920, 30 fps, 40.17 s, loops). Source: `film.js`, `s1.js` to `s3.js`, `base.js`.
+Render: `node shoot.mjs --film --k 1 --j 4 --q "txt=new" --o FRAMES` then `sh finish-b.sh FRAMES out.mp4`.
+Sound: `tools/sfx.py` builds every effect from noise, timed to the picture; `tools/mix.py` keeps them under the song, which is not altered.
