@@ -108,6 +108,6 @@ Google Maps, Earth and Street View may be **looked at** to check a place; do not
 - Textures: Poly Haven / ambientCG (CC0); `source/tools/tex/dl.py` fetches them again. Street sounds: FSD50K CC0 clips.
 
 ## 9. Android app and private link
-- `android/Ekamra.apk` is version 2.0. Build: `EKAMRA_KEY=<password> sh android/build.sh <work dir> <key store> <out.apk>` (Ubuntu packages aapt zipalign apksigner dalvik-exchange libandroid-23-java, and a JDK). Raise `versionCode` in `AndroidManifest.xml` each time.
+- `android/Ekamra.apk` is still version 2.0, without the 1 Jan 2027 map pass (needs the signing key). Build: `EKAMRA_KEY=<password> sh android/build.sh <work dir> <key store> <out.apk>` (Ubuntu packages aapt zipalign apksigner dalvik-exchange libandroid-23-java, and a JDK). Raise `versionCode` in `AndroidManifest.xml` each time.
 - The signing key is **not** here because this repo can be read by others. The owner has it as `ekamra_signing_key.zip`; ask for it. With another key the old app must be removed first and saved progress is lost.
-- The private play link belongs to the account that made it (artifact `0202f065-0d90-482d-9b19-87daef4114bc`). From the same account update it (list its files first, send the changed ones). From another account create a new one from `web/`; do not use a public link, large data files are not served there.
+- The private play link belongs to the account that made it (1 Jan 2027: artifact `28e60974-632f-4b4a-9644-5368456bd813`; the older `0202f065-0d90-482d-9b19-87daef4114bc` is in another account). From the same account update it (list its files first, send the changed ones). From another account create a new one from `web/`; do not use a public link, large data files are not served there.
