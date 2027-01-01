@@ -7,8 +7,8 @@
 ## Voice: `propertykatha/voice/`
 The owner's own voice, cloned with their permission, only for this page.
 1. `sh propertykatha/voice/setup.sh` (first time in a new environment; the network hosts are listed inside).
-2. Write `script.json`: one entry per sentence, `pause` after it (0.3 normal, 0.6 before a new part), `ref`: `hook`, `steady` or `explain`, whichever feeling fits. Write numbers and difficult words as they are spoken.
-3. `say.py` makes several takes of each line (about 4-5 minutes per line and take on 4 cores when nothing else runs, 20 minutes beside a render; two processes at most: `0/2` and `1/2`). `pick.py` checks the words, compares with real recordings and keeps the best.
+2. Write `script.json`: one entry per sentence, `pause` after it (0.3 normal, 0.6 before a new part), `ref`: the piece whose **feeling** fits: `ask` question, `fact`, `but` turn, `warn`, `advise`, `law`, `cta` warm request, `hook` shock. Write numbers and difficult words as they are spoken.
+3. `say.py` makes several takes of each line: about 30 s per take on 4 cores with nothing else running (fast maths, one process only; beside a render it is 3-4 times slower). `pick.py` checks the words, compares with real recordings and keeps the best.
 4. **Never send without these checks:** words 0.60 or more, voice match 0.70 or more (real recordings from different days score 0.67-0.79 with each other), no line cut, no strange pause. Remake only the bad lines.
 5. Tell the owner the exact seconds of any line that scored low, so they listen to those and not to everything.
 6. A full film in the cloned voice has not been made yet (only one 5 s line in "Mother's Sari"). For the first one, send the voice alone and get a yes before the pictures.
@@ -19,3 +19,15 @@ The owner's own voice, cloned with their permission, only for this page.
 - **Spoken section names:** the tree law is BNSS 152, never "BNS 152" (a different crime). Check the recording itself for B-N-S-S; `voice_in.py` in leaning-tree repeats the owner's own S.
 - **Writing for a voice tool:** keep English words in English letters (Sub-Collector, Executive Magistrate, Section 152, Conditional Order, Property Katha); Odia spelling of English words is read badly. Our cloned voice was judged flat and AI-like; the owner's own generated voice is preferred. Ask for it first.
 - A new voice for a finished film: put line times and word anchors in `retime.py` (A table); `T(line, fraction)` bends every scene, caption, light and sound to the words.
+
+## Voice that does not sound like AI (The Father's Water)
+- **One feeling per line.** The clone copies the feeling of the sample it is given. Ask lines get the owner's real question, warnings a real warning, advice real advice. One steady sample for the whole film sounds flat.
+- **Write feeling with punctuation:** short sentences, `!` for shock, `?` for a question, a comma where a person breathes.
+- **English words in English letters, numbers as digits** in the script the owner sees. If the recogniser shows that a number is read wrongly, spell only that number in Odia for the voice tool.
+- **Check the sample's text by listening to it with the Odia recogniser first.** A wrong text under a sample ruins every take made from it.
+- **Measure emotion with `listen.py`:** real recordings have pitch life 3.5-4.2, range 11-13 semitones, and questions end +1.5 or higher; statements end -1 to -3. Take the take that matches, not only the one with the right words.
+- Use the owner's **real recording** wherever the words are the same (the "Follow" line). It costs nothing and is always better.
+- `voice.py` in the film folder gives the clone the tone of the owner's microphone and joins the lines.
+## Choosing a topic (numbers from the owner, January 2027)
+- **1-2 million views:** a family member is cheated (the sister case), a measurement everybody gets wrong (mana, guntha), a rule people fear (SC/ST land). **About 300 thousand:** a buyer's shock with a big amount, the first 3D film. **About 200 thousand:** paperwork and fees without a person in it.
+- So: **a family wrong + one question everybody has asked at home + an answer that surprises.** Start with the wrong itself, never with the law.

@@ -20,7 +20,9 @@
 | The Right Price (compensation) | `right-price/` | paper-cut | liked, soft look |
 | The Four Keys | `four-keys/` | realistic 3D | rejected: no realistic Blender look again |
 | The Four Ribbons (Section 44) | `four-ribbons/` | bold paper-cut | good, but too much contrast |
-| Mother's Sari (Section 15) | `mothers-sari/` | soft paper-cut | newest code, sound and people rules |
+| Mother's Sari (Section 15) | `mothers-sari/` | soft paper-cut | soft paper style; sound and people rules began here |
+| The Leaning Tree (neighbour's tree, BNSS 152) | `leaning-tree/` | 3D | delivered in full HD |
+| The Father's Water (father gives all land to one son) | `fathers-water/` | 3D | **newest code: start the next 3D film from here**; first film with topic, script and voice made entirely by Claude |
 
 Finished MP4 files are not all in this repository (they are large): keep your own copies from the chats. Any film can be rendered again from its folder.
 

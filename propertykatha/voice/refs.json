@@ -1,6 +1,63 @@
 {
- "_": "Short clean pieces of Chirag's own recordings; clone.py cuts them out of files already in this repo. 'text' must be word for word what is spoken there.",
- "steady":  {"file": "../mothers-sari/audio/vo_original.mp3", "from": 53.90, "to": 60.02, "text": "ଯଦି ମା' ନିଜେ ଜମି କିଣିଥାନ୍ତି ଏବଂ ତାଙ୍କର କୌଣସି ସନ୍ତାନ ନଥାନ୍ତି, ତେବେ ପ୍ରଥମେ ସ୍ୱାମୀ,"},
- "explain": {"file": "../mothers-sari/audio/vo_original.mp3", "from": 34.90, "to": 41.10, "text": "ମା'ଙ୍କ ସ୍ୱାମୀ, ପୁଅ ଓ ଝିଅ ଭାଗ ପାଇବେ। ଯଦି କୌଣସି ସନ୍ତାନଙ୍କ ମୃତ୍ୟୁ ହୋଇଥାଏ,"},
- "hook":    {"file": "../mothers-sari/audio/vo_original.mp3", "from": 0.0, "to": 6.75, "text": "ମା'ଙ୍କ ମୃତ୍ୟୁ ପରେ ଭାଇ ଯଦି ସବୁ ଜମି ନିଜ ନାଁକୁ କରିନିଏ, ତେବେ ଭଉଣୀମାନେ କ'ଣ ନିଜ ଅଧିକାର ହରାଇଦେବେ?"}
+ "_": "Short clean pieces of the owner's own recordings. 'text' must be word for word what is spoken there (check it with listen.py: two wrong texts once spoiled a whole batch). Choose the piece whose FEELING fits the new line: ask = question, fact = plain fact, but = turn, warn = warning, advise = advice, law = serious rule, cta = warm request, hook = shock + question. All from one recording keeps one voice.",
+ "steady": {
+  "file": "../mothers-sari/audio/vo_original.mp3",
+  "from": 53.9,
+  "to": 60.02,
+  "text": "ଯଦି ମା' ନିଜେ ଜମି କିଣିଥାନ୍ତି ଏବଂ ତାଙ୍କର କୌଣସି ସନ୍ତାନ ନଥାନ୍ତି, ତେବେ ପ୍ରଥମେ ସ୍ୱାମୀ,"
+ },
+ "explain": {
+  "file": "../mothers-sari/audio/vo_original.mp3",
+  "from": 34.9,
+  "to": 41.1,
+  "text": "ମା'ଙ୍କ ସ୍ୱାମୀ, ପୁଅ ଓ ଝିଅ ଭାଗ ପାଇବେ। ଯଦି କୌଣସି ସନ୍ତାନଙ୍କ ମୃତ୍ୟୁ ହୋଇଥାଏ,"
+ },
+ "hook": {
+  "file": "../mothers-sari/audio/vo_original.mp3",
+  "from": 0.0,
+  "to": 6.75,
+  "text": "ମା'ଙ୍କ ମୃତ୍ୟୁ ପରେ ଭାଇ ଯଦି ସବୁ ଜମି ନିଜ ନାଁକୁ କରିନିଏ, ତେବେ ଭଉଣୀମାନେ କ'ଣ ନିଜ ଅଧିକାର ହରାଇଦେବେ?"
+ },
+ "ask": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 0.05,
+  "to": 4.35,
+  "text": "ପଡ଼ୋଶୀଙ୍କ ଗଛ ଆପଣଙ୍କ ଘର ଉପରେ ପଡ଼ିଲେ, କ୍ଷତିପୂରଣ କିଏ ଦେବ?"
+ },
+ "fact": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 5.28,
+  "to": 10.95,
+  "text": "ପଡ଼ୋଶୀ ବିପଦ ଜାଣି ମଧ୍ୟ ଅବହେଳା କରିଥିଲେ, ଆପଣ କୋର୍ଟରେ କ୍ଷତିପୂରଣ ଦାବି କରିପାରିବେ।"
+ },
+ "but": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 11.1,
+  "to": 16.2,
+  "text": "କିନ୍ତୁ ସୁସ୍ଥ ଗଛ ହଠାତ୍ ବାତ୍ୟାରେ ପଡ଼ିଲେ, କ୍ଷତିପୂରଣ ପାଇବା କଷ୍ଟକର ହୋଇପାରେ।"
+ },
+ "warn": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 25.7,
+  "to": 29.85,
+  "text": "ପୂରା ଗଛ ଘର ଉପରକୁ ଢଳି ରହିଥିଲେ, ନିଜେ କାଟନ୍ତୁ ନାହିଁ!"
+ },
+ "advise": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 29.85,
+  "to": 34.95,
+  "text": "Sub-collector କିମ୍ବା Executive Magistrateଙ୍କ ନିକଟରେ, ଲିଖିତ ଅଭିଯୋଗ କରନ୍ତୁ।"
+ },
+ "law": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 43.6,
+  "to": 48.9,
+  "text": "ଆଦେଶ ନମାନିଲେ, BNS ର Section 223 ଅନୁସାରେ ଦଣ୍ଡ ମଧ୍ୟ ହୋଇପାରେ!"
+ },
+ "cta": {
+  "file": "../leaning-tree/audio/vo.mp3",
+  "from": 49.1,
+  "to": 56.91,
+  "text": "ଏଭଳି ସମସ୍ୟାରେ ଥିବା ଲୋକଙ୍କ ସହ ଏହି ଭିଡିଓଟି ସେୟାର କରନ୍ତୁ, ଏବଂ ଅନ୍ୟ ଜରୁରୀ ତଥ୍ୟ ପାଇଁ Property Katha କୁ ଫଲୋ କରନ୍ତୁ।"
+ }
 }

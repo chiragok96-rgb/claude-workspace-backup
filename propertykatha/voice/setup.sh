@@ -13,5 +13,6 @@ for m in ('k2-fsa/OmniVoice','eustlb/higgs-audio-v2-tokenizer'):print(d(m))
 P
 cd ..; [ -s speaker.onnx ] || curl -sfL -o speaker.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx
 A=${PK_SOUNDS:-$HOME/pk-sounds}; mkdir -p "$A"; [ -d "$A/sherpa-onnx-whisper-turbo" ] || curl -sfL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2 | tar xj -C "$A"
+[ -d "$A/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12" ] || curl -sfL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2 | tar xj -C "$A"   # hears Odia
 pip install -q numpy sherpa-onnx 2>/dev/null || pip install -q --break-system-packages numpy sherpa-onnx
 echo "ready. Next: $V/VoiceStudio/.venv/bin/python say.py script.json takes ; python3 pick.py script.json takes vo.mp3"
