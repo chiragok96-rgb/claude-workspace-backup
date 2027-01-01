@@ -11,3 +11,8 @@ T*/
 D/
 V/
 __pycache__/
+g*.jpg
+assets
+maps
+node_modules
+NA.log
