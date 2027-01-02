@@ -4,7 +4,7 @@ import sys,os,json,subprocess as sp,urllib.request,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from scipy.io import wavfile
 ID={'sarthak':'998c6d1b-0bd0-4d27-bce7-ed030e3c9e6c','akash':'cc71692b-f326-499b-8f8f-90a415b4d3fb','debashish':'29fae03b-356a-4c74-9441-c5341d5557d4','geeta':'3cd7da94-509d-4a2a-b0f0-67fd39fe4e8e','barsha':'6726f351-819a-4a2d-9749-097a261d314a',
-    'rohan':'4877b818-c7fe-4c89-b1cf-eadf8e23da72'} # rohan is a Hindi voice that also speaks Odia; the five before it are native Odia
+    'rohan':'4877b818-c7fe-4c89-b1cf-eadf8e23da72','sebastian':'b7187e84-fe22-4344-ba4a-bc013fcb533e','henry':'87286a8d-7ea7-4235-a41a-dd9fa6630feb'} # the first five are native Odia; rohan is a Hindi voice, sebastian German and henry English, all able to read Odia
 L=json.load(open(sys.argv[1]));O=sys.argv[2];V=sys.argv[3:];used=[0]
 def one(a):
     v,i=a;f=f'{O}/{v}/{i:02d}.wav';q=L[i]
