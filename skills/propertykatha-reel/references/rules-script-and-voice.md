@@ -4,7 +4,13 @@
 2. Write in simple spoken Odia, 45-85 s (about 120-190 words). Keep common English words in English (Section, Will, Registry, Follow, Share). Shape: **shocking question (0-7 s) → who this is for → the rule → exceptions → 2-3 situations → one-line conclusion → Share → Follow**.
 3. No promise ("you will get"), no blame on a community, "usually" where there are exceptions. Suggest a lawyer or the tahasil office for real cases.
 4. **Show the owner the script with an English meaning beside each line and wait for a yes.** Suggest changes openly; never slip in a line they have not seen. Extra words that are only useful on screen go on screen, not in the voice.
-## Who makes the voice: the owner
+## The narration voice: Prasanta (owner's choice, 2 January 2027)
+- Tool: `python3 propertykatha/voice/sarvam.py lines.json OUT prasanta_or_documentary`. The Sarvam key sits in the cloud environment as a network secret for `api.sarvam.ai`; it is never in this repo. On a new account, ask for it again with the secure form.
+- **Settings the owner approved:** `pace` 1.05, `temp` .85, the **whole script as one text**. Line by line sounded like AI, because every line started fresh. Add longer pauses for camera moves afterwards, by cutting at the silences.
+- **English words and numbers stay English:** Property Katha, Follow, Share, Call, Will, Supreme Court, section numbers. A phone number is written as words (`one eight one`).
+- Cost: Rs 20 per 10,000 characters, about Rs 1.20 for a 60 s script. One or two readings at most. Tell the owner what was spent. Balance: Sarvam dashboard, Settings, Billing, "Credits Left".
+- Second choice: `manas_or_customer` (deeper). General voices such as Ratan, Sumit, Shubh, Pooja were passed over.
+## Older notes: when the owner makes the voice
 - The cloned voice was rejected in the tree film and again in "The Father's Water" (2 January 2027: "pathetic"), even though every measured number was inside the range of the real recordings.
 - **Claude cannot hear.** The tools only measure words, pitch, loudness and likeness. They find wrong words, cut lines and bad levels. They cannot tell whether a voice sounds human or moving. Never write that a voice "sounds good" or "has emotion"; say what was measured and that the owner must judge by ear.
 - So: script → owner sends the narration → word times → pictures → one HD render. Never spend a long render on a voice the owner has not approved.
