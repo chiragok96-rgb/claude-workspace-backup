@@ -177,5 +177,5 @@ export const CAPS=[c(0,T(0,.50),'ସ୍ୱାମୀ *ଚାଲିଗଲେ*','HE
  c(L[6][0],T(6,.36),'କିନ୍ତୁ *ମନେରଖନ୍ତୁ*','BUT REMEMBER'),c(T(6,.40),L[6][1]-.14,'ରହିବା ହଁ, *ମାଲିକାନା ନୁହେଁ*','A RIGHT TO LIVE, NOT TO OWN'),
  c(L[7][0],T(7,.19),'ସ୍ୱାମୀଙ୍କ *ନିଜ ଜମି*?','AND THE HUSBAND’S OWN LAND?'),c(T(7,.21),T(7,.38),'*Will* ନଥିଲେ','IF HE LEFT NO WILL'),c(T(7,.41),T(7,.69),'ପତ୍ନୀ, ପିଲା ଓ *ଶାଶୁ*','WIFE, CHILDREN AND HIS MOTHER'),c(T(7,.72),L[7][1]-.14,'*ସମାନ ଭାଗ*','HINDU LAW: AN EQUAL SHARE EACH'),
  c(L[8][0],T(8,.46),'*ଜବରଦସ୍ତି* ବାହାର କଲେ?','IS SOMEONE FORCING HER OUT?'),c(T(8,.50),L[8][1]-.18,'ତୁରନ୍ତ *181* କୁ Call','FREE WOMEN’S HELPLINE, DAY AND NIGHT'),
- c(WD[0]+.75,WD[1]-.95,'ପ୍ରତ୍ୟେକ *ଝିଅ* ଜାଣନ୍ତୁ','EVERY DAUGHTER SHOULD KNOW THIS'),c(T(9,.66),L[9][1],'ତାଙ୍କୁ *Share* କରନ୍ତୁ','SEND THIS TO HER'),c(L[10][0]+.05,NM-.15,'ଅନ୍ୟ *ଜରୁରୀ ତଥ୍ୟ* ପାଇଁ','FOR MORE PROPERTY FACTS LIKE THIS'),{t:[NM-.1,999]}];
+ c(WD[0]+1.12,WD[1]-.90,'ପ୍ରତ୍ୟେକ *ଝିଅ* ଜାଣନ୍ତୁ','EVERY DAUGHTER SHOULD KNOW THIS'),c(T(9,.66),L[9][1],'ତାଙ୍କୁ *Share* କରନ୍ତୁ','SEND THIS TO HER'),c(L[10][0]+.05,NM-.15,'ଅନ୍ୟ *ଜରୁରୀ ତଥ୍ୟ* ପାଇଁ','FOR MORE PROPERTY FACTS LIKE THIS'),{t:[NM-.1,999]}];
 CAPS.sort((a,b)=>a.t[0]-b.t[0]);export const END=null;

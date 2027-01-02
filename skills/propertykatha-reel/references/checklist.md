@@ -16,3 +16,4 @@
 - **Sun and words:** no bright sun, moon, cloud or palm behind the small English words, also while the camera moves. `sunTop()` in `red-footprints/onepaper.js` keeps the sun below the caption line by itself; reuse it.
 - **Words and moves:** a caption is gone about 0.14 s before its line ends, so it does not hang over a moving camera.
 - **Short pauses in the voice:** a camera move needs about 1.0-1.2 s. Let the next scene's first camera stop arrive about 0.3-0.5 s after its line starts (fraction .11-.18), and make the pause longer only where the first word is the action ("ନା।").
+- **Whole-island shot:** its caption starts only when the island has sunk below the caption line (`WD[0]+1.12`), not while the camera is still rising.

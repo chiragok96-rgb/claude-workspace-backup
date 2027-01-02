@@ -23,6 +23,9 @@ sp_=hold>np.percentile(ve,75)*.22
 def guard(q,under):
     e=ev(q);e=np.array([e[i:i+7].max() for i in range(len(e))]);g_=np.where(sp_,np.minimum(1,hold*10**(-under/20)/e),1.);g_=np.array([g_[max(0,i-3):i+9].min() for i in range(len(g_))]);g_=np.convolve(np.pad(g_,6,'edge'),np.hanning(13)/np.hanning(13).sum(),'valid');return q*np.interp(np.arange(n),np.arange(len(g_))*240,g_)[:,None]
 x=guard(x,11.);m=guard(m,9.)
+# a big hit that lands on the first letter of a word steps back for that letter and blooms just after it: film.json "soft" = [[from,to,dB],...]
+for a_,b_,d_ in FJ.get('soft',[]):
+    tt=np.arange(n)/SR;w=np.clip((tt-a_+.03)/.03,0,1)*np.clip((b_+.12-tt)/.12,0,1);x=x*(10**(d_*w/20))[:,None]
 np.savez_compressed('audio/stems_8k.npz',v=v.mean(1)[::6].astype(np.float32),m=m.mean(1)[::6].astype(np.float32),x=x.mean(1)[::6].astype(np.float32));NV='novoice' in sys.argv;s=(m+x) if NV else v+m+x;pre=f'audio/{FM}_pre.wav';out=f'audio/{FM}_mix.wav';wavfile.write(pre,SR,s.astype(np.float32));TG=-19 if NV else -14;G=TG-lufs(pre)[0]
 for _ in range(2):
     sp.run(f'ffmpeg -v error -y -i {pre} -af "volume={G}dB,aresample=192000,alimiter=limit=0.8:attack=4:release=80:level=disabled,aresample=48000" -c:a pcm_s16le {out}',shell=True,check=True);l=lufs(out);G+=TG-l[0]

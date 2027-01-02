@@ -23,13 +23,13 @@
 | Mother's Sari (Section 15) | `mothers-sari/` | soft paper-cut | soft paper style; sound and people rules began here |
 | The Leaning Tree (neighbour's tree, BNSS 152) | `leaning-tree/` | 3D | delivered in full HD |
 | The Father's Water (father gives all land to one son) | `fathers-water/` | 3D | **newest code: start the next 3D film from here**; script approved ("great"); cloned narration rejected; final version uses the narration the owner sent on 2 January 2027; delivered that day as `PropertyKatha_FathersWater_3D_YourVoice.mp4`, owner then asked for slightly calmer colour; the first try (`..._Clean.mp4`, strength 0.6) was too faded, `..._Balanced.mp4` (strength 0.25) replaces it |
-| The Red Footprints (can in-laws put a widow out of the house) | `red-footprints/` | paper-cut, rich but one step calmer | **newest paper code: start the next paper film from here**; narration by Akash (Cartesia), approved 2 January 2027; full HD film of 45.9 s made that day; script in `red-footprints/VOICE_SCRIPT.txt` |
+| The Red Footprints (can in-laws put a widow out of the house) | `red-footprints/` | paper-cut, rich but one step calmer | **newest paper code: start the next paper film from here**; narration by Akash (Cartesia), approved 2 January 2027; delivered that day in full HD, 45.9 s, as `PropertyKatha_RedFootprints_PaperCut_Akash.mp4`; render 41 minutes on 4 cores with `--j 4`; script in `red-footprints/VOICE_SCRIPT.txt` |
 
 Finished MP4 files are not all in this repository (they are large): keep your own copies from the chats. Any film can be rendered again from its folder.
 
 ## Next, asked for by the owner on 2 January 2027
 1. **Remind the owner before the next voice:** try more spaces and expression inside Cartesia itself (tags are listed in `skills/propertykatha-reel/references/rules-script-and-voice.md`), one short test line first.
-2. **Posting to Instagram and YouTube through their APIs:** to be discussed after The Red Footprints is delivered. Nothing is connected yet, and nothing may be posted without the owner's yes for that video.
+2. **Posting to Instagram and YouTube through their APIs:** to be discussed after The Red Footprints is delivered. Checked on 2 January 2027: YouTube Data API allows about 100 uploads a day, scheduling needs the video uploaded as private first, and its pages disagree on whether a new unchecked project can post publicly (test with one private upload). Instagram needs a professional (creator) account; an app used only for one's own account needs no app review; up to 100 posts a day; the video must sit at a public web address while it is posted. Nothing is connected yet, and nothing may be posted without the owner's yes for that video.
 
 ## Owner in one paragraph
 Not a technical person; wants short, plain answers and honest opinions, not many questions. Wants premium, clean, never cartoonish work, one continuous shot, voice clear above everything, varied soft sounds, and every video better than the last with little time and few tokens. Give a real time estimate, send the full HD file, and say what is still not perfect.
