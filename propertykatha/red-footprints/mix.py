@@ -21,6 +21,12 @@ sp.run(f"ffmpeg -v error -y -i audio/vo_tone.wav -af \"volume={-18-lufs('audio/v
 _r=tone(wavfile.read('audio/vo_clean.wav')[1].astype(float),1.,-6.,4.);wavfile.write('audio/vo_clean.wav',SR,(_r/np.abs(_r).max()*.7).astype(np.float32))   # a last small correction
 g=lambda f,to:ld(f)*10**((to-lufs(f)[0])/20)
 v=g('audio/vo_clean.wav',-15.);m=g(f'audio/{FM}_mus.wav',-15.+md);x=g(f'audio/{FM}_fx.wav',-15.+fd)
+# the music that runs under the whole film: no single note may keep ringing (film.json "ring" = [[Hz,dB],...]), and its level stays even: quiet parts come up, strong parts come down, slowly, so it never appears or disappears by itself
+from scipy.signal import iirpeak,lfilter
+for h_,d_ in FJ.get('ring',[]):b1,a1=iirpeak(h_,14,fs=SR);m=m+lfilter(b1,a1,m,axis=0)*(10**(d_/20)-1)
+def even(q,amt=.6,up=8.,dn=5.):
+    k=4800;e=(q[:len(q)//k*k].mean(1).reshape(-1,k)**2).mean(1);w=np.hanning(33);e=np.convolve(np.pad(e,16,'edge'),w/w.sum(),'valid');L_=10*np.log10(e+1e-9);g_=np.clip((np.percentile(L_,65)-L_)*amt,-dn,up);g_=np.convolve(np.pad(g_,8,'edge'),np.hanning(17)/np.hanning(17).sum(),'valid');return q*10**(np.interp(np.arange(len(q)),np.arange(len(g_))*k+k/2,g_)/20)[:,None]
+if FJ.get('even',0):m=even(m,FJ['even'])
 e=np.sqrt(F((v.mean(1))**2,6,'low',1).clip(0));e=np.maximum.accumulate(e.reshape(-1,480).max(1)[None],0)[0];r=np.zeros_like(e);y=0.
 for i,q in enumerate(e):y=max(q,y*.965);r[i]=y
 r=np.array([r[i:i+28].max() for i in range(len(r))]);k=np.clip(r/ np.percentile(r,75),0,1)**.6;  # the music steps down a quarter second BEFORE each word, so first syllables stay clear
