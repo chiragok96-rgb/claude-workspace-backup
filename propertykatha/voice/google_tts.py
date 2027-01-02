@@ -1,5 +1,5 @@
 # python3 google_tts.py blocks.json OUTDIR KEYHEADERFILE voice [voice ...]   Odia narration through Google Gemini speech. KEYHEADERFILE holds "x-goog-api-key: KEY" and stays outside the repo.
-# blocks.json = [{"t":"text","gap":.3}], optional "style" per block. Style goes only in speechMetadata (written before the text, it is read aloud). Free key: 3 requests a minute.
+# blocks.json = [{"t":"text","gap":.3}], optional "style" per block. Style goes only in speechMetadata (written before the text, it is read aloud). Free key: 3 requests a minute, 10 a day, so choose voices before testing. 2,150 voices at v1beta/voices (302 Indian, 2 Bengali, none Odia); ids with a dash, such as bn-in-podcaster-1, work too.
 import warnings;warnings.filterwarnings('ignore')
 import sys,os,json,base64,subprocess as sp,urllib.request,numpy as np
 from concurrent.futures import ThreadPoolExecutor
@@ -9,7 +9,7 @@ ST='sincere, warm Odia storyteller from Odisha talking to their own people; expr
 def one(a):
     v,i=a;f=f'{O}/{v}/{i:02d}.wav';q=L[i]
     if os.path.exists(f):return
-    b=json.dumps({'contents':[{'parts':[{'text':q['t'],'speechMetadata':{'style':q.get('style',ST)}}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':v.capitalize()}}}}}).encode()
+    b=json.dumps({'contents':[{'parts':[{'text':q['t'],'speechMetadata':{'style':q.get('style',ST)}}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':v if '-' in v else v.capitalize()}}}}}).encode()
     try:j=json.load(urllib.request.urlopen(urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{M}:generateContent',b,{'content-type':'application/json','x-goog-api-key':K}),timeout=90))
     except urllib.error.HTTPError as e:print(v,i,e.code,e.read()[:500].decode());return
     try:p=j['candidates'][0]['content']['parts'][0]['inlineData']
