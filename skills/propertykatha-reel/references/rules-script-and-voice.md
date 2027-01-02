@@ -12,6 +12,7 @@
 - **The owner's own voiceovers sit at about 187 Hz (182-195) and move 4.3-4.8 semitones.** Compare every new voice with that: deep voices (108-136) were not "more mature" to the owner.
 - **No "!" after a short word.** "ନା!" made every voice hold the word about 0.45 s; the owner disliked it. "ନା।" (full stop) is short and firm, 0.2 s; a comma still stretches it.
 - Other voice tools tried on 2 January 2027: `voice/cartesia.py` (the owner prefers it to Sarvam; five native Odia voices) and `voice/google_tts.py`. The final choice of voice is still open: ask.
+- **Expression in Google voices: light.** The owner said not to overuse it. Three moods for a whole script (sad, firm, warm), each as the `style` of its own part, all parts in **one request**, so the reading stays one flow and uses 1 of the 10 free readings a day (example: `red-footprints/voice_parts_google.json`). `gemini-3.8-flash-lite-tts` has its own daily limit, so it can be used when the main model is finished for the day.
 - Cost: Rs 20 per 10,000 characters, about Rs 1.20 per full reading; with the extra tries Rs 2.50-4 per film. Tell the owner what was spent. Balance: Sarvam dashboard, Settings, Billing, "Credits Left".
 - Second choice: `manas_or_customer` (deeper). General voices such as Ratan, Sumit, Shubh, Pooja were passed over.
 ## Older notes: when the owner makes the voice
