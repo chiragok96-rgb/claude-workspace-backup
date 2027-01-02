@@ -13,14 +13,14 @@ export function route(film,SC){const stops=BASE.map(b=>{const d={...b,prune:14};
  const E=360*RAD,[a,b]=FJ.wide;keys.push({t:a+1.35,p:[E-.06,84,70],q:[E-.02,1.2,-5],f:[E,16,0],ap:.05,fov:47,sy:.02},{t:b-1.15,p:[E+.10,83,70],q:[E+.03,1.2,-5],f:[E,16,0],ap:.05,fov:47,sy:.02});
  keys.sort((a,b)=>a.t-b.t);return {stops,keys}}
 // ---- the look: one small step below the strong films (fathers-water, leaning-tree), clearly richer than a pastel. Measure with tools/colour.py
-const D={sky:['#f0c98a','#ead19a','#8fb59e','#38757a'],key:'#ffd9a0',ki:4.0,kp:[-8,6.5,5],fill:'#ffe0bd',fi:.34,ei:.38,dome:.80,dc:'#f2e6cf',exp:.97,sat:1.15,fog:'#d3cb98',scr:0,vig:.15,bloom:.15};
+const D={sky:['#f0c98a','#e6d29c','#7cb8ae','#1f6c7d'],key:'#ffd9a0',ki:4.35,kp:[-8,6.5,5],fill:'#ffe0bd',fi:.26,ei:.29,dome:.62,dc:'#f2e6cf',exp:.97,sat:1.17,fog:'#c3cb98',scr:0,vig:.15,bloom:.15};
 const PP={day:D,
- gold:{...D,sky:['#f2bd78','#eec888','#a3b184','#4b7a72'],key:'#ffd094',ki:4.0,fog:'#dfc085',bloom:.19},
+ gold:{...D,sky:['#f2bd78','#eec888','#a3b184','#4b7a72'],key:'#ffd094',ki:4.35,fog:'#d2bd85',bloom:.19},
  cold:{...D,sky:['#a89484','#8f8683','#67626c','#3c3d50'],key:'#dfd4c8',ki:2.6,ei:.32,dome:.56,dc:'#d2cccb',sat:1.06,exp:.95,fog:'#8d8484',vig:.24},
- eve:{...D,sky:['#e6a672','#cd9d78','#748677','#2f5158'],key:'#ffcb9c',ki:3.1,sat:1.08,fi:.44,ei:.40,dome:.70,dc:'#e0c9b6',exp:.98,fog:'#a98566',vig:.22,bloom:.25},
+ eve:{...D,sky:['#e6a672','#cd9d78','#748677','#2f5158'],key:'#ffcb9c',ki:3.4,sat:1.13,fi:.34,ei:.31,dome:.58,dc:'#e0c9b6',exp:.98,fog:'#a98566',vig:.22,bloom:.25},
  red:{...D,sky:['#d68c5e','#b36e4e','#7a4a3c','#47302c'],key:'#ffb183',ki:2.9,ei:.32,dome:.50,dc:'#d6b8a6',exp:.98,sat:1.14,fog:'#935f4b',vig:.24,bloom:.23},
- home:{...D,sky:['#f0c07c','#e0c386','#78a08a','#2c6467'],key:'#ffd094',ki:4.0,fog:'#d3c088',bloom:.19,vig:.18},
- wide:{...D,sky:['#a3bd9f','#8fb39c','#68a097','#3d7f82'],fog:'#b3c49c',ki:4.0,vig:.10}};
+ home:{...D,sky:['#f0c07c','#dec588','#69a894','#1b626e'],key:'#ffd094',ki:4.35,fog:'#c8bd88',bloom:.19,vig:.18},
+ wide:{...D,sky:['#8fc0b4','#74b2ae','#4c9aa0','#27757f'],fog:'#a3c3a4',ki:4.35,vig:.10}};
 const HIT=T(0,.86);
 const TL=[[-1,'gold'],[HIT-.02,'gold'],[HIT+.45,'cold'],[T(1,1),'cold'],[T(2,.02),'day'],[T(3,1),'day'],[T(4,.3),'gold'],[T(4,1),'gold'],[T(5,.15),'eve'],[T(5,1),'eve'],[T(6,.25),'day'],[T(7,1),'day'],[T(8,.15),'red'],[T(8,.55),'red'],[T(8,.95),'gold'],[WD[0]+.1,'gold'],[WD[0]+1,'wide'],[WD[1]-.9,'wide'],[WD[1]+.3,'home'],[999,'home']];
 const cc=new Map(),col=c=>{if(!cc.has(c))cc.set(c,new THREE.Color(c));return cc.get(c)};

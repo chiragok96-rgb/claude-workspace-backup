@@ -7,7 +7,18 @@ def lufs(f):
     o=sp.run(['ffmpeg','-hide_banner','-i',f,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr;return float(re.findall(r'\n\s+I:\s+(-?[\d.]+)',o)[-1]),float(re.findall(r'Peak:\s+(-?[\d.]+)',o)[-1])
 def ld(f):
     x=wavfile.read(f)[1].astype(float);x=x if x.ndim==2 else np.stack([x,x],1);x=x[:n];return np.vstack([x,np.zeros((n-len(x),2))])
-sp.run('ffmpeg -v error -y -i audio/vo.mp3 -af "'+MU+'highpass=f=75,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1.2:g=1.5,acompressor=threshold=-20dB:ratio=2.2:attack=8:release=120:makeup=2" -ar 48000 -c:a pcm_f32le audio/vo_clean.wav',shell=True,check=True)
+# tone match: a deep voice almost disappears on a phone (which plays little under 400 Hz). Bring the balance of any narration most of the way to the voice of the owner's approved films, so it is as clear and as loud as they are
+from scipy.signal import welch,firwin2,fftconvolve
+def tone(x,part=.85,lo=-8.,hi=9.):
+    C=100*2**(np.arange(14)*.5);T=np.array([-19.,-11.1,-7.1,-8.8,-8.9,-8.3,-11.5,-10.9,-12.6,-13.5,-15.4,-19.8,-22.4,-25.]);k=2400;e=np.sqrt((x[:len(x)//k*k].reshape(-1,k)**2).mean(1));y=x[:len(e)*k][np.repeat(e>np.percentile(e,80)*.35,k)]
+    fr,P=welch(y,SR,nperseg=4096);b=np.array([P[(fr>=c*2**-.25)&(fr<c*2**.25)].sum() for c in C]);V=10*np.log10(b/b.sum());d=T-V;d-=np.median(d[2:6]);G_=np.clip(d*part,lo,hi);G_=np.convolve(np.pad(G_,1,'edge'),[.2,.6,.2],'valid');print('tone match dB',dict(zip(C.round().astype(int).tolist(),G_.round(1).tolist())))
+    f=np.concatenate([[0],np.geomspace(60,20000,200),[SR/2]]);h=firwin2(4097,f/(SR/2),10**(np.interp(np.log(f.clip(1)),np.log(C),G_)/20));return fftconvolve(x,h,'full')[2048:2048+len(x)]
+# first a gentle pre-balance and the compressor, then the match: a compressor lifts "s" and "ch" sounds, so the match must come after it
+sp.run('ffmpeg -v error -y -i audio/vo.mp3 -ac 1 -af "'+MU+FJ.get('pre','highpass=f=75,bass=g=-4:f=160,treble=g=4:f=2500,acompressor=threshold=-22dB:ratio=2.8:attack=6:release=110:makeup=2')+'" -ar 48000 -c:a pcm_f32le audio/vo_tone.wav',shell=True,check=True)
+_r=wavfile.read('audio/vo_tone.wav')[1].astype(float);_r=tone(_r,FJ.get('tone',.85));wavfile.write('audio/vo_tone.wav',SR,(_r/np.abs(_r).max()*.7).astype(np.float32))
+# then hold the soft word endings up (slow, gentle) and trim the peaks, so every word is equally easy to hear
+sp.run(f"ffmpeg -v error -y -i audio/vo_tone.wav -af \"volume={-18-lufs('audio/vo_tone.wav')[0]:.2f}dB,acompressor=threshold=-27dB:ratio=2.2:attack=15:release=160:knee=6:makeup=3,alimiter=limit=0.63:attack=2:release=60:level=disabled\" -ar 48000 -c:a pcm_f32le audio/vo_clean.wav",shell=True,check=True)
+_r=tone(wavfile.read('audio/vo_clean.wav')[1].astype(float),1.,-6.,4.);wavfile.write('audio/vo_clean.wav',SR,(_r/np.abs(_r).max()*.7).astype(np.float32))   # a last small correction
 g=lambda f,to:ld(f)*10**((to-lufs(f)[0])/20)
 v=g('audio/vo_clean.wav',-15.);m=g(f'audio/{FM}_mus.wav',-15.+md);x=g(f'audio/{FM}_fx.wav',-15.+fd)
 e=np.sqrt(F((v.mean(1))**2,6,'low',1).clip(0));e=np.maximum.accumulate(e.reshape(-1,480).max(1)[None],0)[0];r=np.zeros_like(e);y=0.

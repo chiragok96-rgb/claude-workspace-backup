@@ -3,7 +3,7 @@ import * as THREE from 'three';import * as K from './kit.js';import {cnv,tex,rng
 import {C,sheet,circ,rr,text,cutout,leaf,poly,smooth,lotus,motes as MO} from './cut.js';
 import {puppet,face2,SKN,rays} from './puppets.js';import {PI,clamp,lerp,ss,back} from './acts.js';
 const {at,grp,box,std}=K;
-export const RED='#b4281d',INK='#4a2a1e',CREAM='#f6ecd6',ROSE='#e9d6b8',CLAY='#b8654a',MAR='#7e2c22',SAGE='#7f9a86',TEAL='#54807d',OCH='#d9a03c',WOOD='#7d4b2f';
+export const RED='#b4281d',INK='#4a2a1e',CREAM='#f6ecd6',ROSE='#e9d6b8',CLAY='#b8654a',MAR='#7e2c22',SAGE='#5f9372',TEAL='#2c7c7d',OCH='#d9a03c',WOOD='#7d4b2f';
 export const motes=(...a)=>{const m=MO(...a);m.userData.k='motes';return m};
 // people: the young widow (teal sari, cream border), her little girl (mustard, clay), his father (ivory, grey hair), his mother (dull plum, grey hair)
 export const BOU=(h=1.62,o={})=>puppet('woman',h,{sk:'#deac82',c1:'#f3e4c6',c2:TEAL,mk:false,...o}),JHIA=(h=1.06,o={})=>puppet('girl',h,{sk:'#deac82',c1:'#e6b96a',c2:'#a9533c',mk:false,...o}),
@@ -35,7 +35,7 @@ export function ghar({plate='',lit='#f7cf86',k=1,porch=true}={}){const G=new THR
    rr(g,-1.80,3.66,3.60,.13,.03,CLAY);for(let i=0;i<9;i++){const x=-1.5+i*.375;rr(g,x-.06,3.76,.12,.22,.03,ROSE)}rr(g,-1.76,3.95,3.52,.10,.03,CLAY);
    cutout(g,()=>{g.beginPath();g.moveTo(-DW,F);g.lineTo(-DW,F+DH);g.quadraticCurveTo(-DW,F+DH+DT,0,F+DH+DT);g.quadraticCurveTo(DW,F+DH+DT,DW,F+DH);g.lineTo(DW,F);g.fill();for(const x of [-1.14,1.14]){win(g,x,1.28,.44,.86);g.fill()}for(const x of [-1.05,0,1.05]){win(g,x,3.05,.38,.45);g.fill()}});
    dk(g,()=>{g.strokeStyle='#8b6a4e';g.lineWidth=.030;for(const x of [-1.14,1.14])for(const q of [-.11,0,.11]){g.beginPath();g.moveTo(x+q,1.26);g.lineTo(x+q,2.13);g.stroke()}for(const x of [-1.05,0,1.05]){g.beginPath();g.moveTo(x,3.03);g.lineTo(x,3.52);g.stroke();g.beginPath();g.moveTo(x-.2,3.24);g.lineTo(x+.2,3.24);g.stroke()}})},{px:300,t:.16,n:6});
- const m1=std('#d8b58c',.95),m2=std('#c98f6e',.95),pl=grp(box(3.9,F,1.75,m2,0,0,.55),box(4.0,.07,1.85,m1,0,F-.07,.56));const st=[];[[.34,1.70],[.17,2.24]].forEach(([y,z])=>{pl.add(box(1.9,y,.56,m2,0,0,z),box(1.96,.05,.60,m1,0,y-.05,z))});
+ const m1=std('#d8b58c',.95),m2=std('#c98f6e',.95),pl=grp(box(3.9,F-.03,1.75,m2,0,0,.55),box(4.0,.07,1.85,m1,0,F-.07,.56));const st=[];[[.34,1.70],[.17,2.24]].forEach(([y,z])=>{pl.add(box(1.9,y-.03,.56,m2,0,0,z),box(1.96,.05,.60,m1,0,y-.05,z))});
  G.add(back,wall,pl);if(porch){const cols=[-1.66,1.66].map(x=>at(sheet(.5,2.5,g=>{rr(g,-.075,.06,.15,2.2,.03,CREAM);rr(g,-.15,0,.30,.14,.03,CLAY);poly(g,[[-.075,2.05],[.075,2.05],[.20,2.34],[-.20,2.34]],CREAM)},{px:260,t:.14,n:5}),x,F,1.18));G.add(...cols);
   G.add(sheet(4.3,.66,g=>{const n=17;g.fillStyle=CLAY;poly(g,[[-2.06,.16],[2.06,.16],[1.82,.60],[-1.82,.60]],CLAY);for(let i=0;i<n;i++)circ(g,-1.94+i*3.88/(n-1),.16,.125,i%2?CLAY:'#c4745a');dk(g,()=>{g.strokeStyle='rgba(90,35,20,.28)';g.lineWidth=.02;for(let i=0;i<n-1;i++){const x=-1.82+i*3.88/(n-1)+.0;g.beginPath();g.moveTo(x,.14);g.lineTo(x*.885,.6);g.stroke()}})},{px:260,t:.14,n:5,y:F+2.28,z:1.26}))}
  const A=leafD(DW,DH,DT,-1),B=leafD(DW,DH,DT,1);A.position.set(-DW,F,.10);B.position.set(DW,F,.10);G.add(A,B);G.d=[A,B];G.F=F;
