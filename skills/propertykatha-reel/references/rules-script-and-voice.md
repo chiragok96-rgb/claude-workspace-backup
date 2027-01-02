@@ -54,3 +54,4 @@ The owner's own voice, cloned with their permission, only for this page.
 ## Choosing a topic (numbers from the owner, January 2027)
 - **1-2 million views:** a family member is cheated (the sister case), a measurement everybody gets wrong (mana, guntha), a rule people fear (SC/ST land). **About 300 thousand:** a buyer's shock with a big amount, the first 3D film. **About 200 thousand:** paperwork and fees without a person in it.
 - So: **a family wrong + one question everybody has asked at home + an answer that surprises.** Start with the wrong itself, never with the law.
+- **Cloning outside, tried 2 January 2027:** Cartesia answers 402 `plan_upgrade_required` to `POST /voices/clone` on the free plan (ready voices work). Google: `POST /v1beta/voices` (model gemini-3.8-flash-tts) needs a 10-30 s clip plus a consent sentence really spoken by the owner; never make that sentence with a voice tool. One article says India is excluded in AI Studio; not confirmed.
