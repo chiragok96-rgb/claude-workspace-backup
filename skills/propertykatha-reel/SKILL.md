@@ -110,6 +110,8 @@ The earlier desk style ("Registry vs Patta", one take over a wooden desk with br
 - Look for these on the draft sheet: a dust puff that reads as a ball (leave it out), a roof under the small English line (make the building 10% smaller and raise the look-at), a caption still up when the camera lifts or dives (end it .3 s before the move), small signs whose English line touches the border, one frame that suddenly gets darker (count lamps smoothly, not one by one).
 - A long question and its answer in one take come out flat: make each sentence its own take, then join.
 - Sharper pictures: aperture .022 near people.
+- **Swapping in the owner's narration for a finished film:** the pictures must be rendered again (their lines ran up to 4 s later). Steps: copy it to `audio/vo.mp3`, write `audio/lines.json` from the pauses, get word times with `voice/words.py`, refill `audio/words.json`, `retime.py`, about 30 test stills, render, then `score.py` and `mix.py` again. The scene code stays the same. Where the speaker leaves a shorter pause than before, give that camera move a little more time (arrive .66 s into the line instead of .48).
+- Keep the film under 60 s when the voice allows it (the end card needs 1.7 s after the last word).
 - Real render time of this film: 1703 frames in 85 minutes (3 s a frame; the first 60 frames looked like 2 s). Quote 90 minutes for a 57 s film, not 55.
 - `shoot.mjs --film` ignores the times given after it and starts the whole film; for a few full-size test pictures leave `--film` out.
 

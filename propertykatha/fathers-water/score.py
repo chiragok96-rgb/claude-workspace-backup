@@ -170,7 +170,7 @@ Kn('book_place_3',ST,.8);fx(Y.thud(88,.4,12,.9),ST,.75)
 # 6 the slab lands; the cord comes loose
 fx(Y.stone(90),v(6,.06),.5);fx(Y.thud(58,.6,7,.7),v(6,.06),.5);rib(v(6,.25),1.1,.20,-.1,7);pop_(v(6,.45),.24,0,520);pop_(v(6,.50),.20,0,400);rib(RB,1.0,.42,.1,8);air(RB,.9,(1600,2600,1200),.030,(0,.6),(.4,1.4));pop_(RB+.12,.34,.2,300)
 # 7 twelve lamps, twelve soft breaths; a low drum that slows
-fx(Y.crickets(v(7,1)-v(7,0)+.6),v(7,0)-.2,.20);[(lamp(LA+(LB-LA)*i/12.,.13,.6*np.sin(i/12*6.28)),fx(Y.tick(1100-30*i,.5),LA+(LB-LA)*i/12.,.10,.6*np.sin(i/12*6.28))) for i in range(12)];[fx(Y.thud(52,.7,6,.3),v(7,u),.34) for u in(.12,.36,.62,.88)]
+fx(Y.crickets(v(7,1)-v(7,0)+.6),v(7,0)-.2,.20);[(lamp(LA+(LB-LA)*i/12.,.13 if i<8 else .07,.6*np.sin(i/12*6.28)),fx(Y.tick(1100-30*i,.5),LA+(LB-LA)*i/12.,.10 if i<8 else .05,.6*np.sin(i/12*6.28))) for i in range(12)];[fx(Y.thud(52,.7,6,.3),v(7,u),.34) for u in(.12,.36,.62)]
 # 8 the chest
 Kn('metal_latch',v(8,.12),.34,0);crk(v(8,.15),.42,0,.8);crk(v(8,.21),.26,.1,1.);pap(v(8,.27),.42,-.2,1,.9);pap(v(8,.38),.36,.3,2);steps([v(8,.0)+.28*i for i in range(4)],.14,.4);fx(Y.shimmer(.9,79),v(8,.80),.16,.1);pop_(v(8,.66),.18,.2,620)
 # 9-10 the island, share, the name, follow

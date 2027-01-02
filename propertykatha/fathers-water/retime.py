@@ -19,4 +19,4 @@ for k,w in W.items():
     A[k]=sorted(r)
 for i,(a,b) in enumerate(L):print(i,a,b,'pauses',inn(a,b))
 end=L[10][1];T9=dict(A.get('9',[])).get(.5,sum(L[9])/2)
-json.dump({'dur':round(end+2.3,2),'L':[[round(a,2),round(b,2)] for a,b in L],'A':A,'mute':[],'wide':[round(L[8][1]-.25,2),round(max(T9+.15,L[8][1]+3.0),2)],'nm':round(dict(A['10'])[.5]-L[10][0]-.74,2),'hn':.5,'fo':.8},open('film.json','w'))
+json.dump({'dur':round(end+1.69,2),'L':[[round(a,2),round(b,2)] for a,b in L],'A':A,'mute':[],'wide':[round(L[8][1]-.25,2),round(max(T9+.15,L[8][1]+3.0),2)],'nm':round(dict(A['10'])[.5]-L[10][0]-.74,2),'hn':.5,'fo':.8},open('film.json','w'))

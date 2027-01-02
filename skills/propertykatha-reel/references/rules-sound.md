@@ -18,3 +18,5 @@
 6. One short melody per film, belonging to its main person or object. It starts alone, breaks at the problem, and is whole at the end.
 7. Drums only where the picture asks. Never under a sad line.
 8. Final file: -14 LUFS, peak at or below -1.5 dB. Claude cannot hear like a person: it measures. Ask the owner to listen once on a phone speaker.
+- **First syllables:** the music must step down about a quarter second before a word starts, not when it starts (`mix.py` in `fathers-water`, line with `i:i+28`). Without it the swell of the wide shot covered "ଏହି Video".
+- **A new voice changes the balance:** after swapping the narration run `check_mix.py` again. The owner's own recording needed music and effects about 2 dB lower (-8.3 / -9.8) than the cloned one. A single warning exactly where a word ends into a pause is a false alarm; look at it in 0.1 s steps.

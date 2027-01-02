@@ -12,7 +12,8 @@ g=lambda f,to:ld(f)*10**((to-lufs(f)[0])/20)
 v=g('audio/vo_clean.wav',-15.);m=g(f'audio/{FM}_mus.wav',-15.+md);x=g(f'audio/{FM}_fx.wav',-15.+fd)
 e=np.sqrt(F((v.mean(1))**2,6,'low',1).clip(0));e=np.maximum.accumulate(e.reshape(-1,480).max(1)[None],0)[0];r=np.zeros_like(e);y=0.
 for i,q in enumerate(e):y=max(q,y*.965);r[i]=y
-k=np.clip(r/ np.percentile(r,75),0,1)**.6;k=np.convolve(k,np.hanning(15)/np.hanning(15).sum(),'same');k=np.interp(np.arange(n),np.arange(len(k))*480+240,k)[:,None]
+r=np.array([r[i:i+28].max() for i in range(len(r))]);k=np.clip(r/ np.percentile(r,75),0,1)**.6;  # the music steps down a quarter second BEFORE each word, so first syllables stay clear
+k=np.convolve(k,np.hanning(15)/np.hanning(15).sum(),'same');k=np.interp(np.arange(n),np.arange(len(k))*480+240,k)[:,None]
 b=F(m,[900,4200],'band',1);m=(m-b*.38*k)*10**(3.2/20)*10**(-6.5*k/20);x=x*10**(1.5/20)*10**(-3.5*k/20)
 # voice guard: while a word is being spoken no effect may come closer than 11 dB (music: 9 dB) under it; in the pauses the sounds stay free
 def ev(q,w=960):e=np.sqrt(np.convolve((q.mean(1) if q.ndim==2 else q)**2,np.ones(w)/w,'same')+1e-12)[::240];return e
