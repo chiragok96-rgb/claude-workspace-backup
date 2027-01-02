@@ -9,6 +9,9 @@
 - **Settings the owner approved:** `pace` 1.05, `temp` .85, in **blocks of 3-4 lines (about 160-250 characters)**. One line at a time sounded like AI.
 - **Every reading comes out in a different tone, even with the same words and settings** (line 1 measured 195, 140, 198 and 137 Hz in four tries). The owner loved the high, steady one (about 185-200 Hz) and called the low, wandering one (150-165 Hz) "really poor". So: 2 tries of each block, measure with `voice/tone.py`, keep only blocks within about 10 Hz of each other near 185-200, make more tries of a block that misses. Never send a single unmeasured reading, and compare it with the last approved one first. When lines from different tries are joined, run the word check across every join (once "ନା!" was heard twice, because a cut took in the next line's first word).
 - **English words and numbers stay English:** Property Katha, Follow, Share, Call, Will, Supreme Court, section numbers. A phone number is written as words (`one eight one`).
+- **The owner's own voiceovers sit at about 187 Hz (182-195) and move 4.3-4.8 semitones.** Compare every new voice with that: deep voices (108-136) were not "more mature" to the owner.
+- **No "!" after a short word.** "ନା!" made every voice hold the word about 0.45 s; the owner disliked it. "ନା।" (full stop) is short and firm, 0.2 s; a comma still stretches it.
+- Other voice tools tried on 2 January 2027: `voice/cartesia.py` (the owner prefers it to Sarvam; five native Odia voices) and `voice/google_tts.py`. The final choice of voice is still open: ask.
 - Cost: Rs 20 per 10,000 characters, about Rs 1.20 per full reading; with the extra tries Rs 2.50-4 per film. Tell the owner what was spent. Balance: Sarvam dashboard, Settings, Billing, "Credits Left".
 - Second choice: `manas_or_customer` (deeper). General voices such as Ratan, Sumit, Shubh, Pooja were passed over.
 ## Older notes: when the owner makes the voice
