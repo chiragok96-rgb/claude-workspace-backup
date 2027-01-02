@@ -153,6 +153,6 @@ export const CAPS=[c(0,L[0][1]-.05,'ନ ପଚାରି *ଜମି ବିକି�
  c(L[4][0]+.02,X(4,'only',-.10),'କ୍ରେତା *କ’ଣ ପାଇଲେ*?','SO WHAT DID THE BUYER GET?'),c(X(4,'only',-.04),L[4][1]-.02,'କେବଳ *ଭାଇଙ୍କ ଭାଗ*','ONLY THE BROTHER’S SHARE'),
  c(L[5][0]+.04,X(5,'married',-.12),'*ଝିଅ* ହୋଇଥିଲେ ବି','EVEN IF YOU ARE A DAUGHTER'),c(X(5,'married',-.06),X(5,'yours',-.12),'*ବାହା* ହୋଇଥିଲେ ବି','EVEN IF YOU ARE MARRIED'),c(X(5,'yours',-.06),L[5][1]-.02,'ଆପଣଙ୍କ ଭାଗ *ଆପଣଙ୍କର*','HINDU LAW: YOUR SHARE IS YOURS'),
  c(L[6][0]+.02,X(6,'first',-.10),'*ଚୁପ୍* ରୁହନ୍ତୁ ନାହିଁ','DO NOT STAY SILENT'),c(X(6,'first',-.02),L[6][1]-.02,'ତହସିଲରେ *ଲିଖିତ ଆପତ୍ତି*','OBJECT TO THE MUTATION IN WRITING',st('1')),
- c(L[7][0]+.02,L[7][1]-.15,'Court ରେ *ଭାଗବଣ୍ଟା ମାମଲା*','FILE A PARTITION SUIT IN THE CIVIL COURT',st('2')),
- c(FJ.wide[0]+1.12,L[8][1]-.30,'ଭାଇ ଭଉଣୀଙ୍କୁ *Share*','SEND IT TO YOUR BROTHERS AND SISTERS'),c(L[9][0]+.40,NM-.06,'ଅନ୍ୟ *ଜରୁରୀ ତଥ୍ୟ*','FOR MORE PROPERTY FACTS LIKE THIS'),{t:[NM-.1,999]}];
+ c(L[7][0]+.02,L[7][1]-.53,'Court ରେ *ଭାଗବଣ୍ଟା ମାମଲା*','FILE A PARTITION SUIT IN THE CIVIL COURT',st('2')),
+ c(FJ.wide[0]+1.12,L[8][1]-.66,'ଭାଇ ଭଉଣୀଙ୍କୁ *Share*','SEND IT TO YOUR BROTHERS AND SISTERS'),c(L[9][0]+.40,NM-.06,'ଅନ୍ୟ *ଜରୁରୀ ତଥ୍ୟ*','FOR MORE PROPERTY FACTS LIKE THIS'),{t:[NM-.1,999]}];
 CAPS.sort((a,b)=>a.t[0]-b.t[0]);export const END=null;

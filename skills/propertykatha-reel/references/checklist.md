@@ -23,3 +23,5 @@
 - **Water, grass and thin lines:** shoot 4-5 neighbouring full-size frames and run `tools/flick.py`; above about 6 in one block it sparkles. Calm water: bump .75, roughness .20, env 1.35, picture blurred 2.5 px, flow speed .42.
 - **Dust** is many small grains, never a few big balls (`dust` in `kite-string/acts.js`).
 - `ps aux | grep shoot.mjs` before starting a render: an old draft still running halves the speed.
+- **Look at each caption's last half second** (its end + .34 s is when it is fully gone), not only its middle: the camera lifting away put a dome and kites behind two captions. End the caption before the camera leaves.
+- **Stopping a render:** plain `kill` on `node shoot.mjs` does not stop it (it starts new browsers). Use `kill -9` on your own process and its children, then check that none is left; two renders in one folder mix old and new frames.
