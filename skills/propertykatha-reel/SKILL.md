@@ -34,6 +34,13 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 
 - **Latest 3D code and look: `propertykatha/fathers-water/`** (January 2027; topic and script also made by Claude when the owner said "from scratch, you decide"; the voice is the owner's). New there: `water.js` (streams, falls, sluice gates, fields that turn green or crack dry, stepped tank), anchors tied to single spoken words (`audio/words.json` + `retime.py`), crisp focus (aperture .022). Start the next 3D film from it, but invent a **new linking object and new people**; do not reuse the water story.
 
+- **Colour: the middle look (owner's rule, 2 January 2027).** The owner compared the films: the last ones (Leaning Tree, Father's Water) had too much vibrance and contrast and looked less clean; the older ones were cleaner but a little flat. Go to the middle, in both styles:
+  - sky from cream at the horizon to a **dusty sage-teal** at the top (never deep teal); pale hazy hills in 2-3 steps; soft sage trees with few leaves;
+  - strong colour **only where the story is** (one red, one gold); people in calm colours that stay the same in the whole film;
+  - **fewer small things**: no flower rims, no patterned boards, no sparkle; leave empty space round the subject;
+  - numbers: `route.js` of `red-footprints/` (`exp 1.0, sat 1.06, vig .10, bloom .14`). Older films are cleaned without rendering again: `python3 skills/propertykatha-reel/clean_grade.py look.cube 0.6`, then ffmpeg `lut3d=look.cube:interp=tetrahedral` while encoding, sound copied.
+- **Latest paper-cut code and look: `propertykatha/red-footprints/`** (January 2027; clean sheets, one town house whose door opens and shuts, `props.js` holds people, house and things, timing by spoken words). `mothers-sari/` is the older, fuller paper look.
+
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
 
 ## Step 2: the rules that make it this format (never drop these)
@@ -115,6 +122,14 @@ The earlier desk style ("Registry vs Patta", one take over a wooden desk with br
 - Real render time of this film: 1703 frames in 85 minutes (3 s a frame; the first 60 frames looked like 2 s). Quote 90 minutes for a 57 s film, not 55.
 - `shoot.mjs --film` ignores the times given after it and starts the whole film; for a few full-size test pictures leave `--film` out.
 
+**Next paper-cut film** (from `red-footprints/`, January 2027):
+- Pictures and sound can be built **before** the voice: `film.json` holds planned line times, everything uses `T(line, fraction)`. When the voice comes: `audio/vo.mp3`, `audio/lines.json`, `audio/words.json`, `python3 retime.py`, about 25 stills, HD render, `score.py`, `mix.py`. Sound preview without a voice: `python3 mix.py film -6 -8.5 novoice`.
+- **Between two places the camera lifts a little and looks down at the road**, where the linking object (here the footprints) runs on ahead. A move is then never an empty blur (loop over `i<7` in `route.js` `route()`).
+- **Wide shot:** the island sits on flat pale mist with a few paper clouds and a smoothly cut rim (`rim`, `far0` in `onepaper.js` `land`). Look-at height -5 keeps the top of the island clear of the English line. Sink anything big in the centre before the camera lands, or it hangs in the sky.
+- No clouds within 30 degrees of the home place: they end up behind the words and the name.
+- `G.add([a,b])` fails silently in the picture (console error): write `G.add(...list)`. A cloth colour close to the gold-foil list turns into metal.
+- Footprints need length 1.4 x width and clear toes, or they read as blobs.
+
 Also still true (from `leaning-tree/`, 90 s, 14 lines):
 1. Make the voice, run `voice/pick.py`, then `python3 retime.py`: every scene, caption, light and sound is written as `T(line, fraction)`, so all of it follows the voice.
 2. Measure pauses inside each line (silencedetect at -32 dB, 0.13 s) and put each action on its word.
@@ -124,4 +139,4 @@ Also still true (from `leaning-tree/`, 90 s, 14 lines):
 - Wide shot: look-at is `[angle, radius, height]`; a small radius brings the island lower, clear of the words. Pull the last ring of ground in to the cliff edge so the bottom is not jagged.
 - Cracks, splits, wounds in wood: dark opening with a thin torn pale edge, tapered at both ends (`split` in `one3d.js`). Bright or glowing squiggles look cartoonish.
 - Look at one real HD frame two minutes into the final render; small drafts hide such things.
-- **Contrast (owner asked for it):** deep teal to warm horizon sky, strong warm key light, low fill, saturation about 1.12 (`P3.day` in leaning-tree `route.js`). Pale cream skies look washed out and force patches behind the words.
+- **Contrast:** the deep teal sky and saturation 1.12 of leaning-tree were later judged **too strong**; use the middle look (see Step 1). A pale cream sky is still wrong: the white words need the dusty teal at the top.
