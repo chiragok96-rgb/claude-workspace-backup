@@ -32,7 +32,7 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 - For "Mother's Sari" the owner let Claude choose and got soft paper-cut (family story). If they say "you decide": **paper-cut for family, inheritance, culture; 3D for fraud, documents, office steps**, and tell them why.
 - **Latest paper-cut code and look: `propertykatha/mothers-sari/`** (daylight cream, sage hills, laterite and gold, dark ink captions; dark red only at the warning word). 3D: `kit/`.
 
-- **Latest 3D code and look: `propertykatha/fathers-water/`** (January 2027; topic, script and voice also made by Claude when the owner said "from scratch, you decide"). New there: `water.js` (streams, falls, sluice gates, fields that turn green or crack dry, stepped tank), anchors tied to single spoken words (`audio/words.json` + `retime.py`), crisp focus (aperture .022). Start the next 3D film from it, but invent a **new linking object and new people**; do not reuse the water story.
+- **Latest 3D code and look: `propertykatha/fathers-water/`** (January 2027; topic and script also made by Claude when the owner said "from scratch, you decide"; the voice is the owner's). New there: `water.js` (streams, falls, sluice gates, fields that turn green or crack dry, stepped tank), anchors tied to single spoken words (`audio/words.json` + `retime.py`), crisp focus (aperture .022). Start the next 3D film from it, but invent a **new linking object and new people**; do not reuse the water story.
 
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
 
@@ -103,7 +103,7 @@ To patch: move only the changed frames to a backup folder and run step 9 again. 
 The earlier desk style ("Registry vs Patta", one take over a wooden desk with brass figures) is in `references/desk-style.md`. Use it only if the owner asks for it by name; it needs the `propertykatha/the-name/` folder from the repo.
 
 ## Start here for the next 3D film
-`propertykatha/fathers-water/` (57 s, January 2027) is the newest 3D film and the one `new_film.sh 3d` copies. Everything in it (topic, script, voice, pictures, sound) was made here in one evening. New compared with `leaning-tree/`:
+`propertykatha/fathers-water/` (59.9 s, January 2027) is the newest 3D film and the one `new_film.sh 3d` copies. Topic, script, pictures and sound were made here; the delivered version uses the owner's own narration. Swapping that narration in took about 2 hours (30 min timing and sound, 85 min HD render, 10 min checks and encode), so get the voice before the first render. New compared with `leaning-tree/`:
 - **Every action sits on a spoken word.** `voice.py` joins the chosen takes (`audio/picks.json`) → `voice/words.py script.json vo.mp3 lines.json` prints the second of every word → write those seconds into `audio/words.json` against the fractions used in the scenes → `retime.py` writes `film.json`. Scenes, captions, lights and sound all follow.
 - **Streams as the connected thread** (`water.js`): the same stream passes under the camera in every move, so a journey is never empty.
 - A still talking scene needs something being made while the voice speaks (the ribbon ties itself round the land, then comes undone on the word that cancels it).
