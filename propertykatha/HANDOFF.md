@@ -22,7 +22,7 @@
 | The Four Ribbons (Section 44) | `four-ribbons/` | bold paper-cut | good, but too much contrast |
 | Mother's Sari (Section 15) | `mothers-sari/` | soft paper-cut | soft paper style; sound and people rules began here |
 | The Leaning Tree (neighbour's tree, BNSS 152) | `leaning-tree/` | 3D | delivered in full HD |
-| The Father's Water (father gives all land to one son) | `fathers-water/` | 3D | **newest code: start the next 3D film from here**; first film with topic, script and voice made entirely by Claude |
+| The Father's Water (father gives all land to one son) | `fathers-water/` | 3D | **newest code: start the next 3D film from here**; script approved ("great"); cloned narration rejected, waiting for the owner's own voice, then retime and render again |
 
 Finished MP4 files are not all in this repository (they are large): keep your own copies from the chats. Any film can be rendered again from its folder.
 

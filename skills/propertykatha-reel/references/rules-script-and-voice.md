@@ -4,7 +4,13 @@
 2. Write in simple spoken Odia, 45-85 s (about 120-190 words). Keep common English words in English (Section, Will, Registry, Follow, Share). Shape: **shocking question (0-7 s) → who this is for → the rule → exceptions → 2-3 situations → one-line conclusion → Share → Follow**.
 3. No promise ("you will get"), no blame on a community, "usually" where there are exceptions. Suggest a lawyer or the tahasil office for real cases.
 4. **Show the owner the script with an English meaning beside each line and wait for a yes.** Suggest changes openly; never slip in a line they have not seen. Extra words that are only useful on screen go on screen, not in the voice.
-## Voice: `propertykatha/voice/`
+## Who makes the voice: the owner
+- The cloned voice was rejected in the tree film and again in "The Father's Water" (2 January 2027: "pathetic"), even though every measured number was inside the range of the real recordings.
+- **Claude cannot hear.** The tools only measure words, pitch, loudness and likeness. They find wrong words, cut lines and bad levels. They cannot tell whether a voice sounds human or moving. Never write that a voice "sounds good" or "has emotion"; say what was measured and that the owner must judge by ear.
+- So: script → owner sends the narration → word times → pictures → one HD render. Never spend a long render on a voice the owner has not approved.
+- Send the script twice: clean text to paste (English words in English letters, digits), and a small table with the feeling of each line.
+
+## The clone (only for one missing word or line, if the owner agrees): `propertykatha/voice/`
 The owner's own voice, cloned with their permission, only for this page.
 1. `sh propertykatha/voice/setup.sh` (first time in a new environment; the network hosts are listed inside).
 2. Write `script.json`: one entry per sentence, `pause` after it (0.3 normal, 0.6 before a new part), `ref`: the piece whose **feeling** fits: `ask` question, `fact`, `but` turn, `warn`, `advise`, `law`, `cta` warm request, `hook` shock. Write numbers and difficult words as they are spoken.

@@ -12,7 +12,9 @@ Approved reference: **"The Gold Thread"** (55 s, made in both styles). The owner
 - `rules-script-and-voice.md` writing the script and making the voice in the owner's own cloned voice
 - `checklist.md` to go through before sending anything
 
-**The whole film can be made here:** topic → script (owner approves) → cloned voice (tested) → pictures → sound → full HD. The owner should only have to say the topic and approve the script. Reply in short, plain English.
+**Narration: the owner makes it** (rule from 2 January 2027, after the cloned voice of "The Father's Water" was called pathetic). Send the script as clean text to paste, with one feeling per line beside it, and wait for the voice before the pictures. The clone is only for a single missing word or line, and only if the owner agrees.
+
+**Everything else can be made here:** topic → script (owner approves) → cloned voice (tested) → pictures → sound → full HD. The owner should only have to say the topic and approve the script. Reply in short, plain English.
 
 ## Step 1: ask which style (every time, before any work)
 If the owner has not already named one, ask, and show `references/style-3d.jpg` and `references/style-paper.jpg`:

@@ -50,6 +50,6 @@ Use the `propertykatha-reel` skill (`skills/propertykatha-reel/SKILL.md` and its
 - Ask first: **3D or paper-cut?** (if the owner says "you decide", choose and give the reason). One connected world, one camera, no cuts, whole-world circle ending; PropertyKatha and then Follow light up when spoken (no finger). Captions: white and gold letters, nothing behind them.
 - **Sound matters most:** voice always on top, a different soft sound for each camera move, music that follows the meaning, few effects (`references/rules-sound.md`).
 - **Do not reuse people or houses drawn for a community** (`references/rules-people-and-reuse.md`).
-- Script, voice (owner's cloned voice, `propertykatha/voice/`), pictures and sound can all be made here. The owner approves the script first.
+- Script, pictures and sound are made here. **The owner makes the narration** (the cloned voice from `propertykatha/voice/` was rejected twice as flat and AI-like). Order: script → owner sends the voice → then the pictures. Never start a long render on a voice the owner has not approved.
 - Test everything yourself before sending (`references/checklist.md`); tell the owner exact seconds of anything doubtful.
 - Improve quality every time, with less time and fewer tokens: start from the newest film of the same style, write each new lesson into the skill, and push.
