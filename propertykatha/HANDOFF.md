@@ -22,8 +22,9 @@
 | The Four Ribbons (Section 44) | `four-ribbons/` | bold paper-cut | good, but too much contrast |
 | Mother's Sari (Section 15) | `mothers-sari/` | soft paper-cut | soft paper style; sound and people rules began here |
 | The Leaning Tree (neighbour's tree, BNSS 152) | `leaning-tree/` | 3D | delivered in full HD |
-| The Father's Water (father gives all land to one son) | `fathers-water/` | 3D | **newest code: start the next 3D film from here**; script approved ("great"); cloned narration rejected; final version uses the narration the owner sent on 2 January 2027; delivered that day as `PropertyKatha_FathersWater_3D_YourVoice.mp4`, owner then asked for slightly calmer colour; the first try (`..._Clean.mp4`, strength 0.6) was too faded, `..._Balanced.mp4` (strength 0.25) replaces it |
+| The Father's Water (father gives all land to one son) | `fathers-water/` | 3D | older 3D code; script approved ("great"); cloned narration rejected; final version uses the narration the owner sent on 2 January 2027; delivered that day as `PropertyKatha_FathersWater_3D_YourVoice.mp4`, owner then asked for slightly calmer colour; the first try (`..._Clean.mp4`, strength 0.6) was too faded, `..._Balanced.mp4` (strength 0.25) replaces it |
 | The Red Footprints (can in-laws put a widow out of the house) | `red-footprints/` | paper-cut, rich but one step calmer | **newest paper code: start the next paper film from here**; narration by Akash (Cartesia), approved 2 January 2027; delivered that day in full HD, 45.9 s, first as `PropertyKatha_RedFootprints_PaperCut_Akash.mp4` (owner: voice low, steps flicker, greens and blues faded), then corrected as `..._Akash_v2.mp4`; render 41 minutes on 4 cores with `--j 4`; script in `red-footprints/VOICE_SCRIPT.txt` |
+| The Kite String (brother sold the family land without asking) | `kite-string/` | 3D | **newest 3D code: start the next 3D film from here**; topic, script, voice (Akash), pictures and sound all made here on 2 January 2027 |
 
 Finished MP4 files are not all in this repository (they are large): keep your own copies from the chats. Any film can be rendered again from its folder.
 

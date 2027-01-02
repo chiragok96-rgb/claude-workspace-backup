@@ -19,3 +19,7 @@
 - **Whole-island shot:** its caption starts only when the island has sunk below the caption line (`WD[0]+1.12`), not while the camera is still rising.
 - **Flicker:** two flat sheets at exactly the same height swap from frame to frame (steps of the house in Red Footprints, 0:00-0:07; the owner saw it at once). Never end two boxes at the same height: lower the inner one by .03. Test: brightness of a still area frame by frame, the second difference must stay under 0.5 (`tools/flick.py FRAMES from to`).
 - **Faded greens and blues:** the owner likes the reds and yellows but called pale grey-green trees "extremely faded". Use deep greens (trees #3c6f41 #568a47 #78a552, hills #588643 #759c4e #93b068), blue-teal sky (#1f6c7d at the top, #7cb8ae lower), teal sari #2c7c7d, and less all-round light (`dome` .62, `ei` .29, `ki` 4.35). Level to reach: chroma .091-.095, p4 .33-.36, sd .134-.138.
+- **Look at frame 10 and frame 30 at full size before the long render**, not only at frames where the action is complete: props ease into hands there.
+- **Water, grass and thin lines:** shoot 4-5 neighbouring full-size frames and run `tools/flick.py`; above about 6 in one block it sparkles. Calm water: bump .75, roughness .20, env 1.35, picture blurred 2.5 px, flow speed .42.
+- **Dust** is many small grains, never a few big balls (`dust` in `kite-string/acts.js`).
+- `ps aux | grep shoot.mjs` before starting a render: an old draft still running halves the speed.

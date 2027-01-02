@@ -18,3 +18,6 @@ The code from old films saves time, but a wrong re-use can offend people. Before
 **Within one film:** the same person keeps the same clothes everywhere; two different people never share an outfit.
 
 **Look at full size before the final render:** faces, hands touching faces, feet on the ground, labels cut by the frame edge.
+- **The Kite String family** (sister in marigold sari with crimson blouse, brother in brown-red kurta, mother in ivory sari with green border, buyer in dark waistcoat) belongs to that film. Invent new people and clothes for the next one.
+- Women's saris have a waist band in the border colour (`cast.js`): it hides the uneven edge between blouse and sari at full size. Keep it. A shirt-collar band was tried the same way and looked worse.
+- **A tool must be in the hand from frame one** (the scissors floated for half a second in the first HD frames): hands on props start at 1, never ease in.

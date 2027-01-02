@@ -58,7 +58,7 @@ S('cut',{keys:[k(-.3,[.34,1.85,10.5],[.02,1.52,0],.020,[-.2,1.4,.6]),k(1.5,[.10,
   o.rl.position.copy(rw);o.rl.rotation.set(t<CU?t*5:CU*5+1.2*(1-Math.exp(-(t-CU)*3)),.35,.05);
   const kp=LOC(o,KT.at(Math.min(t,CU))),C0=rw.clone().lerp(kp,.30);C0.y-=rw.distanceTo(kp)*.055*4*.3*.7;
   if(t<CU)KT.str.push({p:WP(o,rw)});
-  const a=ss(1.15,1.95,t),sh=V3(.17,1.18,.86).lerp(C0,a),dn=ss(CU+.22,CU+.75,t);sh.lerp(V3(.62,.92,.72),dn);at(o.br,.34,0,.12,-.42+.30*dn);grab(o.br,0,sh.clone().add(V3(.25,-.19,-.03)),ss(.2,.9,t)*(1-.2*dn));grab(o.br,1,V3(.80,1.05,.55),.75*ss(CU+.3,CU+.8,t));o.br.userData.lean=.05*a*(1-dn);face(o.br,-.15*a*(1-dn)+.5*dn);o.br.userData.nod=-.10*a*(1-dn);
+  const a=ss(1.15,1.95,t),sh=V3(.17,1.18,.86).lerp(C0,a),dn=ss(CU+.22,CU+.75,t);sh.lerp(V3(.62,.92,.72),dn);at(o.br,.34,0,.12,-.42+.30*dn);grab(o.br,0,sh.clone().add(V3(.25,-.19,-.03)),1-.2*dn);grab(o.br,1,V3(.80,1.05,.55),.75*ss(CU+.3,CU+.8,t));o.br.userData.lean=.05*a*(1-dn);face(o.br,-.15*a*(1-dn)+.5*dn);o.br.userData.nod=-.10*a*(1-dn);
   o.sh.position.copy(sh);o.sh.scale.setScalar(1.08);o.sh.rotation.set(0,-.35,2.42-.7*dn);o.sh.open(.40*ss(1.2,1.9,t)*(1-ss(CU-.10,CU,t))+.05);
   at(o.bu,1.12,0,-.25,-.50);reach(o.bu,0,.85*ss(SG,SG+.5,t),-.2);o.bu.userData.nod=.08*imp(t,SG+.25,3);
   {const P=[],u_=f*f;for(let i=0;i<=26;i++){const u=i/26,ta=rw.clone().lerp(C0,u);ta.y-=.05*Math.sin(u*PI);const lim=V3(rw.x+.30*u+.07*Math.sin(u*9)*u,Math.max(.03,rw.y-2.1*u*rw.y),rw.z+.10+.34*u+.10*Math.sin(u*6));P.push(ta.lerp(lim,u_))}o.lo.visible=t>=CU;if(o.lo.visible)o.lo.set(P)}
