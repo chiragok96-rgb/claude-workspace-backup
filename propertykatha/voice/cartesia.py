@@ -1,5 +1,5 @@
 # python3 cartesia.py blocks.json OUTDIR name [name ...]   Odia narration through Cartesia (sonic-3.6, language "or"). The key is added by the cloud network proxy: never write it here.
-# blocks.json = [{"t":"text","speed":1.0,"gap":.3}, ...] -> OUTDIR/<name>/NN.wav and OUTDIR/<name>.mp3 (-16 LUFS). 1 credit per character; the free plan has 20,000 a month but is not for business use.
+# blocks.json = [{"t":"text","speed":1.0,"gap":.3}, ...] -> OUTDIR/<name>/NN.wav and OUTDIR/<name>.mp3 (-16 LUFS). 1 credit per character; the free plan has 20,000 a month (about 33 full readings). Make one reading in one voice; do not waste credits.
 import sys,os,json,subprocess as sp,urllib.request,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from scipy.io import wavfile

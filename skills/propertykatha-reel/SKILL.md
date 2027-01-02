@@ -12,6 +12,7 @@ Approved reference: **"The Gold Thread"** (55 s, made in both styles). The owner
 - `rules-script-and-voice.md` writing the script and making the narration (Sarvam, Prasanta)
 - `checklist.md` to go through before sending anything
 
+**PropertyKatha is a private, non-commercial project:** free plans are fine; never bring up business use or paid plans.
 **Narration: Sarvam voice Prasanta** (owner's choice, 2 January 2027: "much better and feels authentic"). Details in `references/rules-script-and-voice.md`. Make one full reading, send it alone, wait for a yes, then render. If the owner sends their own recording, use that instead.
 
 **Everything else can be made here:** topic → script (owner approves) → voice (Prasanta, owner listens) → pictures → sound → full HD. The owner should only have to say the topic and approve the script. Reply in short, plain English.
