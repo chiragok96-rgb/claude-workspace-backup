@@ -25,3 +25,6 @@
 - `ps aux | grep shoot.mjs` before starting a render: an old draft still running halves the speed.
 - **Look at each caption's last half second** (its end + .34 s is when it is fully gone), not only its middle: the camera lifting away put a dome and kites behind two captions. End the caption before the camera leaves.
 - **Stopping a render:** plain `kill` on `node shoot.mjs` does not stop it (it starts new browsers). Use `kill -9` on your own process and its children, then check that none is left; two renders in one folder mix old and new frames.
+- **Hands and arms: crop every person at full size, in every scene, before the long render** (in Kite String a hand target behind the shoulder made the arm look cut off, and only an HD crop showed it). A hand target must be in front of the body (z larger than the person's z) and to the side, never behind.
+- **Tie a held tool to the palm** with `LOC(o,HP(person,hand,t))` in `kite-string/one3d.js`, not to the target the hand is reaching for: the hand can lag behind the target.
+- To fix something while a render runs, copy the film folder to the scratchpad (link `assets`, `audio`, `node_modules`), fix and test there, then copy back.
