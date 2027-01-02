@@ -5,7 +5,7 @@ from band import *;import foley as Y
 FM='film';FJ=json.load(open('film.json'));DUR=FJ['dur'];MX=Mix(DUR);R=np.random.default_rng(23);LN=FJ['L'];WD=FJ['wide']
 X=lambda i,w,d=0.:FJ['X'][str(i)][w]+d
 v=lambda i,u=0.:LN[i][0]+(LN[i][1]-LN[i][0])*u
-CU=X(0,'sold',.10);SG=X(0,'sold',.34);RG=X(1,'done',.10);NO=X(2,'no');OW=X(2,'own');YO=X(2,'your');N2=X(2,'not',.10);YR=X(3,'year');NT=X(3,'not',.02);RO=X(4,'buyer',.14);RE=X(4,'got',.35);ON=X(4,'only');MR=X(5,'married');YS=X(5,'yours');BL=X(6,'quiet',.02);SP=X(6,'give',.02);PT=X(7,'part');CS_=X(7,'case');SHR=X(8,'share');NM=X(9,'pk',-.72);HN=X(9,'pk',.06);FO=X(9,'follow',.04)
+CU=X(0,'sold',.10);SG=X(0,'sold',.34);RG=X(1,'done',.10);NO=X(2,'no');OW=X(2,'own');YO=X(2,'your');N2=X(2,'not',.10);YR=X(3,'year');NT=X(3,'not',.02);RO=X(4,'buyer',.14);RE=X(4,'got',.35);ON=X(4,'only');MR=X(5,'married');YS=X(5,'yours');BL=X(6,'quiet',.02);SP=X(6,'give',.02);PT=X(7,'part');CS_=X(7,'case');SHR=X(8,'share');NM=X(9,'pk',-.52);HN=X(9,'pk',.06);FO=X(9,'follow',.04)
 # 0 the kite flies | 1 cut, storm | 2 No, three shares | 3 Supreme Court | 4 what did he get | 5 the daughter | 6 speak up | 7 the court divides | 8 the whole island | 9 home
 b_=[0,CU,NO-.06,LN[3][0]-.3,LN[4][0]-.25,LN[5][0]-.3,LN[6][0]-.35,LN[7][0]-.35,WD[0]+.1,LN[9][0]-.1,DUR]
 SEG=[(b_[i],b_[i+1],max(2,round((b_[i+1]-b_[i])/.62))) for i in range(10)]
