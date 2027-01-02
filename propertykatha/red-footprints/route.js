@@ -12,15 +12,15 @@ export function route(film,SC){const stops=BASE.map(b=>{const d={...b,prune:14};
  for(let i=0;i<7;i++){const A=keys.filter(k=>k.s===i+1).pop(),B=keys.find(k=>k.s===i+2),t=(A.t+B.t)/2,a=(DEG[i]+STEP/2)*RAD;keys.push({t,p:[a,31.6,5.3],q:[a+.02,19.6,1.05],f:[a+.03,20.5,.4],ap:.03,fov:A.fov,sy:A.sy,s:0})}
  const E=360*RAD,[a,b]=FJ.wide;keys.push({t:a+1.35,p:[E-.06,84,70],q:[E-.02,1.2,-5],f:[E,16,0],ap:.05,fov:47,sy:.02},{t:b-1.15,p:[E+.10,83,70],q:[E+.03,1.2,-5],f:[E,16,0],ap:.05,fov:47,sy:.02});
  keys.sort((a,b)=>a.t-b.t);return {stops,keys}}
-// ---- the middle look: airy sage sky, clear warm light, colour only where the story is (red prints, gold light)
-const D={sky:['#ecd3a4','#e6d3ab','#a9bca6','#5f8a88'],key:'#ffe0b2',ki:3.5,kp:[-8,6.5,5],fill:'#ffe3c4',fi:.28,ei:.5,dome:1.15,dc:'#f6ecd8',exp:1.0,sat:1.06,fog:'#dcd6b6',scr:0,vig:.10,bloom:.14};
+// ---- the look: one small step below the strong films (fathers-water, leaning-tree), clearly richer than a pastel. Measure with tools/colour.py
+const D={sky:['#f0c98a','#ead19a','#8fb59e','#38757a'],key:'#ffd9a0',ki:4.0,kp:[-8,6.5,5],fill:'#ffe0bd',fi:.34,ei:.38,dome:.80,dc:'#f2e6cf',exp:.97,sat:1.15,fog:'#d3cb98',scr:0,vig:.15,bloom:.15};
 const PP={day:D,
- gold:{...D,sky:['#efc98e','#ecd0a0','#b3b795','#6d8a80'],key:'#ffd398',ki:3.7,fog:'#e6cf9f',bloom:.18},
- cold:{...D,sky:['#b9a894','#a99f92','#857f80','#5a5a66'],key:'#e3d8cc',ki:2.3,ei:.42,dome:.85,dc:'#d9d4cf',sat:.92,exp:.96,fog:'#a59b90',vig:.2},
- eve:{...D,sky:['#e0b184','#cba886','#8f978b','#4a6466'],key:'#ffc993',ki:2.7,ei:.42,dome:.80,dc:'#e6d2c2',exp:1.0,fog:'#b89a84',vig:.18,bloom:.24},
- red:{...D,sky:['#d39a74','#b98268','#8a6552','#5c4840'],key:'#ffbf96',ki:2.5,ei:.40,dome:.74,dc:'#dcc4b6',exp:1.0,sat:1.0,fog:'#a07a68',vig:.2,bloom:.22},
- home:{...D,sky:['#eecb92','#dfc99c','#8fa992','#45706c'],key:'#ffd398',ki:3.7,fog:'#dccb9f',bloom:.18,vig:.14},
- wide:{...D,sky:['#b9c6ae','#a9bda9','#88a9a0','#5f8a88'],fog:'#c9d0b6',ki:3.6,vig:.06}};
+ gold:{...D,sky:['#f2bd78','#eec888','#a3b184','#4b7a72'],key:'#ffd094',ki:4.0,fog:'#dfc085',bloom:.19},
+ cold:{...D,sky:['#a89484','#8f8683','#67626c','#3c3d50'],key:'#dfd4c8',ki:2.6,ei:.32,dome:.56,dc:'#d2cccb',sat:1.06,exp:.95,fog:'#8d8484',vig:.24},
+ eve:{...D,sky:['#e6a672','#cd9d78','#748677','#2f5158'],key:'#ffcb9c',ki:3.1,sat:1.08,fi:.44,ei:.40,dome:.70,dc:'#e0c9b6',exp:.98,fog:'#a98566',vig:.22,bloom:.25},
+ red:{...D,sky:['#d68c5e','#b36e4e','#7a4a3c','#47302c'],key:'#ffb183',ki:2.9,ei:.32,dome:.50,dc:'#d6b8a6',exp:.98,sat:1.14,fog:'#935f4b',vig:.24,bloom:.23},
+ home:{...D,sky:['#f0c07c','#e0c386','#78a08a','#2c6467'],key:'#ffd094',ki:4.0,fog:'#d3c088',bloom:.19,vig:.18},
+ wide:{...D,sky:['#a3bd9f','#8fb39c','#68a097','#3d7f82'],fog:'#b3c49c',ki:4.0,vig:.10}};
 const HIT=T(0,.86);
 const TL=[[-1,'gold'],[HIT-.02,'gold'],[HIT+.45,'cold'],[T(1,1),'cold'],[T(2,.02),'day'],[T(3,1),'day'],[T(4,.3),'gold'],[T(4,1),'gold'],[T(5,.15),'eve'],[T(5,1),'eve'],[T(6,.25),'day'],[T(7,1),'day'],[T(8,.15),'red'],[T(8,.55),'red'],[T(8,.95),'gold'],[WD[0]+.1,'gold'],[WD[0]+1,'wide'],[WD[1]-.9,'wide'],[WD[1]+.3,'home'],[999,'home']];
 const cc=new Map(),col=c=>{if(!cc.has(c))cc.set(c,new THREE.Color(c));return cc.get(c)};

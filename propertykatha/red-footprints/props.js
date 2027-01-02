@@ -6,7 +6,7 @@ const {at,grp,box,std}=K;
 export const RED='#b4281d',INK='#4a2a1e',CREAM='#f6ecd6',ROSE='#e9d6b8',CLAY='#b8654a',MAR='#7e2c22',SAGE='#7f9a86',TEAL='#54807d',OCH='#d9a03c',WOOD='#7d4b2f';
 export const motes=(...a)=>{const m=MO(...a);m.userData.k='motes';return m};
 // people: the young widow (teal sari, cream border), her little girl (mustard, clay), his father (ivory, grey hair), his mother (dull plum, grey hair)
-export const BOU=(h=1.62,o={})=>puppet('woman',h,{sk:SKN[2],c1:'#f3e4c6',c2:TEAL,mk:false,...o}),JHIA=(h=1.06,o={})=>puppet('girl',h,{sk:SKN[2],c1:'#e6b96a',c2:'#a9533c',mk:false,...o}),
+export const BOU=(h=1.62,o={})=>puppet('woman',h,{sk:'#deac82',c1:'#f3e4c6',c2:TEAL,mk:false,...o}),JHIA=(h=1.06,o={})=>puppet('girl',h,{sk:'#deac82',c1:'#e6b96a',c2:'#a9533c',mk:false,...o}),
  SASUR=(h=1.66,o={})=>puppet('elder',h,{sk:SKN[1],top:'#e8dcc4',sc:'#8a6a52',c1:'#efe6d2',cap:false,hair:'#cfc7b8',...o}),SASU=(h=1.52,o={})=>puppet('woman',h,{sk:SKN[0],c1:'#dcc8a0',c2:'#83606c',hair:'#b9b0a4',...o});
 export const mood=(p,m)=>{p.userData.mood=m};
 // ---- alta footprints: printed on whatever they lie on; red, or gold once the right is hers again

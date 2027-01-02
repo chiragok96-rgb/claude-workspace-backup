@@ -34,11 +34,12 @@ If the owner has not already named one, ask, and show `references/style-3d.jpg` 
 
 - **Latest 3D code and look: `propertykatha/fathers-water/`** (January 2027; topic and script also made by Claude when the owner said "from scratch, you decide"; the voice is the owner's). New there: `water.js` (streams, falls, sluice gates, fields that turn green or crack dry, stepped tank), anchors tied to single spoken words (`audio/words.json` + `retime.py`), crisp focus (aperture .022). Start the next 3D film from it, but invent a **new linking object and new people**; do not reuse the water story.
 
-- **Colour: the middle look (owner's rule, 2 January 2027).** The owner compared the films: the last ones (Leaning Tree, Father's Water) had too much vibrance and contrast and looked less clean; the older ones were cleaner but a little flat. Go to the middle, in both styles:
-  - sky from cream at the horizon to a **dusty sage-teal** at the top (never deep teal); pale hazy hills in 2-3 steps; soft sage trees with few leaves;
-  - strong colour **only where the story is** (one red, one gold); people in calm colours that stay the same in the whole film;
-  - **fewer small things**: no flower rims, no patterned boards, no sparkle; leave empty space round the subject;
-  - numbers: `route.js` of `red-footprints/` (`exp 1.0, sat 1.06, vig .10, bloom .14`). Older films are cleaned without rendering again: `python3 skills/propertykatha-reel/clean_grade.py look.cube 0.6`, then ffmpeg `lut3d=look.cube:interp=tetrahedral` while encoding, sound copied.
+- **Colour: rich, one small step below the strong films (owner's rule, corrected 2 January 2027).** The owner first said Leaning Tree and Father's Water were a bit too vibrant. The first answer (pale sage, pastel trees, `clean_grade.py` 0.6) was then called **"very faded"**. Right level: "from the previous one, just a bit less, not much".
+  - measure, do not guess: `python3 tools/colour.py "FRAMES/*.jpg"`. Good: chroma about **.09**, darks (p4) **.30-.36**, contrast (sd) **.135-.15**. Faded and rejected: .072 / .41 / .126. Too strong: .095 / .156.
+  - sky from warm gold at the horizon to a clear **teal** at the top; warm key light about 4, low sky light (`dome` .8, `ei` .38); greens with body; deep browns and reds kept;
+  - **fewer small things**: no flower rims, patterned boards or sparkle; empty space round the subject. That is what "clean" means, not pale colour;
+  - numbers: `D` and `PP` in `route.js` of `red-footprints/`. An older strong film is calmed without rendering again: `python3 skills/propertykatha-reel/clean_grade.py look.cube 0.25`, then ffmpeg `lut3d=look.cube:interp=tetrahedral` while encoding, sound copied.
+  - send one full-size picture of the look before the long render.
 - **Latest paper-cut code and look: `propertykatha/red-footprints/`** (January 2027; clean sheets, one town house whose door opens and shuts, `props.js` holds people, house and things, timing by spoken words). `mothers-sari/` is the older, fuller paper look.
 
 Both share the story, voice, captions, camera idea and ending. Only the material (and the score arrangement) changes. Ask nothing else unless blocked. Make a storyboard only if asked.
@@ -129,6 +130,9 @@ The earlier desk style ("Registry vs Patta", one take over a wooden desk with br
 - No clouds within 30 degrees of the home place: they end up behind the words and the name.
 - `G.add([a,b])` fails silently in the picture (console error): write `G.add(...list)`. A cloth colour close to the gold-foil list turns into metal.
 - Footprints need length 1.4 x width and clear toes, or they read as blobs.
+- **Lamps:** the engine has three moving lamps. A place outside its own time window must not take one (fixed in `one.js`: `if(w>0)`), or the place in front of the camera goes dark in one frame when the whole island appears. `fathers-water/` and older films still have the old line.
+- **Sun and clouds** must set and rise (`dn` in `land`), never be switched off at the start and end of the wide shot. `tools/check.py` does not catch this; look at 15 frames a second around `wide[0]-.4` and `wide[1]+.4`.
+- **Faces tell the story from frame one:** worried widow and child, in-laws `stern` (new mood), not smiling; happy only after the answer.
 
 Also still true (from `leaning-tree/`, 90 s, 14 lines):
 1. Make the voice, run `voice/pick.py`, then `python3 retime.py`: every scene, caption, light and sound is written as `T(line, fraction)`, so all of it follows the voice.
@@ -139,4 +143,4 @@ Also still true (from `leaning-tree/`, 90 s, 14 lines):
 - Wide shot: look-at is `[angle, radius, height]`; a small radius brings the island lower, clear of the words. Pull the last ring of ground in to the cliff edge so the bottom is not jagged.
 - Cracks, splits, wounds in wood: dark opening with a thin torn pale edge, tapered at both ends (`split` in `one3d.js`). Bright or glowing squiggles look cartoonish.
 - Look at one real HD frame two minutes into the final render; small drafts hide such things.
-- **Contrast:** the deep teal sky and saturation 1.12 of leaning-tree were later judged **too strong**; use the middle look (see Step 1). A pale cream sky is still wrong: the white words need the dusty teal at the top.
+- **Contrast:** the deep teal sky and saturation 1.12 of leaning-tree were later judged **a little too strong**; stay one small step below (see Step 1). A pale cream sky is still wrong: the white words need the dusty teal at the top.
