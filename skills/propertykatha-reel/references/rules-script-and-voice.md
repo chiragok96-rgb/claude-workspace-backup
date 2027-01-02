@@ -6,9 +6,10 @@
 4. **Show the owner the script with an English meaning beside each line and wait for a yes.** Suggest changes openly; never slip in a line they have not seen. Extra words that are only useful on screen go on screen, not in the voice.
 ## The narration voice: Prasanta (owner's choice, 2 January 2027)
 - Tool: `python3 propertykatha/voice/sarvam.py lines.json OUT prasanta_or_documentary`. The Sarvam key sits in the cloud environment as a network secret for `api.sarvam.ai`; it is never in this repo. On a new account, ask for it again with the secure form.
-- **Settings the owner approved:** `pace` 1.05, `temp` .85, the **whole script as one text**. Line by line sounded like AI, because every line started fresh. Add longer pauses for camera moves afterwards, by cutting at the silences.
+- **Settings the owner approved:** `pace` 1.05, `temp` .85, in **blocks of 3-4 lines (about 160-250 characters)**. One line at a time sounded like AI.
+- **Every reading comes out in a different tone, even with the same words and settings** (line 1 measured 195, 140, 198 and 137 Hz in four tries). The owner loved the high, steady one (about 185-200 Hz) and called the low, wandering one (150-165 Hz) "really poor". So: 2 tries of each block, measure with `voice/tone.py`, keep only blocks within about 10 Hz of each other near 185-200, make more tries of a block that misses. Never send a single unmeasured reading, and compare it with the last approved one first.
 - **English words and numbers stay English:** Property Katha, Follow, Share, Call, Will, Supreme Court, section numbers. A phone number is written as words (`one eight one`).
-- Cost: Rs 20 per 10,000 characters, about Rs 1.20 for a 60 s script. One or two readings at most. Tell the owner what was spent. Balance: Sarvam dashboard, Settings, Billing, "Credits Left".
+- Cost: Rs 20 per 10,000 characters, about Rs 1.20 per full reading; with the extra tries Rs 2.50-4 per film. Tell the owner what was spent. Balance: Sarvam dashboard, Settings, Billing, "Credits Left".
 - Second choice: `manas_or_customer` (deeper). General voices such as Ratan, Sumit, Shubh, Pooja were passed over.
 ## Older notes: when the owner makes the voice
 - The cloned voice was rejected in the tree film and again in "The Father's Water" (2 January 2027: "pathetic"), even though every measured number was inside the range of the real recordings.
